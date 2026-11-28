@@ -38,9 +38,7 @@ use Zephir\Types\Types;
 
 use function array_map;
 use function count;
-use function in_array;
 use function ltrim;
-use function strpos;
 use function explode;
 use function file_exists;
 use function file_put_contents;

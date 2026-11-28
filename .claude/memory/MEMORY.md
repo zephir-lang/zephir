@@ -1,2 +1,2 @@
-- [Interface flattening POC branch](project_interface_flattening_poc.md) — poc/interface-flattening fix + the parameter-fidelity gap fix (bb9a4f34b)
-- [Zephir interface POC repo reference](reference_zephir_interface_poc.md) — public GitLab repo verifying the flattening fix in two Docker modes
+- [Interface Flattening POC Branch](project_interface_flattening_poc.md) — poc/interface-flattening flattens userland parent interfaces into Zephir interfaces; the isInternal() rule, its known defects, Gaps A and B, and the Phalcon casing shield
+- [Zephir Interface POC Repo](reference_zephir_interface_poc.md) — proof repo verifying the flattening in two Docker modes; it builds against the fork's remote branch
