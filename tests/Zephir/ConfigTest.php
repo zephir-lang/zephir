@@ -15,6 +15,7 @@ namespace Zephir\Test;
 
 use PHPUnit\Framework\TestCase;
 use Zephir\Config;
+use Zephir\Exception;
 use Zephir\Os;
 
 final class ConfigTest extends TestCase
@@ -226,6 +227,61 @@ final class ConfigTest extends TestCase
         $config = $this->configFromArgv(['zephir', 'stubs', '--indent=tabs']);
 
         $this->assertSame('tabs', $config->get('indent', 'extra'));
+    }
+
+    public function testInterfaceParentsDefaultsToNone(): void
+    {
+        $this->assertSame('none', $this->config->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsReadsConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-flatten');
+
+        $this->assertSame('flatten', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsReadsTheCommandLine(): void
+    {
+        $config = $this->configFromArgv(['zephir', 'generate', '--interface-parents=flatten']);
+
+        $this->assertSame('flatten', $config->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsRejectsAnUnknownValueInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value "bogus" for the extra.interface-parents setting');
+
+        new Config();
+    }
+
+    public function testInterfaceParentsRejectsAnUnknownValueOnTheCommandLine(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected one of none, flatten, embed');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents=bogus']);
+    }
+
+    public function testInterfaceParentsRejectsAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.interface-parents setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents']);
+    }
+
+    public function testInterfaceParentsRejectsEmbedForNow(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-embed');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('embed of the extra.interface-parents setting is not supported yet');
+
+        new Config();
     }
 
     public function testShouldReportUnrecognizedKeysInsideASection(): void

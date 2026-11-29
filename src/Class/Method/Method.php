@@ -125,6 +125,11 @@ class Method
      */
     protected bool $isBundled = false;
     /**
+     * Whether the method is a copy of a userland interface method, whose arg-info
+     * has to match that interface exactly.
+     */
+    protected bool $isFlattened = false;
+    /**
      * Whether the method is final or not.
      */
     protected bool $isFinal = false;
@@ -326,7 +331,7 @@ class Method
                 continue;
             }
 
-            if (!isset($this->mayBeArgTypes[$type])) {
+            if (!isset($this->getMayBeArgTypes()[$type])) {
                 return false;
             }
         }
@@ -2564,7 +2569,7 @@ class Method
 
     public function getMayBeArgTypes(): array
     {
-        return $this->mayBeArgTypes;
+        return $this->isFlattened ? $this->mayBeArgTypes + ['callable' => 'MAY_BE_CALLABLE'] : $this->mayBeArgTypes;
     }
 
     /**
@@ -3201,6 +3206,14 @@ class Method
     }
 
     /**
+     * Checks whether the method is a copy of a userland interface method.
+     */
+    public function isFlattened(): bool
+    {
+        return $this->isFlattened;
+    }
+
+    /**
      * Check whether the current method is a constructor.
      */
     public function isConstructor(): bool
@@ -3720,8 +3733,13 @@ class Method
 
         foreach ($this->returnTypes as $returnType => $definition) {
             switch ($returnType) {
-                case 'variable':
                 case 'callable':
+                    if (!$this->isFlattened) {
+                        return false;
+                    }
+
+                    break;
+                case 'variable':
                 case 'resource':
                     return false;
             }
@@ -4167,6 +4185,14 @@ class Method
     public function setIsBundled(bool $bundled): void
     {
         $this->isBundled = $bundled;
+    }
+
+    /**
+     * Sets if the method is a copy of a userland interface method.
+     */
+    public function setIsFlattened(bool $flattened): void
+    {
+        $this->isFlattened = $flattened;
     }
 
     /**

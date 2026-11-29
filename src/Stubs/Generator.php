@@ -316,7 +316,7 @@ class Generator
                      * so they must be handled before the single-type branches
                      * or the hint is silently dropped.
                      */
-                    $union = $this->buildUnionType($parameter['data-types'], $aliasManager);
+                    $union = $this->buildUnionType($parameter['data-types'], $aliasManager, $method->isFlattened());
                     if ('' !== $union) {
                         $paramStr .= $union . ' ';
                     }
@@ -330,6 +330,8 @@ class Generator
                     $paramStr .= ($nullable ? '?' : '') . $cast . ' ';
                 } elseif (isset($parameter['data-type']) && 'array' === $parameter['data-type']) {
                     $paramStr .= ($nullable ? '?' : '') . 'array ';
+                } elseif ($method->isFlattened() && in_array($parameter['data-type'] ?? '', ['object', 'callable', 'mixed'], true)) {
+                    $paramStr .= ('mixed' !== $parameter['data-type'] && $nullable ? '?' : '') . $parameter['data-type'] . ' ';
                 } elseif (isset($parameter['data-type'])) {
                     if (in_array($parameter['data-type'], ['bool', 'boolean'])) {
                         $paramStr .= ($nullable ? '?' : '') . 'bool ';
@@ -392,6 +394,10 @@ class Generator
 
                 if (array_key_exists('array', $methodReturnTypes)) {
                     $returnTypes[] = 'array';
+                }
+
+                if ($method->isFlattened() && array_key_exists('callable', $methodReturnTypes)) {
+                    $returnTypes[] = 'callable';
                 }
 
                 if ($method->areReturnTypesNullCompatible()) {

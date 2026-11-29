@@ -19,3 +19,5 @@ type: domain
 **Reflected definitions** (`Definition::buildFromReflection()`, built through the converters):
 - Methods are signature-only: no visibility, parameter types, return types or docblock, and by-reference dropped. `MethodCall` and `StaticCall` act on visibility and types, so typed reflected methods would add compile errors and warnings to existing projects.
 - Constants are IR nodes: scalars are strings, bool is `'true'`/`'false'`, arrays are representable, and top-level `INF`/`NAN` stay raw doubles.
+- A string's IR value keeps `"` and `\` escaped as the parser does (`Name::encodeSource`), because folded constants are emitted into C raw.
+- Under `flatten`, a chained call through a class-typed flattened return warns `nonexistent-class` when the returned interface isn't loaded at compile time. It is a warning only.

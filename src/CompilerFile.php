@@ -15,14 +15,11 @@ namespace Zephir;
 
 use Psr\Log\LoggerAwareTrait;
 use Psr\Log\NullLogger;
-use ReflectionClass;
 use ReflectionException;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
 use Zephir\Class\Constant;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
+use Zephir\Class\Definition\Reflection\InterfaceFlattener;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
@@ -34,11 +31,9 @@ use Zephir\Exception\IllegalStateException;
 use Zephir\Exception\ParseException;
 use Zephir\FileSystem\FileSystemInterface;
 use Zephir\Traits\CompilerTrait;
-use Zephir\Types\Types;
 
 use function array_map;
 use function count;
-use function ltrim;
 use function explode;
 use function file_exists;
 use function file_put_contents;
@@ -258,48 +253,29 @@ final class CompilerFile implements FileInterface
         }
 
         $interfaceDefinitions = [];
+        $flattener            = $this->isFlatteningEnabled() ? new InterfaceFlattener($classDefinition) : null;
         foreach ($classDefinition->getImplementedInterfaces() as $interface) {
             if ($compiler->isInterface($interface)) {
                 $interfaceDefinitions[$interface] = $compiler->getClassDefinition($interface);
-            } else {
-                if ($compiler->isBundledInterface($interface)) {
-                    $parentDef = $compiler->getInternalClassDefinition($interface);
-
-                    if ($classDefinition->isInterface() && self::shouldFlattenInterface($interface)) {
-                        $classDefinition->addFlattenParentInterface($interface);
-                        $reflectionInterface = new ReflectionClass(ltrim($interface, '\\'));
-                        foreach ($parentDef->getMethods() as $method) {
-                            if (!$classDefinition->hasMethod($method->getName())) {
-                                $childMethod = new Method(
-                                    $classDefinition,
-                                    [],
-                                    $method->getName(),
-                                    new Parameters(self::buildFlattenedParameters(
-                                        $reflectionInterface->getMethod($method->getName())
-                                    ))
-                                );
-                                $childMethod->setIsStatic($method->isStatic());
-                                $childMethod->setIsBundled(true);
-                                $classDefinition->addMethod($childMethod, []);
-                            }
-                        }
-                    } else {
-                        $interfaceDefinitions[$interface] = $parentDef;
-                    }
+            } elseif ($this->isKnownInterface($compiler, $interface)) {
+                if ($flattener?->isFlattenable($interface)) {
+                    $interfaceDefinitions += $this->flattenInterface($compiler, $flattener, $interface);
                 } else {
-                    if ($extendedClass !== null) {
-                        $classDefinition->setExtendsClassDefinition(new DefinitionRuntime($extendedClass));
-                    }
-
-                    $this->logger->warning(
-                        sprintf(
-                            'Cannot locate class "%s" when extending interface "%s"',
-                            $interface,
-                            $classDefinition->getCompleteName()
-                        ),
-                        ['nonexistent-class', $this->originalNode]
-                    );
+                    $interfaceDefinitions[$interface] = $compiler->getInternalClassDefinition($interface);
                 }
+            } else {
+                if ($extendedClass !== null) {
+                    $classDefinition->setExtendsClassDefinition(new DefinitionRuntime($extendedClass));
+                }
+
+                $this->logger->warning(
+                    sprintf(
+                        'Cannot locate class "%s" when extending interface "%s"',
+                        $interface,
+                        $classDefinition->getCompleteName()
+                    ),
+                    ['nonexistent-class', $this->originalNode]
+                );
             }
         }
 
@@ -358,98 +334,46 @@ final class CompilerFile implements FileInterface
     }
 
     /**
-     * Returns true when a bundled interface (available via isBundledInterface) should have its
-     * methods inlined into the child interface rather than emitting a zend_class_implements() call.
-     *
-     * A class entry backed by a C extension (including PHP's own core/SPL/etc. interfaces,
-     * which are themselves compiled into core extensions) is guaranteed to be present at
-     * runtime, so the zend_class_implements() reference is safe to keep. An interface that
-     * is only declared via userland PHP sources (e.g. loaded through Composer's autoloader,
-     * with no backing C extension) has no such guarantee — its methods must be flattened
-     * into the child interface instead.
+     * Checks whether the definition is an interface and `extra.interface-parents` is `flatten`.
      */
-    private static function shouldFlattenInterface(string $fqn): bool
+    private function isFlatteningEnabled(): bool
     {
-        try {
-            $reflection = new ReflectionClass(ltrim($fqn, '\\'));
-        } catch (ReflectionException $e) {
-            return false;
-        }
-
-        return !$reflection->isInternal();
+        return $this->classDefinition->isInterface() && 'flatten' === $this->config->get('interface-parents', 'extra');
     }
 
     /**
-     * Builds Zephir-compatible parameter definitions for a flattened (reflected) method,
-     * preserving the parent interface's parameter type hints and default values so the
-     * generated arg-info stays LSP-compatible with implementations written against it.
+     * Checks whether the interface is declared, or for an interface definition
+     * whether an autoloader can declare it.
      */
-    private static function buildFlattenedParameters(ReflectionMethod $method): array
+    private function isKnownInterface(Compiler $compiler, string $interface): bool
     {
-        $parameters = [];
-
-        foreach ($method->getParameters() as $reflectionParameter) {
-            $parameters[] = self::buildFlattenedParameter($reflectionParameter);
+        if ($compiler->isBundledInterface($interface)) {
+            return true;
         }
 
-        return $parameters;
+        return $this->isFlatteningEnabled() && $compiler->isAutoloadableInterface($interface);
     }
 
-    private static function buildFlattenedParameter(ReflectionParameter $parameter): array
+    /**
+     * Copies a userland parent interface into the definition and keeps the
+     * internal interfaces it extends as formal parents.
+     *
+     * @return array<string, Definition> the definitions of the kept internal interfaces
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function flattenInterface(Compiler $compiler, InterfaceFlattener $flattener, string $interface): array
     {
-        $info = [
-            'type'      => 'parameter',
-            'name'      => $parameter->getName(),
-            'const'     => 0,
-            'data-type' => Types::T_VARIABLE,
-            'mandatory' => !$parameter->isOptional(),
-        ];
+        $this->classDefinition->addFlattenParentInterface($interface);
 
-        $type = $parameter->getType();
-        if ($type instanceof ReflectionNamedType) {
-            if ($type->isBuiltin()) {
-                $info['data-type'] = match ($type->getName()) {
-                    'array'    => Types::T_ARRAY,
-                    'bool'     => Types::T_BOOLEAN,
-                    'int'      => Types::T_INT,
-                    'float'    => Types::T_DOUBLE,
-                    'string'   => Types::T_STRING,
-                    'callable' => Types::T_CALLABLE,
-                    default    => Types::T_VARIABLE,
-                };
-            } else {
-                $info['cast'] = ['type' => 'variable', 'value' => ltrim($type->getName(), '\\')];
-            }
+        $definitions = [];
+        foreach ($flattener->flatten($interface) as $ancestor) {
+            $this->classDefinition->addImplementedInterface($ancestor);
+            $definitions[$ancestor] = $compiler->getInternalClassDefinition($ancestor);
         }
 
-        if (!$info['mandatory']) {
-            $info['default'] = self::buildFlattenedParameterDefault($parameter);
-        }
-
-        return $info;
-    }
-
-    private static function buildFlattenedParameterDefault(ReflectionParameter $parameter): array
-    {
-        if (!$parameter->isDefaultValueAvailable()) {
-            return ['type' => 'null'];
-        }
-
-        try {
-            $value = $parameter->getDefaultValue();
-        } catch (ReflectionException $e) {
-            return ['type' => 'null'];
-        }
-
-        return match (true) {
-            null === $value   => ['type' => 'null'],
-            is_array($value)  => ['type' => 'empty-array'],
-            is_bool($value)   => ['type' => 'bool', 'value' => $value ? 'true' : 'false'],
-            is_int($value)    => ['type' => 'int', 'value' => (string)$value],
-            is_float($value)  => ['type' => 'double', 'value' => (string)$value],
-            is_string($value) => ['type' => 'string', 'value' => $value],
-            default           => ['type' => 'null'],
-        };
+        return $definitions;
     }
 
     /**

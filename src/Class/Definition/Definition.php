@@ -44,6 +44,7 @@ use function metaphone;
 use function method_exists;
 use function sprintf;
 use function str_replace;
+use function strcasecmp;
 use function strtolower;
 
 use const DIRECTORY_SEPARATOR;
@@ -1084,6 +1085,20 @@ final class Definition extends AbstractDefinition
     public function addFlattenParentInterface(string $fqn): void
     {
         $this->flattenParentInterfaces[] = $fqn;
+    }
+
+    /**
+     * Adds an implemented interface unless the definition already lists it.
+     */
+    public function addImplementedInterface(string $fqn): void
+    {
+        foreach ($this->interfaces as $interface) {
+            if (0 === strcasecmp(ltrim($interface, '\\'), ltrim($fqn, '\\'))) {
+                return;
+            }
+        }
+
+        $this->interfaces[] = ltrim($fqn, '\\');
     }
 
     /**

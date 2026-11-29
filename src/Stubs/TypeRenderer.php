@@ -32,13 +32,14 @@ trait TypeRenderer
      * alias resolution stay identical to the single-type renderers. Members
      * that carry no expressible PHP hint (e.g. `var`) are skipped; an
      * all-unmappable list yields an empty string so the caller emits the
-     * parameter/property untyped instead of a broken hint.
+     * parameter/property untyped instead of a broken hint. An exact union,
+     * the one of a flattened method, keeps `callable` as a member.
      */
-    private function buildUnionType(array $dataTypes, AliasManager $aliasManager): string
+    private function buildUnionType(array $dataTypes, AliasManager $aliasManager, bool $exact = false): string
     {
         $members = [];
         foreach ($dataTypes as $member) {
-            $php = $this->mapTypeNode($member, $aliasManager);
+            $php = $this->mapTypeNode($member, $aliasManager, $exact);
             if (null !== $php) {
                 $members[] = $php;
             }
@@ -53,7 +54,7 @@ trait TypeRenderer
      * Used by buildUnionType() so union members coerce and alias-resolve
      * exactly like the single-type parameter/property renderers.
      */
-    private function mapTypeNode(array $node, AliasManager $aliasManager): ?string
+    private function mapTypeNode(array $node, AliasManager $aliasManager, bool $exact = false): ?string
     {
         if (isset($node['cast'])) {
             return $aliasManager->isAlias($node['cast']['value'])
@@ -90,6 +91,8 @@ trait TypeRenderer
                 return 'false';
             case 'true':
                 return 'true';
+            case 'callable':
+                return $exact ? 'callable' : null;
             default:
                 return null;
         }

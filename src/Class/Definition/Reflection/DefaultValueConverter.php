@@ -105,7 +105,7 @@ class DefaultValueConverter
         }
 
         if (is_string($value)) {
-            // A quote stays raw, where the parser keeps it escaped; Name::addSlashes() makes both the same C string.
+            // Spelled as the parser keeps it, so a quote is escaped.
             return ['type' => 'string', 'value' => Name::encodeSource($value)];
         }
 

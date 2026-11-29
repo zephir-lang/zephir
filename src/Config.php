@@ -26,6 +26,7 @@ use function current;
 use function file_exists;
 use function file_get_contents;
 use function file_put_contents;
+use function implode;
 use function in_array;
 use function is_array;
 use function json_decode;
@@ -35,6 +36,7 @@ use function key;
 use function levenshtein;
 use function preg_match;
 use function sort;
+use function sprintf;
 use function strlen;
 
 use const JSON_ERROR_CTRL_CHAR;
@@ -98,6 +100,12 @@ class Config implements ArrayAccess, JsonSerializable
      * setting, and used to be just as silent.
      */
     private const VALIDATED_SECTIONS = ['warnings', 'optimizations'];
+
+    /**
+     * The values of `extra.interface-parents`, which selects how a Zephir
+     * interface extending a userland interface is compiled.
+     */
+    private const INTERFACE_PARENTS = ['none', 'flatten', 'embed'];
 
     /**
      * Command-line flags that set a top-level setting: flag => [setting, value].
@@ -215,8 +223,9 @@ class Config implements ArrayAccess, JsonSerializable
             'internal-call-transformation'      => false,
         ],
         'extra'         => [
-            'indent'         => 'spaces',
-            'export-classes' => false,
+            'indent'            => 'spaces',
+            'export-classes'    => false,
+            'interface-parents' => 'none',
         ],
         /**
          * Hand-written kernel classes a project can opt into. Each one is
@@ -245,6 +254,7 @@ class Config implements ArrayAccess, JsonSerializable
         $this->defaults = $this->container;
 
         $this->populate();
+        $this->validateInterfaceParents();
     }
 
     /**
@@ -332,6 +342,8 @@ class Config implements ArrayAccess, JsonSerializable
             $_SERVER['argv'] = array_values($argv);
             $_SERVER['argc'] = count($argv);
         }
+
+        $config->validateInterfaceParents();
 
         return $config;
     }
@@ -568,6 +580,33 @@ class Config implements ArrayAccess, JsonSerializable
         }
 
         throw new Exception($message);
+    }
+
+    /**
+     * Rejects a value of `extra.interface-parents` that is not one of its
+     * values, which includes the `true` a flag without a value is read as,
+     * and the value that is not supported yet.
+     *
+     * @throws Exception
+     */
+    private function validateInterfaceParents(): void
+    {
+        $value = $this->get('interface-parents', 'extra');
+
+        if (!in_array($value, self::INTERFACE_PARENTS, true)) {
+            throw new Exception(
+                sprintf(
+                    'Invalid value %s for the extra.interface-parents setting (--interface-parents=<value>): '
+                    . 'expected one of %s',
+                    json_encode($value),
+                    implode(', ', self::INTERFACE_PARENTS)
+                )
+            );
+        }
+
+        if ('embed' === $value) {
+            throw new Exception('The value embed of the extra.interface-parents setting is not supported yet');
+        }
     }
 
     /**

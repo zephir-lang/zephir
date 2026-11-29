@@ -36,6 +36,14 @@ use function var_export;
 
 class ArgInfoDefinition
 {
+    /**
+     * Single builtin types a flattened method keeps exactly; any other method leaves them untyped.
+     */
+    private const FLATTENED_TYPE_CODES = [
+        'object'   => 'IS_OBJECT',
+        'callable' => 'IS_CALLABLE',
+    ];
+
     private string      $booleanDefinition = '_IS_BOOL';
     private ?Parameters $parameters;
     private bool        $richFormat        = true;
@@ -162,6 +170,10 @@ class ArgInfoDefinition
             return 'IS_VOID';
         }
 
+        if ($this->functionLike->isFlattened() && array_key_exists('callable', $this->functionLike->getReturnTypes())) {
+            return 'IS_CALLABLE';
+        }
+
         if (array_key_exists('array', $this->functionLike->getReturnTypes())) {
             return 'IS_ARRAY';
         }
@@ -191,6 +203,16 @@ class ArgInfoDefinition
 
             if (!empty($parameter['data-types'])) {
                 $this->emitUnionArgInfo($parameter);
+                continue;
+            }
+
+            if ($this->functionLike->isFlattened() && isset(self::FLATTENED_TYPE_CODES[$parameter['data-type']])) {
+                $this->emitTypedArgInfo($parameter, self::FLATTENED_TYPE_CODES[$parameter['data-type']]);
+                continue;
+            }
+
+            if ($this->functionLike->isFlattened() && 'mixed' === $parameter['data-type']) {
+                $this->emitMixedArgInfo($parameter);
                 continue;
             }
 
@@ -407,8 +429,35 @@ class ArgInfoDefinition
         );
     }
 
+    /**
+     * Emit arg-info for a `mixed` parameter of a flattened method, which keeps
+     * its type and its default.
+     */
+    private function emitMixedArgInfo(array $parameter): void
+    {
+        $this->codePrinter->output(
+            sprintf(
+                "\tZEND_ARG_TYPE_MASK(%d, %s, MAY_BE_ANY, %s)",
+                $this->passByReference($parameter),
+                $parameter['name'],
+                isset($parameter['default']) ? '"' . $this->defaultValueSource($parameter['default']) . '"' : 'NULL'
+            )
+        );
+    }
+
     private function emitVariadicArgInfo(array $parameter): void
     {
+        if ($this->functionLike->isFlattened()) {
+            $variadic = new VariadicArgInfo(
+                $this->codePrinter,
+                $this->compilationContext,
+                $this->functionLike->getMayBeArgTypes()
+            );
+            $variadic->emit($parameter);
+
+            return;
+        }
+
         $zendType = match ($parameter['data-type'] ?? 'variable') {
             'int', 'uint', 'long', 'ulong', 'char', 'uchar' => 'IS_LONG',
             'double'        => 'IS_DOUBLE',

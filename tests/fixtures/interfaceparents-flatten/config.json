@@ -1,0 +1,7 @@
+{
+  "namespace": "stub",
+  "name": "Interface Parents",
+  "extra": {
+    "interface-parents": "flatten"
+  }
+}

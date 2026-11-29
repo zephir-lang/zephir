@@ -20,6 +20,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionException;
+use Throwable;
 use Zephir\Backend\Backend;
 use Zephir\Cache\PropertyCacheSlots;
 use Zephir\Cache\SlotsCache;
@@ -1923,6 +1924,19 @@ final class Compiler
     public function isBundledInterface(string $className): bool
     {
         return interface_exists($className, false);
+    }
+
+    /**
+     * Allows checking if an interface is declared or can be declared by an
+     * autoloader. A failing autoloader counts as not finding it.
+     */
+    public function isAutoloadableInterface(string $className): bool
+    {
+        try {
+            return interface_exists($className);
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     /**

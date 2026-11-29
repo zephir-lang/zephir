@@ -307,7 +307,7 @@ class MethodDocBlock extends DocBlock
                  * signature's union renderer. A union with nothing mappable
                  * (e.g. a `var`-only union) falls back to `mixed`.
                  */
-                $type = $this->buildUnionType($parameter['data-types'], $aliasManager);
+                $type = $this->buildUnionType($parameter['data-types'], $aliasManager, $method->isFlattened());
                 if ('' === $type) {
                     $type = 'mixed';
                 }
