@@ -3445,16 +3445,17 @@ PHP_METHOD(Stub_Assign, testConstantKeyAssign)
  */
 PHP_METHOD(Stub_Assign, testArrayBoolExpressionAssign)
 {
-	zval str, _0, _1, _2, _3, _4;
+	zend_bool _1, _4;
+	zval str, _0, _2, _3, _5, _6;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&str);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	ZVAL_UNDEF(&_4);
+	ZVAL_UNDEF(&_5);
+	ZVAL_UNDEF(&_6);
 	static zend_string *_zephir_prop_0 = NULL;
 	if (UNEXPECTED(!_zephir_prop_0)) {
 		_zephir_prop_0 = zend_string_init("myArray", 7, 1);
@@ -3471,20 +3472,30 @@ PHP_METHOD(Stub_Assign, testArrayBoolExpressionAssign)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_INIT_VAR(&_1);
-	ZVAL_STRING(&_1, "a");
-	ZEPHIR_INIT_VAR(&_2);
-	ZVAL_BOOL(&_2, ZEPHIR_IS_STRING(&str, "abc"));
-	zephir_update_property_array(this_ptr, SL("myArray"), &_1, &_2);
+	_1 = ZEPHIR_IS_STRING(&str, "abc");
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
+	ZEPHIR_INIT_VAR(&_2);
+	ZVAL_STRING(&_2, "a");
 	ZEPHIR_INIT_VAR(&_3);
-	ZVAL_STRING(&_3, "b");
-	ZEPHIR_INIT_VAR(&_4);
-	ZVAL_BOOL(&_4, !ZEPHIR_IS_STRING(&str, "abc"));
-	zephir_update_property_array(this_ptr, SL("myArray"), &_3, &_4);
+	ZVAL_BOOL(&_3, _1);
+	zephir_update_property_array(this_ptr, SL("myArray"), &_2, &_3);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	_4 = !ZEPHIR_IS_STRING(&str, "abc");
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_INIT_VAR(&_5);
+	ZVAL_STRING(&_5, "b");
+	ZEPHIR_INIT_VAR(&_6);
+	ZVAL_BOOL(&_6, _4);
+	zephir_update_property_array(this_ptr, SL("myArray"), &_5, &_6);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -3494,25 +3505,26 @@ PHP_METHOD(Stub_Assign, testArrayBoolExpressionAssign)
 
 PHP_METHOD(Stub_Assign, testAssignBitwiseX)
 {
+	zend_bool _3$$3, _4$$3, _5$$3, _6$$3, _7$$3;
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *a_param = NULL, *b_param = NULL, op, i, result, _1, *_2, _3$$4, _4$$4, _5$$5, _6$$5, _7$$6, _8$$6, _9$$7, _10$$7, _11$$8, _12$$8;
+	zval *a_param = NULL, *b_param = NULL, op, i, result, _1, *_2, _8$$4, _9$$4, _10$$5, _11$$5, _12$$6, _13$$6, _14$$7, _15$$7, _16$$8, _17$$8;
 	zend_long a, b, ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&op);
 	ZVAL_UNDEF(&i);
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_3$$4);
-	ZVAL_UNDEF(&_4$$4);
-	ZVAL_UNDEF(&_5$$5);
-	ZVAL_UNDEF(&_6$$5);
-	ZVAL_UNDEF(&_7$$6);
-	ZVAL_UNDEF(&_8$$6);
-	ZVAL_UNDEF(&_9$$7);
-	ZVAL_UNDEF(&_10$$7);
-	ZVAL_UNDEF(&_11$$8);
-	ZVAL_UNDEF(&_12$$8);
+	ZVAL_UNDEF(&_8$$4);
+	ZVAL_UNDEF(&_9$$4);
+	ZVAL_UNDEF(&_10$$5);
+	ZVAL_UNDEF(&_11$$5);
+	ZVAL_UNDEF(&_12$$6);
+	ZVAL_UNDEF(&_13$$6);
+	ZVAL_UNDEF(&_14$$7);
+	ZVAL_UNDEF(&_15$$7);
+	ZVAL_UNDEF(&_16$$8);
+	ZVAL_UNDEF(&_17$$8);
 	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_LONG(a)
@@ -3547,66 +3559,91 @@ PHP_METHOD(Stub_Assign, testAssignBitwiseX)
 		ZVAL_COPY(&op, _2);
 		ZEPHIR_INIT_NVAR(&i);
 		ZVAL_LONG(&i, a);
-		if (ZEPHIR_IS_STRING(&op, "or")) { goto zephir_switch_0_clause_0; }
-		if (ZEPHIR_IS_STRING(&op, "and")) { goto zephir_switch_0_clause_1; }
-		if (ZEPHIR_IS_STRING(&op, "xor")) { goto zephir_switch_0_clause_2; }
-		if (ZEPHIR_IS_STRING(&op, "shiftleft")) { goto zephir_switch_0_clause_3; }
-		if (ZEPHIR_IS_STRING(&op, "shiftright")) { goto zephir_switch_0_clause_4; }
+		_3$$3 = ZEPHIR_IS_STRING(&op, "or");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_3$$3) { goto zephir_switch_0_clause_0; }
+		_4$$3 = ZEPHIR_IS_STRING(&op, "and");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_4$$3) { goto zephir_switch_0_clause_1; }
+		_5$$3 = ZEPHIR_IS_STRING(&op, "xor");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_5$$3) { goto zephir_switch_0_clause_2; }
+		_6$$3 = ZEPHIR_IS_STRING(&op, "shiftleft");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_6$$3) { goto zephir_switch_0_clause_3; }
+		_7$$3 = ZEPHIR_IS_STRING(&op, "shiftright");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_7$$3) { goto zephir_switch_0_clause_4; }
 		goto zephir_switch_0_end;
 		zephir_switch_0_clause_0: ;
-			ZEPHIR_INIT_NVAR(&_3$$4);
-			ZVAL_LONG(&_3$$4, b);
-			ZEPHIR_INIT_NVAR(&_4$$4);
-			zephir_bitwise_or_function(&_4$$4, &i, &_3$$4);
+			ZEPHIR_INIT_NVAR(&_8$$4);
+			ZVAL_LONG(&_8$$4, b);
+			ZEPHIR_INIT_NVAR(&_9$$4);
+			zephir_bitwise_or_function(&_9$$4, &i, &_8$$4);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_CPY_WRT(&i, &_4$$4);
+			ZEPHIR_CPY_WRT(&i, &_9$$4);
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_1: ;
-			ZEPHIR_INIT_NVAR(&_5$$5);
-			ZVAL_LONG(&_5$$5, b);
-			ZEPHIR_INIT_NVAR(&_6$$5);
-			zephir_bitwise_and_function(&_6$$5, &i, &_5$$5);
+			ZEPHIR_INIT_NVAR(&_10$$5);
+			ZVAL_LONG(&_10$$5, b);
+			ZEPHIR_INIT_NVAR(&_11$$5);
+			zephir_bitwise_and_function(&_11$$5, &i, &_10$$5);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_CPY_WRT(&i, &_6$$5);
+			ZEPHIR_CPY_WRT(&i, &_11$$5);
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_2: ;
-			ZEPHIR_INIT_NVAR(&_7$$6);
-			ZVAL_LONG(&_7$$6, b);
-			ZEPHIR_INIT_NVAR(&_8$$6);
-			zephir_bitwise_xor_function(&_8$$6, &i, &_7$$6);
+			ZEPHIR_INIT_NVAR(&_12$$6);
+			ZVAL_LONG(&_12$$6, b);
+			ZEPHIR_INIT_NVAR(&_13$$6);
+			zephir_bitwise_xor_function(&_13$$6, &i, &_12$$6);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_CPY_WRT(&i, &_8$$6);
+			ZEPHIR_CPY_WRT(&i, &_13$$6);
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_3: ;
-			ZEPHIR_INIT_NVAR(&_9$$7);
-			ZVAL_LONG(&_9$$7, b);
-			ZEPHIR_INIT_NVAR(&_10$$7);
-			zephir_shift_left_function(&_10$$7, &i, &_9$$7);
+			ZEPHIR_INIT_NVAR(&_14$$7);
+			ZVAL_LONG(&_14$$7, b);
+			ZEPHIR_INIT_NVAR(&_15$$7);
+			zephir_shift_left_function(&_15$$7, &i, &_14$$7);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_CPY_WRT(&i, &_10$$7);
+			ZEPHIR_CPY_WRT(&i, &_15$$7);
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_4: ;
-			ZEPHIR_INIT_NVAR(&_11$$8);
-			ZVAL_LONG(&_11$$8, b);
-			ZEPHIR_INIT_NVAR(&_12$$8);
-			zephir_shift_right_function(&_12$$8, &i, &_11$$8);
+			ZEPHIR_INIT_NVAR(&_16$$8);
+			ZVAL_LONG(&_16$$8, b);
+			ZEPHIR_INIT_NVAR(&_17$$8);
+			zephir_shift_right_function(&_17$$8, &i, &_16$$8);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_CPY_WRT(&i, &_12$$8);
+			ZEPHIR_CPY_WRT(&i, &_17$$8);
 			goto zephir_switch_0_end;
 		zephir_switch_0_end: ;
 

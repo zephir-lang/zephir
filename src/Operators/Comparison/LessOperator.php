@@ -17,6 +17,8 @@ class LessOperator extends ComparisonBaseOperator
 {
     protected string $bitOperator           = '<';
     protected string $operator              = '<';
+    protected string $zvalCharNegOperator   = 'ZEPHIR_GT_CHAR';
+    protected string $zvalCharOperator      = 'ZEPHIR_LT_CHAR';
     protected string $zvalDoubleNegOperator = 'ZEPHIR_GT_DOUBLE';
     protected string $zvalDoubleOperator    = 'ZEPHIR_LT_DOUBLE';
     protected string $zvalLongNegOperator   = 'ZEPHIR_GT_LONG';

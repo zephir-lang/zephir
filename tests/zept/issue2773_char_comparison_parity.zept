@@ -1,0 +1,238 @@
+--TEST--
+Issue #2773: a char literal or a char/uchar variable compares with a string as the 1-character string, as PHP's `$s[$i] == "b"`, and with any other value as its byte, through all eight comparison operators
+--FILE--
+namespace Stub;
+
+class CharComparison
+{
+    public function varRight(var x) -> string
+    {
+        return (x == 'b' ? "1" : "0")
+            . (x != 'b' ? "1" : "0")
+            . (x === 'b' ? "1" : "0")
+            . (x !== 'b' ? "1" : "0")
+            . (x < 'b' ? "1" : "0")
+            . (x <= 'b' ? "1" : "0")
+            . (x > 'b' ? "1" : "0")
+            . (x >= 'b' ? "1" : "0");
+    }
+
+    public function varLeft(var x) -> string
+    {
+        return ('b' == x ? "1" : "0")
+            . ('b' != x ? "1" : "0")
+            . ('b' === x ? "1" : "0")
+            . ('b' !== x ? "1" : "0")
+            . ('b' < x ? "1" : "0")
+            . ('b' <= x ? "1" : "0")
+            . ('b' > x ? "1" : "0")
+            . ('b' >= x ? "1" : "0");
+    }
+
+    public function mixedRight(mixed x) -> string
+    {
+        return (x == 'b' ? "1" : "0")
+            . (x != 'b' ? "1" : "0")
+            . (x === 'b' ? "1" : "0")
+            . (x !== 'b' ? "1" : "0")
+            . (x < 'b' ? "1" : "0")
+            . (x <= 'b' ? "1" : "0")
+            . (x > 'b' ? "1" : "0")
+            . (x >= 'b' ? "1" : "0");
+    }
+
+    public function mixedLeft(mixed x) -> string
+    {
+        return ('b' == x ? "1" : "0")
+            . ('b' != x ? "1" : "0")
+            . ('b' === x ? "1" : "0")
+            . ('b' !== x ? "1" : "0")
+            . ('b' < x ? "1" : "0")
+            . ('b' <= x ? "1" : "0")
+            . ('b' > x ? "1" : "0")
+            . ('b' >= x ? "1" : "0");
+    }
+
+    public function stringRight(string x) -> string
+    {
+        return (x == 'b' ? "1" : "0")
+            . (x != 'b' ? "1" : "0")
+            . (x === 'b' ? "1" : "0")
+            . (x !== 'b' ? "1" : "0")
+            . (x < 'b' ? "1" : "0")
+            . (x <= 'b' ? "1" : "0")
+            . (x > 'b' ? "1" : "0")
+            . (x >= 'b' ? "1" : "0");
+    }
+
+    public function stringLeft(string x) -> string
+    {
+        return ('b' == x ? "1" : "0")
+            . ('b' != x ? "1" : "0")
+            . ('b' === x ? "1" : "0")
+            . ('b' !== x ? "1" : "0")
+            . ('b' < x ? "1" : "0")
+            . ('b' <= x ? "1" : "0")
+            . ('b' > x ? "1" : "0")
+            . ('b' >= x ? "1" : "0");
+    }
+
+    public function offsetRight(var x) -> string
+    {
+        return (x[0] == 'b' ? "1" : "0")
+            . (x[0] != 'b' ? "1" : "0")
+            . (x[0] === 'b' ? "1" : "0")
+            . (x[0] !== 'b' ? "1" : "0")
+            . (x[0] < 'b' ? "1" : "0")
+            . (x[0] <= 'b' ? "1" : "0")
+            . (x[0] > 'b' ? "1" : "0")
+            . (x[0] >= 'b' ? "1" : "0");
+    }
+
+    public function offsetLeft(var x) -> string
+    {
+        return ('b' == x[0] ? "1" : "0")
+            . ('b' != x[0] ? "1" : "0")
+            . ('b' === x[0] ? "1" : "0")
+            . ('b' !== x[0] ? "1" : "0")
+            . ('b' < x[0] ? "1" : "0")
+            . ('b' <= x[0] ? "1" : "0")
+            . ('b' > x[0] ? "1" : "0")
+            . ('b' >= x[0] ? "1" : "0");
+    }
+
+    public function charVariableRight(var x) -> string
+    {
+        char c = 'b';
+        
+        return (x == c ? "1" : "0")
+            . (x != c ? "1" : "0")
+            . (x === c ? "1" : "0")
+            . (x !== c ? "1" : "0")
+            . (x < c ? "1" : "0")
+            . (x <= c ? "1" : "0")
+            . (x > c ? "1" : "0")
+            . (x >= c ? "1" : "0");
+    }
+
+    public function charVariableLeft(var x) -> string
+    {
+        char c = 'b';
+        
+        return (c == x ? "1" : "0")
+            . (c != x ? "1" : "0")
+            . (c === x ? "1" : "0")
+            . (c !== x ? "1" : "0")
+            . (c < x ? "1" : "0")
+            . (c <= x ? "1" : "0")
+            . (c > x ? "1" : "0")
+            . (c >= x ? "1" : "0");
+    }
+
+    public function ucharVariableRight(var x) -> string
+    {
+        uchar c = 'b';
+        
+        return (x == c ? "1" : "0")
+            . (x != c ? "1" : "0")
+            . (x === c ? "1" : "0")
+            . (x !== c ? "1" : "0")
+            . (x < c ? "1" : "0")
+            . (x <= c ? "1" : "0")
+            . (x > c ? "1" : "0")
+            . (x >= c ? "1" : "0");
+    }
+
+    public function ucharVariableLeft(var x) -> string
+    {
+        uchar c = 'b';
+        
+        return (c == x ? "1" : "0")
+            . (c != x ? "1" : "0")
+            . (c === x ? "1" : "0")
+            . (c !== x ? "1" : "0")
+            . (c < x ? "1" : "0")
+            . (c <= x ? "1" : "0")
+            . (c > x ? "1" : "0")
+            . (c >= x ? "1" : "0");
+    }
+
+    public function highByteRight(var x) -> string
+    {
+        uchar c = 200;
+        
+        return (x == c ? "1" : "0")
+            . (x != c ? "1" : "0")
+            . (x === c ? "1" : "0")
+            . (x !== c ? "1" : "0")
+            . (x < c ? "1" : "0")
+            . (x <= c ? "1" : "0")
+            . (x > c ? "1" : "0")
+            . (x >= c ? "1" : "0");
+    }
+
+    public function highByteLeft(var x) -> string
+    {
+        uchar c = 200;
+        
+        return (c == x ? "1" : "0")
+            . (c != x ? "1" : "0")
+            . (c === x ? "1" : "0")
+            . (c !== x ? "1" : "0")
+            . (c < x ? "1" : "0")
+            . (c <= x ? "1" : "0")
+            . (c > x ? "1" : "0")
+            . (c >= x ? "1" : "0");
+    }
+}
+--USAGE--
+$ops = function ($a, $b): string {
+    return ($a == $b ? '1' : '0') . ($a != $b ? '1' : '0') . ($a === $b ? '1' : '0') . ($a !== $b ? '1' : '0')
+        . ($a < $b ? '1' : '0') . ($a <= $b ? '1' : '0') . ($a > $b ? '1' : '0') . ($a >= $b ? '1' : '0');
+};
+$values = [
+    '"b"' => "b", '"a"' => "a", '"c"' => "c", '""' => "", '"bb"' => "bb", '"ba"' => "ba",
+    '"B"' => "B", '"1"' => "1", '"98"' => "98", '" b"' => " b", '"b "' => "b ", '"\\xC8"' => "\xC8",
+    'int 98' => 98, 'int 97' => 97, 'int 99' => 99, 'int 0' => 0, 'int 200' => 200,
+    'float 98' => 98.0, 'float 98.5' => 98.5, 'NAN' => NAN, 'null' => null, 'true' => true, 'false' => false,
+    '[]' => [], '[1]' => [1],
+];
+$rows = [
+    ['varRight', 'b', 'right', 'var'],
+    ['varLeft', 'b', 'left', 'var'],
+    ['mixedRight', 'b', 'right', 'mixed'],
+    ['mixedLeft', 'b', 'left', 'mixed'],
+    ['stringRight', 'b', 'right', 'string'],
+    ['stringLeft', 'b', 'left', 'string'],
+    ['offsetRight', 'b', 'right', 'offset'],
+    ['offsetLeft', 'b', 'left', 'offset'],
+    ['charVariableRight', 'b', 'right', 'var'],
+    ['charVariableLeft', 'b', 'left', 'var'],
+    ['ucharVariableRight', 'b', 'right', 'var'],
+    ['ucharVariableLeft', 'b', 'left', 'var'],
+    ['highByteRight', chr(200), 'right', 'var'],
+    ['highByteLeft', chr(200), 'left', 'var'],
+];
+$test = new \Stub\CharComparison();
+$checked = 0;
+foreach ($rows as [$method, $character, $side, $source]) {
+    foreach ($values as $label => $value) {
+        if ('string' === $source && !is_string($value)) {
+            continue;
+        }
+        if ('offset' === $source && (!is_string($value) || '' === $value)) {
+            continue;
+        }
+        $operand = 'offset' === $source ? $value[0] : $value;
+        $byte = is_string($operand) ? $character : ord($character);
+        $expected = 'right' === $side ? $ops($operand, $byte) : $ops($byte, $operand);
+        $actual = $test->$method($value);
+        $checked++;
+        if ($expected !== $actual) {
+            printf("%-20s %-12s zephir %s php %s\n", $method, $label, $actual, $expected);
+        }
+    }
+}
+echo 296 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

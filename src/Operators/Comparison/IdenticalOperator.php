@@ -22,6 +22,8 @@ class IdenticalOperator extends ComparisonBaseOperator
     protected string $zvalBoolFalseOperator = 'ZEPHIR_IS_FALSE_IDENTICAL';
     protected string $zvalBoolOperator      = 'ZEPHIR_IS_BOOL_IDENTICAL';
     protected string $zvalBoolTrueOperator  = 'ZEPHIR_IS_TRUE_IDENTICAL';
+    protected string $zvalCharNegOperator   = 'ZEPHIR_IS_CHAR_IDENTICAL';
+    protected string $zvalCharOperator      = 'ZEPHIR_IS_CHAR_IDENTICAL';
     protected string $zvalDoubleNegOperator = 'ZEPHIR_IS_DOUBLE_IDENTICAL';
     protected string $zvalDoubleOperator    = 'ZEPHIR_IS_DOUBLE_IDENTICAL';
     protected string $zvalLongNegOperator   = 'ZEPHIR_IS_LONG_IDENTICAL';

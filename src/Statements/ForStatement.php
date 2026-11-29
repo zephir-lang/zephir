@@ -142,12 +142,39 @@ class ForStatement extends StatementAbstract
                 break;
 
             case 'string':
+                /**
+                 * A `var` value takes the characters as 1-character strings,
+                 * as it does from a `var` source (#2773).
+                 */
+                if ($this->hasDynamicValue($compilationContext)) {
+                    $this->compileHashTraverse(
+                        $compilationContext,
+                        $compilationContext->currentMethod?->isGeneratorStep()
+                            ? $exprVariable
+                            : $this->materializeDynamicString($exprVariable, $compilationContext)
+                    );
+                    break;
+                }
+
                 $this->compileStringTraverse($expression, $compilationContext, $exprVariable);
                 break;
 
             default:
                 throw new CompilerException('Cannot traverse value type: ' . $exprVariable->getType(), $exprRaw);
         }
+    }
+
+    /**
+     * Whether the loop assigns its value to a `var`.
+     */
+    private function hasDynamicValue(CompilationContext $compilationContext): bool
+    {
+        $name = $this->statement['value'] ?? '_';
+        if ('_' === $name || !$compilationContext->symbolTable->hasVariable($name)) {
+            return false;
+        }
+
+        return 'variable' === $compilationContext->symbolTable->getVariable($name)->getType();
     }
 
     /**
@@ -1045,9 +1072,9 @@ class ForStatement extends StatementAbstract
             $codePrinter->output(
                 'for ('
                 . $tempVariable->getName()
-                . ' = Z_STRLEN_P('
+                . ' = (zend_long) Z_STRLEN_P('
                 . $stringVariableCode
-                . '); '
+                . ') - 1; '
                 . $tempVariable->getName()
                 . ' >= 0; '
                 . $tempVariable->getName()

@@ -1,0 +1,294 @@
+--TEST--
+Issue #2773: a string literal compares with any value through all eight comparison operators as PHP does, numeric strings, numbers, bools, arrays and objects included
+--FILE--
+namespace Stub;
+
+class StringLiteralComparison
+{
+    public function varRight0(var x) -> string
+    {
+        return (x == "10" ? "1" : "0")
+            . (x != "10" ? "1" : "0")
+            . (x === "10" ? "1" : "0")
+            . (x !== "10" ? "1" : "0")
+            . (x < "10" ? "1" : "0")
+            . (x <= "10" ? "1" : "0")
+            . (x > "10" ? "1" : "0")
+            . (x >= "10" ? "1" : "0");
+    }
+
+    public function varLeft0(var x) -> string
+    {
+        return ("10" == x ? "1" : "0")
+            . ("10" != x ? "1" : "0")
+            . ("10" === x ? "1" : "0")
+            . ("10" !== x ? "1" : "0")
+            . ("10" < x ? "1" : "0")
+            . ("10" <= x ? "1" : "0")
+            . ("10" > x ? "1" : "0")
+            . ("10" >= x ? "1" : "0");
+    }
+
+    public function mixedRight0(mixed x) -> string
+    {
+        return (x == "10" ? "1" : "0")
+            . (x != "10" ? "1" : "0")
+            . (x === "10" ? "1" : "0")
+            . (x !== "10" ? "1" : "0")
+            . (x < "10" ? "1" : "0")
+            . (x <= "10" ? "1" : "0")
+            . (x > "10" ? "1" : "0")
+            . (x >= "10" ? "1" : "0");
+    }
+
+    public function mixedLeft0(mixed x) -> string
+    {
+        return ("10" == x ? "1" : "0")
+            . ("10" != x ? "1" : "0")
+            . ("10" === x ? "1" : "0")
+            . ("10" !== x ? "1" : "0")
+            . ("10" < x ? "1" : "0")
+            . ("10" <= x ? "1" : "0")
+            . ("10" > x ? "1" : "0")
+            . ("10" >= x ? "1" : "0");
+    }
+
+    public function stringRight0(string x) -> string
+    {
+        return (x == "10" ? "1" : "0")
+            . (x != "10" ? "1" : "0")
+            . (x === "10" ? "1" : "0")
+            . (x !== "10" ? "1" : "0")
+            . (x < "10" ? "1" : "0")
+            . (x <= "10" ? "1" : "0")
+            . (x > "10" ? "1" : "0")
+            . (x >= "10" ? "1" : "0");
+    }
+
+    public function stringLeft0(string x) -> string
+    {
+        return ("10" == x ? "1" : "0")
+            . ("10" != x ? "1" : "0")
+            . ("10" === x ? "1" : "0")
+            . ("10" !== x ? "1" : "0")
+            . ("10" < x ? "1" : "0")
+            . ("10" <= x ? "1" : "0")
+            . ("10" > x ? "1" : "0")
+            . ("10" >= x ? "1" : "0");
+    }
+
+    public function varRight1(var x) -> string
+    {
+        return (x == "b" ? "1" : "0")
+            . (x != "b" ? "1" : "0")
+            . (x === "b" ? "1" : "0")
+            . (x !== "b" ? "1" : "0")
+            . (x < "b" ? "1" : "0")
+            . (x <= "b" ? "1" : "0")
+            . (x > "b" ? "1" : "0")
+            . (x >= "b" ? "1" : "0");
+    }
+
+    public function varLeft1(var x) -> string
+    {
+        return ("b" == x ? "1" : "0")
+            . ("b" != x ? "1" : "0")
+            . ("b" === x ? "1" : "0")
+            . ("b" !== x ? "1" : "0")
+            . ("b" < x ? "1" : "0")
+            . ("b" <= x ? "1" : "0")
+            . ("b" > x ? "1" : "0")
+            . ("b" >= x ? "1" : "0");
+    }
+
+    public function mixedRight1(mixed x) -> string
+    {
+        return (x == "b" ? "1" : "0")
+            . (x != "b" ? "1" : "0")
+            . (x === "b" ? "1" : "0")
+            . (x !== "b" ? "1" : "0")
+            . (x < "b" ? "1" : "0")
+            . (x <= "b" ? "1" : "0")
+            . (x > "b" ? "1" : "0")
+            . (x >= "b" ? "1" : "0");
+    }
+
+    public function mixedLeft1(mixed x) -> string
+    {
+        return ("b" == x ? "1" : "0")
+            . ("b" != x ? "1" : "0")
+            . ("b" === x ? "1" : "0")
+            . ("b" !== x ? "1" : "0")
+            . ("b" < x ? "1" : "0")
+            . ("b" <= x ? "1" : "0")
+            . ("b" > x ? "1" : "0")
+            . ("b" >= x ? "1" : "0");
+    }
+
+    public function stringRight1(string x) -> string
+    {
+        return (x == "b" ? "1" : "0")
+            . (x != "b" ? "1" : "0")
+            . (x === "b" ? "1" : "0")
+            . (x !== "b" ? "1" : "0")
+            . (x < "b" ? "1" : "0")
+            . (x <= "b" ? "1" : "0")
+            . (x > "b" ? "1" : "0")
+            . (x >= "b" ? "1" : "0");
+    }
+
+    public function stringLeft1(string x) -> string
+    {
+        return ("b" == x ? "1" : "0")
+            . ("b" != x ? "1" : "0")
+            . ("b" === x ? "1" : "0")
+            . ("b" !== x ? "1" : "0")
+            . ("b" < x ? "1" : "0")
+            . ("b" <= x ? "1" : "0")
+            . ("b" > x ? "1" : "0")
+            . ("b" >= x ? "1" : "0");
+    }
+
+    public function varRight2(var x) -> string
+    {
+        return (x == "" ? "1" : "0")
+            . (x != "" ? "1" : "0")
+            . (x === "" ? "1" : "0")
+            . (x !== "" ? "1" : "0")
+            . (x < "" ? "1" : "0")
+            . (x <= "" ? "1" : "0")
+            . (x > "" ? "1" : "0")
+            . (x >= "" ? "1" : "0");
+    }
+
+    public function varLeft2(var x) -> string
+    {
+        return ("" == x ? "1" : "0")
+            . ("" != x ? "1" : "0")
+            . ("" === x ? "1" : "0")
+            . ("" !== x ? "1" : "0")
+            . ("" < x ? "1" : "0")
+            . ("" <= x ? "1" : "0")
+            . ("" > x ? "1" : "0")
+            . ("" >= x ? "1" : "0");
+    }
+
+    public function mixedRight2(mixed x) -> string
+    {
+        return (x == "" ? "1" : "0")
+            . (x != "" ? "1" : "0")
+            . (x === "" ? "1" : "0")
+            . (x !== "" ? "1" : "0")
+            . (x < "" ? "1" : "0")
+            . (x <= "" ? "1" : "0")
+            . (x > "" ? "1" : "0")
+            . (x >= "" ? "1" : "0");
+    }
+
+    public function mixedLeft2(mixed x) -> string
+    {
+        return ("" == x ? "1" : "0")
+            . ("" != x ? "1" : "0")
+            . ("" === x ? "1" : "0")
+            . ("" !== x ? "1" : "0")
+            . ("" < x ? "1" : "0")
+            . ("" <= x ? "1" : "0")
+            . ("" > x ? "1" : "0")
+            . ("" >= x ? "1" : "0");
+    }
+
+    public function stringRight2(string x) -> string
+    {
+        return (x == "" ? "1" : "0")
+            . (x != "" ? "1" : "0")
+            . (x === "" ? "1" : "0")
+            . (x !== "" ? "1" : "0")
+            . (x < "" ? "1" : "0")
+            . (x <= "" ? "1" : "0")
+            . (x > "" ? "1" : "0")
+            . (x >= "" ? "1" : "0");
+    }
+
+    public function stringLeft2(string x) -> string
+    {
+        return ("" == x ? "1" : "0")
+            . ("" != x ? "1" : "0")
+            . ("" === x ? "1" : "0")
+            . ("" !== x ? "1" : "0")
+            . ("" < x ? "1" : "0")
+            . ("" <= x ? "1" : "0")
+            . ("" > x ? "1" : "0")
+            . ("" >= x ? "1" : "0");
+    }
+
+    public function literals() -> string
+    {
+        return ("1e1" == "10" ? "1" : "0")
+            . ("1e1" != "10" ? "1" : "0")
+            . ("1e1" === "10" ? "1" : "0")
+            . ("1e1" !== "10" ? "1" : "0")
+            . ("1e1" < "10" ? "1" : "0")
+            . ("1e1" <= "10" ? "1" : "0")
+            . ("1e1" > "10" ? "1" : "0")
+            . ("1e1" >= "10" ? "1" : "0");
+    }
+}
+--USAGE--
+$ops = function ($a, $b): string {
+    return ($a == $b ? '1' : '0') . ($a != $b ? '1' : '0') . ($a === $b ? '1' : '0') . ($a !== $b ? '1' : '0')
+        . ($a < $b ? '1' : '0') . ($a <= $b ? '1' : '0') . ($a > $b ? '1' : '0') . ($a >= $b ? '1' : '0');
+};
+$stringable = function (string $s) {
+    return new class ($s) {
+        public function __construct(private string $s) {}
+        public function __toString(): string { return $this->s; }
+    };
+};
+$values = [
+    'null' => null, 'true' => true, 'false' => false, 'int 0' => 0, 'int 10' => 10, 'int 9' => 9,
+    'int 11' => 11, 'float 10' => 10.0, 'float 10.5' => 10.5, 'NAN' => NAN, '"10"' => "10", '"1e1"' => "1e1",
+    '" 10"' => " 10", '"10 "' => "10 ", '"010"' => "010", '"0x10"' => "0x10", '"b"' => "b", '"a"' => "a",
+    '"c"' => "c", '""' => "", '"B"' => "B", '"ba"' => "ba", '"0"' => "0", '[]' => [], '[1]' => [1],
+    'toString 10' => $stringable("10"), 'toString b' => $stringable("b"), 'stdClass' => new \stdClass(),
+];
+$rows = [
+    ['varRight0', "10", 'right', 'var'],
+    ['varLeft0', "10", 'left', 'var'],
+    ['mixedRight0', "10", 'right', 'mixed'],
+    ['mixedLeft0', "10", 'left', 'mixed'],
+    ['stringRight0', "10", 'right', 'string'],
+    ['stringLeft0', "10", 'left', 'string'],
+    ['varRight1', "b", 'right', 'var'],
+    ['varLeft1', "b", 'left', 'var'],
+    ['mixedRight1', "b", 'right', 'mixed'],
+    ['mixedLeft1', "b", 'left', 'mixed'],
+    ['stringRight1', "b", 'right', 'string'],
+    ['stringLeft1', "b", 'left', 'string'],
+    ['varRight2', "", 'right', 'var'],
+    ['varLeft2', "", 'left', 'var'],
+    ['mixedRight2', "", 'right', 'mixed'],
+    ['mixedLeft2', "", 'left', 'mixed'],
+    ['stringRight2', "", 'right', 'string'],
+    ['stringLeft2', "", 'left', 'string'],
+];
+$test = new \Stub\StringLiteralComparison();
+$checked = 0;
+foreach ($rows as [$method, $literal, $side, $source]) {
+    foreach ($values as $label => $value) {
+        if ('string' === $source && !is_string($value)) {
+            continue;
+        }
+        $expected = 'right' === $side ? $ops($value, $literal) : $ops($literal, $value);
+        $actual = $test->$method($value);
+        $checked++;
+        if ($expected !== $actual) {
+            printf("%-14s %-12s zephir %s php %s\n", $method, $label, $actual, $expected);
+        }
+    }
+}
+if ($ops("1e1", "10") !== $test->literals()) {
+    printf("literals zephir %s php %s\n", $test->literals(), $ops("1e1", "10"));
+}
+echo 414 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok
