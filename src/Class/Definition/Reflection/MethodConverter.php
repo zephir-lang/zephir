@@ -26,7 +26,10 @@ use function sprintf;
  *
  * The strict flag decides how a type or default Zephir cannot represent is
  * handled: strict raises a CompilerException naming it, lenient falls back to
- * the untyped representation.
+ * the untyped representation. The signature-only flag keeps just what a call
+ * site reads of a class Zephir does not compile (parameters, defaults,
+ * variadics and `static`): no visibility, parameter types, return type or
+ * docblock, because call sites act on visibility, parameter types and return types.
  */
 class MethodConverter
 {
@@ -36,9 +39,9 @@ class MethodConverter
 
     private DocBlockConverter $docBlockConverter;
 
-    public function __construct(bool $strict = true)
+    public function __construct(bool $strict = true, private bool $signatureOnly = false)
     {
-        $this->parameterConverter  = new ParameterConverter($strict);
+        $this->parameterConverter  = new ParameterConverter($strict, $signatureOnly);
         $this->returnTypeConverter = new ReturnTypeConverter($strict);
         $this->docBlockConverter   = new DocBlockConverter();
     }
@@ -66,6 +69,13 @@ class MethodConverter
                 0,
                 $exception
             );
+        }
+
+        if ($this->signatureOnly) {
+            $signature = new Method($definition, [], $method->getName(), $parameterList);
+            $signature->setIsStatic($method->isStatic());
+
+            return $signature;
         }
 
         return new Method(

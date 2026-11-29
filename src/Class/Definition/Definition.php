@@ -18,9 +18,10 @@ use ReflectionException;
 use Zephir\AliasManager;
 use Zephir\Class\Attribute;
 use Zephir\Class\Constant;
+use Zephir\Class\Definition\Reflection\ConstantConverter;
+use Zephir\Class\Definition\Reflection\MethodConverter;
 use Zephir\Class\Entry;
 use Zephir\Class\Method\Method;
-use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\Code\ArgInfoDefinition;
 use Zephir\Code\Printer;
@@ -32,14 +33,12 @@ use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\InvalidArgumentException;
 use Zephir\HeadersManager;
-use Zephir\Name;
 use Zephir\StatementsBlock;
 
 use function array_filter;
 use function array_values;
 use function count;
 use function explode;
-use function gettype;
 use function ltrim;
 use function metaphone;
 use function method_exists;
@@ -298,50 +297,15 @@ final class Definition extends AbstractDefinition
     {
         $classDefinition = new self($class->getNamespaceName(), $class->getName(), $class->getShortName());
 
+        $methodConverter = new MethodConverter(false, true);
+
         foreach ($class->getMethods() as $method) {
-            $parameters = [];
-
-            foreach ($method->getParameters() as $row) {
-                $params = [
-                    'type'      => 'parameter',
-                    'name'      => $row->getName(),
-                    'const'     => 0,
-                    'data-type' => 'variable',
-                    'mandatory' => !$row->isOptional(),
-                    'variadic'  => $row->isVariadic(),
-                ];
-
-                if (!$params['mandatory']) {
-                    try {
-                        $params['default'] = $row->getDefaultValue();
-                    } catch (ReflectionException $e) {
-                        // TODO: dummy default value
-                        $params['default'] = true;
-                    }
-                }
-
-                $parameters[] = $params;
-            }
-
-            $classMethod = new Method(
-                $classDefinition,
-                [],
-                $method->getName(),
-                new Parameters($parameters)
-            );
-            $classMethod->setIsStatic($method->isStatic());
+            $classMethod = $methodConverter->convert($method, $classDefinition);
             $classMethod->setIsBundled(true);
             $classDefinition->addMethod($classMethod);
         }
 
-        foreach ($class->getConstants() as $constantName => $constantValue) {
-            $type = self::convertPhpConstantType(gettype($constantValue));
-            if ('string' === $type) {
-                // A string literal node carries its Zephir source spelling (#2825).
-                $constantValue = Name::encodeSource($constantValue);
-            }
-
-            $classConstant = new Constant($constantName, ['value' => $constantValue, 'type' => $type], null);
+        foreach ((new ConstantConverter(false))->convertAll($class) as $classConstant) {
             $classDefinition->addConstant($classConstant);
         }
 
@@ -1955,22 +1919,5 @@ final class Definition extends AbstractDefinition
         }
 
         return false;
-    }
-
-    private static function convertPhpConstantType(string $phpType): string
-    {
-        $map = [
-            'boolean' => 'bool',
-            'integer' => 'int',
-            'double'  => 'double',
-            'string'  => 'string',
-            'NULL'    => 'null',
-        ];
-
-        if (!isset($map[$phpType])) {
-            throw new CompilerException("Cannot parse constant type '$phpType'");
-        }
-
-        return $map[$phpType];
     }
 }

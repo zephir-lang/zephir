@@ -15,3 +15,7 @@ type: domain
 **Test suite:** the Zephir PHPUnit suite loads every `.php` file under `tests/Zephir`, and CI runs PHP 8.0. Fixtures using newer syntax go in a folder excluded in `phpunit.xml.dist` (`tests/Zephir/Fixture/Flatten/Php81`, `Php82`).
 
 **How to apply:** when converting reflection output into IR (`src/Class/Definition/Reflection/`), check the shape against `ParserShapeTest`, which compares converter output with the parser's for an equivalent `.zep` declaration.
+
+**Reflected definitions** (`Definition::buildFromReflection()`, built through the converters):
+- Methods are signature-only: no visibility, parameter types, return types or docblock, and by-reference dropped. `MethodCall` and `StaticCall` act on visibility and types, so typed reflected methods would add compile errors and warnings to existing projects.
+- Constants are IR nodes: scalars are strings, bool is `'true'`/`'false'`, arrays are representable, and top-level `INF`/`NAN` stay raw doubles.

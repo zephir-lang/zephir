@@ -26,7 +26,8 @@ use function sprintf;
  *
  * In strict mode a type or default Zephir cannot represent raises a
  * CompilerException. In lenient mode that part falls back to a plain `variable`
- * type and to the raw PHP default value.
+ * type and to the raw PHP default value. In signature-only mode no parameter
+ * carries a type, which is what a call site needs of a class it does not compile.
  */
 class ParameterConverter
 {
@@ -34,7 +35,7 @@ class ParameterConverter
 
     private DefaultValueConverter $defaultConverter;
 
-    public function __construct(private bool $strict = true)
+    public function __construct(private bool $strict = true, private bool $signatureOnly = false)
     {
         $this->typeConverter    = new TypeConverter();
         $this->defaultConverter = new DefaultValueConverter();
@@ -58,14 +59,16 @@ class ParameterConverter
             'mandatory' => 0,
         ];
 
-        $node = $this->getTypeNode($parameter, $context) + $node;
+        if (!$this->signatureOnly) {
+            $node = $this->getTypeNode($parameter, $context) + $node;
+        }
 
         if ($parameter->isOptional() && !$parameter->isVariadic()) {
             $node['default'] = $this->getDefaultNode($parameter, $context);
         }
 
-        // A by-reference parameter is rejected by Parameters, so lenient mode drops the flag.
-        $node['reference'] = $this->strict && $parameter->isPassedByReference() ? 1 : 0;
+        // A by-reference parameter is rejected by Parameters, so lenient and signature-only modes drop the flag.
+        $node['reference'] = $this->strict && !$this->signatureOnly && $parameter->isPassedByReference() ? 1 : 0;
 
         if ($parameter->isVariadic()) {
             $node['variadic'] = 1;

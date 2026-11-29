@@ -63,15 +63,16 @@ trait RunsZephirCommands
     }
 
     /**
-     * Run `php zephir <args>` and return exit code, stdout, stderr.
+     * Run `php [options] zephir <args>` and return exit code, stdout, stderr.
      *
      * @return array{exitCode: int, stdout: string, stderr: string}
      */
-    protected function runZephir(string $args, ?string $cwd = null): array
+    protected function runZephir(string $args, ?string $cwd = null, string $phpOptions = ''): array
     {
         $command = sprintf(
-            '%s %s %s',
+            '%s %s%s %s',
             escapeshellarg($this->phpBin()),
+            '' === $phpOptions ? '' : $phpOptions . ' ',
             escapeshellarg($this->zephirBin()),
             $args,
         );

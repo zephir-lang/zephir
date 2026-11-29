@@ -96,6 +96,33 @@ final class ParameterConverterTest extends TestCase
         $this->assertSame(0, $node['reference']);
     }
 
+    public function testSignatureOnlyLeavesEveryParameterUntyped(): void
+    {
+        $converter = new ParameterConverter(false, true);
+
+        foreach ([['classTypes', 1], ['classTypes', 3], ['unionTypes', 0], ['iterableType', 0]] as [$method, $position]) {
+            $node = $converter->convert($this->getParameter(Shapes::class, $method, $position));
+
+            $this->assertSame('variable', $node['data-type'], $method);
+            $this->assertArrayNotHasKey('cast', $node, $method);
+            $this->assertArrayNotHasKey('data-types', $node, $method);
+        }
+    }
+
+    public function testSignatureOnlyDropsByReferenceEvenInStrictMode(): void
+    {
+        $node = (new ParameterConverter(true, true))->convert($this->getParameter(Shapes::class, 'byReference', 0));
+
+        $this->assertSame(0, $node['reference']);
+    }
+
+    public function testSignatureOnlyKeepsTheDefault(): void
+    {
+        $node = (new ParameterConverter(false, true))->convert($this->getParameter(Shapes::class, 'scalarDefaults', 1));
+
+        $this->assertSame(['type' => 'double', 'value' => '0.1'], $node['default']);
+    }
+
     public function testIterableIsAnArrayOrTraversable(): void
     {
         $node = (new ParameterConverter())->convert($this->getParameter(Shapes::class, 'iterableType', 0));

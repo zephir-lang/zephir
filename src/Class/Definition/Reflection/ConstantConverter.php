@@ -18,12 +18,17 @@ use ReflectionClassConstant;
 use Zephir\Class\Constant;
 use Zephir\Exception\CompilerException;
 
+use function is_float;
+use function is_infinite;
+use function is_nan;
 use function sprintf;
 
 /**
  * Converts reflected class constants into Zephir constants, arrays included. A
  * value Zephir cannot represent (an object or an enum case) raises a
- * CompilerException naming the constant.
+ * CompilerException naming the constant. In lenient mode a float with no
+ * literal form (INF, NAN) is kept as a raw `double` value, so reflecting the
+ * class never fails.
  */
 class ConstantConverter
 {
@@ -31,7 +36,7 @@ class ConstantConverter
 
     private DocBlockConverter $docBlockConverter;
 
-    public function __construct()
+    public function __construct(private bool $strict = true)
     {
         $this->defaultConverter  = new DefaultValueConverter();
         $this->docBlockConverter = new DocBlockConverter();
@@ -63,8 +68,18 @@ class ConstantConverter
      */
     public function convert(ReflectionClassConstant $constant): Constant
     {
+        $raw = $constant->getValue();
+
+        if (!$this->strict && is_float($raw) && (is_nan($raw) || is_infinite($raw))) {
+            return new Constant(
+                $constant->getName(),
+                ['type' => 'double', 'value' => $raw],
+                $this->docBlockConverter->convert($constant->getDocComment())
+            );
+        }
+
         $value = $this->defaultConverter->getValue(
-            $constant->getValue(),
+            $raw,
             sprintf('constant %s::%s', $constant->getDeclaringClass()->getName(), $constant->getName())
         );
 

@@ -20,6 +20,7 @@ use Zephir\Class\Definition\Reflection\ConstantConverter;
 use Zephir\Exception\CompilerException;
 use Zephir\Test\Fixture\Flatten\Php81\EnumConstants;
 use Zephir\Test\Fixture\Flatten\Shapes;
+use Zephir\Test\Fixture\Reflected\FloatConstants;
 
 use function array_keys;
 
@@ -87,5 +88,19 @@ final class ConstantConverterTest extends TestCase
         if (PHP_VERSION_ID < 80100) {
             $this->markTestSkipped('The fixture needs PHP 8.1');
         }
+    }
+
+    public function testInfiniteConstantIsRejectedInStrictMode(): void
+    {
+        $this->expectException(CompilerException::class);
+
+        (new ConstantConverter())->convert(new ReflectionClassConstant(FloatConstants::class, 'INF_C'));
+    }
+
+    public function testInfiniteConstantIsARawDoubleInLenientMode(): void
+    {
+        $constant = (new ConstantConverter(false))->convert(new ReflectionClassConstant(FloatConstants::class, 'INF_C'));
+
+        $this->assertSame(['type' => 'double', 'value' => INF], $constant->getValue());
     }
 }

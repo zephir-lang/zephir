@@ -107,6 +107,50 @@ final class MethodConverterTest extends TestCase
         $this->assertSame(2, $method->getParameters()->count());
     }
 
+    public function testSignatureOnlyKeepsTheCallShape(): void
+    {
+        $method = $this->convertSignature('scalarDefaults');
+
+        $this->assertSame('scalarDefaults', $method->getName());
+        $this->assertCount(7, $method->getParameters());
+        $this->assertSame(0, $method->getNumberOfRequiredParameters());
+        $this->assertSame(['type' => 'int', 'value' => '1'], $method->getParameters()->getParameters()[0]['default']);
+        $this->assertTrue($this->convertSignature('variadic')->isVariadic());
+        $this->assertTrue($this->convertSignature('create')->isStatic());
+        $this->assertFalse($this->convertSignature('classTypes')->isStatic());
+    }
+
+    public function testSignatureOnlyDropsVisibilityTypesAndDocblock(): void
+    {
+        $method = $this->convertSignature('classTypes');
+
+        $this->assertSame([], $method->getVisibility());
+        $this->assertFalse($method->isPublic());
+        $this->assertFalse($method->isVoid());
+        $this->assertFalse($method->hasReturnTypes());
+        $this->assertSame([], $method->getReturnTypes());
+        $this->assertNull($method->getDocBlock());
+
+        foreach ($method->getParameters()->getParameters() as $parameter) {
+            $this->assertSame('variable', $parameter['data-type']);
+            $this->assertArrayNotHasKey('cast', $parameter);
+            $this->assertArrayNotHasKey('data-types', $parameter);
+        }
+    }
+
+    public function testSignatureOnlyAcceptsAByReferenceParameter(): void
+    {
+        $method = $this->convertSignature('byReference');
+
+        $this->assertSame(2, $method->getParameters()->count());
+        $this->assertTrue($method->isVariadic());
+    }
+
+    private function convertSignature(string $name): Method
+    {
+        return (new MethodConverter(false, true))->convert(new ReflectionMethod(Shapes::class, $name), $this->definition);
+    }
+
     private function convert(string $name): Method
     {
         return (new MethodConverter())->convert(new ReflectionMethod(Shapes::class, $name), $this->definition);

@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Changed
+- Changed an array constant of a PHP class or of another extension's class to be usable in Zephir code instead of failing with `Cannot parse constant type 'array'`
+
 ### Fixed
 - Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `==` and `!=` with a string literal not comparing a number, a numeric string, a bool or a stringable object like PHP, such as `10 == "10"` being false [#2773](https://github.com/zephir-lang/zephir/issues/2773)
@@ -22,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `self::class` and `__CLASS__` in a trait method, and `self::` in a trait generator, naming the trait instead of the PHP class that uses it [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `static::prop` reading the static property of the class the code is written in instead of the called class [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `is_callable()` returning false for a private or protected method of the class it is called in [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed a `bool` constant of a PHP class or of another extension's class being inverted when used as a class constant or a parameter default
+- Fixed a `float` constant of a PHP class or of another extension's class losing digits past the fourteenth when used as a class constant or a parameter default
+- Fixed an integral `float` constant of a PHP class or of another extension's class losing its decimal point when used as a class constant or a parameter default
+- Fixed a `false` constant of a PHP class or of another extension's class used as a parameter default producing an arginfo default that crashes reflection
 
 ## [1.11.0] - 2026-11-28
 
