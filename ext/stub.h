@@ -191,6 +191,7 @@
 #include "stub/issue2747.zep.h"
 #include "stub/issue2761/accessors.zep.h"
 #include "stub/issue2761/collaborator.zep.h"
+#include "stub/issue2773.zep.h"
 #include "stub/issue2774.zep.h"
 #include "stub/issue2784.zep.h"
 #include "stub/issue2784child.zep.h"

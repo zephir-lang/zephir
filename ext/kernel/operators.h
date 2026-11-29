@@ -21,7 +21,7 @@
 /** Strict comparing */
 #define ZEPHIR_IS_LONG(op1, op2)   ((Z_TYPE_P(op1) == IS_LONG && Z_LVAL_P(op1) == op2) || zephir_compare_strict_long(op1, op2))
 #define ZEPHIR_IS_DOUBLE(op1, op2) ((Z_TYPE_P(op1) == IS_DOUBLE && Z_DVAL_P(op1) == op2) || zephir_compare_strict_double(op1, op2))
-#define ZEPHIR_IS_STRING(op1, op2) zephir_compare_strict_string(op1, op2, strlen(op2))
+#define ZEPHIR_IS_STRING(op1, op2) zephir_is_equal_string(op1, op2, strlen(op2))
 
 #define ZEPHIR_IS_LONG_IDENTICAL(op1, op2)   (Z_TYPE_P(op1) == IS_LONG && Z_LVAL_P(op1) == op2)
 #define ZEPHIR_IS_DOUBLE_IDENTICAL(op1, op2) (Z_TYPE_P(op1) == IS_DOUBLE && Z_DVAL_P(op1) == op2)
@@ -67,6 +67,17 @@
 #define ZEPHIR_GT(op1, op2)       zephir_greater(op1, op2)
 #define ZEPHIR_GT_LONG(op1, op2)  ((Z_TYPE_P(op1) == IS_LONG && Z_LVAL_P(op1) > op2) || zephir_greater_long(op1, op2))
 #define ZEPHIR_GT_DOUBLE(op1, op2)  ((Z_TYPE_P(op1) == IS_DOUBLE && Z_DVAL_P(op1) > op2) || zephir_greater_double(op1, op2))
+
+/*
+ * A char compared with a string is that 1-character string, as PHP's
+ * `$s[$i] == "c"`; compared with any other value it is its byte (#2773).
+ */
+#define ZEPHIR_IS_CHAR(op1, op2)            zephir_is_equal_char(op1, op2)
+#define ZEPHIR_IS_CHAR_IDENTICAL(op1, op2)  zephir_is_identical_char(op1, op2)
+#define ZEPHIR_LT_CHAR(op1, op2)            zephir_less_char(op1, op2)
+#define ZEPHIR_LE_CHAR(op1, op2)            zephir_less_equal_char(op1, op2)
+#define ZEPHIR_GT_CHAR(op1, op2)            zephir_greater_char(op1, op2)
+#define ZEPHIR_GE_CHAR(op1, op2)            zephir_greater_equal_char(op1, op2)
 
 #define ZEPHIR_STRING_OFFSET(op1, index) ((index >= 0 && index < Z_STRLEN_P(op1)) ? Z_STRVAL_P(op1)[index] : '\0')
 
@@ -140,6 +151,15 @@ int zephir_less_equal_double(zval *op1, double op2);
 int zephir_greater_equal(zval *op1, zval *op2);
 int zephir_greater_equal_long(zval *op1, zend_long op2);
 int zephir_greater_equal_double(zval *op1, double op2);
+
+int zephir_is_equal_string(zval *op1, const char *op2, size_t op2_length);
+
+int zephir_is_equal_char(zval *op1, zend_long op2);
+int zephir_is_identical_char(zval *op1, zend_long op2);
+int zephir_less_char(zval *op1, zend_long op2);
+int zephir_less_equal_char(zval *op1, zend_long op2);
+int zephir_greater_char(zval *op1, zend_long op2);
+int zephir_greater_equal_char(zval *op1, zend_long op2);
 
 /*
  * PHP's `/`: an exact integer quotient is an int, anything else a float. The

@@ -223,9 +223,10 @@ PHP_METHOD(Stub_Issue2394, methodCall)
  */
 PHP_METHOD(Stub_Issue2394, backslashLoop)
 {
+	zend_bool _2$$3;
 	zend_long i = 0, kos$$4;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval format_zv, out, sl, sub, _0$$3, _1$$3, _2$$4, _3$$4, _4$$4;
+	zval format_zv, out, sl, sub, _0$$3, _1$$3, _3$$4, _4$$4, _5$$4;
 	zend_string *format = NULL;
 
 	ZVAL_UNDEF(&format_zv);
@@ -234,9 +235,9 @@ PHP_METHOD(Stub_Issue2394, backslashLoop)
 	ZVAL_UNDEF(&sub);
 	ZVAL_UNDEF(&_0$$3);
 	ZVAL_UNDEF(&_1$$3);
-	ZVAL_UNDEF(&_2$$4);
 	ZVAL_UNDEF(&_3$$4);
 	ZVAL_UNDEF(&_4$$4);
+	ZVAL_UNDEF(&_5$$4);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(format)
 	ZEND_PARSE_PARAMETERS_END();
@@ -257,13 +258,18 @@ PHP_METHOD(Stub_Issue2394, backslashLoop)
 		ZVAL_LONG(&_1$$3, 1);
 		ZEPHIR_INIT_NVAR(&sub);
 		zephir_substr(&sub, &format_zv, zephir_get_intval(&_0$$3), 1 , 0);
-		if (ZEPHIR_IS_STRING(&sub, "\\")) {
+		_2$$3 = ZEPHIR_IS_STRING(&sub, "\\");
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (_2$$3) {
 			kos$$4 = (i + 1);
-			ZVAL_LONG(&_2$$4, kos$$4);
-			ZVAL_LONG(&_3$$4, 1);
-			ZEPHIR_INIT_NVAR(&_4$$4);
-			zephir_substr(&_4$$4, &format_zv, zephir_get_intval(&_2$$4), 1 , 0);
-			zephir_concat_self(&out, &_4$$4);
+			ZVAL_LONG(&_3$$4, kos$$4);
+			ZVAL_LONG(&_4$$4, 1);
+			ZEPHIR_INIT_NVAR(&_5$$4);
+			zephir_substr(&_5$$4, &format_zv, zephir_get_intval(&_3$$4), 1 , 0);
+			zephir_concat_self(&out, &_5$$4);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;

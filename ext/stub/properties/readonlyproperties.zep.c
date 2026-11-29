@@ -99,7 +99,7 @@ PHP_METHOD(Stub_Properties_ReadonlyProperties, __construct)
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 42);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 122, &_0);
+	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 123, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -107,7 +107,7 @@ PHP_METHOD(Stub_Properties_ReadonlyProperties, __construct)
 	ZEPHIR_INIT_VAR(&_1);
 	ZEPHIR_INIT_NVAR(&_1);
 	ZVAL_STRING(&_1, "hello");
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_1, 123, &_1);
+	zephir_update_property_zval_cached(this_ptr, _zephir_prop_1, 124, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -120,19 +120,19 @@ PHP_METHOD(Stub_Properties_ReadonlyProperties, __construct)
 	ZEPHIR_INIT_NVAR(&_1);
 	ZVAL_STRING(&_1, "b");
 	zephir_array_fast_append(&_2, &_1);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_2, 124, &_2);
+	zephir_update_property_zval_cached(this_ptr, _zephir_prop_2, 125, &_2);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	if (1) {
-		zephir_update_property_zval_cached(this_ptr, _zephir_prop_3, 125, &__$true);
+		zephir_update_property_zval_cached(this_ptr, _zephir_prop_3, 126, &__$true);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} else {
-		zephir_update_property_zval_cached(this_ptr, _zephir_prop_3, 125, &__$false);
+		zephir_update_property_zval_cached(this_ptr, _zephir_prop_3, 126, &__$false);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -147,7 +147,7 @@ PHP_METHOD(Stub_Properties_ReadonlyProperties, __construct)
 		zephir_constructor_finish(&_1);
 	}
 
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_4, 126, &_1);
+	zephir_update_property_zval_cached(this_ptr, _zephir_prop_4, 127, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

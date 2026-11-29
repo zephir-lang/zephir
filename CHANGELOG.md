@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Fixed
+- Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed `==` and `!=` with a string literal not comparing a number, a numeric string, a bool or a stringable object like PHP, such as `10 == "10"` being false [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed `<`, `<=`, `>` and `>=` with a string literal on the right failing to compile [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed comparing a `char` variable with a `var` or a number, or a `string` variable with a char or a number, failing to compile [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed `for c in s` over a `string` variable failing to compile when `c` is a `var` [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed `for c in reverse s` over a `string` variable starting with a NUL byte before the last character [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+
 ## [1.11.0] - 2026-11-28
 
 ### Changed
