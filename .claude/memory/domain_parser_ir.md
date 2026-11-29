@@ -1,0 +1,17 @@
+---
+name: Zephir Parser IR Shapes
+description: the node shapes Zephir's parser emits for parameters, class types, unions and docblocks, which reflection converters must reproduce; and test-suite loading constraints
+type: domain
+---
+
+- **Parameter `mandatory`** means only the `!` modifier. A parameter is required when its node has no `default` key.
+- **Class type:** `data-type: variable` plus `cast: {type: variable, value: '\Abs\Name'}`.
+- **Union:** a `data-types` list of members. Nullable is a `null` member; there is no `?T` node.
+- The parser cannot parse a parameter union whose first member is `false`.
+- **Docblocks** are stored with their outer `/` stripped (`** … *`); `Printer::outputDocBlock()` adds them back.
+- `Parameters::__construct` rejects every by-reference parameter.
+- `new PhpParser()->parse()` works without `ext-zephir_parser`, so converter tests can compare against real parser output.
+
+**Test suite:** the Zephir PHPUnit suite loads every `.php` file under `tests/Zephir`, and CI runs PHP 8.0. Fixtures using newer syntax go in a folder excluded in `phpunit.xml.dist` (`tests/Zephir/Fixture/Flatten/Php81`, `Php82`).
+
+**How to apply:** when converting reflection output into IR (`src/Class/Definition/Reflection/`), check the shape against `ParserShapeTest`, which compares converter output with the parser's for an equivalent `.zep` declaration.
