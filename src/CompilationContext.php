@@ -220,6 +220,19 @@ class CompilationContext
     }
 
     /**
+     * Whether the class `self` names is only known at run time: in a method
+     * of a trait compiled into the trait itself, which a PHP class that uses
+     * the trait runs as its own. A Zephir class compiles a copy of the method
+     * instead, where `self` is that class.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2785
+     */
+    public function selfIsResolvedAtRunTime(): bool
+    {
+        return null !== $this->symbolTable && true === $this->lexicalClassDefinition()?->isTrait();
+    }
+
+    /**
      * The class `self`, `static` or `parent` is resolved against.
      *
      * Without one, a function fails to compile and a closure written in a

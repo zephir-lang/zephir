@@ -1,0 +1,118 @@
+--TEST--
+Issue #2785: self::class, __CLASS__ and self:: in a Zephir trait name the class that uses it, as in PHP
+--FILE--
+namespace Stub;
+
+trait ScopeTrait
+{
+	public static function helper() -> string
+	{
+		return "helper/" . static::class;
+	}
+
+	public static function names() -> array
+	{
+		return [self::class, __CLASS__, static::class, get_called_class(), self::helper()];
+	}
+
+	public function instanceNames() -> array
+	{
+		return [self::class, __CLASS__, static::class, get_class(this)];
+	}
+
+	public static function closureNames() -> array
+	{
+		var f;
+
+		let f = function () {
+			return [self::class, __CLASS__, static::class];
+		};
+
+		return {f}();
+	}
+
+	public static function generatorNames()
+	{
+		yield self::class;
+		yield __CLASS__;
+		yield static::class;
+		yield get_called_class();
+		yield self::helper();
+	}
+}
+--FILE--
+namespace Stub;
+
+class ScopeTraitUser
+{
+	use ScopeTrait;
+}
+--FILE--
+namespace Stub;
+
+class ScopeTraitUserChild extends ScopeTraitUser
+{
+}
+--USAGE--
+trait PScopeTrait
+{
+    public static function helper() { return "helper/" . static::class; }
+    public static function names() { return [self::class, __CLASS__, static::class, get_called_class(), self::helper()]; }
+    public function instanceNames() { return [self::class, __CLASS__, static::class, get_class($this)]; }
+    public static function closureNames() { $f = function () { return [self::class, __CLASS__, static::class]; }; return $f(); }
+    public static function generatorNames() { yield self::class; yield __CLASS__; yield static::class; yield get_called_class(); yield self::helper(); }
+}
+class PhpUsesZephirTrait { use \Stub\ScopeTrait; }
+class PhpUsesZephirTraitChild extends PhpUsesZephirTrait {}
+class PhpUsesPhpTrait { use PScopeTrait; }
+class PhpUsesPhpTraitChild extends PhpUsesPhpTrait {}
+class PScopeTraitUser { use PScopeTrait; }
+class PScopeTraitUserChild extends PScopeTraitUser {}
+
+/* The PHP twin of each Zephir-side class, and the name it stands for in the output. */
+$pairs = [
+    ["PhpUsesZephirTrait", "PhpUsesPhpTrait"],
+    ["PhpUsesZephirTraitChild", "PhpUsesPhpTraitChild"],
+    ["\\Stub\\ScopeTraitUser", "PScopeTraitUser"],
+    ["\\Stub\\ScopeTraitUserChild", "PScopeTraitUserChild"],
+];
+$calls = [
+    "names" => fn ($c) => $c::names(),
+    "instanceNames" => fn ($c) => (new $c())->instanceNames(),
+    "closureNames" => fn ($c) => $c::closureNames(),
+    "generatorNames" => fn ($c) => iterator_to_array($c::generatorNames(), false),
+];
+$twins = [
+    "Stub\\ScopeTraitUserChild" => "PScopeTraitUserChild",
+    "Stub\\ScopeTraitUser" => "PScopeTraitUser",
+    "Stub\\ScopeTrait" => "PScopeTrait",
+    "PhpUsesZephirTraitChild" => "PhpUsesPhpTraitChild",
+    "PhpUsesZephirTrait" => "PhpUsesPhpTrait",
+];
+function run(callable $call, string $class, array $twins): string
+{
+    try {
+        $value = $call($class);
+        array_walk_recursive($value, function (&$v) use ($twins) {
+            $v = strtr($v, $twins);
+        });
+
+        return json_encode($value);
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . $e->getMessage();
+    }
+}
+$checked = 0;
+foreach ($pairs as [$zephir, $php]) {
+    foreach ($calls as $name => $call) {
+        $actual = run($call, $zephir, $twins);
+        $expected = run($call, $php, []);
+        $checked++;
+        if ($expected !== $actual) {
+            echo "$zephir $name: zephir $actual php $expected\n";
+        }
+    }
+}
+echo 16 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

@@ -1,0 +1,113 @@
+--TEST--
+Issue #2785: a generator body calling C copies of methods (internal-call-transformation) passes them its own class and $this
+--CONFIG--
+{"optimizations": {"internal-call-transformation": true}}
+--FILE--
+namespace Stub;
+
+class GenInternalBase
+{
+	public static function name() -> string
+	{
+		return "base";
+	}
+
+	private static function who() -> string
+	{
+		return static::class . "/" . static::name();
+	}
+
+	private function whoAmI() -> string
+	{
+		return get_class(this) . "/" . get_called_class();
+	}
+
+	final public static function finalWho() -> string
+	{
+		return static::class;
+	}
+
+	private static function boom() -> string
+	{
+		throw new \LogicException("boom");
+	}
+
+	public static function staticGen()
+	{
+		yield self::who();
+		yield static::finalWho();
+		yield self::finalWho();
+	}
+
+	public function instanceGen()
+	{
+		yield this->whoAmI();
+		yield self::who();
+	}
+
+	public static function failing()
+	{
+		yield "before";
+		yield self::boom();
+		yield "after";
+	}
+}
+--FILE--
+namespace Stub;
+
+class GenInternalSub extends GenInternalBase
+{
+	public static function name() -> string
+	{
+		return "sub";
+	}
+}
+--USAGE--
+class PGenInternalBase
+{
+    public static function name(): string { return "base"; }
+    private static function who() { return static::class . "/" . static::name(); }
+    private function whoAmI() { return get_class($this) . "/" . get_called_class(); }
+    final public static function finalWho() { return static::class; }
+    private static function boom() { throw new \LogicException("boom"); }
+    public static function staticGen() { yield self::who(); yield static::finalWho(); yield self::finalWho(); }
+    public function instanceGen() { yield $this->whoAmI(); yield self::who(); }
+    public static function failing() { yield "before"; yield self::boom(); yield "after"; }
+}
+class PGenInternalSub extends PGenInternalBase
+{
+    public static function name(): string { return "sub"; }
+}
+
+function drain($generator): string
+{
+    $values = [];
+    try {
+        foreach ($generator as $value) {
+            $values[] = $value;
+        }
+        $values[] = "end";
+    } catch (\Throwable $e) {
+        $values[] = get_class($e) . ": " . $e->getMessage();
+    }
+
+    return strtr(json_encode($values), ["Stub\\\\GenInternal" => "PGenInternal"]);
+}
+
+$pairs = [
+    "staticGen" => [fn () => \Stub\GenInternalSub::staticGen(), fn () => PGenInternalSub::staticGen()],
+    "instanceGen" => [fn () => (new \Stub\GenInternalSub())->instanceGen(), fn () => (new PGenInternalSub())->instanceGen()],
+    "failing" => [fn () => \Stub\GenInternalSub::failing(), fn () => PGenInternalSub::failing()],
+];
+$checked = 0;
+foreach ($pairs as $label => [$zephir, $php]) {
+    $actual = drain($zephir());
+    $expected = drain($php());
+    $checked++;
+    if ($expected !== $actual) {
+        echo "$label: zephir $actual php $expected\n";
+    }
+}
+echo 3 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

@@ -1432,11 +1432,16 @@ class Method
         $compilationContext->backend->onPreCompile($this, $compilationContext);
 
         /**
+         * Set for every method, not only one with statements: a generator's
+         * creator has none and reads `this` below, so it took the context of
+         * the method compiled before it (#2785).
+         */
+        $compilationContext->staticContext = $this->hasModifier('static');
+
+        /**
          * Compile the block of statements if any
          */
         if (is_object($this->statements)) {
-            $compilationContext->staticContext = $this->hasModifier('static');
-
             /**
              * Compile the statements block as a 'root' branch
              */

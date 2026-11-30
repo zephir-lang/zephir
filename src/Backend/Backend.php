@@ -1826,7 +1826,7 @@ class Backend
      */
     public function fetchStaticPropertyWrite(
         Variable $slot,
-        $classDefinition,
+        string $classEntry,
         string $property,
         Variable $fallback,
         CompilationContext $context,
@@ -1837,7 +1837,7 @@ class Backend
                 '%s = %s(%s, %s, SL("%s"), %s, %s);',
                 $this->getVariableCode($slot),
                 $readWrite ? 'zephir_fetch_static_property_rw_cached' : 'zephir_fetch_static_property_write_cached',
-                $classDefinition->getClassEntry($context),
+                $classEntry,
                 $this->staticPropertyScope($context),
                 $property,
                 $this->staticPropertyCacheSite($context),
@@ -1852,7 +1852,7 @@ class Backend
      *
      * @see https://github.com/zephir-lang/zephir/issues/2805
      */
-    public function staticPropertyIsset($classDefinition, string $property, CompilationContext $context): CompiledExpression
+    public function staticPropertyIsset(string $classEntry, string $property, CompilationContext $context): CompiledExpression
     {
         $context->headersManager->add('kernel/object');
 
@@ -1861,7 +1861,7 @@ class Backend
             $context->emitCheckedBool(
                 sprintf(
                     'zephir_isset_static_property_cached(%s, %s, SL("%s"), %s)',
-                    $classDefinition->getClassEntry($context),
+                    $classEntry,
                     $this->staticPropertyScope($context),
                     $property,
                     $this->staticPropertyCacheSite($context)
@@ -1937,7 +1937,7 @@ class Backend
      */
     public function fetchStaticProperty(
         Variable $symbolVariable,
-        $classDefinition,
+        string $classEntry,
         $property,
         $readOnly,
         CompilationContext $context,
@@ -1956,7 +1956,7 @@ class Backend
                  * @see https://github.com/zephir-lang/zephir/issues/2668
                  */
                 $this->getVariableCode($symbolVariable),
-                $classDefinition->getClassEntry($context),
+                $classEntry,
                 $this->staticPropertyScope($context),
                 $property,
                 $this->staticPropertyCacheSite($context),

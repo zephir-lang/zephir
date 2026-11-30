@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed comparing a `char` variable with a `var` or a number, or a `string` variable with a char or a number, failing to compile [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `for c in s` over a `string` variable failing to compile when `c` is a `var` [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `for c in reverse s` over a `string` variable starting with a NUL byte before the last character [#2773](https://github.com/zephir-lang/zephir/issues/2773)
+- Fixed `static::`, `get_called_class()` and `new static` in a generator taking the class of the code iterating it instead of the class the generator was called on [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed `self::` and `static::` calls in a generator passing the object of the code iterating it as `$this` [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed PHP functions called in a generator, such as `get_object_vars(this)` or `debug_backtrace()`, running in the scope of the code iterating it [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed `func_get_args()`, `func_num_args()` and `func_get_arg()` in a generator reading the arguments of the code iterating it instead of the generator's own [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed an instance generator method declared after a static method failing to compile [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed a generator method of a trait failing to compile in a class that uses the trait [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed `self::class` and `__CLASS__` in a trait method, and `self::` in a trait generator, naming the trait instead of the PHP class that uses it [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed `static::prop` reading the static property of the class the code is written in instead of the called class [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed `is_callable()` returning false for a private or protected method of the class it is called in [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 
 ## [1.11.0] - 2026-11-28
 

@@ -47,7 +47,7 @@ typedef struct _zephir_generator_object {
 	int running;   /* re-entrancy guard while the step function executes */
 
 	zephir_generator_step_fn step;
-	zend_class_entry *scope;   /* class owning the step (EG(fake_scope) while running) */
+	zend_class_entry *scope;   /* class the body runs in (EG(fake_scope) while running) */
 	zval bound_this;           /* IS_UNDEF for static generator methods */
 
 	zval current;              /* last yielded value (IS_UNDEF before start/after close) */
@@ -59,6 +59,14 @@ typedef struct _zephir_generator_object {
 	 * Slots [0 .. n_params-1] are the creator's arguments. */
 	uint32_t n_slots;
 	zval *slots;
+
+	/* The frame the body runs on, owned by the generator as a PHP generator
+	 * owns its execute_data (issue #2785): its `func` is frame_func, named
+	 * after the generator method and scoped to its class, `This` holds the
+	 * object or the called class of the creating call, and the arguments of
+	 * that call follow it. NULL until zephir_generator_create(). */
+	zend_internal_function frame_func;
+	zend_execute_data *frame;
 
 	zend_object std;
 } zephir_generator_object;
