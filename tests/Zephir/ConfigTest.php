@@ -274,12 +274,112 @@ final class ConfigTest extends TestCase
         $this->configFromArgv(['zephir', 'generate', '--interface-parents']);
     }
 
-    public function testInterfaceParentsRejectsEmbedForNow(): void
+    public function testInterfaceParentsAcceptsEmbed(): void
     {
         chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-embed');
 
+        $this->assertSame('embed', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsExcludeDefaultsToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('interface-parents-exclude', 'extra'));
+    }
+
+    public function testInterfaceParentsExcludeReadsConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude');
+
+        $this->assertSame(
+            ['Psr\\Log\\LoggerInterface', '\\Vendor\\Contract'],
+            (new Config())->get('interface-parents-exclude', 'extra')
+        );
+    }
+
+    public function testInterfaceParentsExcludeRejectsAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude-invalid');
+
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('embed of the extra.interface-parents setting is not supported yet');
+        $this->expectExceptionMessage(
+            'Invalid value "Psr\\\\Log\\\\LoggerInterface" for the extra.interface-parents-exclude setting: '
+            . 'expected a list of interface names'
+        );
+
+        new Config();
+    }
+
+    public function testInterfaceParentsExcludeRejectsAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.interface-parents-exclude setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents-exclude']);
+    }
+
+    public function testInterfaceParentsExcludeRejectsANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        new Config();
+    }
+
+    public function testOptionalExtensionsDefaultToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('optional-extensions', 'requires'));
+    }
+
+    public function testOptionalExtensionsReadConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions');
+
+        $config = new Config();
+
+        $this->assertSame(['psr', 'phalcon'], $config->get('optional-extensions', 'requires'));
+        $this->assertSame([], $config->get('extensions', 'requires'));
+    }
+
+    public function testOptionalExtensionsRejectAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'Invalid value "psr" for the requires.optional-extensions setting: expected a list of extension names'
+        );
+
+        new Config();
+    }
+
+    public function testOptionalExtensionsRejectANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
+
+        new Config();
+    }
+
+    public function testOptionalExtensionsRejectAnEmptyName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-empty');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
+
+        new Config();
+    }
+
+    public function testOptionalExtensionsRejectANameThatIsNotAnIdentifier(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-quote');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
 
         new Config();
     }

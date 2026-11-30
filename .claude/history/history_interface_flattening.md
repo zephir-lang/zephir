@@ -1,5 +1,9 @@
 # Interface Flattening History
 
+## 2026-11-29 — Phase 4: embed and link
+
+`embed` built: C copies of userland parents registered at MINIT when absent, reused when identical, startup failure otherwise; exclude list; `requires.optional-extensions` emitted as `ZEND_MOD_OPTIONAL`, no default (the user rejected a hardcoded `Psr\`→`psr` rule because embedding must serve any interface, e.g. Phalcon's queue interfaces); `extension-not-required` warning; hidden visibility on the helper only (kept by the user). The first review found three defects, all fixed: an existing interface with an extra parent was reused and left implementers abstract (compare widened to the whole interface); `ext/` was not byte-identical under `none` (kernel files made conditional); the extension name came from the lower-cased namespace and broke namespaced extensions (now `EG(current_module)->name`). Nested `isInternal()` behaviour confirmed empirically.
+
 ## 2026-11-29 — Phase 3: flattening made opt-in and faithful
 
 Flattening became `extra.interface-parents=flatten` (default `none`). The first flattening, which ran unconditionally from `shouldFlattenInterface()`, had these defects, all fixed: class-typed parameters resolved inside the child's namespace and `self` became `<ns>\self`; by-reference, variadic, nullable, union and return types were lost; array, object and float defaults were wrong; parent constants were not copied; grandparents lost their relationship; the first of several same-named methods won silently; only interfaces already loaded in the compiler process could flatten; IDE stubs were incomplete; no test covered the path. `Name::encodeSource` also gained `"` escaping, a bug that predated the branch.

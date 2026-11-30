@@ -17,6 +17,7 @@ use ArrayAccess;
 use JsonSerializable;
 use ReturnTypeWillChange;
 
+use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_replace_recursive;
@@ -29,6 +30,7 @@ use function file_put_contents;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_string;
 use function json_decode;
 use function json_encode;
 use function json_last_error;
@@ -211,6 +213,7 @@ class Config implements ArrayAccess, JsonSerializable
             'lossy-float-key'                    => true,
             'missing-optimizer'                  => false,
             'loose-null-comparison'              => true,
+            'extension-not-required'             => true,
         ],
         'optimizations' => [
             'static-type-inference'             => true,
@@ -223,9 +226,10 @@ class Config implements ArrayAccess, JsonSerializable
             'internal-call-transformation'      => false,
         ],
         'extra'         => [
-            'indent'            => 'spaces',
-            'export-classes'    => false,
-            'interface-parents' => 'none',
+            'indent'                    => 'spaces',
+            'export-classes'            => false,
+            'interface-parents'         => 'none',
+            'interface-parents-exclude' => [],
         ],
         /**
          * Hand-written kernel classes a project can opt into. Each one is
@@ -242,7 +246,8 @@ class Config implements ArrayAccess, JsonSerializable
         'version'       => '0.0.1',
         'verbose'       => false,
         'requires'      => [
-            'extensions' => [],
+            'extensions'          => [],
+            'optional-extensions' => [],
         ],
     ];
 
@@ -255,6 +260,8 @@ class Config implements ArrayAccess, JsonSerializable
 
         $this->populate();
         $this->validateInterfaceParents();
+        $this->validateInterfaceParentsExclude();
+        $this->validateOptionalExtensions();
     }
 
     /**
@@ -344,6 +351,8 @@ class Config implements ArrayAccess, JsonSerializable
         }
 
         $config->validateInterfaceParents();
+        $config->validateInterfaceParentsExclude();
+        $config->validateOptionalExtensions();
 
         return $config;
     }
@@ -584,8 +593,7 @@ class Config implements ArrayAccess, JsonSerializable
 
     /**
      * Rejects a value of `extra.interface-parents` that is not one of its
-     * values, which includes the `true` a flag without a value is read as,
-     * and the value that is not supported yet.
+     * values, which includes the `true` a flag without a value is read as.
      *
      * @throws Exception
      */
@@ -603,10 +611,61 @@ class Config implements ArrayAccess, JsonSerializable
                 )
             );
         }
+    }
 
-        if ('embed' === $value) {
-            throw new Exception('The value embed of the extra.interface-parents setting is not supported yet');
+    /**
+     * Rejects a value of `requires.optional-extensions` that is not a list of
+     * extension names.
+     *
+     * @throws Exception
+     */
+    private function validateOptionalExtensions(): void
+    {
+        $value = $this->get('optional-extensions', 'requires');
+
+        $isNameList = is_array($value)
+            && $value === array_values($value)
+            && [] === array_filter(
+                $value,
+                static fn ($name): bool => !is_string($name) || 1 !== preg_match('/^[A-Za-z0-9_]+$/', $name)
+            );
+
+        if ($isNameList) {
+            return;
         }
+
+        throw new Exception(
+            sprintf(
+                'Invalid value %s for the requires.optional-extensions setting: expected a list of extension names',
+                json_encode($value)
+            )
+        );
+    }
+
+    /**
+     * Rejects a value of `extra.interface-parents-exclude` that is not a list of
+     * interface names.
+     *
+     * @throws Exception
+     */
+    private function validateInterfaceParentsExclude(): void
+    {
+        $value = $this->get('interface-parents-exclude', 'extra');
+
+        $isNameList = is_array($value)
+            && $value === array_values($value)
+            && [] === array_filter($value, static fn ($name): bool => !is_string($name) || '' === $name);
+
+        if ($isNameList) {
+            return;
+        }
+
+        throw new Exception(
+            sprintf(
+                'Invalid value %s for the extra.interface-parents-exclude setting: expected a list of interface names',
+                json_encode($value)
+            )
+        );
     }
 
     /**

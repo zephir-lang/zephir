@@ -65,7 +65,8 @@
     "extra-parentheses": true,
     "lossy-float-key": true,
     "missing-optimizer": false,
-    "loose-null-comparison": true
+    "loose-null-comparison": true,
+    "extension-not-required": true
   },
   "optimizations": {
     "static-type-inference": true,

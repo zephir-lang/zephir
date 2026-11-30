@@ -1,0 +1,8 @@
+{
+  "namespace": "stub",
+  "name": "Interface Parents",
+  "extra": {
+    "interface-parents": "embed",
+    "interface-parents-exclude": "Psr\\Log\\LoggerInterface"
+  }
+}

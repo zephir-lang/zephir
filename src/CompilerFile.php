@@ -19,6 +19,9 @@ use ReflectionException;
 use Zephir\Class\Constant;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
+use Zephir\Class\Definition\Embedding\EmbedPolicy;
+use Zephir\Class\Definition\Embedding\InterfaceEmbedder;
+use Zephir\Class\Definition\Embedding\ProviderExtension;
 use Zephir\Class\Definition\Reflection\InterfaceFlattener;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
@@ -253,15 +256,36 @@ final class CompilerFile implements FileInterface
         }
 
         $interfaceDefinitions = [];
-        $flattener            = $this->isFlatteningEnabled() ? new InterfaceFlattener($classDefinition) : null;
+        $policy               = new EmbedPolicy($this->config);
+        $flattener            = $this->isFlatteningEnabled() || ($classDefinition->isInterface() && $policy->isEnabled())
+            ? new InterfaceFlattener($classDefinition)
+            : null;
         foreach ($classDefinition->getImplementedInterfaces() as $interface) {
-            if ($compiler->isInterface($interface)) {
+            $isLocal  = $compiler->isInterface($interface);
+            $strategy = $isLocal ? EmbedPolicy::NONE : $policy->getStrategy($classDefinition, $interface);
+
+            if ($isLocal) {
                 $interfaceDefinitions[$interface] = $compiler->getClassDefinition($interface);
+            } elseif (EmbedPolicy::EMBED === $strategy) {
+                $interfaceDefinitions += $this->embedInterface($compiler, $policy, $flattener, $interface);
+            } elseif (EmbedPolicy::FLATTEN === $strategy) {
+                $interfaceDefinitions += $this->flattenInterface($compiler, $flattener, $interface);
+            } elseif (EmbedPolicy::REJECT === $strategy) {
+                throw new CompilerException(
+                    sprintf(
+                        'Class "%s" cannot implement "%s": the interface is on the extra.interface-parents-exclude '
+                        . 'list, so the extension has no copy of it to link the class to',
+                        $classDefinition->getCompleteName(),
+                        $interface
+                    ),
+                    $classDefinition->getOriginalNode()
+                );
             } elseif ($this->isKnownInterface($compiler, $interface)) {
                 if ($flattener?->isFlattenable($interface)) {
                     $interfaceDefinitions += $this->flattenInterface($compiler, $flattener, $interface);
                 } else {
                     $interfaceDefinitions[$interface] = $compiler->getInternalClassDefinition($interface);
+                    $this->checkProviderRequired($policy, $interface);
                 }
             } else {
                 if ($extendedClass !== null) {
@@ -331,6 +355,59 @@ final class CompilerFile implements FileInterface
         if (count($traitDefinitions) > 0) {
             $classDefinition->setUsedTraitDefinitions($traitDefinitions);
         }
+    }
+
+    /**
+     * Embeds the userland interface and links to its copy. An interface keeps
+     * its own copies of the methods, so a signature mismatch shows on it alone.
+     *
+     * @return array<string, Definition> the definition of the embedded copy
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function embedInterface(
+        Compiler $compiler,
+        EmbedPolicy $policy,
+        ?InterfaceFlattener $flattener,
+        string $interface
+    ): array {
+        $definition = (new InterfaceEmbedder($compiler, $policy))->embed($interface);
+        $flattener?->flatten($interface, false);
+
+        return [$interface => $definition];
+    }
+
+    /**
+     * Warns about an internal parent interface another extension provides when
+     * the extension does not list that one in `requires.extensions`, so it may
+     * start before the interface exists. Only embedding relies on it.
+     */
+    private function checkProviderRequired(EmbedPolicy $policy, string $interface): void
+    {
+        if (!$policy->isEnabled()) {
+            return;
+        }
+
+        $provider = (new ProviderExtension())->getUnrequiredProvider(
+            $interface,
+            $this->config->get('extensions', 'requires') ?: []
+        );
+
+        if (null === $provider) {
+            return;
+        }
+
+        $this->logger->warning(
+            sprintf(
+                'Interface "%s" extended by "%s" is provided by the extension "%s", which is not listed in '
+                . 'requires.extensions: the extension has to load before this one',
+                $interface,
+                $this->classDefinition->getCompleteName(),
+                $provider
+            ),
+            ['extension-not-required', $this->originalNode]
+        );
     }
 
     /**

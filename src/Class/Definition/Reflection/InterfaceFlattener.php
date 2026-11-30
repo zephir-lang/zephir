@@ -75,12 +75,15 @@ class InterfaceFlattener
      * definition and returns the names of the internal interfaces it extends,
      * leaving out those another one of them already extends.
      *
+     * @param bool $copyConstants whether the constants are copied too, which is not wanted
+     *                            when the definition is linked to the interface that declares them
+     *
      * @return list<string>
      *
      * @throws CompilerException
      * @throws ReflectionException
      */
-    public function flatten(string $interface): array
+    public function flatten(string $interface, bool $copyConstants = true): array
     {
         $class = new ReflectionClass(ltrim($interface, '\\'));
 
@@ -90,13 +93,39 @@ class InterfaceFlattener
             }
         }
 
-        foreach ($class->getReflectionConstants() as $constant) {
-            if (!$constant->getDeclaringClass()->isInternal()) {
-                $this->flattenConstant($constant);
+        if ($copyConstants) {
+            foreach ($class->getReflectionConstants() as $constant) {
+                if (!$constant->getDeclaringClass()->isInternal()) {
+                    $this->flattenConstant($constant);
+                }
             }
         }
 
         return $this->getInternalAncestors($class);
+    }
+
+    /**
+     * Copies the methods and constants the interface declares itself into the
+     * definition, leaving what it inherits to its own parents.
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    public function copyDeclared(string $interface): void
+    {
+        $class = new ReflectionClass(ltrim($interface, '\\'));
+
+        foreach ($class->getMethods() as $method) {
+            if ($method->getDeclaringClass()->getName() === $class->getName()) {
+                $this->flattenMethod($method);
+            }
+        }
+
+        foreach ($class->getReflectionConstants() as $constant) {
+            if ($constant->getDeclaringClass()->getName() === $class->getName()) {
+                $this->flattenConstant($constant);
+            }
+        }
     }
 
     /**
@@ -235,6 +264,16 @@ class InterfaceFlattener
      */
     private function getUnsupported(ReflectionMethod $method, string $reason): CompilerException
     {
+        if ($this->definition->isEmbedded()) {
+            return new CompilerException(sprintf(
+                'Cannot embed interface %s: %s::%s() %s, which Zephir cannot declare',
+                $method->getDeclaringClass()->getName(),
+                $method->getDeclaringClass()->getName(),
+                $method->getName(),
+                $reason
+            ));
+        }
+
         return new CompilerException(sprintf(
             'Cannot flatten interface %s into %s: %s::%s() %s, which Zephir cannot declare',
             $method->getDeclaringClass()->getName(),

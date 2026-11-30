@@ -26,7 +26,8 @@ validated when `Config` is built and after CLI parsing:
   internal ones stay implemented, incompatible duplicates and by-reference parameters fail
   compilation naming the method, Y is found through the autoloader, and IDE stubs show full
   signatures. X has no formal relationship to Y, so X's implementers are not `instanceof Y`.
-- **`embed`** (planned; rejected as unsupported until built): see below.
+- **`embed`**: see below. `extra.interface-parents-exclude` lists names that fall back to
+  `flatten`; a class implementing an excluded name fails compilation.
 
 ## Embed design
 
@@ -45,8 +46,20 @@ compile-time psr/log. Embedding applies to every userland parent, with an opt-ou
 names fall back to `flatten`. An interface internal at compile time is linked and never
 embedded, because reflection then shows php-psr's psr/log 1 signatures under `PsrExt\…`.
 The Zephir interface keeps its own copied methods, so a signature mismatch is reported on it
-alone. Embedded C symbols are prefixed with the extension name, and the module declares
-`ZEND_MOD_OPTIONAL("psr")` so php-psr loads first.
+alone. Embedded C symbols are prefixed with the extension name, the kernel helper
+`zephir_embed_interface` (`kernel/embed.c`) is `visibility("hidden")` so each extension calls its
+own copy, and it names the extension from `EG(current_module)->name`.
+
+**Load order:** `requires.optional-extensions` lists extensions that may provide an embedded
+interface at runtime; each becomes `ZEND_MOD_OPTIONAL` so it starts first and the copy is reused.
+Nothing is listed by default. A project embedding `Psr\` names lists `psr` (php-psr's alias
+registration fails silently when the name is taken); one embedding Phalcon interfaces lists
+`phalcon` (upstream-Zephir extensions register over an existing name, freeing the copy).
+
+**Nested extensions:** compiling an inner extension with the outer one loaded, the outer's
+embedded copy reflects as internal with `getExtensionName()` naming the outer extension, so the
+inner one links by name and embeds nothing. Linking to a non-core extension's interface warns
+`extension-not-required` unless `requires.extensions` lists that extension.
 
 Link-time injection (`interface_gets_implemented`) and PHP bridge classes are rejected: they
 only help PHP-written implementers, and the user's systems are entirely compiled Zephir.
