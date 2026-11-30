@@ -26,8 +26,11 @@ use Zephir\Name;
 
 use function addcslashes;
 use function array_diff;
+use function array_filter;
 use function array_key_exists;
 use function array_map;
+use function array_values;
+use function ltrim;
 use function file_put_contents;
 use function implode;
 use function in_array;
@@ -174,6 +177,14 @@ class Generator
         }
 
         if ($interfaces = $class->getImplementedInterfaces()) {
+            if (Definition::TYPE_INTERFACE === $class->getType()) {
+                $flattened  = array_map(static fn ($f) => ltrim($f, '\\'), $class->getFlattenParentInterfaces());
+                $interfaces = array_values(array_filter(
+                    $interfaces,
+                    static fn ($i) => !in_array(ltrim($i, '\\'), $flattened, true)
+                ));
+            }
+
             foreach ($interfaces as $key => $interface) {
                 $interfaces[$key] = '\\' . trim($interface, '\\');
 
@@ -182,8 +193,10 @@ class Generator
                 }
             }
 
-            $keyword = Definition::TYPE_INTERFACE === $class->getType() ? ' extends ' : ' implements ';
-            $source  .= $keyword . implode(', ', $interfaces);
+            if (!empty($interfaces)) {
+                $keyword = Definition::TYPE_INTERFACE === $class->getType() ? ' extends ' : ' implements ';
+                $source  .= $keyword . implode(', ', $interfaces);
+            }
         }
 
         $source .= PHP_EOL . '{' . PHP_EOL;
@@ -303,7 +316,7 @@ class Generator
                      * so they must be handled before the single-type branches
                      * or the hint is silently dropped.
                      */
-                    $union = $this->buildUnionType($parameter['data-types'], $aliasManager);
+                    $union = $this->buildUnionType($parameter['data-types'], $aliasManager, $method->isFlattened());
                     if ('' !== $union) {
                         $paramStr .= $union . ' ';
                     }
@@ -317,6 +330,8 @@ class Generator
                     $paramStr .= ($nullable ? '?' : '') . $cast . ' ';
                 } elseif (isset($parameter['data-type']) && 'array' === $parameter['data-type']) {
                     $paramStr .= ($nullable ? '?' : '') . 'array ';
+                } elseif ($method->isFlattened() && in_array($parameter['data-type'] ?? '', ['object', 'callable', 'mixed'], true)) {
+                    $paramStr .= ('mixed' !== $parameter['data-type'] && $nullable ? '?' : '') . $parameter['data-type'] . ' ';
                 } elseif (isset($parameter['data-type'])) {
                     if (in_array($parameter['data-type'], ['bool', 'boolean'])) {
                         $paramStr .= ($nullable ? '?' : '') . 'bool ';
@@ -379,6 +394,10 @@ class Generator
 
                 if (array_key_exists('array', $methodReturnTypes)) {
                     $returnTypes[] = 'array';
+                }
+
+                if ($method->isFlattened() && array_key_exists('callable', $methodReturnTypes)) {
+                    $returnTypes[] = 'callable';
                 }
 
                 if ($method->areReturnTypesNullCompatible()) {

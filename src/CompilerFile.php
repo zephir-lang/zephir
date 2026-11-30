@@ -19,6 +19,11 @@ use ReflectionException;
 use Zephir\Class\Constant;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
+use Zephir\Class\Definition\Embedding\EmbedPolicy;
+use Zephir\Class\Definition\Embedding\InterfaceEmbedder;
+use Zephir\Class\Definition\Embedding\OptionalInterfaces;
+use Zephir\Class\Definition\Embedding\ProviderExtension;
+use Zephir\Class\Definition\Reflection\InterfaceFlattener;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
@@ -165,8 +170,22 @@ final class CompilerFile implements FileInterface
      */
     public function checkDependencies(Compiler $compiler): void
     {
-        $classDefinition = $this->classDefinition;
+        $policy   = new EmbedPolicy($this->config);
+        $optional = new OptionalInterfaces($this->config, $policy);
 
+        $this->checkUseStatements($compiler, $optional);
+        $this->checkExtendedClass($compiler);
+        $this->checkImplementedInterfaces($compiler, $policy, $optional);
+        $this->checkUsedTraits($compiler);
+    }
+
+    /**
+     * Warns about a `use` statement naming a class, interface or trait that does not exist.
+     *
+     * @throws ReflectionException
+     */
+    private function checkUseStatements(Compiler $compiler, OptionalInterfaces $optional): void
+    {
         /**
          * Validate `use Foo\Bar` FQCNs now that every file in the extension
          * has been preCompiled — intra-extension classes, interfaces and
@@ -187,6 +206,7 @@ final class CompilerFile implements FileInterface
                     || class_exists($fqcn, false)
                     || interface_exists($fqcn, false)
                     || trait_exists($fqcn, false)
+                    || $optional->isDropped($compiler, $fqcn)
                 ) {
                     continue;
                 }
@@ -200,8 +220,16 @@ final class CompilerFile implements FileInterface
                 );
             }
         }
+    }
 
-        $extendedClass = $classDefinition->getExtendsClass();
+    /**
+     * Resolves the definition of the class or interface the definition extends.
+     */
+    private function checkExtendedClass(Compiler $compiler): void
+    {
+        $classDefinition = $this->classDefinition;
+        $extendedClass   = $classDefinition->getExtendsClass();
+
         if ($extendedClass) {
             if ('class' == $classDefinition->getType()) {
                 if ($compiler->isClass($extendedClass)) {
@@ -250,34 +278,84 @@ final class CompilerFile implements FileInterface
                 }
             }
         }
+    }
+
+    /**
+     * Resolves the definitions of the implemented interfaces, dropping, embedding or
+     * flattening the userland ones as the settings say.
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function checkImplementedInterfaces(
+        Compiler $compiler,
+        EmbedPolicy $policy,
+        OptionalInterfaces $optional
+    ): void {
+        $classDefinition = $this->classDefinition;
+        $extendedClass   = $classDefinition->getExtendsClass();
 
         $interfaceDefinitions = [];
+        $this->dropOptionalInterfaces($compiler, $optional);
+        $flattener = $this->isFlatteningEnabled() || ($classDefinition->isInterface() && $policy->isEnabled())
+            ? new InterfaceFlattener($classDefinition, $policy)
+            : null;
         foreach ($classDefinition->getImplementedInterfaces() as $interface) {
-            if ($compiler->isInterface($interface)) {
-                $interfaceDefinitions[$interface] = $compiler->getClassDefinition($interface);
-            } else {
-                if ($compiler->isBundledInterface($interface)) {
-                    $interfaceDefinitions[$interface] = $compiler->getInternalClassDefinition($interface);
-                } else {
-                    if ($extendedClass !== null) {
-                        $classDefinition->setExtendsClassDefinition(new DefinitionRuntime($extendedClass));
-                    }
+            $isLocal  = $compiler->isInterface($interface);
+            $strategy = $isLocal ? EmbedPolicy::NONE : $policy->getStrategy($classDefinition, $interface);
 
-                    $this->logger->warning(
-                        sprintf(
-                            'Cannot locate class "%s" when extending interface "%s"',
-                            $interface,
-                            $classDefinition->getCompleteName()
-                        ),
-                        ['nonexistent-class', $this->originalNode]
-                    );
+            if ($isLocal) {
+                $interfaceDefinitions[$interface] = $compiler->getClassDefinition($interface);
+            } elseif (EmbedPolicy::EMBED === $strategy) {
+                $interfaceDefinitions += $this->embedInterface($compiler, $policy, $flattener, $interface);
+            } elseif (EmbedPolicy::FLATTEN === $strategy) {
+                $interfaceDefinitions += $this->flattenInterface($compiler, $flattener, $interface);
+            } elseif (EmbedPolicy::REJECT === $strategy) {
+                throw new CompilerException(
+                    sprintf(
+                        'Class "%s" cannot implement "%s": the interface is on the extra.interface-parents-exclude '
+                        . 'list, so the extension has no copy of it to link the class to',
+                        $classDefinition->getCompleteName(),
+                        $interface
+                    ),
+                    $classDefinition->getOriginalNode()
+                );
+            } elseif ($this->isKnownInterface($compiler, $interface)) {
+                if ($flattener?->isFlattenable($interface)) {
+                    $interfaceDefinitions += $this->flattenInterface($compiler, $flattener, $interface);
+                } else {
+                    $interfaceDefinitions[$interface] = $compiler->getInternalClassDefinition($interface);
+                    $this->checkProviderRequired($policy, $interface);
                 }
+            } else {
+                if ($extendedClass !== null) {
+                    $classDefinition->setExtendsClassDefinition(new DefinitionRuntime($extendedClass));
+                }
+
+                $this->logger->warning(
+                    sprintf(
+                        'Cannot locate class "%s" when extending interface "%s"',
+                        $interface,
+                        $classDefinition->getCompleteName()
+                    ),
+                    ['nonexistent-class', $this->originalNode]
+                );
             }
         }
 
         if (count($interfaceDefinitions) > 0) {
             $classDefinition->setImplementedInterfaceDefinitions($interfaceDefinitions);
         }
+    }
+
+    /**
+     * Resolves the used traits to their definitions.
+     *
+     * @throws CompilerException
+     */
+    private function checkUsedTraits(Compiler $compiler): void
+    {
+        $classDefinition = $this->classDefinition;
 
         /**
          * Resolve used trait names to their Definitions. Unlike interfaces,
@@ -327,6 +405,135 @@ final class CompilerFile implements FileInterface
         if (count($traitDefinitions) > 0) {
             $classDefinition->setUsedTraitDefinitions($traitDefinitions);
         }
+    }
+
+    /**
+     * Embeds the userland interface and links to its copy. An interface keeps
+     * its own copies of the methods, so a signature mismatch shows on it alone.
+     *
+     * @return array<string, Definition> the definition of the embedded copy
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function embedInterface(
+        Compiler $compiler,
+        EmbedPolicy $policy,
+        ?InterfaceFlattener $flattener,
+        string $interface
+    ): array {
+        $definition = (new InterfaceEmbedder($compiler, $policy))->embed($interface);
+        $flattener?->flatten($interface, false);
+
+        return [$interface => $definition];
+    }
+
+    /**
+     * Removes the parents the definition leaves out, so every later step reads the
+     * list as if the source did not name them, and warns about each one.
+     */
+    private function dropOptionalInterfaces(Compiler $compiler, OptionalInterfaces $optional): void
+    {
+        $kept = [];
+
+        foreach ($this->classDefinition->getImplementedInterfaces() as $interface) {
+            if (!$optional->isDropped($compiler, $interface)) {
+                $kept[] = ['value' => $interface];
+
+                continue;
+            }
+
+            $this->logger->warning(
+                sprintf(
+                    'Interface "%s" is left out of "%s": %s',
+                    $interface,
+                    $this->classDefinition->getCompleteName(),
+                    $optional->isDeclared($interface)
+                        ? 'only userland PHP provides it and extra.interface-parents is drop'
+                        : 'it is not available at compile time and extra.optional-interfaces lists it'
+                ),
+                ['optional-interface-dropped', $this->originalNode]
+            );
+        }
+
+        if (count($kept) !== count($this->classDefinition->getImplementedInterfaces())) {
+            $this->classDefinition->setImplementsInterfaces($kept);
+        }
+    }
+
+    /**
+     * Warns about an internal parent interface another extension provides when
+     * the extension does not list that one in `requires.extensions`, so it may
+     * start before the interface exists. Only `embed` and `drop` check it.
+     */
+    private function checkProviderRequired(EmbedPolicy $policy, string $interface): void
+    {
+        if (!$policy->isEnabled() && !$policy->isDropping()) {
+            return;
+        }
+
+        $provider = (new ProviderExtension())->getUnrequiredProvider(
+            $interface,
+            $this->config->get('extensions', 'requires') ?: []
+        );
+
+        if (null === $provider) {
+            return;
+        }
+
+        $this->logger->warning(
+            sprintf(
+                'Interface "%s" extended by "%s" is provided by the extension "%s", which is not listed in '
+                . 'requires.extensions: the extension has to load before this one',
+                $interface,
+                $this->classDefinition->getCompleteName(),
+                $provider
+            ),
+            ['extension-not-required', $this->originalNode]
+        );
+    }
+
+    /**
+     * Checks whether the definition is an interface and `extra.interface-parents` is `flatten`.
+     */
+    private function isFlatteningEnabled(): bool
+    {
+        return $this->classDefinition->isInterface() && 'flatten' === $this->config->get('interface-parents', 'extra');
+    }
+
+    /**
+     * Checks whether the interface is declared, or for an interface definition
+     * whether an autoloader can declare it.
+     */
+    private function isKnownInterface(Compiler $compiler, string $interface): bool
+    {
+        if ($compiler->isBundledInterface($interface)) {
+            return true;
+        }
+
+        return $this->isFlatteningEnabled() && $compiler->isAutoloadableInterface($interface);
+    }
+
+    /**
+     * Copies a userland parent interface into the definition and keeps the
+     * internal interfaces it extends as formal parents.
+     *
+     * @return array<string, Definition> the definitions of the kept internal interfaces
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function flattenInterface(Compiler $compiler, InterfaceFlattener $flattener, string $interface): array
+    {
+        $this->classDefinition->addFlattenParentInterface($interface);
+
+        $definitions = [];
+        foreach ($flattener->flatten($interface) as $ancestor) {
+            $this->classDefinition->addImplementedInterface($ancestor);
+            $definitions[$ancestor] = $compiler->getInternalClassDefinition($ancestor);
+        }
+
+        return $definitions;
     }
 
     /**

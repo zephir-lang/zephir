@@ -417,7 +417,7 @@ namespace Stub\Attributes;
 class Demo implements \Countable
 {
     #[\Override]
-    public function count()
+    public function count() -> int
     {
         return 0;
     }

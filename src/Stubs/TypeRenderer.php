@@ -32,13 +32,14 @@ trait TypeRenderer
      * alias resolution stay identical to the single-type renderers. Members
      * that carry no expressible PHP hint (e.g. `var`) are skipped; an
      * all-unmappable list yields an empty string so the caller emits the
-     * parameter/property untyped instead of a broken hint.
+     * parameter/property untyped instead of a broken hint. An exact union,
+     * the one of a flattened method, keeps `callable` as a member.
      */
-    private function buildUnionType(array $dataTypes, AliasManager $aliasManager): string
+    private function buildUnionType(array $dataTypes, AliasManager $aliasManager, bool $exact = false): string
     {
         $members = [];
         foreach ($dataTypes as $member) {
-            $php = $this->mapTypeNode($member, $aliasManager);
+            $php = $this->mapTypeNode($member, $aliasManager, $exact);
             if (null !== $php) {
                 $members[] = $php;
             }
@@ -53,7 +54,7 @@ trait TypeRenderer
      * Used by buildUnionType() so union members coerce and alias-resolve
      * exactly like the single-type parameter/property renderers.
      */
-    private function mapTypeNode(array $node, AliasManager $aliasManager): ?string
+    private function mapTypeNode(array $node, AliasManager $aliasManager, bool $exact = false): ?string
     {
         if (isset($node['cast'])) {
             return $aliasManager->isAlias($node['cast']['value'])
@@ -65,33 +66,18 @@ trait TypeRenderer
             return null;
         }
 
-        switch ($node['data-type']) {
-            case 'array':
-                return 'array';
-            case 'object':
-                return 'object';
-            case 'bool':
-            case 'boolean':
-                return 'bool';
-            case 'double':
-                return 'float';
-            case 'int':
-            case 'uint':
-            case 'long':
-            case 'ulong':
-            case 'uchar':
-                return 'int';
-            case 'char':
-            case 'string':
-                return 'string';
-            case 'null':
-                return 'null';
-            case 'false':
-                return 'false';
-            case 'true':
-                return 'true';
-            default:
-                return null;
-        }
+        return match ($node['data-type']) {
+            'array'                                 => 'array',
+            'object'                                => 'object',
+            'bool', 'boolean'                       => 'bool',
+            'double'                                => 'float',
+            'int', 'uint', 'long', 'ulong', 'uchar' => 'int',
+            'char', 'string'                        => 'string',
+            'null'                                  => 'null',
+            'false'                                 => 'false',
+            'true'                                  => 'true',
+            'callable'                              => $exact ? 'callable' : null,
+            default                                 => null,
+        };
     }
 }

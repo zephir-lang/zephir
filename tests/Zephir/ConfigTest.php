@@ -15,6 +15,7 @@ namespace Zephir\Test;
 
 use PHPUnit\Framework\TestCase;
 use Zephir\Config;
+use Zephir\Exception;
 use Zephir\Os;
 
 final class ConfigTest extends TestCase
@@ -228,6 +229,249 @@ final class ConfigTest extends TestCase
         $this->assertSame('tabs', $config->get('indent', 'extra'));
     }
 
+    public function testTheExtensionFileNameIsTheConfiguredExtensionName(): void
+    {
+        $this->config->set('namespace', 'my\\ext');
+        $this->config->set('extension-name', 'custom');
+
+        $this->assertSame('custom', $this->config->getExtensionFileName());
+    }
+
+    public function testTheExtensionFileNameIsTheNamespaceWithUnderscores(): void
+    {
+        $this->config->set('namespace', 'my\\ext');
+        $this->config->set('extension-name', '');
+
+        $this->assertSame('my_ext', $this->config->getExtensionFileName());
+    }
+
+    public function testInterfaceParentsDefaultsToNone(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/partialsections');
+
+        $this->assertSame('none', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsReadsConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-flatten');
+
+        $this->assertSame('flatten', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsReadsTheCommandLine(): void
+    {
+        $config = $this->configFromArgv(['zephir', 'generate', '--interface-parents=flatten']);
+
+        $this->assertSame('flatten', $config->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsRejectsAnUnknownValueInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value "bogus" for the extra.interface-parents setting');
+
+        $this->buildConfig();
+    }
+
+    public function testInterfaceParentsRejectsAnUnknownValueOnTheCommandLine(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected one of none, flatten, embed, drop');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents=bogus']);
+    }
+
+    public function testInterfaceParentsRejectsAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.interface-parents setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents']);
+    }
+
+    public function testInterfaceParentsAcceptsEmbed(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-embed');
+
+        $this->assertSame('embed', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsAcceptsDrop(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-drop');
+
+        $this->assertSame('drop', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsAcceptsDropOnTheCommandLine(): void
+    {
+        $config = $this->configFromArgv(['zephir', 'generate', '--interface-parents=drop']);
+
+        $this->assertSame('drop', $config->get('interface-parents', 'extra'));
+    }
+
+    public function testOptionalInterfacesDefaultToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('optional-interfaces', 'extra'));
+    }
+
+    public function testOptionalInterfacesReadConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces');
+
+        $this->assertSame(
+            ['Psr\\Log\\LoggerInterface', '\\Vendor\\Contract'],
+            (new Config())->get('optional-interfaces', 'extra')
+        );
+    }
+
+    public function testOptionalInterfacesRejectAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'Invalid value "Psr\\\\Log\\\\LoggerInterface" for the extra.optional-interfaces setting: '
+            . 'expected a list of interface names'
+        );
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalInterfacesRejectAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.optional-interfaces setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--optional-interfaces']);
+    }
+
+    public function testOptionalInterfacesRejectANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalInterfacesRejectAnEmptyName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-empty');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        $this->buildConfig();
+    }
+
+    public function testInterfaceParentsExcludeDefaultsToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('interface-parents-exclude', 'extra'));
+    }
+
+    public function testInterfaceParentsExcludeReadsConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude');
+
+        $this->assertSame(
+            ['Psr\\Log\\LoggerInterface', '\\Vendor\\Contract'],
+            (new Config())->get('interface-parents-exclude', 'extra')
+        );
+    }
+
+    public function testInterfaceParentsExcludeRejectsAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'Invalid value "Psr\\\\Log\\\\LoggerInterface" for the extra.interface-parents-exclude setting: '
+            . 'expected a list of interface names'
+        );
+
+        $this->buildConfig();
+    }
+
+    public function testInterfaceParentsExcludeRejectsAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.interface-parents-exclude setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--interface-parents-exclude']);
+    }
+
+    public function testInterfaceParentsExcludeRejectsANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-exclude-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalExtensionsDefaultToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('optional-extensions', 'requires'));
+    }
+
+    public function testOptionalExtensionsReadConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions');
+
+        $config = new Config();
+
+        $this->assertSame(['psr', 'phalcon'], $config->get('optional-extensions', 'requires'));
+        $this->assertSame([], $config->get('extensions', 'requires'));
+    }
+
+    public function testOptionalExtensionsRejectAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'Invalid value "psr" for the requires.optional-extensions setting: expected a list of extension names'
+        );
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalExtensionsRejectANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalExtensionsRejectAnEmptyName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-empty');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
+
+        $this->buildConfig();
+    }
+
+    public function testOptionalExtensionsRejectANameThatIsNotAnIdentifier(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalextensions-quote');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of extension names');
+
+        $this->buildConfig();
+    }
+
     public function testShouldReportUnrecognizedKeysInsideASection(): void
     {
         chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/partialwarnings');
@@ -320,6 +564,14 @@ final class ConfigTest extends TestCase
         $config = $this->configFromArgv(['zephir', 'generate', '--verbose', '-V']);
 
         $this->assertFalse($config->get('verbose'));
+    }
+
+    /**
+     * Builds a Config from the config.json of the current directory.
+     */
+    private function buildConfig(): Config
+    {
+        return new Config();
     }
 
     private function configFromArgv(array $argv): Config

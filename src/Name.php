@@ -199,7 +199,7 @@ final class Name
      */
     public static function encodeSource(string $value): string
     {
-        return addcslashes($value, "\0..\37\\\177");
+        return addcslashes($value, "\0..\37\\\"\177");
     }
 
     /**

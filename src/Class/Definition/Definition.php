@@ -18,9 +18,13 @@ use ReflectionException;
 use Zephir\AliasManager;
 use Zephir\Class\Attribute;
 use Zephir\Class\Constant;
+use Zephir\Class\Definition\Embedding\EmbedPolicy;
+use Zephir\Class\Definition\Embedding\RegistrationEmitter;
+use Zephir\Class\Definition\Reflection\ConstantConverter;
+use Zephir\Class\Definition\Reflection\MethodConverter;
+use Zephir\Class\Definition\Reflection\VarianceChecker;
 use Zephir\Class\Entry;
 use Zephir\Class\Method\Method;
-use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\Code\ArgInfoDefinition;
 use Zephir\Code\Printer;
@@ -32,19 +36,18 @@ use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\InvalidArgumentException;
 use Zephir\HeadersManager;
-use Zephir\Name;
 use Zephir\StatementsBlock;
 
 use function array_filter;
 use function array_values;
 use function count;
 use function explode;
-use function gettype;
 use function ltrim;
 use function metaphone;
 use function method_exists;
 use function sprintf;
 use function str_replace;
+use function strcasecmp;
 use function strtolower;
 
 use const DIRECTORY_SEPARATOR;
@@ -134,7 +137,22 @@ final class Definition extends AbstractDefinition
      */
     protected array $interfaces = [];
 
+    /**
+     * FQNs of parent interfaces whose methods are inlined into this interface
+     * because their CE is not available (not in external-dependencies).
+     *
+     * @var string[]
+     */
+    protected array $flattenParentInterfaces = [];
+
     protected bool $isBundled = false;
+
+    /**
+     * For the copy of a userland interface the extension embeds: the name the
+     * interface is registered under, which the definition itself does not carry
+     * because its names prefix the C symbols.
+     */
+    protected ?string $embeddedName = null;
 
     /**
      * Fully-qualified trait names used via in-class `use` statements
@@ -290,50 +308,15 @@ final class Definition extends AbstractDefinition
     {
         $classDefinition = new self($class->getNamespaceName(), $class->getName(), $class->getShortName());
 
+        $methodConverter = new MethodConverter(false, true);
+
         foreach ($class->getMethods() as $method) {
-            $parameters = [];
-
-            foreach ($method->getParameters() as $row) {
-                $params = [
-                    'type'      => 'parameter',
-                    'name'      => $row->getName(),
-                    'const'     => 0,
-                    'data-type' => 'variable',
-                    'mandatory' => !$row->isOptional(),
-                    'variadic'  => $row->isVariadic(),
-                ];
-
-                if (!$params['mandatory']) {
-                    try {
-                        $params['default'] = $row->getDefaultValue();
-                    } catch (ReflectionException $e) {
-                        // TODO: dummy default value
-                        $params['default'] = true;
-                    }
-                }
-
-                $parameters[] = $params;
-            }
-
-            $classMethod = new Method(
-                $classDefinition,
-                [],
-                $method->getName(),
-                new Parameters($parameters)
-            );
-            $classMethod->setIsStatic($method->isStatic());
+            $classMethod = $methodConverter->convert($method, $classDefinition);
             $classMethod->setIsBundled(true);
             $classDefinition->addMethod($classMethod);
         }
 
-        foreach ($class->getConstants() as $constantName => $constantValue) {
-            $type = self::convertPhpConstantType(gettype($constantValue));
-            if ('string' === $type) {
-                // A string literal node carries its Zephir source spelling (#2825).
-                $constantValue = Name::encodeSource($constantValue);
-            }
-
-            $classConstant = new Constant($constantName, ['value' => $constantValue, 'type' => $type], null);
+        foreach ((new ConstantConverter(false))->convertAll($class) as $classConstant) {
             $classDefinition->addConstant($classConstant);
         }
 
@@ -377,8 +360,12 @@ final class Definition extends AbstractDefinition
      *
      * @throws CompilerException
      */
-    public function checkInterfaceImplements(self $classDefinition, self $interfaceDefinition): void
-    {
+    public function checkInterfaceImplements(
+        self $classDefinition,
+        self $interfaceDefinition,
+        ?CompilationContext $compilationContext = null,
+        ?string $interfaceName = null
+    ): void {
         /**
          * Requirements are inherited: implementing `Outer extends Inner` also
          * commits the class to everything `Inner` declares. Bundled interfaces
@@ -386,9 +373,9 @@ final class Definition extends AbstractDefinition
          *
          * @see https://github.com/zephir-lang/zephir/issues/2635
          */
-        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentInterface) {
+        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentName => $parentInterface) {
             if ($parentInterface instanceof self) {
-                $this->checkInterfaceImplements($classDefinition, $parentInterface);
+                $this->checkInterfaceImplements($classDefinition, $parentInterface, $compilationContext, $parentName);
             }
         }
 
@@ -404,14 +391,12 @@ final class Definition extends AbstractDefinition
                 );
             }
 
-            if (!$method->hasParameters()) {
-                continue;
-            }
-
             $implementedMethod = $classDefinition->getMethod($method->getName());
             if (
-                $implementedMethod->getNumberOfRequiredParameters() > $method->getNumberOfRequiredParameters() ||
-                $implementedMethod->getNumberOfParameters() < $method->getNumberOfParameters()
+                $method->hasParameters() && (
+                    $implementedMethod->getNumberOfRequiredParameters() > $method->getNumberOfRequiredParameters() ||
+                    $implementedMethod->getNumberOfParameters() < $method->getNumberOfParameters()
+                )
             ) {
                 throw new CompilerException(
                     sprintf(
@@ -422,6 +407,95 @@ final class Definition extends AbstractDefinition
                     )
                 );
             }
+
+            if (null !== $compilationContext) {
+                $this->checkInternalSignature(
+                    $implementedMethod,
+                    $interfaceName ?? $interfaceDefinition->getCompleteName(),
+                    $interfaceDefinition,
+                    $method,
+                    $compilationContext
+                );
+            }
+        }
+    }
+
+    /**
+     * Checks the methods the definition declares against the same methods of an internal parent
+     * interface, which an interface or an abstract class does not have to implement.
+     *
+     * @throws CompilerException
+     */
+    public function checkRedeclaredSignatures(
+        self $interfaceDefinition,
+        CompilationContext $compilationContext,
+        ?string $interfaceName = null
+    ): void {
+        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentName => $parentInterface) {
+            if ($parentInterface instanceof self) {
+                $this->checkRedeclaredSignatures($parentInterface, $compilationContext, $parentName);
+            }
+        }
+
+        foreach ($interfaceDefinition->getMethods() as $method) {
+            $ownMethod = $this->getMethod($method->getName(), false);
+
+            if (null !== $ownMethod) {
+                $this->checkInternalSignature(
+                    $ownMethod,
+                    $interfaceName ?? $interfaceDefinition->getCompleteName(),
+                    $interfaceDefinition,
+                    $method,
+                    $compilationContext
+                );
+            }
+        }
+    }
+
+    /**
+     * Checks a method against the method of the same name of an internal interface, by the rules PHP
+     * applies to an implementation of it.
+     *
+     * @throws CompilerException
+     */
+    private function checkInternalSignature(
+        Method $method,
+        string $interfaceName,
+        self $interfaceDefinition,
+        Method $interfaceMethod,
+        CompilationContext $compilationContext
+    ): void {
+        if (
+            !$interfaceDefinition->isBundled()
+            || $method->isFlattened()
+            || $method->isBundled()
+            || $method->getClassDefinition()?->isBundled()
+        ) {
+            return;
+        }
+
+        $interface = new ReflectionClass($interfaceDefinition->getCompleteName());
+
+        if (!(new EmbedPolicy($compilationContext->config))->isInternal($interface)) {
+            return;
+        }
+
+        $parent  = $interface->getMethod($interfaceMethod->getName());
+        $checker = new VarianceChecker($compilationContext->compiler, $compilationContext->logger);
+        $problem = $checker->getProblem($method, $parent);
+
+        if (null !== $problem) {
+            throw new CompilerException(
+                sprintf(
+                    'Method %s::%s() is not compatible with %s::%s(): %s',
+                    $method->getClassDefinition()->getCompleteName(),
+                    $method->getName(),
+                    $interfaceName,
+                    $parent->getName(),
+                    $problem
+                ),
+                $method->getExpression()
+            );
         }
     }
 
@@ -495,7 +569,13 @@ final class Definition extends AbstractDefinition
         /**
          * The ZEPHIR_INIT_CLASS defines properties and constants exported by the class.
          */
-        $initClassName = $this->getCNamespace() . '_' . $this->getName();
+        $initClassName     = $this->getCNamespace() . '_' . $this->getName();
+        $constantsFunction = null;
+        if ($this->isEmbedded() && [] !== $this->getConstants()) {
+            $constantsFunction = $initClassName . '_declare_constants';
+            $this->compileEmbeddedConstants($compilationContext, $constantsFunction);
+        }
+
         $codePrinter->output('ZEPHIR_INIT_CLASS(' . $initClassName . ')');
         $codePrinter->output('{');
         $codePrinter->increaseLevel();
@@ -533,7 +613,9 @@ final class Definition extends AbstractDefinition
          * Register the class with extends + interfaces.
          */
         $classExtendsDefinition = null;
-        if ($this->extendsClass) {
+        if ($this->isEmbedded()) {
+            (new RegistrationEmitter())->emit($this, $codePrinter, $compilationContext, $methodEntry, $constantsFunction);
+        } elseif ($this->extendsClass) {
             $classExtendsDefinition = $this->extendsClassDefinition;
             if ($classExtendsDefinition instanceof self && !$classExtendsDefinition->isBundled()) {
                 $classEntry = $classExtendsDefinition->getClassEntry($compilationContext);
@@ -628,23 +710,8 @@ final class Definition extends AbstractDefinition
             );
         }
 
-        /**
-         * Compile constants.
-         */
-        foreach ($this->getConstants() as $constant) {
-            $docBlock = $constant->getDocBlock();
-            if ($docBlock) {
-                $codePrinter->outputDocBlock($docBlock);
-            }
-
-            $compilationContext->inDeclaringScope(
-                $constant->getDeclaringTrait(),
-                function () use ($compilationContext, $attributeEmitter, $constant): void {
-                    $constant->compile($compilationContext);
-                    $attributeEmitter->emitConstant($this, $constant);
-                }
-            );
-            $codePrinter->outputBlankLine();
+        if (!$this->isEmbedded()) {
+            $this->compileConstants($compilationContext);
         }
 
         /**
@@ -652,12 +719,23 @@ final class Definition extends AbstractDefinition
          */
         $codePrinter->outputBlankLine(true);
         foreach ($this->interfaces as $interface) {
+            if (
+                $this->isEmbedded()
+                || ($this->isInterface() && in_array($interface, $this->flattenParentInterfaces, true))
+            ) {
+                continue;
+            }
+
             /**
              * Try to find the interface.
              */
             $classEntry = null;
 
-            if ($compilationContext->compiler->isInterface($interface)) {
+            $embeddedDefinition = $compilationContext->compiler->getEmbeddedInterface($interface);
+            if (null !== $embeddedDefinition) {
+                $classInterfaceDefinition = $embeddedDefinition;
+                $classEntry               = $embeddedDefinition->getClassEntry();
+            } elseif ($compilationContext->compiler->isInterface($interface)) {
                 $classInterfaceDefinition = $compilationContext->compiler->getClassDefinition($interface);
                 $classEntry               = $classInterfaceDefinition->getClassEntry($compilationContext);
             } elseif ($compilationContext->compiler->isBundledInterface($interface)) {
@@ -696,7 +774,9 @@ final class Definition extends AbstractDefinition
              * We don't check if abstract classes implement the methods in their interfaces
              */
             if (!$this->isAbstract() && !$this->isInterface()) {
-                $this->checkInterfaceImplements($this, $classInterfaceDefinition);
+                $this->checkInterfaceImplements($this, $classInterfaceDefinition, $compilationContext, $interface);
+            } else {
+                $this->checkRedeclaredSignatures($classInterfaceDefinition, $compilationContext, $interface);
             }
 
             $codePrinter->output(
@@ -715,10 +795,13 @@ final class Definition extends AbstractDefinition
             if ($classExtendsDefinition instanceof self && !$classExtendsDefinition->isBundled()) {
                 $interfaces = $classExtendsDefinition->getImplementedInterfaces();
                 foreach ($interfaces as $interface) {
-                    $classInterfaceDefinition = null;
-                    if ($compilationContext->compiler->isInterface($interface)) {
+                    $classInterfaceDefinition = $compilationContext->compiler->getEmbeddedInterface($interface);
+                    if (null === $classInterfaceDefinition && $compilationContext->compiler->isInterface($interface)) {
                         $classInterfaceDefinition = $compilationContext->compiler->getClassDefinition($interface);
-                    } elseif ($compilationContext->compiler->isBundledInterface($interface)) {
+                    } elseif (
+                        null === $classInterfaceDefinition
+                        && $compilationContext->compiler->isBundledInterface($interface)
+                    ) {
                         $classInterfaceDefinition = $compilationContext
                             ->compiler
                             ->getInternalClassDefinition($interface)
@@ -727,6 +810,7 @@ final class Definition extends AbstractDefinition
 
                     if ($classInterfaceDefinition !== null) {
                         $this->checkInterfaceImplements($this, $classInterfaceDefinition);
+                        $this->checkRedeclaredSignatures($classInterfaceDefinition, $compilationContext, $interface);
                     }
                 }
             }
@@ -937,6 +1021,52 @@ final class Definition extends AbstractDefinition
         $compilationContext->headerPrinter = $codePrinter;
     }
 
+    /**
+     * Writes the function that declares the constants of an embedded interface,
+     * which the kernel helper calls on the copy it registers.
+     *
+     * @throws Exception
+     */
+    private function compileEmbeddedConstants(CompilationContext $compilationContext, string $function): void
+    {
+        $codePrinter = $compilationContext->codePrinter;
+
+        $codePrinter->output('static void ' . $function . '(void)');
+        $codePrinter->output('{');
+        $codePrinter->increaseLevel();
+        $this->compileConstants($compilationContext);
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
+        $codePrinter->outputBlankLine();
+    }
+
+    /**
+     * Compiles the constants.
+     *
+     * @throws Exception
+     */
+    private function compileConstants(CompilationContext $compilationContext): void
+    {
+        $codePrinter      = $compilationContext->codePrinter;
+        $attributeEmitter = new AttributeEmitter($compilationContext);
+
+        foreach ($this->getConstants() as $constant) {
+            $docBlock = $constant->getDocBlock();
+            if ($docBlock) {
+                $codePrinter->outputDocBlock($docBlock);
+            }
+
+            $compilationContext->inDeclaringScope(
+                $constant->getDeclaringTrait(),
+                function () use ($compilationContext, $attributeEmitter, $constant): void {
+                    $constant->compile($compilationContext);
+                    $attributeEmitter->emitConstant($this, $constant);
+                }
+            );
+            $codePrinter->outputBlankLine();
+        }
+    }
+
     public function getAliasManager(): ?AliasManager
     {
         return $this->aliasManager;
@@ -1098,6 +1228,54 @@ final class Definition extends AbstractDefinition
     public function getImplementedInterfaces(): array
     {
         return $this->interfaces;
+    }
+
+    public function getFlattenParentInterfaces(): array
+    {
+        return $this->flattenParentInterfaces;
+    }
+
+    public function addFlattenParentInterface(string $fqn): void
+    {
+        $this->flattenParentInterfaces[] = $fqn;
+    }
+
+    /**
+     * Returns the name an embedded interface is registered under.
+     */
+    public function getEmbeddedName(): ?string
+    {
+        return $this->embeddedName;
+    }
+
+    /**
+     * Sets the name an embedded interface is registered under.
+     */
+    public function setEmbeddedName(string $embeddedName): void
+    {
+        $this->embeddedName = $embeddedName;
+    }
+
+    /**
+     * Checks whether the definition is the copy of a userland interface the extension embeds.
+     */
+    public function isEmbedded(): bool
+    {
+        return null !== $this->embeddedName;
+    }
+
+    /**
+     * Adds an implemented interface unless the definition already lists it.
+     */
+    public function addImplementedInterface(string $fqn): void
+    {
+        foreach ($this->interfaces as $interface) {
+            if (0 === strcasecmp(ltrim($interface, '\\'), ltrim($fqn, '\\'))) {
+                return;
+            }
+        }
+
+        $this->interfaces[] = ltrim($fqn, '\\');
     }
 
     /**
@@ -1933,22 +2111,5 @@ final class Definition extends AbstractDefinition
         }
 
         return false;
-    }
-
-    private static function convertPhpConstantType(string $phpType): string
-    {
-        $map = [
-            'boolean' => 'bool',
-            'integer' => 'int',
-            'double'  => 'double',
-            'string'  => 'string',
-            'NULL'    => 'null',
-        ];
-
-        if (!isset($map[$phpType])) {
-            throw new CompilerException("Cannot parse constant type '$phpType'");
-        }
-
-        return $map[$phpType];
     }
 }

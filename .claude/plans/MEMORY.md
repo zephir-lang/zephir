@@ -1,0 +1,1 @@
+- [Interface-Parents Follow-ups](plan_interface_parents_followups.md) — out-of-scope arg-info gaps, MINIT crash paths, PHP 8.0 covariance segfault, self-loaded regenerate, mixed-case extension-name, config error output, parent-class variance

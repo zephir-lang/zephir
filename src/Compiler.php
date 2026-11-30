@@ -20,6 +20,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionException;
+use Throwable;
 use Zephir\Backend\Backend;
 use Zephir\Cache\PropertyCacheSlots;
 use Zephir\Cache\SlotsCache;
@@ -59,6 +60,7 @@ use function basename;
 use function call_user_func;
 use function chmod;
 use function class_exists;
+use function copy;
 use function count;
 use function defined;
 use function dirname;
@@ -87,6 +89,7 @@ use function is_string;
 use function json_decode;
 use function json_encode;
 use function krsort;
+use function ltrim;
 use function md5;
 use function md5_file;
 use function mkdir;
@@ -143,6 +146,16 @@ final class Compiler
      * `zephir generate` and `zephir compile` are separate processes.
      */
     public const NEEDS_CONFIGURE = 'needs-configure';
+
+    /**
+     * The kernel files every extension carries; `embed.c` and `embed.h` go only to one that embeds interfaces.
+     */
+    private const KERNEL_PATTERN = '@^(?!embed\.).*\.[ch]$@';
+
+    /**
+     * The kernel files an extension that embeds interfaces carries as well.
+     */
+    private const EMBED_KERNEL_FILES = ['embed.c', 'embed.h'];
     /**
      * Cache entry holding the pre-compiled header prelude. Lives in the cache
      * directory (git-ignored) rather than in `ext/`, because the companion
@@ -194,6 +207,13 @@ final class Compiler
     public array  $reportedMissingOptimizers = [];
     private array $anonymousFiles      = [];
     private array $compiledFiles       = [];
+    /**
+     * The copies of userland interfaces the extension embeds, by lower-case
+     * name, ancestors before the interfaces extending them.
+     *
+     * @var array<string, Definition>
+     */
+    private array $embeddedInterfaces  = [];
     private array $constants           = [];
     /**
      * @var Definition[]
@@ -282,6 +302,27 @@ final class Compiler
     {
         $this->definitions[$classDefinition->getCompleteName()]    = $classDefinition;
         $this->anonymousFiles[$classDefinition->getCompleteName()] = $file;
+    }
+
+    /**
+     * Registers the copy of a userland interface the extension embeds, which
+     * compiles with the anonymous files and registers before any class.
+     */
+    public function addEmbeddedInterface(string $name, Definition $definition): void
+    {
+        $file = new CompilerFileAnonymous($definition, $this->config);
+        $file->setLogger($this->logger);
+
+        $this->embeddedInterfaces[strtolower(ltrim($name, '\\'))] = $definition;
+        $this->anonymousFiles[$definition->getCompleteName()]      = $file;
+    }
+
+    /**
+     * Returns the copy of the userland interface the extension embeds, if it embeds one.
+     */
+    public function getEmbeddedInterface(string $name): ?Definition
+    {
+        return $this->embeddedInterfaces[strtolower(ltrim($name, '\\'))] ?? null;
     }
 
     /**
@@ -592,6 +633,11 @@ final class Compiler
         $extraCflags = (string)$this->config->get('extra-cflags');
         $contentM4   = $this->generatePackageDependenciesM4($contentM4);
 
+        $extraFiles = $this->extraFiles;
+        if ([] !== $this->embeddedInterfaces) {
+            $extraFiles[] = 'kernel/embed.c';
+        }
+
         $buildDirs = [];
 
         foreach ($compiledFiles as $file) {
@@ -614,7 +660,7 @@ final class Compiler
             '%PROJECT_CAMELIZE%'     => ucfirst($project),
             '%FILES_COMPILED%'       => implode("\n\t", $this->toUnixPaths($compiledFiles)),
             '%HEADERS_COMPILED%'     => implode(' ', $this->toUnixPaths($compiledHeaders)),
-            '%EXTRA_FILES_COMPILED%' => implode("\n\t", $this->toUnixPaths($this->extraFiles)),
+            '%EXTRA_FILES_COMPILED%' => implode("\n\t", $this->toUnixPaths($extraFiles)),
             '%PROJECT_EXTRA_LIBS%'   => $extraLibs,
             '%PROJECT_EXTRA_CFLAGS%' => $extraCflags,
             '%PROJECT_BUILD_DIRS%'   => implode(' ', $buildDirs),
@@ -639,7 +685,7 @@ final class Compiler
             ),
             '%EXTRA_FILES_COMPILED%' => implode(
                 "\r\n\t",
-                $this->processAddSources($this->extraFiles, strtolower($project))
+                $this->processAddSources($extraFiles, strtolower($project))
             ),
         ];
 
@@ -748,6 +794,7 @@ final class Compiler
     public function createProjectFiles(string $project): bool
     {
         $needConfigure = $this->checkKernelFiles();
+        $needConfigure = $this->syncEmbedKernelFiles() || $needConfigure;
 
         /**
          * project.c.
@@ -792,6 +839,10 @@ final class Compiler
                 continue;
             }
 
+            if ($classDefinition->isEmbedded()) {
+                continue;
+            }
+
             $dependencyRank = $classDefinition->getDependencyRank();
             if ('class' === $classDefinition->getType()) {
                 $classEntries[$dependencyRank][] = 'zend_class_entry *' . $classDefinition->getClassEntry() . ';';
@@ -809,6 +860,13 @@ final class Compiler
                     . $classDefinition->getName()
                     . ');';
             }
+        }
+
+        $embeddedEntries = [];
+        $embeddedInits   = [];
+        foreach ($this->embeddedInterfaces as $embedded) {
+            $embeddedEntries[] = 'zend_class_entry *' . $embedded->getClassEntry() . ';';
+            $embeddedInits[]   = 'ZEPHIR_INIT(' . $embedded->getCNamespace() . '_' . $embedded->getName() . ');';
         }
 
         krsort($classInits);
@@ -935,6 +993,7 @@ final class Compiler
             fn($mod) => sprintf('ZEND_MOD_REQUIRED("%s")', strtolower($mod)),
             $this->config->get('extensions', 'requires') ?: []
         );
+        $modRequires = array_merge($modRequires, $this->getOptionalDependencies());
 
         $toReplace = [
             '%PROJECT_LOWER_SAFE%'   => strtolower($safeProject),
@@ -943,11 +1002,11 @@ final class Compiler
             '%PROJECT_CAMELIZE%'     => ucfirst($project),
             '%CLASS_ENTRIES%'        => implode(
                 PHP_EOL,
-                array_merge($completeInterfaceEntries, $completeClassEntries)
+                array_merge($embeddedEntries, $completeInterfaceEntries, $completeClassEntries)
             ),
             '%CLASS_INITS%'          => implode(
                 PHP_EOL . "\t",
-                array_merge($completeInterfaceInits, $completeClassInits, $functionAttributes)
+                array_merge($embeddedInits, $completeInterfaceInits, $completeClassInits, $functionAttributes)
             ),
             '%INIT_GLOBALS%'         => implode(
                 PHP_EOL . "\t",
@@ -1513,6 +1572,23 @@ final class Compiler
     }
 
     /**
+     * The module dependencies that only order the load: the extensions
+     * `requires.optional-extensions` lists, which start first when they are
+     * loaded and are not needed otherwise.
+     *
+     * @return list<string>
+     */
+    private function getOptionalDependencies(): array
+    {
+        $extensions = array_map('strtolower', $this->config->get('optional-extensions', 'requires') ?: []);
+
+        return array_map(
+            static fn (string $extension): string => sprintf('ZEND_MOD_OPTIONAL("%s")', $extension),
+            array_values(array_unique($extensions))
+        );
+    }
+
+    /**
      * The MINIT lines that attach `#[...]` to a top-level function and to its
      * parameters (issue #2466).
      *
@@ -1715,13 +1791,7 @@ final class Compiler
      */
     public function getExtensionFileName(): string
     {
-        $extensionName = $this->config->get('extension-name');
-
-        if (!empty($extensionName) && is_string($extensionName)) {
-            return $extensionName;
-        }
-
-        return str_replace('\\', '_', (string)$this->config->get('namespace'));
+        return $this->config->getExtensionFileName();
     }
 
     /**
@@ -1923,6 +1993,19 @@ final class Compiler
     public function isBundledInterface(string $className): bool
     {
         return interface_exists($className, false);
+    }
+
+    /**
+     * Allows checking if an interface is declared or can be declared by an
+     * autoloader. A failing autoloader counts as not finding it.
+     */
+    public function isAutoloadableInterface(string $className): bool
+    {
+        try {
+            return interface_exists($className);
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -2751,7 +2834,7 @@ final class Compiler
         $configured = $this->recursiveProcess(
             $sourceKernelPath,
             $kernelPath,
-            '@.*\.[ch]$@',
+            self::KERNEL_PATTERN,
             [$this, 'checkKernelFile']
         );
 
@@ -2762,10 +2845,42 @@ final class Compiler
             @mkdir($kernelPath);
 
             $this->logger->info('Copying new kernel files...');
-            $this->recursiveProcess($sourceKernelPath, $kernelPath, '@^.*\.[ch]$@');
+            $this->recursiveProcess($sourceKernelPath, $kernelPath, self::KERNEL_PATTERN);
         }
 
         return !$configured;
+    }
+
+    /**
+     * Copies the kernel files of the embedding to an extension that embeds
+     * interfaces, and removes them from one that does not.
+     *
+     * @return bool whether a file changed, so the extension has to be configured again
+     */
+    private function syncEmbedKernelFiles(): bool
+    {
+        $changed = false;
+
+        foreach (self::EMBED_KERNEL_FILES as $file) {
+            $source      = $this->backend->getInternalKernelPath() . DIRECTORY_SEPARATOR . $file;
+            $destination = 'ext' . DIRECTORY_SEPARATOR . 'kernel' . DIRECTORY_SEPARATOR . $file;
+
+            if ([] === $this->embeddedInterfaces) {
+                if (file_exists($destination)) {
+                    unlink($destination);
+                    $changed = true;
+                }
+
+                continue;
+            }
+
+            if (!$this->checkKernelFile($source, $destination)) {
+                copy($source, $destination);
+                $changed = true;
+            }
+        }
+
+        return $changed;
     }
 
     /**

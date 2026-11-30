@@ -16,6 +16,7 @@ namespace Zephir;
 use ArrayAccess;
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Zephir\Config\InterfaceSettingsValidator;
 
 use function array_key_exists;
 use function array_keys;
@@ -28,6 +29,7 @@ use function file_get_contents;
 use function file_put_contents;
 use function in_array;
 use function is_array;
+use function is_string;
 use function json_decode;
 use function json_encode;
 use function json_last_error;
@@ -35,6 +37,7 @@ use function key;
 use function levenshtein;
 use function preg_match;
 use function sort;
+use function str_replace;
 use function strlen;
 
 use const JSON_ERROR_CTRL_CHAR;
@@ -203,6 +206,9 @@ class Config implements ArrayAccess, JsonSerializable
             'lossy-float-key'                    => true,
             'missing-optimizer'                  => false,
             'loose-null-comparison'              => true,
+            'extension-not-required'             => true,
+            'optional-interface-dropped'         => true,
+            'unchecked-parent-signature'         => true,
         ],
         'optimizations' => [
             'static-type-inference'             => true,
@@ -215,8 +221,11 @@ class Config implements ArrayAccess, JsonSerializable
             'internal-call-transformation'      => false,
         ],
         'extra'         => [
-            'indent'         => 'spaces',
-            'export-classes' => false,
+            'indent'                    => 'spaces',
+            'export-classes'            => false,
+            'interface-parents'         => 'none',
+            'interface-parents-exclude' => [],
+            'optional-interfaces'       => [],
         ],
         /**
          * Hand-written kernel classes a project can opt into. Each one is
@@ -233,7 +242,8 @@ class Config implements ArrayAccess, JsonSerializable
         'version'       => '0.0.1',
         'verbose'       => false,
         'requires'      => [
-            'extensions' => [],
+            'extensions'          => [],
+            'optional-extensions' => [],
         ],
     ];
 
@@ -245,6 +255,7 @@ class Config implements ArrayAccess, JsonSerializable
         $this->defaults = $this->container;
 
         $this->populate();
+        (new InterfaceSettingsValidator($this))->validate();
     }
 
     /**
@@ -333,6 +344,8 @@ class Config implements ArrayAccess, JsonSerializable
             $_SERVER['argc'] = count($argv);
         }
 
+        (new InterfaceSettingsValidator($config))->validate();
+
         return $config;
     }
 
@@ -347,6 +360,21 @@ class Config implements ArrayAccess, JsonSerializable
     public function get($key, $namespace = null)
     {
         return null !== $namespace ? $this->offsetGet([$namespace => $key]) : $this->offsetGet($key);
+    }
+
+    /**
+     * Returns the name the extension has in `php.ini` and in PHP's module list: the
+     * configured `extension-name` when the project sets one, the namespace otherwise.
+     */
+    public function getExtensionFileName(): string
+    {
+        $extensionName = $this->get('extension-name');
+
+        if (!empty($extensionName) && is_string($extensionName)) {
+            return $extensionName;
+        }
+
+        return str_replace('\\', '_', (string) $this->get('namespace'));
     }
 
     /**

@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- Added the `extra.interface-parents` setting (`none`, `flatten` or `embed`, default `none`, also `--interface-parents=<value>`) for an interface or class that extends or implements a userland interface such as `Psr\Log\LoggerInterface`. `flatten` copies the parent's methods and constants into the Zephir interface without a formal relationship. `embed` also embeds a faithful copy of the parent, registered at startup under its own name when no other module has registered it, so compiled and PHP implementers are `instanceof` it and Composer's file is never loaded. An existing parent that differs from the copy stops the module from starting, with a message naming the interface, the method and both extensions
+- Added the `extra.interface-parents-exclude` setting, a list of userland interfaces that `embed` flattens instead of embedding. A Zephir class that implements an excluded interface fails to compile
+- Added the `requires.optional-extensions` setting, a list of extensions that are loaded before this one when present and not required, each emitted as `ZEND_MOD_OPTIONAL`. A project that embeds `Psr\` interfaces lists `psr`, because php-psr silently skips registering an alias whose name is taken
+- Added the `extension-not-required` warning, emitted when `extra.interface-parents` is `embed` or `drop` and a Zephir interface or class extends or implements an internal interface provided by a non-core extension that is not listed in `requires.extensions`, because that extension has to load before this one
+- Added the `drop` value of `extra.interface-parents`, which removes every parent interface that only userland PHP provides from the interfaces a Zephir interface or class extends or implements before code generation, so the generated C is the one of the same source without it. `extra.interface-parents-exclude` has no effect with `drop`
+- Added the `extra.optional-interfaces` setting, a list of parent interfaces that may be absent at compile time. A listed parent that is absent is removed like a dropped one in every mode, and an unlisted absent parent still fails to compile
+- Added the `optional-interface-dropped` warning, emitted for each parent interface removed by `drop` or by `extra.optional-interfaces`
+- Added a compile-time check of the methods of a Zephir interface or class against the internal parent interfaces it extends or implements, by the rules PHP applies to an implementation: parameter and return types, optional and variadic parameters, `static` and visibility. A tentative return type is checked like a real one unless the method has `#[ReturnTypeWillChange]`. A mismatch fails compilation with the class, the method and the interface
+- Added the `unchecked-parent-signature` warning, emitted when a method is not checked against an internal parent because Zephir cannot write one of the parent's types or a class is not found
+
+### Changed
+- Changed an array constant of a PHP class or of another extension's class to be usable in Zephir code instead of failing with `Cannot parse constant type 'array'`
+
 ### Fixed
 - Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `==` and `!=` with a string literal not comparing a number, a numeric string, a bool or a stringable object like PHP, such as `10 == "10"` being false [#2773](https://github.com/zephir-lang/zephir/issues/2773)
@@ -22,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `self::class` and `__CLASS__` in a trait method, and `self::` in a trait generator, naming the trait instead of the PHP class that uses it [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `static::prop` reading the static property of the class the code is written in instead of the called class [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `is_callable()` returning false for a private or protected method of the class it is called in [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed a Zephir class that implements a userland interface crashing PHP at startup; with `extra.interface-parents` set to `embed` it links to the embedded copy
+- Fixed a `bool` constant of a PHP class or of another extension's class being inverted when used as a class constant or a parameter default
+- Fixed a `float` constant of a PHP class or of another extension's class losing digits past the fourteenth when used as a class constant or a parameter default
+- Fixed an integral `float` constant of a PHP class or of another extension's class losing its decimal point when used as a class constant or a parameter default
+- Fixed a `false` constant of a PHP class or of another extension's class used as a parameter default producing an arginfo default that crashes reflection
 
 ## [1.11.0] - 2026-11-28
 

@@ -1,0 +1,7 @@
+{
+  "namespace": "stub",
+  "name": "Optional Extensions",
+  "requires": {
+    "optional-extensions": "psr"
+  }
+}
