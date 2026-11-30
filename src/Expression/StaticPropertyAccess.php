@@ -101,7 +101,7 @@ class StaticPropertyAccess
 
             $compilationContext->backend->fetchStaticPropertyWrite(
                 $slot,
-                $classDefinition,
+                $this->classEntryOf($expression, $classDefinition, $compilationContext),
                 $property,
                 $fallback,
                 $compilationContext,
@@ -151,7 +151,7 @@ class StaticPropertyAccess
 
         $compilationContext->backend->fetchStaticProperty(
             $symbolVariable,
-            $classDefinition,
+            $this->classEntryOf($expression, $classDefinition, $compilationContext),
             $property,
             $readOnly,
             $compilationContext,
@@ -159,6 +159,24 @@ class StaticPropertyAccess
         );
 
         return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
+    }
+
+    /**
+     * The C class entry an `X::y` access looks the property up on: for
+     * `static::y` the called class at run time, as PHP binds `static` late,
+     * otherwise the class the access names.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2785
+     */
+    public function classEntryOf(array $expression, $classDefinition, CompilationContext $compilationContext): string
+    {
+        if ('static' === $expression['left']['value']) {
+            $compilationContext->headersManager->add('kernel/fcall');
+
+            return $compilationContext->lateStaticClassEntry();
+        }
+
+        return $classDefinition->getClassEntry($compilationContext);
     }
 
     /**

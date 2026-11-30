@@ -341,14 +341,17 @@ int zephir_function_exists_ex(const char *function_name, unsigned int function_l
 }
 
 /**
- * Checks if a zval is callable
+ * Checks if a zval is callable from the running method, as is_callable()
+ * judges it from the code that calls it: zend_is_callable_ex() judges it
+ * from the nearest userland frame instead, the caller of the method, which
+ * cannot see the method's private and protected methods (#2785).
  */
 int zephir_is_callable(zval *var)
 {
 	char *error = NULL;
 	zend_bool retval;
 
-	retval = zend_is_callable_ex(var, NULL, 0, NULL, NULL, &error);
+	retval = zend_is_callable_at_frame(var, NULL, EG(current_execute_data), 0, NULL, &error);
 	if (error) {
 		efree(error);
 	}

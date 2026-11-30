@@ -280,7 +280,8 @@ class IssetOperator extends AbstractOperator
     private function staticPropertyIsset(array $left, CompilationContext $compilationContext): CompiledExpression
     {
         $property        = $left['right']['value'];
-        $classDefinition = (new StaticPropertyAccess())->classDefinitionOf($left, $compilationContext);
+        $access          = new StaticPropertyAccess();
+        $classDefinition = $access->classDefinitionOf($left, $compilationContext);
 
         if (null === $classDefinition || !$classDefinition->hasProperty($property)) {
             return new CompiledExpression('bool', '0', $left);
@@ -291,7 +292,11 @@ class IssetOperator extends AbstractOperator
             return new CompiledExpression('bool', '0', $left);
         }
 
-        return $compilationContext->backend->staticPropertyIsset($classDefinition, $property, $compilationContext);
+        return $compilationContext->backend->staticPropertyIsset(
+            $access->classEntryOf($left, $classDefinition, $compilationContext),
+            $property,
+            $compilationContext
+        );
     }
 
     /**

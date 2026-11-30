@@ -34,8 +34,8 @@ typedef enum _zephir_call_type {
  * The class whose code is running, which PHP reads from `EX(func)->op_array.scope`
  * to decide visibility and what `self` means.
  *
- * A C-to-C internal call and a generator step run on a frame that is not
- * their own, so they declare their class in EG(fake_scope). Everything else
+ * A C-to-C internal call and a generator step run on a frame Zephir sets up
+ * for them, and declare their class in EG(fake_scope) too. Everything else
  * runs on its own frame. Frames are not walked: a function has no class,
  * which PHP calls the global scope, where zend_get_executed_scope() would
  * answer with the class of the caller.

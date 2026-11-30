@@ -156,6 +156,20 @@ class Constants
                 return $this->compileClosureName($expression, $compilationContext);
             }
 
+            /**
+             * In a method compiled into a trait, `__CLASS__` names the class
+             * that uses the trait, as `self::class` does (#2785).
+             */
+            if ('__CLASS__' === $constantName && $compilationContext->selfIsResolvedAtRunTime()) {
+                $symbolVariable = $this->runTimeVariable($expression, $compilationContext);
+                $compilationContext->headersManager->add('kernel/object');
+                $compilationContext->codePrinter->output(
+                    'zephir_get_self_class(' . $compilationContext->backend->getVariableCode($symbolVariable) . ');'
+                );
+
+                return new CompiledExpression('variable', $symbolVariable->getName(), $expression);
+            }
+
             $name = $this->magicConstantValue($constantName, $compilationContext);
             if (null !== $name) {
                 return new CompiledExpression('string', Entry::escape($name), $expression);
@@ -194,6 +208,24 @@ class Constants
             return new LiteralCompiledExpression('null', null, $expression);
         }
 
+        $symbolVariable = $this->runTimeVariable($expression, $compilationContext);
+
+        $compilationContext->codePrinter->output(
+            'ZEPHIR_GET_CONSTANT(' . $compilationContext->backend->getVariableCode(
+                $symbolVariable
+            ) . ', "' . $expression['value'] . '");'
+        );
+
+        return new CompiledExpression('variable', $symbolVariable->getName(), $expression);
+    }
+
+    /**
+     * The variable a constant only known at run time is read into.
+     *
+     * @throws CompilerException
+     */
+    private function runTimeVariable(array $expression, CompilationContext $compilationContext): Variable
+    {
         if ($this->expecting && $this->expectingVariable) {
             $symbolVariable = $this->expectingVariable;
 
@@ -217,13 +249,7 @@ class Constants
             );
         }
 
-        $compilationContext->codePrinter->output(
-            'ZEPHIR_GET_CONSTANT(' . $compilationContext->backend->getVariableCode(
-                $symbolVariable
-            ) . ', "' . $expression['value'] . '");'
-        );
-
-        return new CompiledExpression('variable', $symbolVariable->getName(), $expression);
+        return $symbolVariable;
     }
 
     /**

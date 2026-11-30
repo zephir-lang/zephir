@@ -1,0 +1,115 @@
+--TEST--
+Issue #2785: is_callable() judges visibility from the class of the running method, as PHP does
+--FILE--
+namespace Stub;
+
+class CallableBase
+{
+	private function priv() -> string
+	{
+		return "priv";
+	}
+
+	protected function prot() -> string
+	{
+		return "prot";
+	}
+
+	public function pub() -> string
+	{
+		return "pub";
+	}
+
+	private static function privStatic() -> string
+	{
+		return "privStatic";
+	}
+
+	public function check(var target) -> bool
+	{
+		return is_callable(target);
+	}
+
+	public function checkInGenerator(var target)
+	{
+		yield is_callable(target);
+	}
+}
+--FILE--
+namespace Stub;
+
+class CallableChild extends CallableBase
+{
+	public function checkChild(var target) -> bool
+	{
+		return is_callable(target);
+	}
+}
+--FILE--
+namespace Stub;
+
+class CallableOther
+{
+	public static function checkOther(var target) -> bool
+	{
+		return is_callable(target);
+	}
+}
+--USAGE--
+class PCallableBase
+{
+    private function priv() { return "priv"; }
+    protected function prot() { return "prot"; }
+    public function pub() { return "pub"; }
+    private static function privStatic() { return "privStatic"; }
+    public function check($callable) { return is_callable($callable); }
+    public function checkInGenerator($callable) { yield is_callable($callable); }
+}
+class PCallableChild extends PCallableBase
+{
+    public function checkChild($callable) { return is_callable($callable); }
+}
+class PCallableOther
+{
+    public static function checkOther($callable) { return is_callable($callable); }
+}
+
+$sides = [
+    ["\\Stub\\CallableChild", "\\Stub\\CallableBase", "\\Stub\\CallableOther"],
+    ["PCallableChild", "PCallableBase", "PCallableOther"],
+];
+$targets = fn ($object, $base) => [
+    "[this, priv]" => [$object, "priv"],
+    "[this, prot]" => [$object, "prot"],
+    "[this, pub]" => [$object, "pub"],
+    "[this, missing]" => [$object, "missing"],
+    "[Base, privStatic]" => [ltrim($base, "\\"), "privStatic"],
+    "Base::privStatic" => ltrim($base, "\\") . "::privStatic",
+    "strlen" => "strlen",
+    "closure" => fn () => 1,
+];
+$checks = [
+    "own method" => fn ($o, $c, $other) => $o->check($c),
+    "generator" => fn ($o, $c, $other) => iterator_to_array($o->checkInGenerator($c), false)[0],
+    "subclass method" => fn ($o, $c, $other) => $o->checkChild($c),
+    "other class" => fn ($o, $c, $other) => $other::checkOther($c),
+];
+$results = [];
+foreach ($sides as $side => [$child, $base, $other]) {
+    $object = new $child();
+    foreach ($targets($object, $base) as $target => $callable) {
+        foreach ($checks as $check => $run) {
+            $results[$side]["$check $target"] = json_encode($run($object, $callable, $other));
+        }
+    }
+}
+$checked = 0;
+foreach ($results[1] as $label => $expected) {
+    $checked++;
+    if ($expected !== $results[0][$label]) {
+        echo "$label: zephir {$results[0][$label]} php $expected\n";
+    }
+}
+echo 32 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

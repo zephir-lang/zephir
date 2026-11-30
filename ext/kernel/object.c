@@ -109,6 +109,24 @@ void zephir_get_called_class(zval *return_value)
 }
 
 /**
+ * The name of the class `self` stands for in the running code, which
+ * `self::class` and `__CLASS__` name in a method of a trait: the class that
+ * uses the trait is only known when the method runs, as in PHP.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2785
+ */
+void zephir_get_self_class(zval *return_value)
+{
+	zend_class_entry *scope = zephir_get_calling_scope();
+
+	if (scope) {
+		ZVAL_STR_COPY(return_value, scope->name);
+	} else {
+		ZVAL_EMPTY_STRING(return_value);
+	}
+}
+
+/**
  * Reads a class constant into `return_value`.
  *
  * Emitted for `Foo::BAR` only when the `static-constant-class-folding`
