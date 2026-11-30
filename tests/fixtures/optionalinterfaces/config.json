@@ -1,0 +1,7 @@
+{
+  "namespace": "stub",
+  "name": "Optional Interfaces",
+  "extra": {
+    "optional-interfaces": ["Psr\\Log\\LoggerInterface", "\\Vendor\\Contract"]
+  }
+}

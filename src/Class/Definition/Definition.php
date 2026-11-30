@@ -18,9 +18,11 @@ use ReflectionException;
 use Zephir\AliasManager;
 use Zephir\Class\Attribute;
 use Zephir\Class\Constant;
+use Zephir\Class\Definition\Embedding\EmbedPolicy;
 use Zephir\Class\Definition\Embedding\RegistrationEmitter;
 use Zephir\Class\Definition\Reflection\ConstantConverter;
 use Zephir\Class\Definition\Reflection\MethodConverter;
+use Zephir\Class\Definition\Reflection\VarianceChecker;
 use Zephir\Class\Entry;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Property;
@@ -358,8 +360,12 @@ final class Definition extends AbstractDefinition
      *
      * @throws CompilerException
      */
-    public function checkInterfaceImplements(self $classDefinition, self $interfaceDefinition): void
-    {
+    public function checkInterfaceImplements(
+        self $classDefinition,
+        self $interfaceDefinition,
+        ?CompilationContext $compilationContext = null,
+        ?string $interfaceName = null
+    ): void {
         /**
          * Requirements are inherited: implementing `Outer extends Inner` also
          * commits the class to everything `Inner` declares. Bundled interfaces
@@ -367,9 +373,9 @@ final class Definition extends AbstractDefinition
          *
          * @see https://github.com/zephir-lang/zephir/issues/2635
          */
-        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentInterface) {
+        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentName => $parentInterface) {
             if ($parentInterface instanceof self) {
-                $this->checkInterfaceImplements($classDefinition, $parentInterface);
+                $this->checkInterfaceImplements($classDefinition, $parentInterface, $compilationContext, $parentName);
             }
         }
 
@@ -385,14 +391,12 @@ final class Definition extends AbstractDefinition
                 );
             }
 
-            if (!$method->hasParameters()) {
-                continue;
-            }
-
             $implementedMethod = $classDefinition->getMethod($method->getName());
             if (
-                $implementedMethod->getNumberOfRequiredParameters() > $method->getNumberOfRequiredParameters() ||
-                $implementedMethod->getNumberOfParameters() < $method->getNumberOfParameters()
+                $method->hasParameters() && (
+                    $implementedMethod->getNumberOfRequiredParameters() > $method->getNumberOfRequiredParameters() ||
+                    $implementedMethod->getNumberOfParameters() < $method->getNumberOfParameters()
+                )
             ) {
                 throw new CompilerException(
                     sprintf(
@@ -403,6 +407,95 @@ final class Definition extends AbstractDefinition
                     )
                 );
             }
+
+            if (null !== $compilationContext) {
+                $this->checkInternalSignature(
+                    $implementedMethod,
+                    $interfaceName ?? $interfaceDefinition->getCompleteName(),
+                    $interfaceDefinition,
+                    $method,
+                    $compilationContext
+                );
+            }
+        }
+    }
+
+    /**
+     * Checks the methods the definition declares against the same methods of an internal parent
+     * interface, which an interface or an abstract class does not have to implement.
+     *
+     * @throws CompilerException
+     */
+    public function checkRedeclaredSignatures(
+        self $interfaceDefinition,
+        CompilationContext $compilationContext,
+        ?string $interfaceName = null
+    ): void {
+        foreach ($interfaceDefinition->getImplementedInterfaceDefinitions() as $parentName => $parentInterface) {
+            if ($parentInterface instanceof self) {
+                $this->checkRedeclaredSignatures($parentInterface, $compilationContext, $parentName);
+            }
+        }
+
+        foreach ($interfaceDefinition->getMethods() as $method) {
+            $ownMethod = $this->getMethod($method->getName(), false);
+
+            if (null !== $ownMethod) {
+                $this->checkInternalSignature(
+                    $ownMethod,
+                    $interfaceName ?? $interfaceDefinition->getCompleteName(),
+                    $interfaceDefinition,
+                    $method,
+                    $compilationContext
+                );
+            }
+        }
+    }
+
+    /**
+     * Checks a method against the method of the same name of an internal interface, by the rules PHP
+     * applies to an implementation of it.
+     *
+     * @throws CompilerException
+     */
+    private function checkInternalSignature(
+        Method $method,
+        string $interfaceName,
+        self $interfaceDefinition,
+        Method $interfaceMethod,
+        CompilationContext $compilationContext
+    ): void {
+        if (
+            !$interfaceDefinition->isBundled()
+            || $method->isFlattened()
+            || $method->isBundled()
+            || $method->getClassDefinition()?->isBundled()
+        ) {
+            return;
+        }
+
+        $interface = new ReflectionClass($interfaceDefinition->getCompleteName());
+
+        if (!(new EmbedPolicy($compilationContext->config))->isInternal($interface)) {
+            return;
+        }
+
+        $parent  = $interface->getMethod($interfaceMethod->getName());
+        $checker = new VarianceChecker($compilationContext->compiler, $compilationContext->logger);
+        $problem = $checker->getProblem($method, $parent);
+
+        if (null !== $problem) {
+            throw new CompilerException(
+                sprintf(
+                    'Method %s::%s() is not compatible with %s::%s(): %s',
+                    $method->getClassDefinition()->getCompleteName(),
+                    $method->getName(),
+                    $interfaceName,
+                    $parent->getName(),
+                    $problem
+                ),
+                $method->getExpression()
+            );
         }
     }
 
@@ -681,7 +774,9 @@ final class Definition extends AbstractDefinition
              * We don't check if abstract classes implement the methods in their interfaces
              */
             if (!$this->isAbstract() && !$this->isInterface()) {
-                $this->checkInterfaceImplements($this, $classInterfaceDefinition);
+                $this->checkInterfaceImplements($this, $classInterfaceDefinition, $compilationContext, $interface);
+            } else {
+                $this->checkRedeclaredSignatures($classInterfaceDefinition, $compilationContext, $interface);
             }
 
             $codePrinter->output(
@@ -715,6 +810,7 @@ final class Definition extends AbstractDefinition
 
                     if ($classInterfaceDefinition !== null) {
                         $this->checkInterfaceImplements($this, $classInterfaceDefinition);
+                        $this->checkRedeclaredSignatures($classInterfaceDefinition, $compilationContext, $interface);
                     }
                 }
             }

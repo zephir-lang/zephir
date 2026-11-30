@@ -20,6 +20,7 @@ use ReturnTypeWillChange;
 use function array_filter;
 use function array_key_exists;
 use function array_keys;
+use function array_map;
 use function array_replace_recursive;
 use function array_values;
 use function count;
@@ -36,11 +37,13 @@ use function json_encode;
 use function json_last_error;
 use function key;
 use function levenshtein;
+use function ltrim;
 use function preg_match;
 use function sort;
 use function sprintf;
 use function str_replace;
 use function strlen;
+use function strtolower;
 
 use const JSON_ERROR_CTRL_CHAR;
 use const JSON_ERROR_DEPTH;
@@ -108,7 +111,7 @@ class Config implements ArrayAccess, JsonSerializable
      * The values of `extra.interface-parents`, which selects how a Zephir
      * interface extending a userland interface is compiled.
      */
-    private const INTERFACE_PARENTS = ['none', 'flatten', 'embed'];
+    private const INTERFACE_PARENTS = ['none', 'flatten', 'embed', 'drop'];
 
     /**
      * Command-line flags that set a top-level setting: flag => [setting, value].
@@ -215,6 +218,8 @@ class Config implements ArrayAccess, JsonSerializable
             'missing-optimizer'                  => false,
             'loose-null-comparison'              => true,
             'extension-not-required'             => true,
+            'optional-interface-dropped'         => true,
+            'unchecked-parent-signature'         => true,
         ],
         'optimizations' => [
             'static-type-inference'             => true,
@@ -231,6 +236,7 @@ class Config implements ArrayAccess, JsonSerializable
             'export-classes'            => false,
             'interface-parents'         => 'none',
             'interface-parents-exclude' => [],
+            'optional-interfaces'       => [],
         ],
         /**
          * Hand-written kernel classes a project can opt into. Each one is
@@ -262,6 +268,7 @@ class Config implements ArrayAccess, JsonSerializable
         $this->populate();
         $this->validateInterfaceParents();
         $this->validateInterfaceParentsExclude();
+        $this->validateOptionalInterfaces();
         $this->validateOptionalExtensions();
     }
 
@@ -353,6 +360,7 @@ class Config implements ArrayAccess, JsonSerializable
 
         $config->validateInterfaceParents();
         $config->validateInterfaceParentsExclude();
+        $config->validateOptionalInterfaces();
         $config->validateOptionalExtensions();
 
         return $config;
@@ -369,6 +377,20 @@ class Config implements ArrayAccess, JsonSerializable
     public function get($key, $namespace = null)
     {
         return null !== $namespace ? $this->offsetGet([$namespace => $key]) : $this->offsetGet($key);
+    }
+
+    /**
+     * Returns the names listed in `extra.optional-interfaces` without a leading
+     * backslash and in lower case, so a name compares whatever its spelling.
+     *
+     * @return list<string>
+     */
+    public function getOptionalInterfaces(): array
+    {
+        return array_map(
+            static fn (string $name): string => strtolower(ltrim($name, '\\')),
+            $this->get('optional-interfaces', 'extra')
+        );
     }
 
     /**
@@ -679,6 +701,32 @@ class Config implements ArrayAccess, JsonSerializable
         throw new Exception(
             sprintf(
                 'Invalid value %s for the extra.interface-parents-exclude setting: expected a list of interface names',
+                json_encode($value)
+            )
+        );
+    }
+
+    /**
+     * Rejects a value of `extra.optional-interfaces` that is not a list of
+     * interface names.
+     *
+     * @throws Exception
+     */
+    private function validateOptionalInterfaces(): void
+    {
+        $value = $this->get('optional-interfaces', 'extra');
+
+        $isNameList = is_array($value)
+            && $value === array_values($value)
+            && [] === array_filter($value, static fn ($name): bool => !is_string($name) || '' === $name);
+
+        if ($isNameList) {
+            return;
+        }
+
+        throw new Exception(
+            sprintf(
+                'Invalid value %s for the extra.optional-interfaces setting: expected a list of interface names',
                 json_encode($value)
             )
         );

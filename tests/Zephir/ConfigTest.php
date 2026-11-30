@@ -279,7 +279,7 @@ final class ConfigTest extends TestCase
     public function testInterfaceParentsRejectsAnUnknownValueOnTheCommandLine(): void
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('expected one of none, flatten, embed');
+        $this->expectExceptionMessage('expected one of none, flatten, embed, drop');
 
         $this->configFromArgv(['zephir', 'generate', '--interface-parents=bogus']);
     }
@@ -297,6 +297,84 @@ final class ConfigTest extends TestCase
         chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-embed');
 
         $this->assertSame('embed', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsAcceptsDrop(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/interfaceparents-drop');
+
+        $this->assertSame('drop', (new Config())->get('interface-parents', 'extra'));
+    }
+
+    public function testInterfaceParentsAcceptsDropOnTheCommandLine(): void
+    {
+        $config = $this->configFromArgv(['zephir', 'generate', '--interface-parents=drop']);
+
+        $this->assertSame('drop', $config->get('interface-parents', 'extra'));
+    }
+
+    public function testOptionalInterfacesDefaultToAnEmptyList(): void
+    {
+        $this->assertSame([], $this->config->get('optional-interfaces', 'extra'));
+        $this->assertSame([], $this->config->getOptionalInterfaces());
+    }
+
+    public function testOptionalInterfacesReadConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces');
+
+        $this->assertSame(
+            ['Psr\\Log\\LoggerInterface', '\\Vendor\\Contract'],
+            (new Config())->get('optional-interfaces', 'extra')
+        );
+    }
+
+    public function testOptionalInterfacesAreNormalised(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces');
+
+        $this->assertSame(['psr\\log\\loggerinterface', 'vendor\\contract'], (new Config())->getOptionalInterfaces());
+    }
+
+    public function testOptionalInterfacesRejectAStringInConfigJson(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-invalid');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'Invalid value "Psr\\\\Log\\\\LoggerInterface" for the extra.optional-interfaces setting: '
+            . 'expected a list of interface names'
+        );
+
+        new Config();
+    }
+
+    public function testOptionalInterfacesRejectAFlagWithoutAValue(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value true for the extra.optional-interfaces setting');
+
+        $this->configFromArgv(['zephir', 'generate', '--optional-interfaces']);
+    }
+
+    public function testOptionalInterfacesRejectANonStringName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-number');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        new Config();
+    }
+
+    public function testOptionalInterfacesRejectAnEmptyName(): void
+    {
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-empty');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('expected a list of interface names');
+
+        new Config();
     }
 
     public function testInterfaceParentsExcludeDefaultsToAnEmptyList(): void

@@ -81,6 +81,29 @@ final class EmbedPolicyTest extends TestCase
         }
     }
 
+    public function testIsDroppingOnlyForDrop(): void
+    {
+        $this->assertTrue($this->createPolicy('drop')->isDropping());
+        $this->assertFalse($this->createPolicy('embed')->isDropping());
+        $this->assertFalse($this->createPolicy('flatten')->isDropping());
+        $this->assertFalse($this->createPolicy('none')->isDropping());
+    }
+
+    public function testDropIsNotEmbedding(): void
+    {
+        $policy = $this->createPolicy('drop', [Root::class]);
+
+        $this->assertFalse($policy->isEnabled());
+        $this->assertSame(
+            EmbedPolicy::NONE,
+            $policy->getStrategy($this->createDefinition(Definition::TYPE_INTERFACE), Root::class)
+        );
+        $this->assertSame(
+            EmbedPolicy::NONE,
+            $policy->getStrategy($this->createDefinition(Definition::TYPE_CLASS), Root::class)
+        );
+    }
+
     public function testNothingIsDecidedUnlessEmbedding(): void
     {
         $this->assertSame(

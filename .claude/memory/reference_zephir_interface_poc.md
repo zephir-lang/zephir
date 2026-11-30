@@ -11,6 +11,8 @@ matrix of Docker images, one per interface-parents setting and compile environme
 and 8.5: `make test-<cell> DOCKER="docker --context rancher-desktop" DOCKER_RUN_FLAGS="--memory 3g"
 PHP_VERSION=8.3`. Its composer.json pins `phalcon/zephir` to a commit of
 `dev-poc/interface-flattening` on the github.com/twistersfury/zephir fork, so it tests that
-pushed commit, not the local checkout; bump the pin after pushing.
+pushed commit, not the local checkout: commit and push zephir first, then bump the pin and re-run
+the cells. The optional-* cells (drop, absent, internal, mismatch, unlisted) cover `drop` and
+`extra.optional-interfaces`.
 
 GitLab requires SSH or a PAT for pushes; plain HTTPS Basic auth is rejected.

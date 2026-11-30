@@ -21,6 +21,7 @@ use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
 use Zephir\Class\Definition\Embedding\EmbedPolicy;
 use Zephir\Class\Definition\Embedding\InterfaceEmbedder;
+use Zephir\Class\Definition\Embedding\OptionalInterfaces;
 use Zephir\Class\Definition\Embedding\ProviderExtension;
 use Zephir\Class\Definition\Reflection\InterfaceFlattener;
 use Zephir\Class\Method\Method;
@@ -179,6 +180,8 @@ final class CompilerFile implements FileInterface
          *
          * @see https://github.com/zephir-lang/zephir/issues/2435.
          */
+        $policy   = new EmbedPolicy($this->config);
+        $optional = new OptionalInterfaces($this->config, $policy);
         foreach ($this->useStatements as $useStatement) {
             foreach ($useStatement['aliases'] as $useAlias) {
                 $fqcn = $useAlias['name'];
@@ -191,6 +194,7 @@ final class CompilerFile implements FileInterface
                     || class_exists($fqcn, false)
                     || interface_exists($fqcn, false)
                     || trait_exists($fqcn, false)
+                    || $optional->isDropped($compiler, $fqcn)
                 ) {
                     continue;
                 }
@@ -256,8 +260,8 @@ final class CompilerFile implements FileInterface
         }
 
         $interfaceDefinitions = [];
-        $policy               = new EmbedPolicy($this->config);
-        $flattener            = $this->isFlatteningEnabled() || ($classDefinition->isInterface() && $policy->isEnabled())
+        $this->dropOptionalInterfaces($compiler, $optional);
+        $flattener = $this->isFlatteningEnabled() || ($classDefinition->isInterface() && $policy->isEnabled())
             ? new InterfaceFlattener($classDefinition, $policy)
             : null;
         foreach ($classDefinition->getImplementedInterfaces() as $interface) {
@@ -379,13 +383,46 @@ final class CompilerFile implements FileInterface
     }
 
     /**
+     * Removes the parents the definition leaves out, so every later step reads the
+     * list as if the source did not name them, and warns about each one.
+     */
+    private function dropOptionalInterfaces(Compiler $compiler, OptionalInterfaces $optional): void
+    {
+        $kept = [];
+
+        foreach ($this->classDefinition->getImplementedInterfaces() as $interface) {
+            if (!$optional->isDropped($compiler, $interface)) {
+                $kept[] = ['value' => $interface];
+
+                continue;
+            }
+
+            $this->logger->warning(
+                sprintf(
+                    'Interface "%s" is left out of "%s": %s',
+                    $interface,
+                    $this->classDefinition->getCompleteName(),
+                    $optional->isDeclared($interface)
+                        ? 'only userland PHP provides it and extra.interface-parents is drop'
+                        : 'it is not available at compile time and extra.optional-interfaces lists it'
+                ),
+                ['optional-interface-dropped', $this->originalNode]
+            );
+        }
+
+        if (count($kept) !== count($this->classDefinition->getImplementedInterfaces())) {
+            $this->classDefinition->setImplementsInterfaces($kept);
+        }
+    }
+
+    /**
      * Warns about an internal parent interface another extension provides when
      * the extension does not list that one in `requires.extensions`, so it may
-     * start before the interface exists. Only embedding relies on it.
+     * start before the interface exists. Only `embed` and `drop` check it.
      */
     private function checkProviderRequired(EmbedPolicy $policy, string $interface): void
     {
-        if (!$policy->isEnabled()) {
+        if (!$policy->isEnabled() && !$policy->isDropping()) {
             return;
         }
 

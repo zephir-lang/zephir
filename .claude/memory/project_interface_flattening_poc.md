@@ -1,6 +1,6 @@
 ---
 name: Interface Flattening POC Branch
-description: poc/interface-flattening's extra.interface-parents setting (none|flatten|embed) for Zephir code whose parent interface only userland PHP declares; the embed design, Gaps A and B, and the Phalcon casing shield
+description: poc/interface-flattening's extra.interface-parents setting (none|flatten|embed|drop), extra.optional-interfaces, the internal-parent variance check for Zephir code whose parent interface only userland PHP declares; the embed design, Gaps A and B, and the Phalcon casing shield
 type: domain
 ---
 
@@ -28,6 +28,19 @@ validated when `Config` is built and after CLI parsing:
   signatures. X has no formal relationship to Y, so X's implementers are not `instanceof Y`.
 - **`embed`**: see below. `extra.interface-parents-exclude` lists names that fall back to
   `flatten`; a class implementing an excluded name fails compilation.
+- **`drop`**: every parent that only userland provides at compile time is removed from the
+  definition's parent list (`OptionalInterfaces`, at the start of
+  `CompilerFile::checkDependencies`) before anything reads it, with its ancestors. The generated
+  C equals that of the source without the parent. Each removal warns `optional-interface-dropped`.
+
+`extra.optional-interfaces` lists parents that may be absent at compile time; in every mode a
+listed absent name is dropped the same way, an unlisted one fails. Internal, Zephir and
+external-dependency parents are never dropped. Zephir's own Monolog declares
+`Psr\Log\LoggerInterface` during startup, so that name is never absent: only `drop` removes it.
+
+**Variance check:** in every mode, each method of a Zephir interface or class is checked
+against its internal parent interfaces by PHP's inheritance rules (`VarianceChecker`); a
+mismatch fails compilation. See [[rules_zephir_internal_parent_variance]].
 
 ## Embed design
 

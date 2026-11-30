@@ -66,7 +66,9 @@
     "lossy-float-key": true,
     "missing-optimizer": false,
     "loose-null-comparison": true,
-    "extension-not-required": true
+    "extension-not-required": true,
+    "optional-interface-dropped": true,
+    "unchecked-parent-signature": true
   },
   "optimizations": {
     "static-type-inference": true,

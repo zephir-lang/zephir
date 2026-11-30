@@ -69,6 +69,15 @@ class EmbedPolicy
     }
 
     /**
+     * Whether userland parent interfaces are removed from the definition, which
+     * `extra.interface-parents` selects.
+     */
+    public function isDropping(): bool
+    {
+        return 'drop' === $this->config->get('interface-parents', 'extra');
+    }
+
+    /**
      * Whether the interface is on the list of names that fall back to being flattened.
      */
     public function isExcluded(string $interface): bool

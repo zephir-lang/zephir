@@ -1,5 +1,9 @@
 # Interface Flattening History
 
+## 2026-11-30 — Phase 7: drop mode, optional interfaces and the variance check
+
+Requested so Phalcon can re-add PSR implements without changing its compiled extension. First planned as a startup-time conditional link, then changed by the user to a compile-time drop for identical output; an optimization flag for userland-only parents was replaced by the `drop` mode (default stays `none`). The check against every internal parent (tentative returns failing) was measured first: 0 failures in the stub and cphalcon on 8.0 and 8.3. `#[\ReturnTypeWillChange]` kept as an exemption once shown to work for compiled code; parent-class variance left as a follow-up. Review cycle 1 found three untested type rules (false vs bool, null default nullability, Zephir class vs object).
+
 ## 2026-11-30 — Phase 6: proof repo matrix; plan completed
 
 The proof repo moved from two Docker modes to a per-cell matrix (none, flatten, embed and embed with opt-out in php-psr and Composer-only environments, cross-environment runs, optional-extensions, independent, nested and mismatched second extensions, and Mode C external-dependencies) on PHP 8.3 and 8.5, with opcache reuse asserted. All 13 cells give their expected result; the user's `Logger extends \Psr\Log\LoggerInterface` scenario passes under `embed`. Review also removed an email address from four proof files. The six-phase fidelity plan is complete and deleted; its out-of-scope findings moved to `plan_interface_parents_followups.md`. The extension suite's `EnvTest::testReadStandard` error and 32 warnings predate the branch and were accepted as passing.

@@ -15,3 +15,4 @@ Each item is independent; pick one, reproduce it, and plan it on its own.
 - Generating a project with its own build loaded turns its own classes into `zephir_get_internal_ce()` calls (14 stub files), and an incremental `make` after that regenerate fails; present since before 8cf0d8fa6
 - A mixed-case `extension-name` (e.g. `TF_Shared`) fails at the first `make`; not traced, likely pre-existing
 - Configuration validation errors print as an uncaught `Zephir\Exception` with a stack trace, like a `config.json` syntax error; a clean message would be friendlier
+- The variance check covers internal parent interfaces only: a Zephir class overriding an internal parent class's method (`class C extends \\ArrayIterator` with `offsetGet(string key)`) compiles, then PHP fails at startup with "must be compatible" (exit 255). Extending the check needs cphalcon's results measured first
