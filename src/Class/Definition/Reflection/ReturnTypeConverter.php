@@ -15,6 +15,7 @@ namespace Zephir\Class\Definition\Reflection;
 
 use ReflectionMethod;
 use ReflectionNamedType;
+use ReflectionType;
 use Zephir\Exception\CompilerException;
 
 use function sprintf;
@@ -52,6 +53,16 @@ class ReturnTypeConverter
             return ['type' => 'return-type', 'void' => 1];
         }
 
+        return $this->getTypeList($method, $type);
+    }
+
+    /**
+     * Returns the node of a return type other than `void`; lenient mode leaves out one Zephir cannot represent.
+     *
+     * @throws CompilerException
+     */
+    private function getTypeList(ReflectionMethod $method, ReflectionType $type): ?array
+    {
         try {
             $members = $this->typeConverter->getMembers(
                 $type,

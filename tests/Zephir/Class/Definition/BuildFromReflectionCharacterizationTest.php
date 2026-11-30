@@ -312,28 +312,14 @@ final class BuildFromReflectionCharacterizationTest extends TestCase
     {
         if (null === $expected) {
             $this->assertNull($actual, $label);
-
-            return;
-        }
-
-        if (is_bool($expected)) {
+        } elseif (is_bool($expected)) {
             $this->assertSame($expected, in_array($actual, [true, 'true'], true), $label);
-
-            return;
-        }
-
-        if (is_int($expected)) {
+        } elseif (is_int($expected)) {
             $this->assertSame($expected, (int) $actual, $label);
-
-            return;
-        }
-
-        if (is_float($expected)) {
+        } elseif (is_float($expected)) {
             $this->assertSame($expected, (float) $actual, $label);
-
-            return;
+        } else {
+            $this->assertSame($expected, Name::decodeSource($actual), $label);
         }
-
-        $this->assertSame($expected, Name::decodeSource($actual), $label);
     }
 }

@@ -20,5 +20,6 @@ class UndefinedConstants
 {
     public function accepts(int $a = UNDEFINED_FIXTURE_CONSTANT, int $b = \Missing\Fixture\Klass::FOO): void
     {
+        // Reflection fixture: only the signature is read.
     }
 }

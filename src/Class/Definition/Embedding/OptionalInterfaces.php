@@ -18,6 +18,7 @@ use Throwable;
 use Zephir\Compiler;
 use Zephir\Config;
 
+use function array_map;
 use function class_exists;
 use function in_array;
 use function interface_exists;
@@ -45,11 +46,7 @@ class OptionalInterfaces
     {
         $listed = $this->isListed($interface);
 
-        if (!$listed && !$this->policy->isDropping()) {
-            return false;
-        }
-
-        if ($this->isOwn($compiler, $interface)) {
+        if ((!$listed && !$this->policy->isDropping()) || $this->isOwn($compiler, $interface)) {
             return false;
         }
 
@@ -73,7 +70,21 @@ class OptionalInterfaces
      */
     public function isListed(string $interface): bool
     {
-        return in_array(strtolower(ltrim($interface, '\\')), $this->config->getOptionalInterfaces(), true);
+        return in_array(strtolower(ltrim($interface, '\\')), $this->getListedNames(), true);
+    }
+
+    /**
+     * Returns the names listed in `extra.optional-interfaces` without a leading
+     * backslash and in lower case, so a name compares whatever its spelling.
+     *
+     * @return list<string>
+     */
+    public function getListedNames(): array
+    {
+        return array_map(
+            static fn (string $name): string => strtolower(ltrim($name, '\\')),
+            $this->config->get('optional-interfaces', 'extra')
+        );
     }
 
     /**

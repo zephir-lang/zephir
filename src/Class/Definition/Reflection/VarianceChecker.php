@@ -106,28 +106,25 @@ class VarianceChecker
     private function getArityProblem(Method $own, ReflectionMethod $parent): ?string
     {
         $declared = $parent->getNumberOfParameters() - (int) $parent->isVariadic();
+        $problem  = null;
 
         if ($own->getNumberOfRequiredParameters() > $parent->getNumberOfRequiredParameters()) {
-            return sprintf(
+            $problem = sprintf(
                 'the method requires %d parameters but the interface method requires %d',
                 $own->getNumberOfRequiredParameters(),
                 $parent->getNumberOfRequiredParameters()
             );
-        }
-
-        if ($parent->isVariadic() && !$own->isVariadic()) {
-            return 'the method does not declare the variadic parameter of the interface method';
-        }
-
-        if (!$own->isVariadic() && $own->getNumberOfParameters() < $declared) {
-            return sprintf(
+        } elseif ($parent->isVariadic() && !$own->isVariadic()) {
+            $problem = 'the method does not declare the variadic parameter of the interface method';
+        } elseif (!$own->isVariadic() && $own->getNumberOfParameters() < $declared) {
+            $problem = sprintf(
                 'the method declares %d parameters but the interface method declares %d',
                 $own->getNumberOfParameters(),
                 $declared
             );
         }
 
-        return null;
+        return $problem;
     }
 
     /**
@@ -223,40 +220,39 @@ class VarianceChecker
 
         $label   = $tentative ? 'tentative return type' : 'return type';
         $ownType = $this->types->getOwnReturnType($own, $scope);
+        $problem = null;
 
         if (null === $ownType) {
-            return sprintf(
+            $problem = sprintf(
                 'the method declares no return type but the interface method\'s %s is %s',
                 $label,
                 $this->describe($parentType)
             );
-        }
-
-        if (isset($parentType['void']) !== isset($ownType['void'])) {
-            return sprintf(
+        } elseif (isset($parentType['void']) !== isset($ownType['void'])) {
+            $problem = sprintf(
                 'return type %s does not match the %s %s of the interface method',
                 $this->describe($ownType),
                 $label,
                 $this->describe($parentType)
             );
+        } else {
+            $related = isset($ownType['void'])
+                ? true
+                : $this->relations->isSubtype($ownType, $parentType, $scope->getCompleteName());
+
+            if (null === $related) {
+                $unknown[] = 'a class of the return type is not found';
+            } elseif (!$related) {
+                $problem = sprintf(
+                    'return type %s widens the %s %s of the interface method',
+                    $this->describe($ownType),
+                    $label,
+                    $this->describe($parentType)
+                );
+            }
         }
 
-        $related = isset($ownType['void'])
-            ? true
-            : $this->relations->isSubtype($ownType, $parentType, $scope->getCompleteName());
-
-        if (null === $related) {
-            $unknown[] = 'a class of the return type is not found';
-
-            return null;
-        }
-
-        return $related ? null : sprintf(
-            'return type %s widens the %s %s of the interface method',
-            $this->describe($ownType),
-            $label,
-            $this->describe($parentType)
-        );
+        return $problem;
     }
 
     /**

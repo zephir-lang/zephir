@@ -16,11 +16,10 @@ namespace Zephir;
 use ArrayAccess;
 use JsonSerializable;
 use ReturnTypeWillChange;
+use Zephir\Config\InterfaceSettingsValidator;
 
-use function array_filter;
 use function array_key_exists;
 use function array_keys;
-use function array_map;
 use function array_replace_recursive;
 use function array_values;
 use function count;
@@ -28,7 +27,6 @@ use function current;
 use function file_exists;
 use function file_get_contents;
 use function file_put_contents;
-use function implode;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -37,13 +35,10 @@ use function json_encode;
 use function json_last_error;
 use function key;
 use function levenshtein;
-use function ltrim;
 use function preg_match;
 use function sort;
-use function sprintf;
 use function str_replace;
 use function strlen;
-use function strtolower;
 
 use const JSON_ERROR_CTRL_CHAR;
 use const JSON_ERROR_DEPTH;
@@ -106,12 +101,6 @@ class Config implements ArrayAccess, JsonSerializable
      * setting, and used to be just as silent.
      */
     private const VALIDATED_SECTIONS = ['warnings', 'optimizations'];
-
-    /**
-     * The values of `extra.interface-parents`, which selects how a Zephir
-     * interface extending a userland interface is compiled.
-     */
-    private const INTERFACE_PARENTS = ['none', 'flatten', 'embed', 'drop'];
 
     /**
      * Command-line flags that set a top-level setting: flag => [setting, value].
@@ -266,10 +255,7 @@ class Config implements ArrayAccess, JsonSerializable
         $this->defaults = $this->container;
 
         $this->populate();
-        $this->validateInterfaceParents();
-        $this->validateInterfaceParentsExclude();
-        $this->validateOptionalInterfaces();
-        $this->validateOptionalExtensions();
+        (new InterfaceSettingsValidator($this))->validate();
     }
 
     /**
@@ -358,10 +344,7 @@ class Config implements ArrayAccess, JsonSerializable
             $_SERVER['argc'] = count($argv);
         }
 
-        $config->validateInterfaceParents();
-        $config->validateInterfaceParentsExclude();
-        $config->validateOptionalInterfaces();
-        $config->validateOptionalExtensions();
+        (new InterfaceSettingsValidator($config))->validate();
 
         return $config;
     }
@@ -377,20 +360,6 @@ class Config implements ArrayAccess, JsonSerializable
     public function get($key, $namespace = null)
     {
         return null !== $namespace ? $this->offsetGet([$namespace => $key]) : $this->offsetGet($key);
-    }
-
-    /**
-     * Returns the names listed in `extra.optional-interfaces` without a leading
-     * backslash and in lower case, so a name compares whatever its spelling.
-     *
-     * @return list<string>
-     */
-    public function getOptionalInterfaces(): array
-    {
-        return array_map(
-            static fn (string $name): string => strtolower(ltrim($name, '\\')),
-            $this->get('optional-interfaces', 'extra')
-        );
     }
 
     /**
@@ -627,109 +596,6 @@ class Config implements ArrayAccess, JsonSerializable
         }
 
         throw new Exception($message);
-    }
-
-    /**
-     * Rejects a value of `extra.interface-parents` that is not one of its
-     * values, which includes the `true` a flag without a value is read as.
-     *
-     * @throws Exception
-     */
-    private function validateInterfaceParents(): void
-    {
-        $value = $this->get('interface-parents', 'extra');
-
-        if (!in_array($value, self::INTERFACE_PARENTS, true)) {
-            throw new Exception(
-                sprintf(
-                    'Invalid value %s for the extra.interface-parents setting (--interface-parents=<value>): '
-                    . 'expected one of %s',
-                    json_encode($value),
-                    implode(', ', self::INTERFACE_PARENTS)
-                )
-            );
-        }
-    }
-
-    /**
-     * Rejects a value of `requires.optional-extensions` that is not a list of
-     * extension names.
-     *
-     * @throws Exception
-     */
-    private function validateOptionalExtensions(): void
-    {
-        $value = $this->get('optional-extensions', 'requires');
-
-        $isNameList = is_array($value)
-            && $value === array_values($value)
-            && [] === array_filter(
-                $value,
-                static fn ($name): bool => !is_string($name) || 1 !== preg_match('/^[A-Za-z0-9_]+$/', $name)
-            );
-
-        if ($isNameList) {
-            return;
-        }
-
-        throw new Exception(
-            sprintf(
-                'Invalid value %s for the requires.optional-extensions setting: expected a list of extension names',
-                json_encode($value)
-            )
-        );
-    }
-
-    /**
-     * Rejects a value of `extra.interface-parents-exclude` that is not a list of
-     * interface names.
-     *
-     * @throws Exception
-     */
-    private function validateInterfaceParentsExclude(): void
-    {
-        $value = $this->get('interface-parents-exclude', 'extra');
-
-        $isNameList = is_array($value)
-            && $value === array_values($value)
-            && [] === array_filter($value, static fn ($name): bool => !is_string($name) || '' === $name);
-
-        if ($isNameList) {
-            return;
-        }
-
-        throw new Exception(
-            sprintf(
-                'Invalid value %s for the extra.interface-parents-exclude setting: expected a list of interface names',
-                json_encode($value)
-            )
-        );
-    }
-
-    /**
-     * Rejects a value of `extra.optional-interfaces` that is not a list of
-     * interface names.
-     *
-     * @throws Exception
-     */
-    private function validateOptionalInterfaces(): void
-    {
-        $value = $this->get('optional-interfaces', 'extra');
-
-        $isNameList = is_array($value)
-            && $value === array_values($value)
-            && [] === array_filter($value, static fn ($name): bool => !is_string($name) || '' === $name);
-
-        if ($isNameList) {
-            return;
-        }
-
-        throw new Exception(
-            sprintf(
-                'Invalid value %s for the extra.optional-interfaces setting: expected a list of interface names',
-                json_encode($value)
-            )
-        );
     }
 
     /**

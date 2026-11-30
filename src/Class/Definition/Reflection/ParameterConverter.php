@@ -99,19 +99,12 @@ class ParameterConverter
             return [];
         }
 
-        if (0 === count($members)) {
-            return [];
-        }
-
-        if (count($members) > 1) {
-            return ['data-type' => 'variable', 'data-types' => $members];
-        }
-
-        if (isset($members[0]['cast'])) {
-            return ['data-type' => 'variable', 'cast' => $members[0]['cast']];
-        }
-
-        return ['data-type' => $members[0]['data-type']];
+        return match (true) {
+            empty($members)            => [],
+            count($members) > 1        => ['data-type' => 'variable', 'data-types' => $members],
+            isset($members[0]['cast']) => ['data-type' => 'variable', 'cast' => $members[0]['cast']],
+            default                    => ['data-type' => $members[0]['data-type']],
+        };
     }
 
     /**

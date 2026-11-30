@@ -16,3 +16,4 @@ Each item is independent; pick one, reproduce it, and plan it on its own.
 - A mixed-case `extension-name` (e.g. `TF_Shared`) fails at the first `make`; not traced, likely pre-existing
 - Configuration validation errors print as an uncaught `Zephir\Exception` with a stack trace, like a `config.json` syntax error; a clean message would be friendlier
 - The variance check covers internal parent interfaces only: a Zephir class overriding an internal parent class's method (`class C extends \\ArrayIterator` with `offsetGet(string key)`) compiles, then PHP fails at startup with "must be compatible" (exit 255). Extending the check needs cphalcon's results measured first
+- `SignatureTypes::getDeclaredReturnType` has two untested branches (the `||` guard and `[] === $atoms`): mutants there survive

@@ -52,14 +52,23 @@ class TypeRelations
      */
     public function isSubtype(?array $sub, ?array $sup, string $static): ?bool
     {
-        if (null === $sup || isset($sup[SignatureTypes::MIXED])) {
-            return true;
+        $result = null === $sup || isset($sup[SignatureTypes::MIXED]);
+
+        if (!$result && null !== $sub && !isset($sub[SignatureTypes::MIXED])) {
+            $result = $this->isEveryAtomAccepted($sub, $sup, $static);
         }
 
-        if (null === $sub || isset($sub[SignatureTypes::MIXED])) {
-            return false;
-        }
+        return $result;
+    }
 
+    /**
+     * Whether the type accepts every atom, or null when a class relation is unknown and none is refused.
+     *
+     * @param array<string, string> $sub
+     * @param array<string, string> $sup
+     */
+    private function isEveryAtomAccepted(array $sub, array $sup, string $static): ?bool
+    {
         $unknown = false;
 
         foreach (array_keys($sub) as $atom) {
@@ -192,15 +201,36 @@ class TypeRelations
         $definition = $this->compiler->getClassDefinition($name);
 
         if ($definition instanceof Definition) {
-            $parents = $definition->getImplementedInterfaces();
-
-            if (null !== $definition->getExtendsClass()) {
-                $parents[] = $definition->getExtendsClass();
-            }
-
-            return array_map(static fn (string $parent): string => strtolower(ltrim($parent, '\\')), $parents);
+            return $this->getDefinitionParentNames($definition);
         }
 
+        return $this->getReflectedParentNames($name);
+    }
+
+    /**
+     * Returns the lower-case names a definition of the extension extends and implements directly.
+     *
+     * @return list<string>
+     */
+    private function getDefinitionParentNames(Definition $definition): array
+    {
+        $parents = $definition->getImplementedInterfaces();
+
+        if (null !== $definition->getExtendsClass()) {
+            $parents[] = $definition->getExtendsClass();
+        }
+
+        return array_map(static fn (string $parent): string => strtolower(ltrim($parent, '\\')), $parents);
+    }
+
+    /**
+     * Returns the lower-case names a class or interface PHP declares extends and implements, the whole
+     * chain in one call, or null when it cannot be found.
+     *
+     * @return list<string>|null
+     */
+    private function getReflectedParentNames(string $name): ?array
+    {
         try {
             if (!class_exists($name) && !interface_exists($name)) {
                 return null;

@@ -88,34 +88,18 @@ class DefaultValueConverter
      */
     public function getValue(mixed $value, string $context): array
     {
-        if (null === $value) {
-            return ['type' => 'null'];
-        }
-
-        if (is_bool($value)) {
-            return ['type' => 'bool', 'value' => $value ? 'true' : 'false'];
-        }
-
-        if (is_int($value)) {
-            return ['type' => 'int', 'value' => (string) $value];
-        }
-
-        if (is_float($value)) {
-            return $this->getFloat($value, $context);
-        }
-
-        if (is_string($value)) {
+        return match (true) {
+            null === $value   => ['type' => 'null'],
+            is_bool($value)   => ['type' => 'bool', 'value' => $value ? 'true' : 'false'],
+            is_int($value)    => ['type' => 'int', 'value' => (string) $value],
+            is_float($value)  => $this->getFloat($value, $context),
             // Spelled as the parser keeps it, so a quote is escaped.
-            return ['type' => 'string', 'value' => Name::encodeSource($value)];
-        }
-
-        if (is_array($value)) {
-            return $this->getArray($value, $context);
-        }
-
-        throw new CompilerException(
-            sprintf('Cannot represent a value of type %s in Zephir (%s)', get_debug_type($value), $context)
-        );
+            is_string($value) => ['type' => 'string', 'value' => Name::encodeSource($value)],
+            is_array($value)  => $this->getArray($value, $context),
+            default           => throw new CompilerException(
+                sprintf('Cannot represent a value of type %s in Zephir (%s)', get_debug_type($value), $context)
+            ),
+        };
     }
 
     /**

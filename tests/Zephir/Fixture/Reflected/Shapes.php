@@ -47,10 +47,12 @@ class Shapes extends Base implements Greeter
 
     public function byReference(array &$items, $flag = false): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     public function variadic($first, ...$rest): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     public function onlyVariadic(string ...$names): int
@@ -60,14 +62,17 @@ class Shapes extends Base implements Greeter
 
     public function defaults($a = null, $b = [1, 2], $c = self::WHOLE, $d = PHP_INT_MAX): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     public static function helper(): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     final public function sealed(): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     protected function build(array $options = []): array
@@ -77,9 +82,11 @@ class Shapes extends Base implements Greeter
 
     protected function guarded(): void
     {
+        // Reflection fixture: only the signature is read.
     }
 
     private function hidden(): void
     {
+        // Reflection fixture: only the signature is read.
     }
 }

@@ -67,19 +67,17 @@ class SignatureChecker
             static fn (array $parameter): bool => !isset($parameter['default']) && empty($parameter['variadic'])
         ));
 
+        $problem = null;
+
         if ($own->getNumberOfRequiredParameters() > $required) {
-            return 'requires more parameters than the interface method';
+            $problem = 'requires more parameters than the interface method';
+        } elseif ($variadic && !$own->isVariadic()) {
+            $problem = 'does not declare the variadic parameter of the interface method';
+        } elseif (!$own->isVariadic() && $own->getNumberOfParameters() < count($parameters) - (int) $variadic) {
+            $problem = 'declares fewer parameters than the interface method';
         }
 
-        if ($variadic && !$own->isVariadic()) {
-            return 'does not declare the variadic parameter of the interface method';
-        }
-
-        if (!$own->isVariadic() && $own->getNumberOfParameters() < count($parameters) - (int) $variadic) {
-            return 'declares fewer parameters than the interface method';
-        }
-
-        return null;
+        return $problem;
     }
 
     /**

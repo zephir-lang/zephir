@@ -66,35 +66,18 @@ trait TypeRenderer
             return null;
         }
 
-        switch ($node['data-type']) {
-            case 'array':
-                return 'array';
-            case 'object':
-                return 'object';
-            case 'bool':
-            case 'boolean':
-                return 'bool';
-            case 'double':
-                return 'float';
-            case 'int':
-            case 'uint':
-            case 'long':
-            case 'ulong':
-            case 'uchar':
-                return 'int';
-            case 'char':
-            case 'string':
-                return 'string';
-            case 'null':
-                return 'null';
-            case 'false':
-                return 'false';
-            case 'true':
-                return 'true';
-            case 'callable':
-                return $exact ? 'callable' : null;
-            default:
-                return null;
-        }
+        return match ($node['data-type']) {
+            'array'                                 => 'array',
+            'object'                                => 'object',
+            'bool', 'boolean'                       => 'bool',
+            'double'                                => 'float',
+            'int', 'uint', 'long', 'ulong', 'uchar' => 'int',
+            'char', 'string'                        => 'string',
+            'null'                                  => 'null',
+            'false'                                 => 'false',
+            'true'                                  => 'true',
+            'callable'                              => $exact ? 'callable' : null,
+            default                                 => null,
+        };
     }
 }

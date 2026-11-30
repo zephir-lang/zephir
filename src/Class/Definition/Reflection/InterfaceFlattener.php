@@ -95,6 +95,7 @@ class InterfaceFlattener
         }
 
         if ($copyConstants) {
+            // Only interface constants are read here, and interface constants are always public.
             foreach ($class->getReflectionConstants() as $constant) {
                 if (!$this->isInternal($constant->getDeclaringClass())) {
                     $this->flattenConstant($constant);
@@ -122,6 +123,7 @@ class InterfaceFlattener
             }
         }
 
+        // Only interface constants are read here, and interface constants are always public.
         foreach ($class->getReflectionConstants() as $constant) {
             if ($constant->getDeclaringClass()->getName() === $class->getName()) {
                 $this->flattenConstant($constant);

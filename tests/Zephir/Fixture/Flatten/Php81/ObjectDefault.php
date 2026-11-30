@@ -22,5 +22,6 @@ class ObjectDefault
 {
     public function accepts(Other $a = new Other(), int $b = 1): void
     {
+        // Reflection fixture: only the signature is read.
     }
 }

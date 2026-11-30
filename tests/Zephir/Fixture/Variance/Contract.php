@@ -22,6 +22,8 @@ interface Contract
 {
     public function plain($a);
 
+    public function pair($a, $b);
+
     public function typed(string $a): string;
 
     public function mixedParameter(mixed $a): mixed;

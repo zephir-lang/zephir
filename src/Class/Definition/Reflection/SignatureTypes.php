@@ -209,10 +209,16 @@ class SignatureTypes
             return null;
         }
 
-        if ($method->isMixed()) {
-            return [self::MIXED => self::MIXED];
-        }
+        return $method->isMixed() ? [self::MIXED => self::MIXED] : $this->getReturnTypeAtoms($method, $scope);
+    }
 
+    /**
+     * Returns the atoms of the return types a method declares, or null when there are none.
+     *
+     * @return array<string, string>|null
+     */
+    private function getReturnTypeAtoms(Method $method, Definition $scope): ?array
+    {
         $atoms   = [];
         $classes = $method->getReturnClassTypes();
 

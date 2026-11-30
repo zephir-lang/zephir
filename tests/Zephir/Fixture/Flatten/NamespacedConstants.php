@@ -23,5 +23,6 @@ class NamespacedConstants
 {
     public function accepts(int $a = LOCAL_LIMIT, int $b = PHP_INT_SIZE, int $c = \PHP_INT_SIZE): void
     {
+        // Reflection fixture: only the signature is read.
     }
 }

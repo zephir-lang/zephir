@@ -89,7 +89,7 @@ final class EmbeddedInterfaceTest extends TestCase
 
         $this->assertStringContainsString(
             "static void emb_Embedded_Zephir_Test_Fixture_Flatten_Lazy_Middle_declare_constants(void)\n{\n"
-            . '	zephir_declare_class_constant_string(' . self::EMBEDDED . 'middle_ce, SL("MIDDLE"), "middle");',
+            . "\tzephir_declare_class_constant_string(" . self::EMBEDDED . 'middle_ce, SL("MIDDLE"), "middle");',
             $middle
         );
         $this->assertStringNotContainsString('ZEPHIR_EMBED_REGISTERED', $middle);

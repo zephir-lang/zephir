@@ -122,6 +122,15 @@ final class VarianceCheckerTest extends TestCase
         $this->assertSame('the method declares 0 parameters but the interface method declares 1', $this->check('plain', []));
     }
 
+    public function testAVariadicParameterStandsForTheParametersTheParentDeclares(): void
+    {
+        $this->assertNull($this->check('pair', [$this->variadic('rest', 'var')]));
+        $this->assertSame(
+            'the method declares 1 parameters but the interface method declares 2',
+            $this->check('pair', [$this->parameter('a')])
+        );
+    }
+
     public function testAParameterStaysOptionalWhereTheParentsIs(): void
     {
         $this->assertSame(

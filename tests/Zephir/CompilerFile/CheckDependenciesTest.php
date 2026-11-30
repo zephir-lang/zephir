@@ -15,7 +15,6 @@ namespace Zephir\Test\CompilerFile;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\Test\TestLogger;
-use RuntimeException;
 use Zephir\AliasManager;
 use Zephir\Backend\Backend;
 use Zephir\Compiler;
@@ -26,6 +25,7 @@ use Zephir\Exception\CompilerException;
 use Zephir\FileSystem\HardDisk;
 use Zephir\Parser\Manager;
 use Zephir\Parser\Parser;
+use Zephir\Test\Fixture\Autoload\BrokenAutoloaderException;
 use Zephir\Test\Fixture\Flatten\Lazy\ByReference;
 use Zephir\Test\Fixture\Flatten\Lazy\ByReferenceReturn;
 use Zephir\Test\Fixture\Flatten\Lazy\ConflictFirst;
@@ -321,7 +321,7 @@ final class CheckDependenciesTest extends TestCase
             if ($class === $name) {
                 ++$attempts;
 
-                throw new RuntimeException('autoloader failure');
+                throw new BrokenAutoloaderException('autoloader failure');
             }
         };
 

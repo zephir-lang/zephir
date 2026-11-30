@@ -21,6 +21,7 @@ use SplObserver;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\Embedding\EmbedPolicy;
 use Zephir\Config;
+use Zephir\Test\Fixture\Autoload\BrokenAutoloaderException;
 use Zephir\Test\Fixture\Flatten\Lazy\Root;
 
 use function spl_autoload_register;
@@ -69,7 +70,7 @@ final class EmbedPolicyTest extends TestCase
     public function testAFailingAutoloaderCountsAsNotFindingIt(): void
     {
         $autoloader = static function (string $class): void {
-            throw new \RuntimeException('broken autoloader for ' . $class);
+            throw new BrokenAutoloaderException('broken autoloader for ' . $class);
         };
 
         spl_autoload_register($autoloader, true, true);

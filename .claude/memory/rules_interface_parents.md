@@ -14,5 +14,6 @@ type: rules
 - **The reuse compare covers the whole interface:** methods in both directions including inherited ones, constants by value, and the parent set. Parameters compare only by whether a default exists, not its value or the parameter names.
 - **The project's own module counts as userland.** With a build of the project loaded, its embedded copies reflect as internal from its own module. `EmbedPolicy::isInternal()` compares against `Config::getExtensionFileName()` lower-cased, which is PHP's module name; `EmbedPolicy::getExtensionName()` is only the C-symbol and Embedded-namespace prefix. A regenerate with the build loaded drops the embedded copy's docblocks, so compare its C ignoring comments.
 - **Dropping happens first.** `OptionalInterfaces` runs at the start of `CompilerFile::checkDependencies`, before every reader of the parent list; with `none` and an empty `optional-interfaces` it makes no class lookups. Each drop test needs its own lazy fixture, since a name loaded by an earlier test is no longer absent.
+- **Settings validation lives in `Zephir\Config\InterfaceSettingsValidator`**, built by `Config` in its constructor and in `fromServer()`. `Config` sits at Sonar's 20-method limit, so a new setting's validation goes in the validator.
 
 **Why:** each one produced a passing suite with broken generated code until checked with a real compile.

@@ -122,6 +122,18 @@ final class OptionalInterfacesTest extends TestCase
         $this->assertFalse($optional->isListed(Root::class));
     }
 
+    public function testListedNamesAreNormalised(): void
+    {
+        $optional = $this->createSubject('none', ['Psr\\Log\\LoggerInterface', '\\Vendor\\Contract']);
+
+        $this->assertSame(['psr\\log\\loggerinterface', 'vendor\\contract'], $optional->getListedNames());
+    }
+
+    public function testNoNameIsListedByDefault(): void
+    {
+        $this->assertSame([], $this->createSubject('none', [])->getListedNames());
+    }
+
     public function testTellsWhetherAnInterfaceIsInternal(): void
     {
         $optional = $this->createSubject('drop', []);

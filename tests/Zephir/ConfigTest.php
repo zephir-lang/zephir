@@ -273,7 +273,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Invalid value "bogus" for the extra.interface-parents setting');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testInterfaceParentsRejectsAnUnknownValueOnTheCommandLine(): void
@@ -316,7 +316,6 @@ final class ConfigTest extends TestCase
     public function testOptionalInterfacesDefaultToAnEmptyList(): void
     {
         $this->assertSame([], $this->config->get('optional-interfaces', 'extra'));
-        $this->assertSame([], $this->config->getOptionalInterfaces());
     }
 
     public function testOptionalInterfacesReadConfigJson(): void
@@ -329,13 +328,6 @@ final class ConfigTest extends TestCase
         );
     }
 
-    public function testOptionalInterfacesAreNormalised(): void
-    {
-        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces');
-
-        $this->assertSame(['psr\\log\\loggerinterface', 'vendor\\contract'], (new Config())->getOptionalInterfaces());
-    }
-
     public function testOptionalInterfacesRejectAStringInConfigJson(): void
     {
         chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/optionalinterfaces-invalid');
@@ -346,7 +338,7 @@ final class ConfigTest extends TestCase
             . 'expected a list of interface names'
         );
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalInterfacesRejectAFlagWithoutAValue(): void
@@ -364,7 +356,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of interface names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalInterfacesRejectAnEmptyName(): void
@@ -374,7 +366,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of interface names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testInterfaceParentsExcludeDefaultsToAnEmptyList(): void
@@ -402,7 +394,7 @@ final class ConfigTest extends TestCase
             . 'expected a list of interface names'
         );
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testInterfaceParentsExcludeRejectsAFlagWithoutAValue(): void
@@ -420,7 +412,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of interface names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalExtensionsDefaultToAnEmptyList(): void
@@ -447,7 +439,7 @@ final class ConfigTest extends TestCase
             'Invalid value "psr" for the requires.optional-extensions setting: expected a list of extension names'
         );
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalExtensionsRejectANonStringName(): void
@@ -457,7 +449,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of extension names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalExtensionsRejectAnEmptyName(): void
@@ -467,7 +459,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of extension names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testOptionalExtensionsRejectANameThatIsNotAnIdentifier(): void
@@ -477,7 +469,7 @@ final class ConfigTest extends TestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('expected a list of extension names');
 
-        new Config();
+        $this->buildConfig();
     }
 
     public function testShouldReportUnrecognizedKeysInsideASection(): void
@@ -572,6 +564,14 @@ final class ConfigTest extends TestCase
         $config = $this->configFromArgv(['zephir', 'generate', '--verbose', '-V']);
 
         $this->assertFalse($config->get('verbose'));
+    }
+
+    /**
+     * Builds a Config from the config.json of the current directory.
+     */
+    private function buildConfig(): Config
+    {
+        return new Config();
     }
 
     private function configFromArgv(array $argv): Config

@@ -170,8 +170,22 @@ final class CompilerFile implements FileInterface
      */
     public function checkDependencies(Compiler $compiler): void
     {
-        $classDefinition = $this->classDefinition;
+        $policy   = new EmbedPolicy($this->config);
+        $optional = new OptionalInterfaces($this->config, $policy);
 
+        $this->checkUseStatements($compiler, $optional);
+        $this->checkExtendedClass($compiler);
+        $this->checkImplementedInterfaces($compiler, $policy, $optional);
+        $this->checkUsedTraits($compiler);
+    }
+
+    /**
+     * Warns about a `use` statement naming a class, interface or trait that does not exist.
+     *
+     * @throws ReflectionException
+     */
+    private function checkUseStatements(Compiler $compiler, OptionalInterfaces $optional): void
+    {
         /**
          * Validate `use Foo\Bar` FQCNs now that every file in the extension
          * has been preCompiled — intra-extension classes, interfaces and
@@ -180,8 +194,6 @@ final class CompilerFile implements FileInterface
          *
          * @see https://github.com/zephir-lang/zephir/issues/2435.
          */
-        $policy   = new EmbedPolicy($this->config);
-        $optional = new OptionalInterfaces($this->config, $policy);
         foreach ($this->useStatements as $useStatement) {
             foreach ($useStatement['aliases'] as $useAlias) {
                 $fqcn = $useAlias['name'];
@@ -208,8 +220,16 @@ final class CompilerFile implements FileInterface
                 );
             }
         }
+    }
 
-        $extendedClass = $classDefinition->getExtendsClass();
+    /**
+     * Resolves the definition of the class or interface the definition extends.
+     */
+    private function checkExtendedClass(Compiler $compiler): void
+    {
+        $classDefinition = $this->classDefinition;
+        $extendedClass   = $classDefinition->getExtendsClass();
+
         if ($extendedClass) {
             if ('class' == $classDefinition->getType()) {
                 if ($compiler->isClass($extendedClass)) {
@@ -258,6 +278,22 @@ final class CompilerFile implements FileInterface
                 }
             }
         }
+    }
+
+    /**
+     * Resolves the definitions of the implemented interfaces, dropping, embedding or
+     * flattening the userland ones as the settings say.
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    private function checkImplementedInterfaces(
+        Compiler $compiler,
+        EmbedPolicy $policy,
+        OptionalInterfaces $optional
+    ): void {
+        $classDefinition = $this->classDefinition;
+        $extendedClass   = $classDefinition->getExtendsClass();
 
         $interfaceDefinitions = [];
         $this->dropOptionalInterfaces($compiler, $optional);
@@ -310,6 +346,16 @@ final class CompilerFile implements FileInterface
         if (count($interfaceDefinitions) > 0) {
             $classDefinition->setImplementedInterfaceDefinitions($interfaceDefinitions);
         }
+    }
+
+    /**
+     * Resolves the used traits to their definitions.
+     *
+     * @throws CompilerException
+     */
+    private function checkUsedTraits(Compiler $compiler): void
+    {
+        $classDefinition = $this->classDefinition;
 
         /**
          * Resolve used trait names to their Definitions. Unlike interfaces,
