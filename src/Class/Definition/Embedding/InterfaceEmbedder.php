@@ -59,7 +59,7 @@ class InterfaceEmbedder
         $class      = new ReflectionClass($name);
         $definition = $this->createDefinition($name);
 
-        (new InterfaceFlattener($definition))->copyDeclared($name);
+        (new InterfaceFlattener($definition, $this->policy))->copyDeclared($name);
         $this->link($definition, $class);
         $this->compiler->addEmbeddedInterface($name, $definition);
 
@@ -95,13 +95,13 @@ class InterfaceEmbedder
      */
     private function link(Definition $definition, ReflectionClass $class): void
     {
-        $flattener   = new InterfaceFlattener($definition);
+        $flattener   = new InterfaceFlattener($definition, $this->policy);
         $definitions = [];
 
         foreach ($this->getDirectParents($class) as $parent) {
             $name = $parent->getName();
 
-            if (!$parent->isInternal() && $this->policy->isExcluded($name)) {
+            if (!$this->policy->isInternal($parent) && $this->policy->isExcluded($name)) {
                 foreach ($flattener->flatten($name) as $ancestor) {
                     $definition->addImplementedInterface($ancestor);
                     $definitions[$ancestor] = $this->compiler->getInternalClassDefinition($ancestor);
@@ -111,7 +111,7 @@ class InterfaceEmbedder
             }
 
             $definition->addImplementedInterface($name);
-            $definitions[$name] = $parent->isInternal()
+            $definitions[$name] = $this->policy->isInternal($parent)
                 ? $this->compiler->getInternalClassDefinition($name)
                 : $this->embed($name);
         }

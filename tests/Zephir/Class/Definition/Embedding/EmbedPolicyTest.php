@@ -13,7 +13,11 @@ declare(strict_types=1);
 
 namespace Zephir\Test\Class\Definition\Embedding;
 
+use ArrayObject;
+use Countable;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use SplObserver;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\Embedding\EmbedPolicy;
 use Zephir\Config;
@@ -127,6 +131,59 @@ final class EmbedPolicyTest extends TestCase
             $this->createPolicy('embed', [Root::class])
                 ->getStrategy($this->createDefinition(Definition::TYPE_CLASS), Root::class)
         );
+    }
+
+    public function testAClassOfAnotherExtensionIsInternal(): void
+    {
+        $this->assertTrue($this->createPolicy('embed')->isInternal(new ReflectionClass(Countable::class)));
+    }
+
+    public function testAClassOfTheExtensionBeingCompiledIsNotInternal(): void
+    {
+        $config = new Config();
+        $config->set('namespace', 'SPL');
+
+        $policy = new EmbedPolicy($config);
+
+        $this->assertFalse($policy->isInternal(new ReflectionClass(ArrayObject::class)));
+        $this->assertTrue($policy->isInternal(new ReflectionClass(Countable::class)));
+    }
+
+    public function testAnInterfaceOfTheExtensionBeingCompiledIsUserland(): void
+    {
+        $config = new Config();
+        $config->set('namespace', 'SPL');
+        $config->set('interface-parents', 'embed', 'extra');
+
+        $policy = new EmbedPolicy($config);
+
+        $this->assertTrue($policy->isUserland(SplObserver::class));
+        $this->assertSame(
+            EmbedPolicy::EMBED,
+            $policy->getStrategy($this->createDefinition(Definition::TYPE_CLASS), SplObserver::class)
+        );
+    }
+
+    public function testTheModuleNameIsTheConfiguredExtensionName(): void
+    {
+        $config = new Config();
+        $config->set('namespace', 'MyExt');
+        $config->set('extension-name', 'SPL');
+
+        $policy = new EmbedPolicy($config);
+
+        $this->assertFalse($policy->isInternal(new ReflectionClass(ArrayObject::class)));
+        $this->assertTrue($policy->isInternal(new ReflectionClass(Countable::class)));
+        $this->assertSame('myext', $policy->getExtensionName());
+    }
+
+    public function testTheNamespaceIsNotTheModuleNameWhenAnExtensionNameIsSet(): void
+    {
+        $config = new Config();
+        $config->set('namespace', 'SPL');
+        $config->set('extension-name', 'other');
+
+        $this->assertTrue((new EmbedPolicy($config))->isInternal(new ReflectionClass(ArrayObject::class)));
     }
 
     public function testTheExtensionNameIsTheLowerCaseNamespace(): void

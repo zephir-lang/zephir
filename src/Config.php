@@ -39,6 +39,7 @@ use function levenshtein;
 use function preg_match;
 use function sort;
 use function sprintf;
+use function str_replace;
 use function strlen;
 
 use const JSON_ERROR_CTRL_CHAR;
@@ -368,6 +369,21 @@ class Config implements ArrayAccess, JsonSerializable
     public function get($key, $namespace = null)
     {
         return null !== $namespace ? $this->offsetGet([$namespace => $key]) : $this->offsetGet($key);
+    }
+
+    /**
+     * Returns the name the extension has in `php.ini` and in PHP's module list: the
+     * configured `extension-name` when the project sets one, the namespace otherwise.
+     */
+    public function getExtensionFileName(): string
+    {
+        $extensionName = $this->get('extension-name');
+
+        if (!empty($extensionName) && is_string($extensionName)) {
+            return $extensionName;
+        }
+
+        return str_replace('\\', '_', (string) $this->get('namespace'));
     }
 
     /**

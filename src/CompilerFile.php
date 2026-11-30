@@ -258,7 +258,7 @@ final class CompilerFile implements FileInterface
         $interfaceDefinitions = [];
         $policy               = new EmbedPolicy($this->config);
         $flattener            = $this->isFlatteningEnabled() || ($classDefinition->isInterface() && $policy->isEnabled())
-            ? new InterfaceFlattener($classDefinition)
+            ? new InterfaceFlattener($classDefinition, $policy)
             : null;
         foreach ($classDefinition->getImplementedInterfaces() as $interface) {
             $isLocal  = $compiler->isInterface($interface);

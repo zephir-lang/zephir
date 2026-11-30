@@ -29,6 +29,7 @@ use Zephir\Parser\Parser;
 use Zephir\Test\Fixture\Flatten\Lazy\Countdown;
 use Zephir\Test\Fixture\Flatten\Lazy\Middle;
 use Zephir\Test\Fixture\Flatten\Lazy\Root;
+use Zephir\Test\Fixture\Flatten\Lazy\Watcher;
 
 use function array_keys;
 use function array_map;
@@ -125,6 +126,42 @@ final class EmbeddedParentsTest extends TestCase
         $this->assertSame(['MIDDLE', 'ROOT'], $this->sorted(array_keys($definition->getConstants())));
         $this->assertNull($this->compiler->getEmbeddedInterface(Middle::class));
         $this->assertNull($this->compiler->getEmbeddedInterface(Root::class));
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    public function testTheInterfaceCopiesTheMethodsOfAParentTheExtensionItselfProvides(): void
+    {
+        $definition = $this->checkInterface([Watcher::class], [], [], 'embed', [], 'spl')->getClassDefinition();
+
+        $this->assertSame(['update', 'watch'], $this->sorted(array_keys($definition->getMethods())));
+        $this->assertSame([Watcher::class], array_keys($definition->getImplementedInterfaceDefinitions()));
+        $this->assertNotNull($this->compiler->getEmbeddedInterface('SplObserver'));
+        $this->assertFalse($this->logger->hasWarningRecords());
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    public function testAnExcludedParentKeepsNoInternalAncestorTheExtensionItselfProvides(): void
+    {
+        $definition = $this->checkInterface([Watcher::class], [Watcher::class], [], 'embed', [], 'spl')
+            ->getClassDefinition();
+
+        $this->assertSame(['update', 'watch'], $this->sorted(array_keys($definition->getMethods())));
+        $this->assertSame([Watcher::class], $definition->getImplementedInterfaces());
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    public function testFlatteningCopiesAParentTheExtensionItselfProvides(): void
+    {
+        $definition = $this->checkInterface(['SplObserver'], [], [], 'flatten', [], 'spl')->getClassDefinition();
+
+        $this->assertSame(['SplObserver'], $definition->getFlattenParentInterfaces());
+        $this->assertSame(['update'], array_keys($definition->getMethods()));
     }
 
     /**
@@ -239,9 +276,10 @@ final class EmbeddedParentsTest extends TestCase
         array $exclude = [],
         array $requires = [],
         string $mode = 'embed',
-        array $optional = []
+        array $optional = [],
+        string $namespace = 'myext'
     ): CompilerFile {
-        $file = $this->createFile($exclude, $requires, $mode, $optional);
+        $file = $this->createFile($exclude, $requires, $mode, $optional, $namespace);
 
         $file->preCompileInterface(
             'myNamespace',
@@ -289,11 +327,16 @@ final class EmbeddedParentsTest extends TestCase
      * @param list<string> $exclude
      * @param list<string> $requires
      */
-    private function createFile(array $exclude, array $requires, string $mode, array $optional = []): CompilerFile
-    {
+    private function createFile(
+        array $exclude,
+        array $requires,
+        string $mode,
+        array $optional = [],
+        string $namespace = 'myext'
+    ): CompilerFile {
         $this->logger = new TestLogger();
         $config       = new Config();
-        $config->set('namespace', 'myext');
+        $config->set('namespace', $namespace);
         $config->set('interface-parents', $mode, 'extra');
         $config->set('interface-parents-exclude', $exclude, 'extra');
         $config->set('extensions', $requires, 'requires');

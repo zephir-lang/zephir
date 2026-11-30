@@ -1791,13 +1791,7 @@ final class Compiler
      */
     public function getExtensionFileName(): string
     {
-        $extensionName = $this->config->get('extension-name');
-
-        if (!empty($extensionName) && is_string($extensionName)) {
-            return $extensionName;
-        }
-
-        return str_replace('\\', '_', (string)$this->config->get('namespace'));
+        return $this->config->getExtensionFileName();
     }
 
     /**

@@ -85,17 +85,28 @@ class EmbedPolicy
     }
 
     /**
-     * Whether an autoloader can declare the interface and no extension does, so
+     * Whether an autoloader can declare the interface and no other extension does, so
      * its class entry does not exist while the extension starts. A failing
      * autoloader counts as not finding it.
      */
     public function isUserland(string $interface): bool
     {
         try {
-            return interface_exists($interface) && !(new ReflectionClass(ltrim($interface, '\\')))->isInternal();
+            return interface_exists($interface) && !$this->isInternal(new ReflectionClass(ltrim($interface, '\\')));
         } catch (Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Whether the class is provided by PHP or by an extension other than the one
+     * being compiled. A class the extension itself registered, which a build of
+     * the project that is already loaded makes visible, counts as userland.
+     */
+    public function isInternal(ReflectionClass $class): bool
+    {
+        return $class->isInternal()
+            && strtolower((string) $class->getExtensionName()) !== strtolower($this->config->getExtensionFileName());
     }
 
     /**

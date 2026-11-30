@@ -18,6 +18,7 @@ use ReflectionClassConstant;
 use ReflectionException;
 use ReflectionMethod;
 use Zephir\Class\Definition\Definition;
+use Zephir\Class\Definition\Embedding\EmbedPolicy;
 use Zephir\Exception\CompilerException;
 
 use function array_filter;
@@ -50,7 +51,7 @@ class InterfaceFlattener
     /** @var array<string, ReflectionClassConstant> the constants copied so far, by name */
     private array $constants = [];
 
-    public function __construct(private Definition $definition)
+    public function __construct(private Definition $definition, private ?EmbedPolicy $policy = null)
     {
         $this->methodConverter     = new MethodConverter();
         $this->constantConverter   = new ConstantConverter();
@@ -64,7 +65,7 @@ class InterfaceFlattener
     public function isFlattenable(string $interface): bool
     {
         try {
-            return !(new ReflectionClass(ltrim($interface, '\\')))->isInternal();
+            return !$this->isInternal(new ReflectionClass(ltrim($interface, '\\')));
         } catch (ReflectionException) {
             return false;
         }
@@ -88,14 +89,14 @@ class InterfaceFlattener
         $class = new ReflectionClass(ltrim($interface, '\\'));
 
         foreach ($class->getMethods() as $method) {
-            if (!$method->getDeclaringClass()->isInternal()) {
+            if (!$this->isInternal($method->getDeclaringClass())) {
                 $this->flattenMethod($method);
             }
         }
 
         if ($copyConstants) {
             foreach ($class->getReflectionConstants() as $constant) {
-                if (!$constant->getDeclaringClass()->isInternal()) {
+                if (!$this->isInternal($constant->getDeclaringClass())) {
                     $this->flattenConstant($constant);
                 }
             }
@@ -285,6 +286,15 @@ class InterfaceFlattener
     }
 
     /**
+     * Whether the class is internal for this flattening, as the embedding policy
+     * decides when there is one.
+     */
+    private function isInternal(ReflectionClass $class): bool
+    {
+        return $this->policy?->isInternal($class) ?? $class->isInternal();
+    }
+
+    /**
      * Returns the internal interfaces of the class that none of its other internal interfaces extends.
      *
      * @return list<string>
@@ -293,7 +303,7 @@ class InterfaceFlattener
     {
         $internal = [];
         foreach ($class->getInterfaces() as $name => $ancestor) {
-            if ($ancestor->isInternal()) {
+            if ($this->isInternal($ancestor)) {
                 $internal[$name] = $ancestor;
             }
         }

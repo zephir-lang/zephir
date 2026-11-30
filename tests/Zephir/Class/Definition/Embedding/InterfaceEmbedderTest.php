@@ -31,6 +31,7 @@ use Zephir\Test\Fixture\Flatten\Lazy\ByReferenceReturn;
 use Zephir\Test\Fixture\Flatten\Lazy\Countdown;
 use Zephir\Test\Fixture\Flatten\Lazy\Middle;
 use Zephir\Test\Fixture\Flatten\Lazy\Root;
+use Zephir\Test\Fixture\Flatten\Lazy\Watcher;
 
 use function array_keys;
 use function realpath;
@@ -141,6 +142,42 @@ final class InterfaceEmbedderTest extends TestCase
     /**
      * @throws \ReflectionException
      */
+    public function testEmbedsAParentTheExtensionItselfProvides(): void
+    {
+        $definition = $this->embed(Watcher::class, [], 'spl');
+        $copy       = $definition->getImplementedInterfaceDefinitions()['SplObserver'];
+
+        $this->assertTrue($copy->isEmbedded());
+        $this->assertFalse($copy->isBundled());
+        $this->assertNotNull($this->compiler->getEmbeddedInterface('SplObserver'));
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    public function testFlattensAnExcludedParentTheExtensionItselfProvides(): void
+    {
+        $definition = $this->embed(Watcher::class, ['SplObserver'], 'spl');
+
+        $this->assertSame(['update', 'watch'], $this->sorted(array_keys($definition->getMethods())));
+        $this->assertSame([], $definition->getImplementedInterfaces());
+        $this->assertNull($this->compiler->getEmbeddedInterface('SplObserver'));
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    public function testLinksAParentAnotherExtensionProvides(): void
+    {
+        $definition = $this->embed(Watcher::class);
+
+        $this->assertTrue($definition->getImplementedInterfaceDefinitions()['SplObserver']->isBundled());
+        $this->assertNull($this->compiler->getEmbeddedInterface('SplObserver'));
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
     public function testFlattensAParentOnTheExclusionList(): void
     {
         $definition = $this->embed(Middle::class, [Root::class]);
@@ -182,10 +219,10 @@ final class InterfaceEmbedderTest extends TestCase
      *
      * @throws \ReflectionException
      */
-    private function embed(string $name, array $exclude = []): \Zephir\Class\Definition\Definition
+    private function embed(string $name, array $exclude = [], string $namespace = 'myext'): \Zephir\Class\Definition\Definition
     {
         $config = new Config();
-        $config->set('namespace', 'myext');
+        $config->set('namespace', $namespace);
         $config->set('interface-parents', 'embed', 'extra');
         $config->set('interface-parents-exclude', $exclude, 'extra');
         $disk = new HardDisk(realpath('..') . '/tests/output');

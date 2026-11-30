@@ -229,6 +229,22 @@ final class ConfigTest extends TestCase
         $this->assertSame('tabs', $config->get('indent', 'extra'));
     }
 
+    public function testTheExtensionFileNameIsTheConfiguredExtensionName(): void
+    {
+        $this->config->set('namespace', 'my\\ext');
+        $this->config->set('extension-name', 'custom');
+
+        $this->assertSame('custom', $this->config->getExtensionFileName());
+    }
+
+    public function testTheExtensionFileNameIsTheNamespaceWithUnderscores(): void
+    {
+        $this->config->set('namespace', 'my\\ext');
+        $this->config->set('extension-name', '');
+
+        $this->assertSame('my_ext', $this->config->getExtensionFileName());
+    }
+
     public function testInterfaceParentsDefaultsToNone(): void
     {
         $this->assertSame('none', $this->config->get('interface-parents', 'extra'));
