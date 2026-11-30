@@ -1,17 +1,16 @@
 ---
 name: Zephir Interface POC Repo
-description: Proof repo verifying the poc/interface-flattening branch in two Docker runtime modes
+description: proof repo verifying poc/interface-flattening in a per-cell Docker matrix on PHP 8.3 and 8.5; pinned to a pushed commit of the fork
 type: reference
 ---
 
-The flattening on [[project-interface-flattening-poc]] is verified by a standalone repo at
-`~/Projects/twistersfury.net/zephir-interface-flattening-poc`, remote
-`git@gitlab.com:twistersfury/proofs/zephir-interface-poc.git` (branch `master`). It compiles
-`Poc\Logger extends \Psr\Log\LoggerInterface` against the branch and runs Codeception in two
-Docker images: `with-psr-ext` (php-psr loaded) and `without-psr-ext` (`psr/log` Composer
-package only). Its composer.json pulls `phalcon/zephir: dev-poc/interface-flattening` from
-the github.com/twistersfury/zephir fork, so it tests whatever that branch holds on the
-remote, not the local checkout. Two of its tests are deliberate canaries that fail in each
-mode.
+The interface-parents work on [[project-interface-flattening-poc]] is verified by a standalone
+repo at `~/Projects/twistersfury/proofs/zephir-interface-poc`, remote
+`git@gitlab.com:twistersfury/proofs/zephir-interface-poc.git` (branch `master`). It runs a
+matrix of Docker images, one per interface-parents setting and compile environment, on PHP 8.3
+and 8.5: `make test-<cell> DOCKER="docker --context rancher-desktop" DOCKER_RUN_FLAGS="--memory 3g"
+PHP_VERSION=8.3`. Its composer.json pins `phalcon/zephir` to a commit of
+`dev-poc/interface-flattening` on the github.com/twistersfury/zephir fork, so it tests that
+pushed commit, not the local checkout; bump the pin after pushing.
 
 GitLab requires SSH or a PAT for pushes; plain HTTPS Basic auth is rejected.

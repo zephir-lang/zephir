@@ -1,5 +1,5 @@
 - [Interface Flattening POC Branch](project_interface_flattening_poc.md) — extra.interface-parents (none|flatten|embed) for userland parent interfaces; the embed design, Gaps A and B, and the Phalcon casing shield
-- [Zephir Interface POC Repo](reference_zephir_interface_poc.md) — proof repo verifying the flattening in two Docker modes; it builds against the fork's remote branch
+- [Zephir Interface POC Repo](reference_zephir_interface_poc.md) — proof repo verifying interface-parents in a per-cell Docker matrix; pinned to a pushed commit of the fork
 - [Zephir Parser IR Shapes](domain_parser_ir.md) — parameter, class-type, union and docblock node shapes reflection converters must match; PHP 8.0 suite loading constraint
 - [Checking a Change to Reflected Definitions](rules_reflected_definitions.md) — characterization tests, internal-class sweep and stub ext/ diff; the ext/ diff misses the constant fold path
 - [Stub Extension Generate Environment](reference_stub_generate_env.md) — the stub extension needs psr 1.2.0 and mysqli to generate; it builds with embed, loads after psr, and ext/ diffs need cache slots normalised

@@ -1,5 +1,9 @@
 # Interface Flattening History
 
+## 2026-11-30 — Phase 6: proof repo matrix; plan completed
+
+The proof repo moved from two Docker modes to a per-cell matrix (none, flatten, embed and embed with opt-out in php-psr and Composer-only environments, cross-environment runs, optional-extensions, independent, nested and mismatched second extensions, and Mode C external-dependencies) on PHP 8.3 and 8.5, with opcache reuse asserted. All 13 cells give their expected result; the user's `Logger extends \Psr\Log\LoggerInterface` scenario passes under `embed`. Review also removed an email address from four proof files. The six-phase fidelity plan is complete and deleted; its out-of-scope findings moved to `plan_interface_parents_followups.md`. The extension suite's `EnvTest::testReadStandard` error and 32 warnings predate the branch and were accepted as passing.
+
 ## 2026-11-29 — Phase 5: stub coverage and CHANGELOG
 
 The stub is built with `embed` and covers an embedded `Gauge extends Countable` fixture. The review found a Phase 4 bug: regenerating with the project's own build loaded treated its embedded copy as another extension's interface, linked by name and crashed at startup; fixed by counting the project's own module as userland (first compared against the namespace, which failed for a differing `extension-name`). The stub-before-psr startup segfault was confirmed pre-existing (Gap B) back to 8cf0d8fa6.
