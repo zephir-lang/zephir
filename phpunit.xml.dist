@@ -26,6 +26,7 @@
             <exclude>tests/Zephir/Fixture/Flatten/Php81</exclude>
             <exclude>tests/Zephir/Fixture/Flatten/Php82</exclude>
             <exclude>tests/Zephir/Fixture/Flatten/Lazy</exclude>
+            <exclude>tests/Zephir/Fixture/Embed</exclude>
         </testsuite>
         <testsuite name="BlackBox">
             <directory suffix="Test.php">tests/Zephir/BlackBox</directory>

@@ -1,5 +1,9 @@
 # Interface Flattening History
 
+## 2026-11-29 — Phase 5: stub coverage and CHANGELOG
+
+The stub is built with `embed` and covers an embedded `Gauge extends Countable` fixture. The review found a Phase 4 bug: regenerating with the project's own build loaded treated its embedded copy as another extension's interface, linked by name and crashed at startup; fixed by counting the project's own module as userland (first compared against the namespace, which failed for a differing `extension-name`). The stub-before-psr startup segfault was confirmed pre-existing (Gap B) back to 8cf0d8fa6.
+
 ## 2026-11-29 — Phase 4: embed and link
 
 `embed` built: C copies of userland parents registered at MINIT when absent, reused when identical, startup failure otherwise; exclude list; `requires.optional-extensions` emitted as `ZEND_MOD_OPTIONAL`, no default (the user rejected a hardcoded `Psr\`→`psr` rule because embedding must serve any interface, e.g. Phalcon's queue interfaces); `extension-not-required` warning; hidden visibility on the helper only (kept by the user). The first review found three defects, all fixed: an existing interface with an extra parent was reused and left implementers abstract (compare widened to the whole interface); `ext/` was not byte-identical under `none` (kernel files made conditional); the extension name came from the lower-cased namespace and broke namespaced extensions (now `EG(current_module)->name`). Nested `isInternal()` behaviour confirmed empirically.

@@ -247,7 +247,9 @@ final class ConfigTest extends TestCase
 
     public function testInterfaceParentsDefaultsToNone(): void
     {
-        $this->assertSame('none', $this->config->get('interface-parents', 'extra'));
+        chdir(\constant('ZEPHIRPATH') . '/tests/fixtures/partialsections');
+
+        $this->assertSame('none', (new Config())->get('interface-parents', 'extra'));
     }
 
     public function testInterfaceParentsReadsConfigJson(): void

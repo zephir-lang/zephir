@@ -196,6 +196,9 @@
       ]
     }
   ],
+  "extra": {
+    "interface-parents": "embed"
+  },
   "kernel-classes": {
     "buffer": true
   }

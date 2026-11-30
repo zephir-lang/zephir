@@ -12,5 +12,6 @@ type: rules
 - **Core-extension test.** `ReflectionExtension::getVersion() === PHP_VERSION` identifies extensions bundled with PHP except dom (`20031129`), mysqlnd and zip, which are listed as exceptions for the `extension-not-required` warning.
 - **Embed kernel files are conditional.** `kernel/embed.{c,h}` are copied into `ext/kernel` and listed in the build files only when the extension embeds, and removed otherwise, so `none` output stays byte-identical to upstream. Check a kernel change under both modes.
 - **The reuse compare covers the whole interface:** methods in both directions including inherited ones, constants by value, and the parent set. Parameters compare only by whether a default exists, not its value or the parameter names.
+- **The project's own module counts as userland.** With a build of the project loaded, its embedded copies reflect as internal from its own module. `EmbedPolicy::isInternal()` compares against `Config::getExtensionFileName()` lower-cased, which is PHP's module name; `EmbedPolicy::getExtensionName()` is only the C-symbol and Embedded-namespace prefix. A regenerate with the build loaded drops the embedded copy's docblocks, so compare its C ignoring comments.
 
 **Why:** each one produced a passing suite with broken generated code until checked with a real compile.

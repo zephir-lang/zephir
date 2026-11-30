@@ -2,5 +2,5 @@
 - [Zephir Interface POC Repo](reference_zephir_interface_poc.md) — proof repo verifying the flattening in two Docker modes; it builds against the fork's remote branch
 - [Zephir Parser IR Shapes](domain_parser_ir.md) — parameter, class-type, union and docblock node shapes reflection converters must match; PHP 8.0 suite loading constraint
 - [Checking a Change to Reflected Definitions](rules_reflected_definitions.md) — characterization tests, internal-class sweep and stub ext/ diff; the ext/ diff misses the constant fold path
-- [Stub Extension Generate Environment](reference_stub_generate_env.md) — the stub extension needs psr 1.2.0 and mysqli to generate
-- [Interface-Parents Implementation Rules](rules_interface_parents.md) — generate cache ignores config, bare CLI flags become true, isFlattened() gating, lazy fixtures, PHP 8.0 arginfo macros, core-extension exceptions, conditional embed kernel files, reuse compare
+- [Stub Extension Generate Environment](reference_stub_generate_env.md) — the stub extension needs psr 1.2.0 and mysqli to generate; it builds with embed, loads after psr, and ext/ diffs need cache slots normalised
+- [Interface-Parents Implementation Rules](rules_interface_parents.md) — generate cache ignores config, bare CLI flags become true, isFlattened() gating, lazy fixtures, PHP 8.0 arginfo macros, core-extension exceptions, conditional embed kernel files, reuse compare, own module counts as userland
