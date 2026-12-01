@@ -362,9 +362,11 @@ PHP_METHOD(Stub_Issue2723, missingClassSkipsArguments)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_CALL_METHOD_CACHED(&_1, counter, "bump", &_zephir_call_cache[0]);
+	ZEPHIR_RESOLVE_CE_STATIC_THIS_CACHED(_0, getThis(), "withArgument", &_zephir_call_cache[0]);
 	zephir_check_call_status();
-	ZEPHIR_RETURN_CALL_CE_STATIC_THIS_CACHED(_0, getThis(), "withArgument", &_zephir_call_cache[1], &_1);
+	ZEPHIR_CALL_METHOD_CACHED(&_1, counter, "bump", &_zephir_call_cache[1]);
+	zephir_check_call_status();
+	ZEPHIR_RETURN_CALL_CE_STATIC_THIS_CACHED(_0, getThis(), "withArgument", &_zephir_call_cache[0], &_1);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -614,6 +616,10 @@ PHP_METHOD(Stub_Issue2723, internalDynamic)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &name, &argument);
 	_0 = zephir_fetch_class_str_ex(SL("DateTime"), ZEND_FETCH_CLASS_AUTO);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_STRING(&_1, "!Y-m-d");
 	ZEPHIR_RETURN_CALL_CE_STATIC_ZVAL(_0, name, NULL, 0, &_1, argument);

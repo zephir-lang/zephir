@@ -27,26 +27,29 @@ ZEPHIR_INIT_CLASS(stub_60__closure)
 
 PHP_METHOD(stub_60__closure, __invoke)
 {
-	zval _1;
+	zval _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval rest, _0, _2;
+	zval rest, _0, _1, _3;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&rest);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_3);
+	ZVAL_UNDEF(&_2);
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_read_property(&rest, this_ptr, SL("rest"), PH_NOISY_CC | PH_READONLY);
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_VAR(&_1);
-	zephir_create_array(&_1, 1, 0);
+	ZEPHIR_CPY_WRT(&_1, Z_REFVAL_P(&rest));
 	ZEPHIR_INIT_VAR(&_2);
-	ZVAL_STRING(&_2, "x");
-	zephir_array_fast_append(&_1, &_2);
-	zephir_fast_array_merge(&_0, Z_REFVAL_P(&rest), &_1);
+	zephir_create_array(&_2, 1, 0);
+	ZEPHIR_INIT_VAR(&_3);
+	ZVAL_STRING(&_3, "x");
+	zephir_array_fast_append(&_2, &_3);
+	zephir_fast_array_merge(&_0, &_1, &_2);
 	ZEPHIR_CPY_WRT(Z_REFVAL_P(&rest), &_0);
 	RETURN_MM_LONG(zephir_fast_count_int(Z_REFVAL_P(&rest)));
 }

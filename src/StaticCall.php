@@ -392,6 +392,8 @@ class StaticCall extends Call
             }
         }
 
+        $this->releaseHeldVariables($compilationContext);
+
         /**
          * Add the last call status to the current symbol table
          */
@@ -482,6 +484,14 @@ class StaticCall extends Call
             $symbolVariable->trackVariant($compilationContext);
         }
 
+        $isInternal   = isset($method) && $method->isInternal();
+        $macro        = $context . ($insideClosure ? '_THIS' : '') . '_CACHED';
+        $leading      = $insideClosure ? [$compilationContext->enclosingObjectCode()] : [];
+        $cachePointer = null;
+        if (!$isInternal && !$this->reachesMethod($method, $context, $callName, $compilationContext)) {
+            $cachePointer = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
+        }
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
@@ -492,11 +502,8 @@ class StaticCall extends Call
         $paramCount = count($params);
         $paramsStr  = $paramCount ? ', ' . implode(', ', $params) : '';
 
-        $isInternal = isset($method) && $method->isInternal();
         $this->assertNamedArgumentsReachEngine($named, $isInternal, $expression);
         if (null !== $named) {
-            $macro   = $context . ($insideClosure ? '_THIS' : '') . '_CACHED';
-            $leading = $insideClosure ? [$compilationContext->enclosingObjectCode()] : [];
             $compilationContext->backend->emitCall(
                 $isExpecting ? $symbolVariable : null,
                 'CALL_CLASS_METHOD_NAMED',
@@ -509,13 +516,12 @@ class StaticCall extends Call
              * The site's own inline cache, keyed by the class the call resolves
              * against, which for `static::` is the called class (#2790).
              */
-            $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+            $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
 
             /**
              * A closure passes on the object it was created with, which its
              * own $this is not when that is its capture carrier (#2825).
              */
-            $macro  = $context . ($insideClosure ? '_THIS' : '') . '_CACHED';
             $object = $insideClosure ? $compilationContext->enclosingObjectCode() . ', ' : '';
 
             $call = function () use ($isExpecting, $symbolVariable, $macro, $object, $callName, $cachePointer, $paramsStr, $codePrinter, $compilationContext): void {
@@ -636,6 +642,13 @@ class StaticCall extends Call
             }
         }
 
+        $isInternal   = null !== $method && $method->isInternal();
+        $cachePointer = null;
+        if (!$isInternal && !$this->reachesMethod($method, 'CLASS', $callName, $compilationContext)) {
+            [$macro, $leading] = $this->classCallMacro($classEntry, $object);
+            $cachePointer      = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
+        }
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
@@ -646,7 +659,6 @@ class StaticCall extends Call
         $paramCount = count($params);
         $paramsStr  = $paramCount ? ', ' . implode(', ', $params) : '';
 
-        $isInternal = null !== $method && $method->isInternal();
         $this->assertNamedArgumentsReachEngine($named, $isInternal, $expression);
 
         /**
@@ -675,7 +687,8 @@ class StaticCall extends Call
                 $callName,
                 $paramsStr,
                 $compilationContext,
-                $named
+                $named,
+                $cachePointer
             );
 
             $conditions = null;
@@ -732,10 +745,7 @@ class StaticCall extends Call
         $isExpecting,
         CompilationContext $compilationContext
     ): void {
-        [$params, $classEntry] = $this->fetchClassParams($expression, $compilationContext, $symbolVariable, $mustInit);
-        [$params, $named]      = $this->splitNamedArguments($params, $compilationContext);
-
-        $paramsStr = count($params) ? ', ' . implode(', ', $params) : '';
+        $classEntry = $this->fetchDynamicClass($expression, $compilationContext, $symbolVariable, $mustInit);
 
         /**
          * Which method that is, static or not, is only known at run time, so
@@ -743,7 +753,25 @@ class StaticCall extends Call
          */
         $object = $this->inStaticContext($compilationContext) ? null : $compilationContext->enclosingObjectCode();
 
-        $this->emitClassCall($symbolVariable, $isExpecting, $classEntry, $object, $callName, $paramsStr, $compilationContext, $named);
+        [$macro, $leading] = $this->classCallMacro($classEntry, $object);
+        $cachePointer      = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
+
+        $params           = $this->resolveStaticParams($expression, $compilationContext);
+        [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
+
+        $paramsStr = count($params) ? ', ' . implode(', ', $params) : '';
+
+        $this->emitClassCall(
+            $symbolVariable,
+            $isExpecting,
+            $classEntry,
+            $object,
+            $callName,
+            $paramsStr,
+            $compilationContext,
+            $named,
+            $cachePointer
+        );
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -771,19 +799,31 @@ class StaticCall extends Call
         bool $isExpecting,
         CompilationContext $compilationContext
     ): void {
-        [$params, $classEntry] = $this->fetchClassParams($expression, $compilationContext, $symbolVariable, $mustInit);
-        [$params, $named]      = $this->splitNamedArguments($params, $compilationContext);
+        $classEntry = $this->fetchDynamicClass($expression, $compilationContext, $symbolVariable, $mustInit);
 
         /**
          * A closure passes on the object it was created with, which its own
          * $this is not when that is its capture carrier (#2825, #2854).
          */
         $insideClosure = true === $compilationContext->classDefinition?->isClosure();
+        $macro         = $insideClosure ? 'CE_STATIC_THIS_ZVAL' : 'CE_STATIC_ZVAL';
+        $leading       = $insideClosure ? [$classEntry, $compilationContext->enclosingObjectCode()] : [$classEntry];
+
+        $methodNameVariable = $this->resolveDynamicBeforeArguments(
+            $expression,
+            $macro,
+            $leading,
+            $this->methodNameVariable($expression, $compilationContext),
+            $compilationContext
+        );
+
+        $params           = $this->resolveStaticParams($expression, $compilationContext);
+        [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
         $this->emitDynamicMethodCall(
-            $insideClosure ? 'CE_STATIC_THIS_ZVAL' : 'CE_STATIC_ZVAL',
-            $insideClosure ? [$classEntry, $compilationContext->enclosingObjectCode()] : [$classEntry],
-            $this->methodNameVariable($expression, $compilationContext),
+            $macro,
+            $leading,
+            $methodNameVariable,
             $params,
             $symbolVariable,
             $isExpecting,
@@ -852,11 +892,15 @@ class StaticCall extends Call
                 break;
         }
 
-        $params = [];
-        if (!empty($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
-        }
+        $methodNameVariable = $this->resolveDynamicBeforeArguments(
+            $expression,
+            $macro,
+            $leadingArguments,
+            $methodNameVariable,
+            $compilationContext
+        );
 
+        $params           = $this->resolveStaticParams($expression, $compilationContext);
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
         $this->emitDynamicMethodCall(
@@ -973,6 +1017,12 @@ class StaticCall extends Call
             $compilationContext
         );
 
+        /**
+         * A class the extension was built against may be missing at run time;
+         * PHP stops at its Error before any argument runs (#2788).
+         */
+        $compilationContext->emitExceptionCheck();
+
         return $classEntryVariable->getName();
     }
 
@@ -1013,6 +1063,12 @@ class StaticCall extends Call
             $symbolVariable->trackVariant($compilationContext);
         }
 
+        $leading      = [$classCe, $compilationContext->enclosingObjectCode()];
+        $cachePointer = null;
+        if (!$this->reachesMethod($method, 'PARENT', $callName, $compilationContext)) {
+            $cachePointer = $this->resolveStaticBeforeArguments($expression, 'PARENT_CACHED', $leading, $callName, $compilationContext);
+        }
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
@@ -1040,9 +1096,8 @@ class StaticCall extends Call
             return;
         }
 
-        $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
-        $target       = $classCe . ', ' . $compilationContext->enclosingObjectCode() . ', "' . $callName . '", '
-            . $cachePointer . $paramsStr;
+        $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+        $target         = implode(', ', $leading) . ', "' . $callName . '", ' . $cachePointer . $paramsStr;
 
         if (!$isExpecting) {
             $codePrinter->output('ZEPHIR_CALL_PARENT_CACHED(NULL, ' . $target . ');');
@@ -1079,10 +1134,10 @@ class StaticCall extends Call
         string $callName,
         string $paramsStr,
         CompilationContext $compilationContext,
-        ?string $named = null
+        ?string $named = null,
+        ?string $cachePointer = null
     ): void {
-        $macro   = null === $object ? 'CE_STATIC_CACHED' : 'CE_STATIC_THIS_CACHED';
-        $leading = null === $object ? [$classEntry] : [$classEntry, $object];
+        [$macro, $leading] = $this->classCallMacro($classEntry, $object);
 
         if (null !== $named) {
             $compilationContext->backend->emitCall(
@@ -1096,8 +1151,8 @@ class StaticCall extends Call
             return;
         }
 
-        $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
-        $target       = implode(', ', $leading) . ', "' . $callName . '", ' . $cachePointer . $paramsStr;
+        $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+        $target         = implode(', ', $leading) . ', "' . $callName . '", ' . $cachePointer . $paramsStr;
 
         if (!$isExpecting) {
             $compilationContext->codePrinter->output('ZEPHIR_CALL_' . $macro . '(NULL, ' . $target . ');');
@@ -1111,15 +1166,6 @@ class StaticCall extends Call
         }
     }
 
-    /**
-     * Fetches the class of `{className}::...()` into a temporary and resolves
-     * the arguments, in PHP's order: the class comes first, and a class that
-     * cannot be fetched stops the call before any argument is evaluated.
-     *
-     * @return array{0: list<string>, 1: string}
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2723
-     */
     /**
      * The `type, class entry, object` a call with named arguments passes for
      * each static call macro, from the leading arguments that macro takes: the
@@ -1164,12 +1210,19 @@ class StaticCall extends Call
         }
     }
 
-    private function fetchClassParams(
+    /**
+     * Fetches the class of `{className}::...()` into a temporary, in PHP's
+     * order: the class comes first, and a class that cannot be fetched stops
+     * the call before any argument is evaluated. Returns the temporary.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2723
+     */
+    private function fetchDynamicClass(
         array $expression,
         CompilationContext $compilationContext,
         ?Variable $symbolVariable,
         bool $mustInit
-    ): array {
+    ): string {
         /**
          * Call static methods must grow the stack
          */
@@ -1204,12 +1257,154 @@ class StaticCall extends Call
         );
         $compilationContext->emitExceptionCheck();
 
-        $params = [];
-        if (!empty($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+        return $classEntryVariable->getName();
+    }
+
+    /**
+     * The compiled arguments of the call.
+     *
+     * @return list<string>
+     */
+    private function resolveStaticParams(array $expression, CompilationContext $compilationContext): array
+    {
+        if (empty($expression['parameters'])) {
+            return [];
         }
 
-        return [$params, $classEntryVariable->getName()];
+        return $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+    }
+
+    /**
+     * The macro of `Class::method()` for a class entry known in C, and its
+     * leading arguments: with `$object`, the C code of the current $this.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    private function classCallMacro(string $classEntry, ?string $object): array
+    {
+        return null === $object
+            ? ['CE_STATIC_CACHED', [$classEntry]]
+            : ['CE_STATIC_THIS_CACHED', [$classEntry, $object]];
+    }
+
+    /**
+     * Emits the resolve step of a static call by a method name known at
+     * compile time, before its arguments, when they can be observed (#2788).
+     * Returns the call site's cache, which the call then uses, or null.
+     *
+     * @param list<string> $leading
+     */
+    private function resolveStaticBeforeArguments(
+        array $expression,
+        string $macro,
+        array $leading,
+        string $callName,
+        CompilationContext $compilationContext
+    ): ?string {
+        if ([] === self::argumentsWithEffects($expression['parameters'] ?? [])) {
+            return null;
+        }
+
+        if (FunctionCall::hasNamedArgument($expression)) {
+            $this->resolveBeforeArguments(
+                'CLASS_METHOD',
+                $this->namedCallScope($macro, $leading) . ', "' . $callName . '"',
+                $compilationContext
+            );
+
+            return null;
+        }
+
+        $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+        $this->resolveBeforeArguments(
+            $macro,
+            implode(', ', array_merge($leading, ['"' . $callName . '"', $cachePointer])),
+            $compilationContext
+        );
+
+        return $cachePointer;
+    }
+
+    /**
+     * Emits the resolve step of a static call by a method name held in a
+     * variable, before its arguments, when they can be observed, and returns
+     * the variable the call reads the name from: held from before the
+     * arguments where they may assign it (#2788).
+     *
+     * @param list<string> $leading
+     */
+    private function resolveDynamicBeforeArguments(
+        array $expression,
+        string $macro,
+        array $leading,
+        Variable $methodNameVariable,
+        CompilationContext $compilationContext
+    ): Variable {
+        if ([] === self::argumentsWithEffects($expression['parameters'] ?? [])) {
+            return $methodNameVariable;
+        }
+
+        $methodNameVariable = $this->holdAcrossArguments($methodNameVariable, $expression['parameters'], $compilationContext);
+        $methodName         = $compilationContext->backend->getVariableCode($methodNameVariable);
+
+        if (FunctionCall::hasNamedArgument($expression)) {
+            $this->resolveBeforeArguments(
+                'CLASS_METHOD_ZVAL',
+                $this->namedCallScope($macro, $leading) . ', ' . $methodName,
+                $compilationContext
+            );
+        } else {
+            $this->resolveBeforeArguments(
+                $macro,
+                implode(', ', array_merge($leading, [$methodName, 'NULL', '0'])),
+                $compilationContext
+            );
+        }
+
+        return $methodNameVariable;
+    }
+
+    /**
+     * Whether a static call by a name known at compile time is known to reach
+     * its method, so that nothing can stop it before its arguments (#2788):
+     *
+     * - a constructor through `self::` or `parent::` from an instance method,
+     *   which runs on `$this`, unless private: `$this` may be of a subclass;
+     * - a static method that is not abstract and the calling code can reach;
+     *   through `static::` not a private one, which a PHP subclass may declare
+     *   again in its own way;
+     * - through `self::`, `static::` or `parent::` from an instance method, a
+     *   method that is not static, which runs on `$this`.
+     *
+     * A method an interface declares is abstract. Never in a closure, which may
+     * be bound to any object and class, nor in a trait, whose class is only
+     * known at run time.
+     */
+    private function reachesMethod(?Method $method, string $context, string $callName, CompilationContext $compilationContext): bool
+    {
+        $classDefinition = $compilationContext->classDefinition;
+        if (
+            null === $method
+            || $method->isAbstract()
+            || $method->getClassDefinition()?->isInterface()
+            || null === $classDefinition
+            || $classDefinition->isClosure()
+            || $classDefinition->isTrait()
+        ) {
+            return false;
+        }
+
+        $fromInstance = !$this->inStaticContext($compilationContext) && in_array($context, ['SELF', 'STATIC', 'PARENT'], true);
+
+        if ('__construct' === strtolower($callName)) {
+            return $fromInstance && 'STATIC' !== $context && !$method->isPrivate();
+        }
+
+        if (!Visibility::canCallMethod($method, $compilationContext) || ('STATIC' === $context && $method->isPrivate())) {
+            return false;
+        }
+
+        return $method->isStatic() || $fromInstance;
     }
 
     /**

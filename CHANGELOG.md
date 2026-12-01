@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Changed
+- Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+
 ### Fixed
 - Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `==` and `!=` with a string literal not comparing a number, a numeric string, a bool or a stringable object like PHP, such as `10 == "10"` being false [#2773](https://github.com/zephir-lang/zephir/issues/2773)
@@ -26,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed method calls on XMLReader, SPL iterator, SPL file, PDO and FFI objects not running the method PHP runs, such as `reader->open()` on an instance making a static call [#2786](https://github.com/zephir-lang/zephir/issues/2786)
 - Fixed `method_exists()` on an SPL iterator replacing the variable with the iterator it wraps [#2786](https://github.com/zephir-lang/zephir/issues/2786)
 - Fixed a typed receiver of an internal class, or `this` in a class extending one, failing to compile for a method its handler provides, now a `nonexistent-method` warning [#2786](https://github.com/zephir-lang/zephir/issues/2786)
+- Fixed a call that cannot be made, such as an undefined method or a method call on null, evaluating its arguments before throwing [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed fully qualified `\call_user_func()` and `\call_user_func_array()` evaluating the other arguments before checking the callback [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed `this->p->m(this->clear())` crashing when an argument drops the property, and a method call on a variable an argument reassigns calling the new value [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed an argument read from a property crashing when a later argument drops the property, and a variable argument taking the value a later argument assigns [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed an undefined method of a class with only `__callStatic()`, or called statically on a class with only `__call()`, failing with "Invalid callback" instead of "Call to undefined method" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed a callback naming a missing class, such as `"Missing::m"`, running the autoloader twice [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed `call_user_func_array()` leaking memory when the callback goes to `__call()` and the arguments are not an array [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ## [1.11.0] - 2026-11-28
 
