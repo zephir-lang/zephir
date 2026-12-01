@@ -1893,6 +1893,29 @@ final class Definition extends AbstractDefinition
     }
 
     /**
+     * Whether the class is an internal one, known through reflection, or
+     * extends one. An internal class may provide methods through its
+     * get_method handler that reflection does not list, such as the methods
+     * an IteratorIterator forwards to its inner iterator.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2786
+     */
+    public function hasInternalLineage(): bool
+    {
+        $current = $this;
+
+        while (null !== $current) {
+            if ($current->isBundled()) {
+                return true;
+            }
+
+            $current = $current->resolveExtendsDefinition();
+        }
+
+        return false;
+    }
+
+    /**
      * The parent definition with a reflection-backed placeholder resolved, the
      * way hasMethod() already does for its own walk, or null when the parent
      * cannot be seen at compile time.

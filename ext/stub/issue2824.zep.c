@@ -834,7 +834,7 @@ PHP_METHOD(Stub_Issue2824, closure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_ex(&f, NULL, stub_76__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&f, NULL, stub_77__closure_ce, SL("__invoke"));
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "2");
 	ZEPHIR_INIT_VAR(&_1);

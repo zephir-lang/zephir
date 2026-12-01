@@ -1,0 +1,112 @@
+--TEST--
+Issue #2786: C copies of methods (internal-call-transformation) do not run where the object's get_method handler would refuse the call
+--CONFIG--
+{"optimizations": {"internal-call-transformation": true}}
+--FILE--
+namespace Stub;
+
+class EarlyPrivateFile extends \SplFileObject
+{
+	public function __construct(string path)
+	{
+		var p;
+
+		let p = this->normalize(path);
+		parent::__construct(p);
+	}
+
+	private function normalize(string path) -> string
+	{
+		return path;
+	}
+}
+--FILE--
+namespace Stub;
+
+class EarlyFinalFile extends \SplFileObject
+{
+	public function __construct(string path)
+	{
+		var p;
+
+		let p = this->normalize(path);
+		parent::__construct(p);
+	}
+
+	final public function normalize(string path) -> string
+	{
+		return path;
+	}
+}
+--FILE--
+namespace Stub;
+
+class LateFile extends \SplFileObject
+{
+	public function __construct(string path)
+	{
+		parent::__construct(path);
+	}
+
+	private function normalize(string path) -> string
+	{
+		return "late:" . path;
+	}
+
+	final public function twice(string path) -> string
+	{
+		return this->normalize(path) . "|" . this->normalize(path);
+	}
+}
+--USAGE--
+namespace Mirror;
+
+class EarlyPrivateFile extends \SplFileObject
+{
+    public function __construct(string $path) { $p = $this->normalize($path); parent::__construct($p); }
+    private function normalize(string $path): string { return $path; }
+}
+
+class EarlyFinalFile extends \SplFileObject
+{
+    public function __construct(string $path) { $p = $this->normalize($path); parent::__construct($p); }
+    final public function normalize(string $path): string { return $path; }
+}
+
+class LateFile extends \SplFileObject
+{
+    public function __construct(string $path) { parent::__construct($path); }
+    private function normalize(string $path): string { return "late:" . $path; }
+    final public function twice(string $path): string { return $this->normalize($path) . "|" . $this->normalize($path); }
+}
+
+function run(callable $fn): string
+{
+    try {
+        return json_encode($fn());
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . str_replace(["Stub\\", "Mirror\\"], "", $e->getMessage());
+    }
+}
+
+$checks = [
+    "private before parent ctor" => fn ($ns) => (new ($ns . "EarlyPrivateFile")(__FILE__))->getFilename(),
+    "final before parent ctor" => fn ($ns) => (new ($ns . "EarlyFinalFile")(__FILE__))->getFilename(),
+    "private after parent ctor" => fn ($ns) => (new ($ns . "LateFile")(__FILE__))->twice("x"),
+];
+$results = [];
+foreach (["Stub\\", "Mirror\\"] as $side => $ns) {
+    foreach ($checks as $label => $check) {
+        $results[$side][$label] = run(fn () => $check($ns));
+    }
+}
+$checked = 0;
+foreach ($results[1] as $label => $expected) {
+    $checked++;
+    if ($expected !== $results[0][$label]) {
+        echo "$label: zephir {$results[0][$label]} php $expected\n";
+    }
+}
+echo 3 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

@@ -283,6 +283,12 @@ class MethodCall extends Call
                             }
                         }
 
+                        if (!$found && $classDefinition->hasInternalLineage()) {
+                            $this->warnMethodLeftToRunTime($classDefinition->getCompleteName(), $expression, $compilationContext);
+                            $found = true;
+                            $check = false;
+                        }
+
                         if (!$found) {
                             $possibleMethod = $classDefinition->getPossibleMethodName($expression['name']);
                             if ($possibleMethod && $expression['name'] != $possibleMethod) {
@@ -369,6 +375,7 @@ class MethodCall extends Call
 
                     if (count($classTypes)) {
                         $numberImplemented = 0;
+                        $leftToRunTime     = null;
                         $compiler          = $compilationContext->compiler;
                         foreach ($classTypes as $classType) {
                             if (
@@ -392,7 +399,11 @@ class MethodCall extends Call
 
                                 if (!$classDefinition->hasMethod($methodName)) {
                                     if (!$classDefinition->isInterface()) {
-                                        if (1 == count($classTypes)) {
+                                        if (null === $leftToRunTime && $classDefinition->hasInternalLineage()) {
+                                            $leftToRunTime = $classType;
+                                        }
+
+                                        if (1 == count($classTypes) && null === $leftToRunTime) {
                                             throw new CompilerException(
                                                 sprintf(
                                                     "Class '%s' does not implement method: '%s'",
@@ -475,7 +486,9 @@ class MethodCall extends Call
 
                         if (0 == $numberImplemented) {
                             if (!$classDefinition->isInterface()) {
-                                if (count($classTypes) > 1) {
+                                if (null !== $leftToRunTime) {
+                                    $this->warnMethodLeftToRunTime($leftToRunTime, $expression, $compilationContext);
+                                } elseif (count($classTypes) > 1) {
                                     throw new CompilerException(
                                         sprintf(
                                             "None of classes: '%s' implement method: '%s'",
@@ -1069,6 +1082,27 @@ class MethodCall extends Call
     }
 
     /**
+     * A method an internal class, or a class extending one, does not declare
+     * may still be provided by the object's get_method handler at run time,
+     * such as Closure::__invoke(), a PDO driver method or a method an SPL
+     * iterator forwards to its inner iterator. PHP decides when the call is
+     * made, and so does the compiled call.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2786
+     */
+    private function warnMethodLeftToRunTime(string $className, array $expression, CompilationContext $compilationContext): void
+    {
+        $compilationContext->logger->warning(
+            sprintf(
+                "Class '%s' does not declare method '%s', the call is left to run time",
+                $className,
+                $expression['name']
+            ),
+            ['nonexistent-method', $expression]
+        );
+    }
+
+    /**
      * The run-time conditions under which this call runs the C copy of
      * $method, or null when it cannot take the call.
      *
@@ -1098,6 +1132,23 @@ class MethodCall extends Call
         }
 
         if ('this' === $caller->getRealName() && $this->isStaticallyDispatched($method, $receiver, $compilationContext)) {
+            /**
+             * An internal ancestor may give the object a get_method handler of
+             * its own, which PHP asks before the call and which can refuse it,
+             * such as for an SplFileObject whose parent constructor has not
+             * run yet (#2786). The method's class covers a closure, the class
+             * being compiled a method a trait brought in.
+             */
+            if (
+                $method->getClassDefinition()->hasInternalLineage()
+                || $compilationContext->classDefinition->hasInternalLineage()
+            ) {
+                $checks[] = sprintf(
+                    'zephir_has_std_get_method(%s)',
+                    $compilationContext->backend->getVariableCode($caller)
+                );
+            }
+
             $checks[] = 'zephir_has_stack_for_direct_call()';
 
             return $checks;
