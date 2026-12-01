@@ -1422,6 +1422,7 @@ int zephir_unset_property_array(zval *object, char *property, unsigned int prope
 int zephir_method_exists_ex(zval *object, const char *method_name, unsigned int method_len)
 {
 	zend_class_entry *ce;
+	zend_object *obj;
 	union _zend_function *func = NULL;
 	zend_string *method;
 
@@ -1437,11 +1438,15 @@ int zephir_method_exists_ex(zval *object, const char *method_name, unsigned int 
 		return SUCCESS;
 	}
 
+	/* A handler may answer for the object it forwards calls to, writing that
+	 * object back through the pointer it gets: hand it a copy, as PHP's
+	 * method_exists() does, not the caller's zval (#2786). */
+	obj    = Z_TYPE_P(object) == IS_OBJECT ? Z_OBJ_P(object) : NULL;
 	method = zend_string_init(method_name, method_len, 0);
 	if (
-		   Z_TYPE_P(object) == IS_OBJECT
-		&& Z_OBJ_HT_P(object)->get_method
-		&& (func = Z_OBJ_HT_P(object)->get_method(&Z_OBJ_P(object), method, NULL))
+		   obj
+		&& obj->handlers->get_method
+		&& (func = obj->handlers->get_method(&obj, method, NULL))
 	) {
 		if (func->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE) {
 			int status = (func->common.scope == zend_ce_closure && zend_string_equals_literal(method, ZEND_INVOKE_FUNC_NAME));

@@ -12,8 +12,8 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/concat.h"
 #include "kernel/memory.h"
+#include "kernel/operators.h"
 #include "kernel/object.h"
 
 
@@ -26,19 +26,24 @@ ZEPHIR_INIT_CLASS(stub_76__closure)
 
 PHP_METHOD(stub_76__closure, __invoke)
 {
-	zval *a, a_sub, *b, b_sub;
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zval *y, y_sub, _0;
 
-	ZVAL_UNDEF(&a_sub);
-	ZVAL_UNDEF(&b_sub);
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_ZVAL(a)
-		Z_PARAM_ZVAL(b)
+	ZVAL_UNDEF(&y_sub);
+	ZVAL_UNDEF(&_0);
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(y)
 	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(2, 0, &a, &b);
-	ZEPHIR_CONCAT_VSV(return_value, a, ",", b);
+	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	zephir_fetch_params(1, 1, 0, &y);
+	ZEPHIR_INIT_VAR(&_0);
+	ZVAL_LONG(&_0, 3);
+	mul_function(return_value, y, &_0);
 	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	return;
+	RETURN_MM();
 }
 

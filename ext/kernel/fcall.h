@@ -62,6 +62,19 @@ static zend_always_inline zend_class_entry *zephir_get_calling_scope(void)
 }
 
 /**
+ * Whether the object's class looks its methods up the standard way. A class
+ * that replaces the get_method handler, such as Closure, the SPL iterators,
+ * PDO or XMLReader, may answer a method call with another method than its
+ * method table holds, or refuse it.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2786
+ */
+static zend_always_inline bool zephir_has_std_get_method(const zval *object)
+{
+	return Z_OBJ_HT_P(object)->get_method == zend_std_get_method;
+}
+
+/**
  * The called scope of the running code, what `static` names in it.
  *
  * A closure keeps the called scope of the code that created it. Its frame

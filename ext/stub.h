@@ -198,6 +198,7 @@
 #include "stub/issue2784child.zep.h"
 #include "stub/issue2784magic.zep.h"
 #include "stub/issue2785child.zep.h"
+#include "stub/issue2786.zep.h"
 #include "stub/issue2790.zep.h"
 #include "stub/issue2799arrayobject.zep.h"
 #include "stub/issue2799child.zep.h"
@@ -441,5 +442,6 @@
 #include "stub/78__closure.zep.h"
 #include "stub/79__closure.zep.h"
 #include "stub/80__closure.zep.h"
+#include "stub/81__closure.zep.h"
 
 #endif

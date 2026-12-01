@@ -1084,6 +1084,182 @@ static int zephir_call_cached_method(
 	return status;
 }
 
+/**
+ * Whether `obj->m()` asks the object's get_method handler, as
+ * ZEND_INIT_METHOD_CALL does for every call, rather than Zephir's own lookup
+ * in the method table.
+ *
+ * Only a class that replaces the standard handler can answer otherwise:
+ * Closure provides `__invoke()`, the SPL iterators forward a method they lack
+ * to their inner iterator, PDO adds its driver's methods, XMLReader runs
+ * `open()` and `XML()` on the instance, and the SPL file classes refuse an
+ * object whose parent constructor never ran.
+ *
+ * `new` calls the constructor as a method, and ZEND_NEW never asks the
+ * handler, so `__construct` is left out.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2786
+ */
+static zend_always_inline bool zephir_asks_get_method(zephir_call_type type, const zval *object, const char *method_name, uint32_t method_len)
+{
+	return type == zephir_fcall_method
+		&& object
+		&& !zephir_has_std_get_method(object)
+		&& !(method_len == sizeof("__construct") - 1
+			&& zend_binary_strcasecmp(method_name, method_len, "__construct", sizeof("__construct") - 1) == 0);
+}
+
+/**
+ * The method the object's get_method handler gives for `name`, which may
+ * replace `*object` with the object the handler forwards the call to.
+ *
+ * The handlers judge visibility through zend_std_get_method(), from
+ * zend_get_executed_scope(), which walks past the frame of a function body to
+ * the class of its caller, where PHP runs a function in no class (see
+ * zephir_get_calling_scope()). Such a call to a method the running code
+ * cannot reach is settled here as the standard handler settles it for that
+ * code: `__call()` when the class has one, PHP's Error otherwise.
+ */
+static zend_function *zephir_get_handler_method(zend_object **object, zend_string *name)
+{
+	zend_class_entry *scope = zephir_get_calling_scope();
+
+	if (scope != zend_get_executed_scope()) {
+		zend_function *fbc = zend_hash_find_ptr_lc(&(*object)->ce->function_table, name);
+
+		if (fbc && !zephir_is_method_accessible(fbc, scope)) {
+			if ((*object)->ce->__call) {
+				return zephir_call_trampoline((*object)->ce, name, 0);
+			}
+
+			zephir_bad_method_call(fbc, name, scope);
+
+			return NULL;
+		}
+	}
+
+	return (*object)->handlers->get_method(object, name, NULL);
+}
+
+/**
+ * Whether PHP keeps the handler's answer for the call site, which it then
+ * calls on an object of the same class without asking the handler again
+ * (ZEND_INIT_METHOD_CALL's run-time cache): a method of the object's class,
+ * for a call the handler did not forward. A trampoline frees itself once it
+ * has run, which Closure::__invoke() also does, a PDO driver method belongs
+ * to its connection (ZEND_ACC_NEVER_CACHE from PHP 8.6 on), and a forwarded
+ * method to another object. The method may have another name than the call,
+ * such as the `_bad_state_ex()` the SPL file classes answer with before
+ * PHP 8.2.
+ */
+static bool zephir_handler_method_is_cacheable(const zend_function *fbc, const zend_object *original, const zend_object *target)
+{
+	return target == original
+		&& !(fbc->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE)
+		&& fbc->common.function_name
+		&& fbc == zend_hash_find_ptr_lc(&original->ce->function_table, fbc->common.function_name);
+}
+
+/**
+ * `obj->m()` on an object whose class has its own get_method handler, made
+ * the way ZEND_INIT_METHOD_CALL makes it, and kept in the call site's cache
+ * when PHP keeps it (see zephir_handler_method_is_cacheable()). The handler's
+ * answer is not read after the call, which may have freed it.
+ *
+ * A method the handler does not provide is undefined in the class of the
+ * object the call was made on from PHP 8.4, in the class of the object the
+ * handler forwarded it to before (GH-16574).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2786
+ */
+static int zephir_call_method_by_handler(
+	zval *return_value,
+	zval *object,
+	const char *method_name,
+	uint32_t method_len,
+	zephir_method_cache *site,
+	uint32_t param_count,
+	zval **params,
+	HashTable *named_params
+) {
+	zend_zephir_globals_def *zephir_globals_ptr = ZEPHIR_VGLOBAL;
+	zend_object *original = Z_OBJ_P(object);
+	zend_object *target   = original;
+	zend_string *name     = zend_string_init(method_name, method_len, 0);
+	zval local_retval_ptr;
+	zend_fcall_info fci;
+	zend_fcall_info_cache fcic;
+	bool forwarded;
+	int status;
+
+	memset(&fcic, 0, sizeof(fcic));
+	fcic.function_handler = zephir_get_handler_method(&target, name);
+
+	if (UNEXPECTED(!fcic.function_handler || EG(exception))) {
+		zend_string_release(name);
+
+		if (fcic.function_handler) {
+			/* Found after an Error the handler threw on the way, such as a
+			 * visibility one; a trampoline is freed by its only caller. */
+			zend_release_fcall_info_cache(&fcic);
+		} else if (!EG(exception)) {
+#if PHP_VERSION_ID >= 80400
+			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(original->ce->name), method_name);
+#else
+			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(target->ce->name), method_name);
+#endif
+		}
+
+		if (return_value) {
+			ZVAL_NULL(return_value);
+		}
+
+		return FAILURE;
+	}
+
+	if (site && zephir_handler_method_is_cacheable(fcic.function_handler, original, target)) {
+		site->ce      = original->ce;
+		site->scope   = zephir_get_calling_scope();
+		site->func    = fcic.function_handler;
+		site->request = zephir_globals_ptr->request_number;
+	}
+
+	zend_string_release(name);
+
+	if (fcic.function_handler->common.fn_flags & ZEND_ACC_STATIC) {
+		fcic.object = NULL;
+		forwarded   = 0;
+	} else {
+		fcic.object = target;
+		forwarded   = target != original;
+	}
+
+	/* The engine holds a forwarded object for the call (ZEND_CALL_RELEASE_THIS). */
+	if (forwarded) {
+		GC_ADDREF(target);
+	}
+
+	fcic.called_scope  = original->ce;
+	fcic.calling_scope = target->ce;
+
+	ZVAL_UNDEF(&local_retval_ptr);
+
+	fci.size         = sizeof(fci);
+	fci.object       = fcic.object;
+	fci.retval       = return_value ? return_value : &local_retval_ptr;
+	fci.named_params = named_params;
+	ZVAL_UNDEF(&fci.function_name);
+
+	status = zephir_invoke(&fci, &fcic, param_count, params);
+	zephir_finish_call(return_value, &local_retval_ptr, status);
+
+	if (forwarded) {
+		OBJ_RELEASE(target);
+	}
+
+	return EG(exception) ? FAILURE : status;
+}
+
 static int zephir_call_func_ex(
 	zval *return_value_ptr,
 	const char *func_name,
@@ -1409,6 +1585,8 @@ static int zephir_call_class_method_site(
 
 	if (site && ce && site->ce == ce && zephir_method_cache_is_current(site)) {
 		status = zephir_call_cached_method(return_value, ce, type, object, site->func, param_count, params);
+	} else if (zephir_asks_get_method(type, object, method_name, method_len)) {
+		return zephir_call_method_by_handler(return_value, object, method_name, method_len, site, param_count, params, named_params);
 	} else {
 		zval method;
 		ZVAL_STRINGL(&method, method_name, method_len);

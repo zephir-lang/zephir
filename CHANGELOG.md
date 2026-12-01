@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `self::class` and `__CLASS__` in a trait method, and `self::` in a trait generator, naming the trait instead of the PHP class that uses it [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `static::prop` reading the static property of the class the code is written in instead of the called class [#2785](https://github.com/zephir-lang/zephir/issues/2785)
 - Fixed `is_callable()` returning false for a private or protected method of the class it is called in [#2785](https://github.com/zephir-lang/zephir/issues/2785)
+- Fixed calling a method an object provides through its class's `get_method` handler, such as `closure->__invoke()`, failing with "Call to undefined method" [#2786](https://github.com/zephir-lang/zephir/issues/2786)
+- Fixed method calls on XMLReader, SPL iterator, SPL file, PDO and FFI objects not running the method PHP runs, such as `reader->open()` on an instance making a static call [#2786](https://github.com/zephir-lang/zephir/issues/2786)
+- Fixed `method_exists()` on an SPL iterator replacing the variable with the iterator it wraps [#2786](https://github.com/zephir-lang/zephir/issues/2786)
+- Fixed a typed receiver of an internal class, or `this` in a class extending one, failing to compile for a method its handler provides, now a `nonexistent-method` warning [#2786](https://github.com/zephir-lang/zephir/issues/2786)
 
 ## [1.11.0] - 2026-11-28
 
