@@ -283,6 +283,7 @@ echo 'leak, property: ', leaks(function () use ($r) {
     $r->property();
 }), "\n";
 echo 'leak, by-reference closure: ', leaks(fn() => $r->byReferenceClosure()), "\n";
+echo 'leak, by-reference argument: ', leaks(fn() => $r->byReferenceArgument()), "\n";
 echo 'leak, method name: ', leaks(fn() => $r->methodName()), "\n";
 echo 'leak, callable: ', leaks(fn() => $r->heldCallable()), "\n";
 echo 'leak, argument: ', leaks(fn() => $r->argumentByReferenceClosure()), "\n";
@@ -305,6 +306,7 @@ argument, by-reference closure:[take old][destruct old][destruct new] -> 'old'
 property, array built-in name:[join old][destruct old][after] -> 'join:old'
 leak, property: 0
 leak, by-reference closure: 0
+leak, by-reference argument: 0
 leak, method name: 0
 leak, callable: 0
 leak, argument: 0

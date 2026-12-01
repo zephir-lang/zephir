@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed an undefined method of a class with only `__callStatic()`, or called statically on a class with only `__call()`, failing with "Invalid callback" instead of "Call to undefined method" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed a callback naming a missing class, such as `"Missing::m"`, running the autoloader twice [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed `call_user_func_array()` leaking memory when the callback goes to `__call()` and the arguments are not an array [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed `preg_match()` leaking the previous value of its matches variable on PHP built with an external PCRE library [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ## [1.11.0] - 2026-11-28
 
