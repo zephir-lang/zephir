@@ -455,6 +455,45 @@ static zend_function *zephir_call_trampoline(zend_class_entry *ce, zend_string *
 }
 
 /**
+ * The method a static call to class `ce` takes for a name the class does not
+ * have (`undefined`), or has but does not let the calling code reach:
+ * `__call()` on `$this` when that is an instance of `ce`, `__callStatic()`
+ * otherwise, or NULL (get_static_method_fallback()). PHP 8.0 sends an
+ * unreachable method to `__callStatic()` only.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2734
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+static zend_function *zephir_static_call_fallback(zend_fcall_info_cache *fcic, zend_class_entry *ce, zend_string *method_name, bool undefined)
+{
+	bool may_use_call = undefined;
+
+#if PHP_VERSION_ID >= 80100
+	may_use_call = 1;
+#endif
+
+	if (may_use_call && ce->__call) {
+		zend_object *object = zend_get_this_object(EG(current_execute_data));
+
+		if (object && instanceof_function(object->ce, ce)) {
+			fcic->object       = object;
+			fcic->called_scope = object->ce;
+
+			return zephir_call_trampoline(object->ce, method_name, 0);
+		}
+	}
+
+	if (ce->__callstatic) {
+		fcic->object       = NULL;
+		fcic->called_scope = ce;
+
+		return zephir_call_trampoline(ce, method_name, 1);
+	}
+
+	return NULL;
+}
+
+/**
  * zend_check_method_accessible(), exported only from PHP 8.5 on, with
  * zend_check_protected() inlined: it runs on every call to an inherited
  * protected method, so the walk that usually answers it, from the calling
@@ -637,27 +676,12 @@ static zend_function *zephir_resolve_visible_method(zend_fcall_info_cache *fcic,
 		return fbc;
 	}
 
-	ce = fcic->calling_scope;
+	if (fcic->calling_scope) {
+		zend_function *fallback = zephir_static_call_fallback(fcic, fcic->calling_scope, method_name, 0);
 
-#if PHP_VERSION_ID >= 80100
-	/* get_static_method_fallback(); PHP 8.0 knew only __callStatic() here. */
-	if (ce && ce->__call) {
-		zend_object *object = zend_get_this_object(EG(current_execute_data));
-
-		if (object && instanceof_function(object->ce, ce)) {
-			fcic->object       = object;
-			fcic->called_scope = object->ce;
-
-			return zephir_call_trampoline(object->ce, method_name, 0);
+		if (fallback) {
+			return fallback;
 		}
-	}
-#endif
-
-	if (ce && ce->__callstatic) {
-		fcic->object       = NULL;
-		fcic->called_scope = ce;
-
-		return zephir_call_trampoline(ce, method_name, 1);
 	}
 
 	zephir_bad_method_call(fbc, method_name, scope);
@@ -704,19 +728,27 @@ int zephir_check_clone_access(const zval *object)
 }
 
 /**
+ * The argument vector of a call that is only resolved, not made: every call
+ * path passes its arguments through to zephir_invoke() untouched, which stops
+ * there once the call is known to be possible. See zephir_resolve_class_method().
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+static zval *zephir_resolve_only_vector[1] = {NULL};
+#define ZEPHIR_RESOLVE_ONLY zephir_resolve_only_vector
+
+/**
  * Copies the arguments into the array zend_call_function() reads, and makes
  * the call.
+ *
+ * Given ZEPHIR_RESOLVE_ONLY instead of arguments, it releases what resolving
+ * the call allocated, a trampoline or the `__invoke()` copy of a Closure, and
+ * reports that the call could be made, as PHP's INIT opcodes leave it.
  */
 static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint32_t param_count, zval **params)
 {
 	int status;
 	uint32_t i;
-
-#ifdef _MSC_VER
-	zval *p = emalloc(sizeof(zval) * (param_count + 1));
-#else
-	zval p[param_count];
-#endif
 
 	/**
 	 * zend_call_function() leaves this check to zend_is_callable(), which a
@@ -738,12 +770,20 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 			ZSTR_VAL(fcic->function_handler->common.function_name)
 		);
 
-#ifdef _MSC_VER
-		efree(p);
-#endif
-
 		return FAILURE;
 	}
+
+	if (params == ZEPHIR_RESOLVE_ONLY) {
+		zend_release_fcall_info_cache(fcic);
+
+		return SUCCESS;
+	}
+
+#ifdef _MSC_VER
+	zval *p = emalloc(sizeof(zval) * (param_count + 1));
+#else
+	zval p[param_count];
+#endif
 
 	for (i = 0; i < param_count; ++i) {
 		ZVAL_COPY_VALUE(&p[i], params[i]);
@@ -891,40 +931,49 @@ static int zephir_call_user_function(
 			populate_fcic(&fcic, type, obj_ce, object_pp, function_name, called_scope, NULL);
 
 			/**
-			 * PHP reports a method the class does not have as
-			 * "Call to undefined method C::m()". Left to zend_call_function(),
-			 * the very same condition arrives as "Invalid callback ...",
-			 * because that path cannot tell a missing method apart from any
-			 * other value that is not callable.
+			 * A method the class does not have goes to the magic method PHP
+			 * picks for it: `__call()` for `obj->m()`, the one
+			 * zephir_static_call_fallback() picks for every static form.
+			 * Without one, PHP reports "Call to undefined method C::m()".
+			 * Left to zend_call_function(), a class with the other magic
+			 * method only got "Invalid callback ..." instead, once the
+			 * arguments had run.
 			 *
 			 * populate_fcic() has just looked the method up in the scope PHP
-			 * would name, so throw here and let every other failure, visibility
-			 * included, keep flowing through the engine. A class with __call()
-			 * or __callStatic() never reaches "undefined" at all, so it is left
-			 * to dispatch as before.
+			 * would name; every other failure, visibility included, is settled
+			 * below.
 			 *
 			 * @see https://github.com/zephir-lang/zephir/issues/2712
+			 * @see https://github.com/zephir-lang/zephir/issues/2788
 			 */
 			if (
 				!fcic.function_handler
 				&& type != zephir_fcall_function
 				&& Z_TYPE_P(function_name) == IS_STRING
 				&& fcic.calling_scope
-				&& !fcic.calling_scope->__call
-				&& !fcic.calling_scope->__callstatic
 			) {
-				zend_throw_error(
-					NULL,
-					"Call to undefined method %s::%s()",
-					ZSTR_VAL(fcic.calling_scope->name),
-					Z_STRVAL_P(function_name)
-				);
-
-				if (Z_TYPE(callable) != IS_UNDEF) {
-					zval_ptr_dtor(&callable);
+				if (type == zephir_fcall_method) {
+					if (fcic.calling_scope->__call) {
+						fcic.function_handler = zephir_call_trampoline(fcic.calling_scope, Z_STR_P(function_name), 0);
+					}
+				} else {
+					fcic.function_handler = zephir_static_call_fallback(&fcic, fcic.calling_scope, Z_STR_P(function_name), 1);
 				}
 
-				return FAILURE;
+				if (!fcic.function_handler) {
+					zend_throw_error(
+						NULL,
+						"Call to undefined method %s::%s()",
+						ZSTR_VAL(fcic.calling_scope->name),
+						Z_STRVAL_P(function_name)
+					);
+
+					if (Z_TYPE(callable) != IS_UNDEF) {
+						zval_ptr_dtor(&callable);
+					}
+
+					return FAILURE;
+				}
 			}
 		}
 	}
@@ -1371,6 +1420,25 @@ static void zephir_throw_method_callback_error(zend_class_entry *ce, zend_string
 }
 
 /**
+ * The class a callback names, for the errors below. zend_is_callable() has
+ * already tried to load it, and PHP runs the autoloader once, so the lookup
+ * skips it. PHP 8.0 reports nothing for a lookup without the autoloader, so
+ * the Error is thrown here.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+static zend_class_entry *zephir_callback_class(zend_string *class_name)
+{
+	zend_class_entry *ce = zend_lookup_class_ex(class_name, NULL, ZEND_FETCH_CLASS_NO_AUTOLOAD);
+
+	if (!ce && !EG(exception)) {
+		zend_throw_error(NULL, "Class \"%s\" not found", ZSTR_VAL(class_name));
+	}
+
+	return ce;
+}
+
+/**
  * The Error for an array callback, as zend_init_dynamic_call_array() words it.
  */
 static void zephir_throw_array_callback_error(zval *callback)
@@ -1407,7 +1475,7 @@ static void zephir_throw_array_callback_error(zval *callback)
 	if (Z_TYPE_P(target) == IS_OBJECT) {
 		ce = Z_OBJCE_P(target);
 	} else {
-		ce = zend_fetch_class_by_name(Z_STR_P(target), NULL, ZEND_FETCH_CLASS_DEFAULT | ZEND_FETCH_CLASS_EXCEPTION);
+		ce = zephir_callback_class(Z_STR_P(target));
 		if (!ce) {
 			return;
 		}
@@ -1438,7 +1506,7 @@ static void zephir_throw_string_callback_error(zval *callback)
 	}
 
 	class_name = zend_string_init(name, colon - name - 1, 0);
-	ce = zend_fetch_class_by_name(class_name, NULL, ZEND_FETCH_CLASS_DEFAULT | ZEND_FETCH_CLASS_EXCEPTION);
+	ce = zephir_callback_class(class_name);
 	zend_string_release(class_name);
 	if (!ce) {
 		return;
@@ -1447,6 +1515,36 @@ static void zephir_throw_string_callback_error(zval *callback)
 	method = zend_string_init(colon + 1, length - (size_t) (colon + 1 - name), 0);
 	zephir_throw_method_callback_error(ce, method, 1);
 	zend_string_release(method);
+}
+
+/**
+ * The Error INIT_DYNAMIC_CALL throws for `$f()` when zend_is_callable()
+ * refused `$f` without throwing, by what `$f` holds once a reference is
+ * unwrapped.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+static void zephir_throw_callback_error(zval *callback)
+{
+	ZVAL_DEREF(callback);
+
+	switch (Z_TYPE_P(callback)) {
+		case IS_ARRAY:
+			zephir_throw_array_callback_error(callback);
+			break;
+
+		case IS_STRING:
+			zephir_throw_string_callback_error(callback);
+			break;
+
+		case IS_OBJECT:
+			zend_throw_error(NULL, "Object of type %s is not callable", ZSTR_VAL(Z_OBJCE_P(callback)->name));
+			break;
+
+		default:
+			zend_throw_error(NULL, "Value of type %s is not callable", zend_zval_type_name(callback));
+			break;
+	}
 }
 
 static int zephir_call_zval_func_ex(
@@ -1473,13 +1571,9 @@ static int zephir_call_zval_func_ex(
 
 	status = zephir_call_user_function(NULL, NULL, zephir_fcall_function, func_name, rvp, cache_entry, cache_slot, NULL, param_count, params, named_params);
 
-	if (status == FAILURE && !EG(exception) && Z_TYPE_P(func_name) == IS_ARRAY) {
-		zephir_throw_array_callback_error(func_name);
-	} else if (status == FAILURE && !EG(exception) && Z_TYPE_P(func_name) == IS_STRING) {
-		zephir_throw_string_callback_error(func_name);
-	} else if (status == FAILURE && !EG(exception)) {
+	if (status == FAILURE && !EG(exception)) {
 		/* PHP throws Error here, not an SPL exception (#2712). */
-		zend_throw_error(NULL, "Call to undefined function undefined()");
+		zephir_throw_callback_error(func_name);
 	} else if (EG(exception)) {
 		status = FAILURE;
 	}
@@ -1937,23 +2031,80 @@ int zephir_call_class_method_zval_named(
 }
 
 /**
- * call_user_func() and call_user_func_array(), named by `caller` in the errors.
+ * Resolves a call to a method by a name known at compile time, as the call
+ * itself resolves it, without making it: PHP looks the method up before the
+ * arguments are evaluated (ZEND_INIT_METHOD_CALL, ZEND_INIT_STATIC_METHOD_CALL),
+ * so a call it cannot make throws before any argument runs. Returns FAILURE
+ * with PHP's Error thrown, or SUCCESS with the call site's cache filled as the
+ * call fills it, so the call that follows the arguments normally finds the
+ * method there. `ce` NULL with a method call takes the object's class, as the
+ * named-argument calls leave it.
+ *
+ * Nothing the lookup allocates is kept: an argument may throw, or the call
+ * site may be left, before the call is made.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+int zephir_resolve_class_method(
+	zend_class_entry *ce,
+	zephir_call_type type,
+	zval *object,
+	const char *method_name,
+	uint32_t method_len,
+	zephir_method_cache *site
+) {
+	return zephir_call_class_method_cached(
+		NULL,
+		zephir_named_call_ce(ce, type, object),
+		type,
+		object,
+		method_name,
+		method_len,
+		site,
+		0,
+		ZEPHIR_RESOLVE_ONLY
+	);
+}
+
+/**
+ * zephir_resolve_class_method() for a method name held in a zval.
+ */
+int zephir_resolve_class_method_zval(zend_class_entry *ce, zephir_call_type type, zval *object, zval *method)
+{
+	return zephir_call_class_method_zval(NULL, zephir_named_call_ce(ce, type, object), type, object, method, NULL, 0, 0, ZEPHIR_RESOLVE_ONLY);
+}
+
+/**
+ * Resolves a call to a function by its name, as ZEND_INIT_FCALL_BY_NAME does
+ * before the arguments, filling the call's cache.
+ */
+int zephir_resolve_function(const char *func_name, uint32_t func_length, zephir_fcall_cache_entry **cache_entry, int cache_slot)
+{
+	return zephir_call_func_aparams(NULL, func_name, func_length, cache_entry, cache_slot, 0, ZEPHIR_RESOLVE_ONLY);
+}
+
+/**
+ * Resolves `{f}()`, as ZEND_INIT_DYNAMIC_CALL does before the arguments.
+ */
+int zephir_resolve_zval_function(zval *func_name)
+{
+	return zephir_call_zval_func_aparams(NULL, func_name, NULL, 0, 0, ZEPHIR_RESOLVE_ONLY);
+}
+
+/**
+ * Resolves the callback of call_user_func() or call_user_func_array(), named
+ * by `caller` in the TypeError PHP throws for one it cannot call.
  *
  * The callback is resolved in the class whose code is running, as PHP resolves
  * it in a method. PHP's own functions resolve it at the nearest PHP frame
  * instead, which is the caller of the Zephir method, and an internal method or
  * a generator step runs on a borrowed frame of no class: a private method of
- * the class would not be callable from either. A string key in `params` names
- * an argument, as call_user_func_array() takes it.
- *
- * Like PHP, a callback or an argument list it cannot use throws a TypeError.
+ * the class would not be callable from either.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2824
  */
-int zephir_call_user_func(zval *return_value, const char *caller, zval *handler, zval *params)
+static bool zephir_user_func_is_callable(const char *caller, zval *handler, zend_fcall_info_cache *fci_cache)
 {
-	zend_fcall_info fci;
-	zend_fcall_info_cache fci_cache;
 	char *is_callable_error = NULL;
 	zend_execute_data *frame = EG(current_execute_data);
 	zend_execute_data scoped_frame;
@@ -1973,9 +2124,9 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 	}
 
 #if PHP_VERSION_ID >= 80200
-	if (!zend_is_callable_at_frame(handler, NULL, frame, IS_CALLABLE_SUPPRESS_DEPRECATIONS, &fci_cache, &is_callable_error)) {
+	if (!zend_is_callable_at_frame(handler, NULL, frame, IS_CALLABLE_SUPPRESS_DEPRECATIONS, fci_cache, &is_callable_error)) {
 #else
-	if (!zend_is_callable_at_frame(handler, NULL, frame, 0, &fci_cache, &is_callable_error)) {
+	if (!zend_is_callable_at_frame(handler, NULL, frame, 0, fci_cache, &is_callable_error)) {
 #endif
 		zend_type_error(
 			"%s(): Argument #1 ($callback) must be a valid callback, %s",
@@ -1987,13 +2138,32 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 			efree(is_callable_error);
 		}
 
-		ZVAL_NULL(return_value);
-
-		return FAILURE;
+		return 0;
 	}
 
 	if (is_callable_error) {
 		efree(is_callable_error);
+	}
+
+	return 1;
+}
+
+/**
+ * call_user_func() and call_user_func_array(), named by `caller` in the errors.
+ * A string key in `params` names an argument, as call_user_func_array() takes
+ * it. Like PHP, a callback or an argument list it cannot use throws a TypeError.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2824
+ */
+int zephir_call_user_func(zval *return_value, const char *caller, zval *handler, zval *params)
+{
+	zend_fcall_info fci;
+	zend_fcall_info_cache fci_cache;
+
+	if (!zephir_user_func_is_callable(caller, handler, &fci_cache)) {
+		ZVAL_NULL(return_value);
+
+		return FAILURE;
 	}
 
 	if (params && Z_TYPE_P(params) != IS_ARRAY) {
@@ -2006,6 +2176,8 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 			zend_zval_type_name(params)
 #endif
 		);
+		/* The check may have made a __call() trampoline. */
+		zend_release_fcall_info_cache(&fci_cache);
 		ZVAL_NULL(return_value);
 
 		return FAILURE;
@@ -2024,6 +2196,26 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 	fci.named_params = params ? Z_ARRVAL_P(params) : NULL;
 
 	return zend_call_function(&fci, &fci_cache);
+}
+
+/**
+ * Checks the callback of a fully qualified `\call_user_func()` or
+ * `\call_user_func_array()`, which PHP compiles to ZEND_INIT_USER_CALL: it
+ * refuses a callback before the other arguments are evaluated.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+int zephir_resolve_user_func(const char *caller, zval *handler)
+{
+	zend_fcall_info_cache fci_cache;
+
+	if (!zephir_user_func_is_callable(caller, handler, &fci_cache)) {
+		return FAILURE;
+	}
+
+	zend_release_fcall_info_cache(&fci_cache);
+
+	return SUCCESS;
 }
 
 /**

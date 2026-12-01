@@ -894,6 +894,8 @@ PHP_METHOD(Stub_Mcall, testCallablePass)
 
 	ZEPHIR_CPY_WRT(&a, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
+	ZEPHIR_RESOLVE_METHOD_CACHED(&a, "setCallable", &_zephir_call_cache[1]);
+	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_create_closure_ex(&_0, NULL, stub_78__closure_ce, SL("__invoke"));
@@ -928,6 +930,8 @@ PHP_METHOD(Stub_Mcall, testCallableArrayThisMethodPass)
 
 	ZEPHIR_CPY_WRT(&a, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
+	ZEPHIR_RESOLVE_METHOD_CACHED(&a, "setCallable", &_zephir_call_cache[1]);
+	zephir_check_call_status();
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 2, 0);
 	zephir_array_fast_append(&_1, this_ptr);

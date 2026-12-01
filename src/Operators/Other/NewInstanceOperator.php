@@ -28,7 +28,6 @@ use Zephir\Variable\Variable;
 
 use function count;
 use function in_array;
-use function is_array;
 use function ltrim;
 use function sprintf;
 
@@ -37,23 +36,6 @@ use function sprintf;
  */
 class NewInstanceOperator extends AbstractOperator
 {
-    /**
-     * Argument expressions PHP evaluates without a side effect.
-     */
-    private const PURE_ARGUMENT_TYPES = [
-        'null',
-        'int',
-        'integer',
-        'long',
-        'double',
-        'bool',
-        'string',
-        'istring',
-        'char',
-        'empty-array',
-        'variable',
-    ];
-
     protected bool $literalOnly = false;
 
     /**
@@ -315,29 +297,27 @@ class NewInstanceOperator extends AbstractOperator
             }
         }
 
-        /* TODO: use the MethodBuilder here */
+        /**
+         * ZEND_NEW has already settled the constructor (the access check
+         * above), so the call has no lookup to make before its arguments.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2788
+         */
+        $callExpr = [
+            'variable'        => ['type' => 'variable', 'value' => $symbolVariable->getRealName()],
+            'name'            => '__construct',
+            'call-type'       => MethodCall::CALL_NORMAL,
+            'file'            => $expression['file'],
+            'line'            => $expression['line'],
+            'char'            => $expression['char'],
+            'check'           => $callConstructor,
+            'new-constructor' => true,
+        ];
         if (isset($expression['parameters'])) {
-            $callExpr = new Expression([
-                'variable'   => ['type' => 'variable', 'value' => $symbolVariable->getRealName()],
-                'name'       => '__construct',
-                'parameters' => $expression['parameters'],
-                'call-type'  => MethodCall::CALL_NORMAL,
-                'file'       => $expression['file'],
-                'line'       => $expression['line'],
-                'char'       => $expression['char'],
-                'check'      => $callConstructor,
-            ]);
-        } else {
-            $callExpr = new Expression([
-                'variable'  => ['type' => 'variable', 'value' => $symbolVariable->getRealName()],
-                'name'      => '__construct',
-                'call-type' => MethodCall::CALL_NORMAL,
-                'file'      => $expression['file'],
-                'line'      => $expression['line'],
-                'char'      => $expression['char'],
-                'check'     => $callConstructor,
-            ]);
+            $callExpr['parameters'] = $expression['parameters'];
         }
+
+        $callExpr = new Expression($callExpr);
 
         /**
          * If we are certain that there is a constructor we call it, otherwise we checked it at runtime.
@@ -358,7 +338,7 @@ class NewInstanceOperator extends AbstractOperator
              * call to a function that does nothing. Only an argument whose
              * evaluation can be observed is compiled again here.
              */
-            $arguments = $this->argumentsWithEffects($expression['parameters'] ?? []);
+            $arguments = Call::argumentsWithEffects($expression['parameters'] ?? []);
             if ([] !== $arguments) {
                 $codePrinter->output('} else {');
                 $codePrinter->increaseLevel();
@@ -483,27 +463,6 @@ class NewInstanceOperator extends AbstractOperator
         $methodCall->compile($callExpr, $compilationContext);
 
         $compilationContext->codePrinter->output('zephir_constructor_finish(' . $symbolCode . ');');
-    }
-
-    /**
-     * The arguments whose evaluation can be observed: anything but a literal
-     * or a variable, which PHP reads without a side effect.
-     *
-     * @return list<array>
-     */
-    private function argumentsWithEffects(array $parameters): array
-    {
-        $arguments = [];
-        foreach ($parameters as $parameter) {
-            $argument = $parameter['parameter'] ?? null;
-            if (!is_array($argument) || in_array($argument['type'], self::PURE_ARGUMENT_TYPES, true)) {
-                continue;
-            }
-
-            $arguments[] = $argument;
-        }
-
-        return $arguments;
     }
 
     /**

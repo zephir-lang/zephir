@@ -1236,6 +1236,21 @@ void zephir_fast_str_replace(zval *return_value_ptr, zval *search, zval *replace
 	}
 }
 
+/**
+ * Stores the captures in `matches` as PHP assigns a by-reference argument:
+ * the new value goes in first, then the old one is released.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+static void zephir_preg_set_matches(zval *matches, zval *value)
+{
+	zval old;
+
+	ZVAL_COPY_VALUE(&old, matches);
+	ZVAL_COPY(matches, value);
+	zval_ptr_dtor(&old);
+}
+
 #if defined ZEPHIR_USE_PHP_PCRE && ZEPHIR_USE_PHP_PCRE
 
 /**
@@ -1287,9 +1302,8 @@ void zephir_preg_match(zval *return_value, zval *regex, zval *subject, zval *mat
 	if (matches) {
 		zval *php_matches = &tmp_matches;
 
-		zval_ptr_dtor_nogc(matches);
 		ZVAL_DEREF(php_matches);
-		ZVAL_COPY(matches, php_matches);
+		zephir_preg_set_matches(matches, php_matches);
 	}
 
 	zval_ptr_dtor(&tmp_matches);
@@ -1328,11 +1342,13 @@ void zephir_preg_match(zval *return_value, zval *regex, zval *subject, zval *mat
 	}
 
 	if (matches) {
-		if (Z_TYPE(tmp_matches) == IS_REFERENCE) {
-			ZVAL_COPY(matches, Z_REFVAL(tmp_matches));
-		} else {
-			ZVAL_NULL(matches);
-		}
+		zval null_matches;
+
+		ZVAL_NULL(&null_matches);
+		zephir_preg_set_matches(
+			matches,
+			Z_TYPE(tmp_matches) == IS_REFERENCE ? Z_REFVAL(tmp_matches) : &null_matches
+		);
 	}
 
 	zval_ptr_dtor_nogc(&tmp_matches);

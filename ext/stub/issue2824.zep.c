@@ -703,6 +703,10 @@ PHP_METHOD(Stub_Issue2824, namedArgumentReleased)
 	ZEPHIR_CPY_WRT(&probe, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	_1 = zephir_fetch_class_str_ex(SL("WeakReference"), ZEND_FETCH_CLASS_AUTO);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_CALL_CE_STATIC_CACHED(&weak, _1, "create", &_zephir_call_cache[0], &probe);
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
@@ -727,6 +731,10 @@ PHP_METHOD(Stub_Issue2824, namedArgumentReleased)
 	ZEPHIR_CPY_WRT(&probe, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	_3 = zephir_fetch_class_str_ex(SL("WeakReference"), ZEND_FETCH_CLASS_AUTO);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_CALL_CE_STATIC_CACHED(&weak, _3, "create", &_zephir_call_cache[2], &probe);
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);

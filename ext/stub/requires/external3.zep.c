@@ -51,6 +51,8 @@ PHP_METHOD(Stub_Requires_External3, req)
 	if (zephir_require_zval(path) == FAILURE) {
 		RETURN_MM_NULL();
 	}
+	ZEPHIR_RESOLVE_METHOD_CACHED(requires, "setContent", &_zephir_call_cache[0]);
+	zephir_check_call_status();
 	ZEPHIR_CALL_FUNCTION(&_0, "ob_get_contents", NULL, 73);
 	zephir_check_call_status();
 	ZEPHIR_CALL_METHOD_CACHED(NULL, requires, "setContent", &_zephir_call_cache[0], &_0);

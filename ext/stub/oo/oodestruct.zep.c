@@ -314,6 +314,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		if (ZEPHIR_IS_LONG(&_9$$4, 16)) { goto zephir_switch_0_clause_4; }
 		goto zephir_switch_0_clause_5;
 		zephir_switch_0_clause_0: ;
+			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromgif", NULL, 0);
+			zephir_check_call_status();
 			zephir_read_property_cached(&_10$$6, this_ptr, _zephir_prop_0, 105, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -328,6 +330,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			}
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_1: ;
+			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromjpeg", NULL, 0);
+			zephir_check_call_status();
 			zephir_read_property_cached(&_12$$7, this_ptr, _zephir_prop_0, 105, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -342,6 +346,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			}
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_2: ;
+			ZEPHIR_RESOLVE_FUNCTION("imagecreatefrompng", NULL, 0);
+			zephir_check_call_status();
 			zephir_read_property_cached(&_14$$8, this_ptr, _zephir_prop_0, 105, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -356,6 +362,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			}
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_3: ;
+			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromwbmp", NULL, 0);
+			zephir_check_call_status();
 			zephir_read_property_cached(&_16$$9, this_ptr, _zephir_prop_0, 105, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -370,6 +378,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			}
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_4: ;
+			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromxbm", NULL, 0);
+			zephir_check_call_status();
 			zephir_read_property_cached(&_18$$10, this_ptr, _zephir_prop_0, 105, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -462,6 +472,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			return;
 		zephir_switch_0_end: ;
 
+		ZEPHIR_RESOLVE_FUNCTION("imagesavealpha", NULL, 0);
+		zephir_check_call_status();
 		zephir_read_property_cached(&_30$$4, this_ptr, _zephir_prop_6, 111, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
@@ -538,6 +550,8 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			return;
 		}
 		ZEPHIR_CALL_FUNCTION(NULL, "imagealphablending", NULL, 62, &_39$$13, &__$true);
+		zephir_check_call_status();
+		ZEPHIR_RESOLVE_FUNCTION("imagesavealpha", NULL, 0);
 		zephir_check_call_status();
 		zephir_read_property_cached(&_40$$13, this_ptr, _zephir_prop_6, 111, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {

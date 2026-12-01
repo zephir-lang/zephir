@@ -1,0 +1,313 @@
+--TEST--
+Issue #2788: a call keeps the object, method name and callable it was resolved with while its arguments are evaluated, as PHP does
+--FILE--
+namespace Stub;
+
+class Issue2788Target
+{
+	public name;
+
+	public function __construct(string name)
+	{
+		let this->name = name;
+	}
+
+	public function who(var a)
+	{
+		echo "[who " . this->name . "]";
+
+		return "who:" . this->name;
+	}
+
+	public function __destruct()
+	{
+		echo "[destruct " . this->name . "]";
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Receiver
+{
+	public p;
+
+	public items;
+
+	public function clearP()
+	{
+		let this->p = null;
+
+		return 1;
+	}
+
+	public function clearItems()
+	{
+		let this->items = [];
+
+		return 1;
+	}
+
+	/**
+	 * The argument drops the only reference to the receiver, which the caller
+	 * stored in the property.
+	 */
+	public function property()
+	{
+		return this->p->who(this->clearP());
+	}
+
+	public function arrayElement()
+	{
+		let this->items = [new Issue2788Target("old")];
+
+		return this->items[0]->who(this->clearItems());
+	}
+
+	public function byReferenceClosure()
+	{
+		var o, swap;
+
+		let o = new Issue2788Target("old");
+		let swap = function () use (&o) {
+			let o = new Issue2788Target("new");
+
+			return 1;
+		};
+
+		return o->who({swap}());
+	}
+
+	public function fetched(array data)
+	{
+		var o;
+
+		let o = new Issue2788Target("old");
+
+		return o->who(fetch o, data["k"]);
+	}
+
+	public function byReferenceArgument()
+	{
+		var o;
+
+		let o = new Issue2788Target("old");
+
+		return o->who(preg_match("/x/", "x", o));
+	}
+
+	public function methodName()
+	{
+		var o, name, swap;
+
+		let o = new Issue2788Target("old");
+		let name = "who";
+		let swap = function () use (&name) {
+			let name = "missing";
+
+			return 1;
+		};
+
+		return o->{name}({swap}());
+	}
+
+	public function heldCallable()
+	{
+		var f, swap;
+
+		let f = function (var a) {
+			return "first";
+		};
+		let swap = function () use (&f) {
+			let f = function (var a) {
+				return "second";
+			};
+
+			return 1;
+		};
+
+		return {f}({swap}());
+	}
+
+	public function take(var a, var b)
+	{
+		echo "[take " . a->name . "]";
+
+		return a->name;
+	}
+
+	/**
+	 * An earlier argument keeps what it read when a later one drops it.
+	 */
+	public function argumentProperty()
+	{
+		return this->take(this->p, this->clearP());
+	}
+
+	public function argumentToFunction()
+	{
+		return \take_name(this->p, this->clearP());
+	}
+
+	public function argumentByReferenceClosure()
+	{
+		var o, swap;
+
+		let o = new Issue2788Target("old");
+		let swap = function () use (&o) {
+			let o = new Issue2788Target("new");
+
+			return 1;
+		};
+
+		return this->take(o, {swap}());
+	}
+
+	/**
+	 * A method named like an array built-in is called on what the property
+	 * holds when the call runs.
+	 */
+	public function propertyBuiltinName()
+	{
+		var result;
+
+		let result = this->p->join(this->clearP());
+		echo "[after]";
+
+		return result;
+	}
+
+	public function unchanged()
+	{
+		var o;
+
+		let o = new Issue2788Target("plain");
+
+		return o->who(\side("unchanged"));
+	}
+}
+--USAGE--
+/**
+ * PHP holds the object a method is called on from the moment it looks the
+ * method up (ZEND_INIT_METHOD_CALL), so an argument that drops or replaces it
+ * changes nothing for the call, and the object is released once the call
+ * returns. A dynamic method name and a callable are held the same way.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 1;
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+$r = new \Stub\Issue2788Receiver();
+
+$r->p = new \Stub\Issue2788Target('old');
+t('property', fn() => $r->property());
+t('array element', fn() => $r->arrayElement());
+t('by-reference closure', fn() => $r->byReferenceClosure());
+t('fetch', fn() => $r->fetched(['k' => new \Stub\Issue2788Target('new')]));
+t('by-reference argument', fn() => $r->byReferenceArgument());
+t('method name', fn() => $r->methodName());
+t('callable', fn() => $r->heldCallable());
+t('unchanged', fn() => $r->unchanged());
+
+function take_name($a, $b)
+{
+    echo '[take_name ', $a->name, ']';
+
+    return $a->name;
+}
+
+$r->p = new \Stub\Issue2788Target('old');
+t('argument property', fn() => $r->argumentProperty());
+$r->p = new \Stub\Issue2788Target('old');
+t('argument to a function', fn() => $r->argumentToFunction());
+t('argument, by-reference closure', fn() => $r->argumentByReferenceClosure());
+
+class Joinable
+{
+    public function __construct(public string $name)
+    {
+    }
+
+    public function join($a)
+    {
+        echo '[join ', $this->name, ']';
+
+        return 'join:' . $this->name;
+    }
+
+    public function __destruct()
+    {
+        echo '[destruct ', $this->name, ']';
+    }
+}
+
+$r->p = new Joinable('old');
+t('property, array built-in name', fn() => $r->propertyBuiltinName());
+
+/**
+ * What a call holds across its arguments is released once it has run.
+ */
+function leaks(callable $fn): int
+{
+    ob_start(fn() => '', 1);
+    for ($i = 0; $i < 3; $i++) {
+        $fn();
+    }
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        $fn();
+    }
+    $after = memory_get_usage();
+    ob_end_clean();
+
+    return $after - $before;
+}
+
+echo 'leak, property: ', leaks(function () use ($r) {
+    $r->p = new \Stub\Issue2788Target('old');
+    $r->property();
+}), "\n";
+echo 'leak, by-reference closure: ', leaks(fn() => $r->byReferenceClosure()), "\n";
+echo 'leak, by-reference argument: ', leaks(fn() => $r->byReferenceArgument()), "\n";
+echo 'leak, method name: ', leaks(fn() => $r->methodName()), "\n";
+echo 'leak, callable: ', leaks(fn() => $r->heldCallable()), "\n";
+echo 'leak, argument: ', leaks(fn() => $r->argumentByReferenceClosure()), "\n";
+echo 'leak, property, array built-in name: ', leaks(function () use ($r) {
+    $r->p = new Joinable('old');
+    $r->propertyBuiltinName();
+}), "\n";
+--EXPECT--
+property:[who old][destruct old] -> 'who:old'
+array element:[who old][destruct old] -> 'who:old'
+by-reference closure:[who old][destruct old][destruct new] -> 'who:old'
+fetch:[who old][destruct old][destruct new] -> 'who:old'
+by-reference argument:[who old][destruct old] -> 'who:old'
+method name:[who old][destruct old] -> 'who:old'
+callable: -> 'first'
+unchanged:[arg:unchanged][who plain][destruct plain] -> 'who:plain'
+argument property:[take old][destruct old] -> 'old'
+argument to a function:[take_name old][destruct old] -> 'old'
+argument, by-reference closure:[take old][destruct old][destruct new] -> 'old'
+property, array built-in name:[join old][destruct old][after] -> 'join:old'
+leak, property: 0
+leak, by-reference closure: 0
+leak, by-reference argument: 0
+leak, method name: 0
+leak, callable: 0
+leak, argument: 0
+leak, property, array built-in name: 0

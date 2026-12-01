@@ -35,6 +35,10 @@ PHP_METHOD(Stub_InternalClasses, testStaticCall)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	_0 = zephir_fetch_class_str_ex(SL("Phalcon\\Di"), ZEND_FETCH_CLASS_AUTO);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_RETURN_CALL_CE_STATIC_CACHED(_0, "getDefault", &_zephir_call_cache[0]);
 	zephir_check_call_status();
 	RETURN_MM();

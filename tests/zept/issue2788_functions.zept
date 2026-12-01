@@ -1,0 +1,226 @@
+--TEST--
+Issue #2788: a function call that cannot be made throws before its arguments are evaluated, as PHP resolves the function first
+--FILE--
+namespace Stub;
+
+class Issue2788FPrivate
+{
+	private function __construct(var a)
+	{
+	}
+}
+--FILE--
+namespace Stub;
+
+abstract class Issue2788FAbstract
+{
+	public function __construct(var a)
+	{
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788FNoConstructor
+{
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Functions
+{
+	public function undefinedFunction()
+	{
+		return \undefined_fn_2788(\side("undefined function"));
+	}
+
+	public function knownFunction()
+	{
+		return strlen(\side("known function"));
+	}
+
+	public function dynamic(var f)
+	{
+		return {f}(\side("dynamic"));
+	}
+
+	public function qualifiedCallUserFunc(var f)
+	{
+		return \call_user_func(f, \side("\\call_user_func"));
+	}
+
+	public function unqualifiedCallUserFunc(var f)
+	{
+		return call_user_func(f, \side("call_user_func"));
+	}
+
+	public function qualifiedCallUserFuncArray(var f)
+	{
+		return \call_user_func_array(f, [\side("\\call_user_func_array")]);
+	}
+
+	public function unqualifiedCallUserFuncArray(var f)
+	{
+		return call_user_func_array(f, [\side("call_user_func_array")]);
+	}
+
+	public function callUserFuncArrayWith(var f, var args)
+	{
+		return \call_user_func_array(f, args);
+	}
+
+	public function newDynamic(var cls)
+	{
+		return new {cls}(\side("new dynamic"));
+	}
+
+	public function newAbstract()
+	{
+		return new Issue2788FAbstract(\side("new abstract"));
+	}
+
+	public function newWithoutConstructor()
+	{
+		return new Issue2788FNoConstructor(\side("new without constructor"));
+	}
+}
+--USAGE--
+/**
+ * PHP looks a function up (ZEND_INIT_FCALL_BY_NAME, ZEND_INIT_DYNAMIC_CALL)
+ * before any argument is evaluated, and `\call_user_func()` written fully
+ * qualified compiles to ZEND_INIT_USER_CALL, which checks the callback first.
+ * An unqualified `call_user_func()` in a namespace is a plain call: its
+ * arguments come first. `new` checks the class and its constructor first.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 1;
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+$autoloads = 0;
+spl_autoload_register(function ($class) use (&$autoloads) {
+    $autoloads++;
+});
+
+$c = new \Stub\Issue2788Functions();
+
+t('undefined function', fn() => $c->undefinedFunction());
+t('known function', fn() => $c->knownFunction());
+t('dynamic, undefined function', fn() => $c->dynamic('undefined_fn_2788'));
+t('dynamic, int', fn() => $c->dynamic(123));
+t('dynamic, float', fn() => $c->dynamic(1.5));
+t('dynamic, bool', fn() => $c->dynamic(true));
+t('dynamic, null', fn() => $c->dynamic(null));
+t('dynamic, object', fn() => $c->dynamic(new \stdClass()));
+t('dynamic, one element', fn() => $c->dynamic([1]));
+t('dynamic, bad class', fn() => $c->dynamic([1, 'm']));
+t('dynamic, bad method', fn() => $c->dynamic(['stdClass', 1]));
+t('dynamic, undefined method', fn() => $c->dynamic([new \stdClass(), 'missing']));
+t('dynamic, Class::method', fn() => $c->dynamic('stdClass::missing'));
+$autoloads = 0;
+t('dynamic, missing Class::method', fn() => $c->dynamic('Missing2788::m'));
+echo 'autoloads: ', $autoloads, "\n";
+$autoloads = 0;
+t('dynamic, missing [class, method]', fn() => $c->dynamic(['Missing2788b', 'm']));
+echo 'autoloads: ', $autoloads, "\n";
+t('dynamic, closure', fn() => $c->dynamic(fn($a) => 'closure'));
+t('dynamic, invokable', fn() => $c->dynamic(new class {
+    public function __invoke($a)
+    {
+        return 'invoked';
+    }
+}));
+t('\call_user_func, bad', fn() => $c->qualifiedCallUserFunc('undefined_fn_2788'));
+t('\call_user_func, good', fn() => $c->qualifiedCallUserFunc(fn($a) => 'called'));
+t('call_user_func, bad', fn() => $c->unqualifiedCallUserFunc('undefined_fn_2788'));
+t('\call_user_func_array, bad', fn() => $c->qualifiedCallUserFuncArray('undefined_fn_2788'));
+t('\call_user_func_array, good', fn() => $c->qualifiedCallUserFuncArray(fn($a) => 'called'));
+t('call_user_func_array, bad', fn() => $c->unqualifiedCallUserFuncArray('undefined_fn_2788'));
+
+class Magic2788
+{
+    public function __call($name, $args)
+    {
+        return $name;
+    }
+}
+
+$magic = new Magic2788();
+t('\call_user_func_array, __call', fn() => $c->callUserFuncArrayWith([$magic, 'missing'], [1]));
+t('\call_user_func_array, __call, arguments not an array', fn() => $c->callUserFuncArrayWith([$magic, 'missing'], 'x'));
+
+t('new, class not found', fn() => $c->newDynamic('UndefinedCls2788'));
+t('new, private constructor', fn() => $c->newDynamic(\Stub\Issue2788FPrivate::class));
+t('new, abstract class', fn() => $c->newAbstract());
+t('new, no constructor', fn() => $c->newWithoutConstructor());
+
+function leaks(callable $fn): int
+{
+    for ($i = 0; $i < 3; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+
+    return memory_get_usage() - $before;
+}
+
+echo 'leak, \call_user_func_array, __call, arguments not an array: ', leaks(fn() => $c->callUserFuncArrayWith([$magic, 'missing'], 'x')), "\n";
+--EXPECT--
+undefined function: Error: Call to undefined function undefined_fn_2788()
+known function:[arg:known function] -> 1
+dynamic, undefined function: Error: Call to undefined function undefined_fn_2788()
+dynamic, int: Error: Value of type int is not callable
+dynamic, float: Error: Value of type float is not callable
+dynamic, bool: Error: Value of type bool is not callable
+dynamic, null: Error: Value of type null is not callable
+dynamic, object: Error: Object of type stdClass is not callable
+dynamic, one element: Error: Array callback must have exactly two elements
+dynamic, bad class: Error: First array member is not a valid class name or object
+dynamic, bad method: Error: Second array member is not a valid method
+dynamic, undefined method: Error: Call to undefined method stdClass::missing()
+dynamic, Class::method: Error: Call to undefined method stdClass::missing()
+dynamic, missing Class::method: Error: Class "Missing2788" not found
+autoloads: 1
+dynamic, missing [class, method]: Error: Class "Missing2788b" not found
+autoloads: 1
+dynamic, closure:[arg:dynamic] -> 'closure'
+dynamic, invokable:[arg:dynamic] -> 'invoked'
+\call_user_func, bad: TypeError: call_user_func(): Argument #1 ($callback) must be a valid callback, function "undefined_fn_2788" not found or invalid function name
+\call_user_func, good:[arg:\call_user_func] -> 'called'
+call_user_func, bad:[arg:call_user_func] TypeError: call_user_func(): Argument #1 ($callback) must be a valid callback, function "undefined_fn_2788" not found or invalid function name
+\call_user_func_array, bad: TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "undefined_fn_2788" not found or invalid function name
+\call_user_func_array, good:[arg:\call_user_func_array] -> 'called'
+call_user_func_array, bad:[arg:call_user_func_array] TypeError: call_user_func_array(): Argument #1 ($callback) must be a valid callback, function "undefined_fn_2788" not found or invalid function name
+\call_user_func_array, __call: -> 'missing'
+\call_user_func_array, __call, arguments not an array: TypeError: call_user_func_array(): Argument #2 ($args) must be of type array, string given
+new, class not found: Error: Class "UndefinedCls2788" not found
+new, private constructor: Error: Call to private Stub\Issue2788FPrivate::__construct() from scope Stub\Issue2788Functions
+new, abstract class: Error: Cannot instantiate abstract class Stub\Issue2788FAbstract
+new, no constructor:[arg:new without constructor] -> Stub\Issue2788FNoConstructor
+leak, \call_user_func_array, __call, arguments not an array: 0

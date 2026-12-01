@@ -16,6 +16,7 @@ namespace Zephir\Optimizers\FunctionCall;
 use Zephir\CompilationContext;
 
 use function array_map;
+use function count;
 use function in_array;
 
 /**
@@ -34,6 +35,20 @@ class CallUserFuncArrayOptimizer extends CallUserFuncOptimizer
             [[null, null], [null, 'args'], ['callback', 'args'], ['args', 'callback']],
             true
         );
+    }
+
+    protected function functionName(): string
+    {
+        return 'call_user_func_array';
+    }
+
+    /**
+     * PHP checks the callback first only for exactly two arguments by
+     * position (zend_compile_func_cufa()).
+     */
+    protected function checksCallbackFirst(array $expression, array $parameters): bool
+    {
+        return 2 === count($parameters) && parent::checksCallbackFirst($expression, $parameters);
     }
 
     protected function getOutput(

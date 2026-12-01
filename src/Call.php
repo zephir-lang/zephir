@@ -17,6 +17,7 @@ use ReflectionException;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
+use Zephir\Class\Visibility;
 use Zephir\Detectors\ReadDetector;
 use Zephir\Exception\CompilerException;
 use Zephir\Types\Types;
@@ -42,9 +43,34 @@ use function str_starts_with;
 class Call
 {
     /**
+     * Argument expressions PHP evaluates without a side effect.
+     */
+    public const PURE_ARGUMENT_TYPES = [
+        'null',
+        'int',
+        'integer',
+        'long',
+        'double',
+        'bool',
+        'string',
+        'istring',
+        'char',
+        'empty-array',
+        'variable',
+    ];
+
+    /**
      * Call expression.
      */
     protected ?Expression $expression = null;
+
+    /**
+     * Variables a call holds from before its arguments, released once it has
+     * run, see holdAcrossArguments().
+     *
+     * @var Variable[]
+     */
+    protected array $heldVariables = [];
 
     protected bool $isExpecting = false;
 
@@ -142,6 +168,187 @@ class Call
         }
 
         $compilationContext->codePrinter->output('zephir_check_call_status();');
+    }
+
+    /**
+     * The arguments whose evaluation can be observed: anything but a literal
+     * or a variable, which PHP reads without a side effect.
+     *
+     * @return list<array>
+     */
+    public static function argumentsWithEffects(array $parameters): array
+    {
+        $arguments = [];
+        foreach ($parameters as $parameter) {
+            $argument = $parameter['parameter'] ?? null;
+            if (!is_array($argument) || in_array($argument['type'], self::PURE_ARGUMENT_TYPES, true)) {
+                continue;
+            }
+
+            $arguments[] = $argument;
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * Whether evaluating the arguments may assign the variable `$name`: a
+     * `fetch` into it, or a function the variable is passed to, which may
+     * take it by reference.
+     */
+    public static function argumentsMayAssign(array $node, string $name): bool
+    {
+        $type = $node['type'] ?? null;
+
+        if ('fetch' === $type && self::isVariableNamed($node['left'] ?? null, $name)) {
+            return true;
+        }
+
+        if ('fcall' === $type) {
+            foreach ($node['parameters'] ?? [] as $parameter) {
+                if (self::isVariableNamed($parameter['parameter'] ?? null, $name)) {
+                    return true;
+                }
+            }
+        }
+
+        foreach ($node as $child) {
+            if (is_array($child) && self::argumentsMayAssign($child, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Emits the step that resolves a call before its arguments are evaluated:
+     * `ZEPHIR_RESOLVE_<macro>(<target>)`, the counterpart of the call macro of
+     * the same name, which throws PHP's Error for a call that cannot be made,
+     * as PHP's INIT opcodes do before any argument runs. Only a call whose
+     * arguments can be observed needs it.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2788
+     */
+    public function resolveBeforeArguments(string $macro, string $target, CompilationContext $context): void
+    {
+        $context->headersManager->add('kernel/fcall');
+        $this->addCallStatusFlag($context);
+        $context->codePrinter->output('ZEPHIR_RESOLVE_' . $macro . '(' . $target . ');');
+        $this->addCallStatusOrJump($context);
+    }
+
+    /**
+     * The variable a call reads once its arguments have run, held from before
+     * them where they may change it: PHP holds the object, the method name or
+     * the callable from the moment it looks the call up, so an argument that
+     * assigns the variable changes nothing for the call. A variable a closure
+     * of the method captures by reference may change in any call; any other
+     * only through the arguments themselves (argumentsMayAssign()). `this`
+     * never changes. Only a zval is held; a native variable is read when the
+     * call is made.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2788
+     */
+    protected function holdAcrossArguments(Variable $variable, array $parameters, CompilationContext $context): Variable
+    {
+        if (
+            'this' === $variable->getRealName()
+            || !in_array($variable->getType(), ['variable', 'mixed'], true)
+            || (!$variable->isClosureReference() && !self::argumentsMayAssign($parameters, $variable->getRealName()))
+        ) {
+            return $variable;
+        }
+
+        $held = $context->symbolTable->getTempVariableForWrite('variable', $context);
+        $held->setDynamicTypes('variable');
+        $context->backend->copyOnWrite($held, $variable, $context);
+        $this->heldVariables[] = $held;
+
+        return $held;
+    }
+
+    /**
+     * Releases what the call held across its arguments as soon as it has run,
+     * where PHP releases it.
+     */
+    protected function releaseHeldVariables(CompilationContext $context): void
+    {
+        foreach ($this->heldVariables as $held) {
+            $context->codePrinter->output('ZEPHIR_INIT_NVAR(' . $context->backend->getVariableCode($held) . ');');
+            $held->setIdle(true);
+        }
+
+        $this->heldVariables = [];
+    }
+
+    /**
+     * The position of the last argument that may run code, -1 when there is
+     * none. A literal or a variable runs none, nor does a read of a property
+     * `this` declares and the calling code can reach, which never goes to
+     * `__get()`.
+     */
+    private function lastArgumentRunningCode(array $parameters, CompilationContext $context): int
+    {
+        $last = -1;
+        foreach ($parameters as $written => $parameter) {
+            $argument = $parameter['parameter'] ?? null;
+            if (
+                is_array($argument)
+                && [] !== self::argumentsWithEffects([$parameter])
+                && !$this->readsDeclaredPropertyOfThis($argument, $context)
+            ) {
+                $last = $written;
+            }
+        }
+
+        return $last;
+    }
+
+    private function readsDeclaredPropertyOfThis(array $argument, CompilationContext $context): bool
+    {
+        if (
+            'property-access' !== $argument['type']
+            || !self::isVariableNamed($argument['left'] ?? null, 'this')
+            || 'variable' !== ($argument['right']['type'] ?? null)
+            || null === $context->classDefinition
+        ) {
+            return false;
+        }
+
+        $classDefinition = $context->classDefinition->getEnclosingClassDefinition() ?? $context->classDefinition;
+        $property        = $classDefinition->getProperty($argument['right']['value']);
+
+        return null !== $property
+            && !$property->isStatic()
+            && Visibility::canAccessProperty($property, $context);
+    }
+
+    /**
+     * An argument passing a variable the arguments after it may assign, held
+     * in a variable of its own until the call has run.
+     */
+    private function holdArgument(
+        CompiledExpression $argument,
+        array $laterParameters,
+        CompilationContext $context
+    ): CompiledExpression {
+        if ('variable' !== $argument->getType() || !$context->symbolTable->hasVariable($argument->getCode())) {
+            return $argument;
+        }
+
+        $variable = $context->symbolTable->getVariable($argument->getCode());
+        $held     = $this->holdAcrossArguments($variable, $laterParameters, $context);
+        if ($held === $variable) {
+            return $argument;
+        }
+
+        return new CompiledExpression('variable', $held->getName(), $argument->getOriginal());
+    }
+
+    private static function isVariableNamed(mixed $node, string $name): bool
+    {
+        return is_array($node) && 'variable' === ($node['type'] ?? null) && $name === ($node['value'] ?? null);
     }
 
     /**
@@ -665,6 +872,7 @@ class Call
         $parameters          = array_values($parameters);
         $this->argumentNames = $this->checkArgumentNames($parameters);
         $positions           = $this->calleeParameterPositions();
+        $lastRunningCode     = $this->lastArgumentRunningCode($parameters, $compilationContext);
 
         $params = [];
         foreach ($parameters as $written => $parameter) {
@@ -675,6 +883,15 @@ class Call
             $name     = $this->argumentNames[$written];
             $position = null === $name ? $written : ($positions[$name] ?? -1);
 
+            /**
+             * PHP passes each argument as it was when evaluated: a later
+             * argument that drops what an earlier one read, or assigns the
+             * variable it passed, changes nothing for it. So an argument
+             * followed by one that may run code never borrows, and a variable
+             * the later ones may assign is held (#2788).
+             */
+            $followedByEffects = $written < $lastRunningCode;
+
             if (is_array($parameter['parameter'])) {
                 $paramExpr = new Expression($parameter['parameter']);
 
@@ -682,7 +899,7 @@ class Call
                     case 'property-access':
                     case 'array-access':
                     case 'static-property-access':
-                        $paramExpr->setReadOnly(true);
+                        $paramExpr->setReadOnly(!$followedByEffects);
                         /**
                          * A by-reference parameter is written by the callee, so
                          * the fetch runs in write context and the element itself
@@ -704,7 +921,7 @@ class Call
                          *
                          * @see \Zephir\Expression\PropertyDynamicAccess::setWriteThrough()
                          */
-                        $paramExpr->setReadOnly($readOnly);
+                        $paramExpr->setReadOnly($readOnly && !$followedByEffects);
                         $paramExpr->setWriteThrough(isset($this->byReferenceParameters[$position]));
                         break;
 
@@ -713,7 +930,16 @@ class Call
                         break;
                 }
 
-                $params[] = $paramExpr->compile($compilationContext);
+                $compiled = $paramExpr->compile($compilationContext);
+                if ($followedByEffects && !isset($this->byReferenceParameters[$position])) {
+                    $compiled = $this->holdArgument(
+                        $compiled,
+                        array_slice($parameters, $written + 1),
+                        $compilationContext
+                    );
+                }
+
+                $params[] = $compiled;
                 continue;
             }
 
