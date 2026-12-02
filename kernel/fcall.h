@@ -101,9 +101,10 @@ static zend_always_inline zend_class_entry *zephir_get_called_scope(zend_execute
 }
 
 /**
- * Whether a C-to-C call of a method's copy (`internal-call-transformation`)
+ * Whether a C-to-C call of a method's copy (`internal-call-transformation`),
+ * or a call of an internal function that skips zend_call_function() (#2792),
  * may run here instead of PHP's call. From PHP 8.6 zend_call_function() throws
- * once the stack limit is reached; the copy then leaves the call to it.
+ * once the stack limit is reached; such a call then leaves the call to it.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2791
  */
@@ -790,6 +791,9 @@ void zephir_init_internal_frame(zend_internal_function *frame, zend_class_entry 
 	do { \
 		ZEPHIR_LAST_CALL_STATUS = zephir_resolve_user_func(caller, handler); \
 	} while (0)
+
+/* Decides at MINIT whether internal functions may be called without zend_call_function() (#2792). */
+void zephir_fcall_module_init(void);
 
 int zephir_call_func_aparams(zval *return_value_ptr, const char *func_name, uint32_t func_length,
 	zephir_fcall_cache_entry **cache_entry, int cache_slot,

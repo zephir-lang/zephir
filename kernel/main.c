@@ -1434,6 +1434,7 @@ void zephir_module_init()
 
 	zephir_buffer_module_init();
 	zephir_generator_module_init();
+	zephir_fcall_module_init();
 	zephir_closure_module_init();
 }
 
