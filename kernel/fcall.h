@@ -792,6 +792,32 @@ void zephir_init_internal_frame(zend_internal_function *frame, zend_class_entry 
 		ZEPHIR_LAST_CALL_STATUS = zephir_resolve_user_func(caller, handler); \
 	} while (0)
 
+/**
+ * The check that a named argument binds, made right after it is evaluated
+ * when an argument after it can be observed (#2847). Each takes the leading
+ * arguments of the *_NAMED call it comes before, then the number of
+ * arguments passed by position and the name.
+ */
+#define ZEPHIR_BIND_NAMED_CLASS_METHOD(type, class_entry, object, method, positional, name) \
+	do { \
+		ZEPHIR_LAST_CALL_STATUS = zephir_bind_named_class_method(class_entry, type, object, method, strlen(method), positional, name); \
+	} while (0)
+
+#define ZEPHIR_BIND_NAMED_CLASS_METHOD_ZVAL(type, class_entry, object, method, positional, name) \
+	do { \
+		ZEPHIR_LAST_CALL_STATUS = zephir_bind_named_class_method_zval(class_entry, type, object, method, positional, name); \
+	} while (0)
+
+#define ZEPHIR_BIND_NAMED_FUNCTION(func_name, positional, name) \
+	do { \
+		ZEPHIR_LAST_CALL_STATUS = zephir_bind_named_function(func_name, strlen(func_name), positional, name); \
+	} while (0)
+
+#define ZEPHIR_BIND_NAMED_ZVAL_FUNCTION(func_name, positional, name) \
+	do { \
+		ZEPHIR_LAST_CALL_STATUS = zephir_bind_named_zval_function(func_name, positional, name); \
+	} while (0)
+
 /* Decides at MINIT whether internal functions may be called without zend_call_function() (#2792). */
 void zephir_fcall_module_init(void);
 
@@ -1161,6 +1187,10 @@ int zephir_resolve_class_method_zval(zend_class_entry *ce, zephir_call_type type
 int zephir_resolve_function(const char *func_name, uint32_t func_length, zephir_fcall_cache_entry **cache_entry, int cache_slot) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
 int zephir_resolve_zval_function(zval *func_name) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
 int zephir_resolve_user_func(const char *caller, zval *handler) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
+int zephir_bind_named_class_method(zend_class_entry *ce, zephir_call_type type, zval *object, const char *method_name, uint32_t method_len, uint32_t positional, const char *name) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
+int zephir_bind_named_class_method_zval(zend_class_entry *ce, zephir_call_type type, zval *object, zval *method, uint32_t positional, const char *name) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
+int zephir_bind_named_function(const char *func_name, uint32_t func_length, uint32_t positional, const char *name) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
+int zephir_bind_named_zval_function(zval *func_name, uint32_t positional, const char *name) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
 int zephir_call_user_func(zval *return_value, const char *caller, zval *handler, zval *params) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
 int zephir_call_user_func_array_noex(zval *return_value, zval *handler, zval *params) ZEPHIR_ATTR_WARN_UNUSED_RESULT;
 

@@ -1,0 +1,313 @@
+--TEST--
+Issue #2847: a named argument that cannot be bound throws right after it is evaluated, before the arguments after it, as PHP binds each argument when it is sent
+--FILE--
+namespace Stub;
+
+class Issue2847Target
+{
+	public function __construct(var a = null, var b = null, var c = null)
+	{
+	}
+
+	public function m(var a = null, var b = null, var c = null)
+	{
+		return "m";
+	}
+
+	public static function sm(var a = null, var b = null, var c = null)
+	{
+		return "sm";
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2847Binding extends Issue2847Target
+{
+	public function dynUnknown(var o, var name)
+	{
+		return o->{name}(bad: \side("1"), a: \side("2"));
+	}
+
+	public function dynOverwrite(var o, var name)
+	{
+		return o->{name}(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public function dynBound(var o, var name)
+	{
+		return o->{name}(\side("0"), b: \side("1"), extra: \side("2"));
+	}
+
+	public function method(var o)
+	{
+		return o->m(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public function thisNamed()
+	{
+		return this->m(a: \side("1"), b: \side("2"));
+	}
+
+	public function thisOverwrite()
+	{
+		return this->m(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public function parentOverwrite()
+	{
+		return parent::m(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function classOverwrite()
+	{
+		return Issue2847Target::sm(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function selfOverwrite()
+	{
+		return self::sm(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function staticOverwrite()
+	{
+		return static::sm(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function staticDynamic(var name)
+	{
+		return static::{name}(bad: \side("1"), a: \side("2"));
+	}
+
+	public static function classDynamic(var cls)
+	{
+		return {cls}::sm(bad: \side("1"), a: \side("2"));
+	}
+
+	public static function functionUnknown(var n)
+	{
+		return {n}(bad: \side("1"), a: \side("2"));
+	}
+
+	public static function functionOverwrite(var n)
+	{
+		return {n}(\side("x"), string: \side("y"), length: \side("5"));
+	}
+
+	public static function knownFunctionOverwrite()
+	{
+		return str_pad(\side("x"), string: \side("y"), length: \side("5"));
+	}
+
+	public static function newDynamic(var cls)
+	{
+		return new {cls}(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function newKnown()
+	{
+		return new Issue2847Target(\side("0"), a: \side("1"), b: \side("2"));
+	}
+
+	public static function invoke(var f)
+	{
+		return f->__invoke(bad: \side("1"), a: \side("2"));
+	}
+
+	public function caught(var o, var name)
+	{
+		var e;
+
+		try {
+			return o->{name}(bad: \side("1"), a: \side("2"));
+		} catch \Error, e {
+			return "caught: " . e->getMessage();
+		}
+	}
+
+	public function pureNamed(var o, var name)
+	{
+		return o->{name}(\side("0"), a: 1, b: \side("2"));
+	}
+
+	public static function callbackOverwrite(var cb)
+	{
+		return call_user_func(cb, callback: \side("1"), x: \side("2"));
+	}
+}
+--USAGE--
+/**
+ * PHP binds a named argument when it is sent (zend_handle_named_arg()), that
+ * is right after its value is evaluated: an unknown name, or one naming a
+ * parameter a positional argument already filled, throws before the
+ * arguments after it run. A variadic function, `__call()` included, collects
+ * the names it does not declare.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2847
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return $label;
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+function pf($string = null, $length = null)
+{
+    return 'pf';
+}
+
+class Magic
+{
+    public function __call($name, $args)
+    {
+        return $name . ' ' . json_encode($args);
+    }
+}
+
+class Variadic
+{
+    public function m($a = null, ...$rest)
+    {
+        return json_encode([$a, $rest]);
+    }
+}
+
+class CtorDtor
+{
+    public function __construct($a = null, $b = null)
+    {
+    }
+
+    public function __destruct()
+    {
+        echo '[destructed]';
+    }
+}
+
+class PhpStatic
+{
+    public static function sm($a = null, $b = null)
+    {
+        return 'php sm';
+    }
+}
+
+class Renamed extends \Stub\Issue2847Binding
+{
+    public function m($x = null, $b = null, $c = null)
+    {
+        return 'renamed';
+    }
+}
+
+$c = new \Stub\Issue2847Binding();
+$target = new \Stub\Issue2847Target();
+
+t('dynamic method, unknown name', fn() => $c->dynUnknown($target, 'm'));
+t('dynamic method, overwrites', fn() => $c->dynOverwrite($target, 'm'));
+t('dynamic method, bound', fn() => $c->dynBound(new Variadic(), 'm'));
+t('dynamic method, unknown after bound', fn() => $c->dynBound($target, 'm'));
+t('method, overwrites', fn() => $c->method($target));
+t('method, __call', fn() => $c->method(new Magic()));
+t('method, variadic overwrites', fn() => $c->method(new Variadic()));
+t('this, named', fn() => $c->thisNamed());
+t('this, renamed by a subclass', fn() => (new Renamed())->thisNamed());
+t('this, overwrites', fn() => $c->thisOverwrite());
+t('parent, overwrites', fn() => $c->parentOverwrite());
+t('class, overwrites', fn() => \Stub\Issue2847Binding::classOverwrite());
+t('self, overwrites', fn() => \Stub\Issue2847Binding::selfOverwrite());
+t('static, overwrites', fn() => \Stub\Issue2847Binding::staticOverwrite());
+t('static dynamic name', fn() => \Stub\Issue2847Binding::staticDynamic('sm'));
+t('dynamic class', fn() => \Stub\Issue2847Binding::classDynamic('PhpStatic'));
+t('function, unknown name', fn() => \Stub\Issue2847Binding::functionUnknown('pf'));
+t('internal function, unknown name', fn() => \Stub\Issue2847Binding::functionUnknown('str_pad'));
+t('function, overwrites', fn() => \Stub\Issue2847Binding::functionOverwrite('pf'));
+t('internal function, overwrites', fn() => \Stub\Issue2847Binding::functionOverwrite('str_pad'));
+t('known function, overwrites', fn() => \Stub\Issue2847Binding::knownFunctionOverwrite());
+t('closure, unknown name', fn() => \Stub\Issue2847Binding::functionUnknown(fn($a = null, $b = null) => 'closure'));
+t('closure of an internal function', fn() => \Stub\Issue2847Binding::functionUnknown(\Closure::fromCallable('str_pad')));
+t('closure __invoke', fn() => \Stub\Issue2847Binding::invoke(fn($a = null, $b = null) => 'closure'));
+t('new dynamic, overwrites', fn() => \Stub\Issue2847Binding::newDynamic('CtorDtor'));
+t('new dynamic Zephir class', fn() => \Stub\Issue2847Binding::newDynamic('Stub\Issue2847Target'));
+t('new known, overwrites', fn() => \Stub\Issue2847Binding::newKnown());
+t('inside try', fn() => $c->caught($target, 'm'));
+t('literal named argument', fn() => $c->pureNamed($target, 'm'));
+t('call_user_func callback', fn() => \Stub\Issue2847Binding::callbackOverwrite('pf'));
+
+function leaks(callable $fn): int
+{
+    ob_start(fn() => '', 1);
+    for ($i = 0; $i < 3; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $after = memory_get_usage();
+    ob_end_clean();
+
+    return $after - $before;
+}
+
+$magic = new Magic();
+$closure = fn($a = null, $b = null) => 'closure';
+echo 'leak, __call: ', leaks(fn() => $c->method($magic)), "\n";
+echo 'leak, closure __invoke: ', leaks(fn() => \Stub\Issue2847Binding::invoke($closure)), "\n";
+echo 'leak, unknown name: ', leaks(fn() => $c->dynUnknown($target, 'm')), "\n";
+echo 'leak, new dynamic: ', leaks(fn() => \Stub\Issue2847Binding::newDynamic('CtorDtor')), "\n";
+--EXPECT--
+dynamic method, unknown name:[arg:1] Error: Unknown named parameter $bad
+dynamic method, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+dynamic method, bound:[arg:0][arg:1][arg:2] -> '["0",{"b":"1","extra":"2"}]'
+dynamic method, unknown after bound:[arg:0][arg:1][arg:2] Error: Unknown named parameter $extra
+method, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+method, __call:[arg:0][arg:1][arg:2] -> 'm {"0":"0","a":"1","b":"2"}'
+method, variadic overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+this, named:[arg:1][arg:2] -> 'm'
+this, renamed by a subclass:[arg:1] Error: Unknown named parameter $a
+this, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+parent, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+class, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+self, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+static, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+static dynamic name:[arg:1] Error: Unknown named parameter $bad
+dynamic class:[arg:1] Error: Unknown named parameter $bad
+function, unknown name:[arg:1] Error: Unknown named parameter $bad
+internal function, unknown name:[arg:1] Error: Unknown named parameter $bad
+function, overwrites:[arg:x][arg:y] Error: Named parameter $string overwrites previous argument
+internal function, overwrites:[arg:x][arg:y] Error: Named parameter $string overwrites previous argument
+known function, overwrites:[arg:x][arg:y] Error: Named parameter $string overwrites previous argument
+closure, unknown name:[arg:1] Error: Unknown named parameter $bad
+closure of an internal function:[arg:1] Error: Unknown named parameter $bad
+closure __invoke:[arg:1] Error: Unknown named parameter $bad
+new dynamic, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+new dynamic Zephir class:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+new known, overwrites:[arg:0][arg:1] Error: Named parameter $a overwrites previous argument
+inside try:[arg:1] -> 'caught: Unknown named parameter $bad'
+literal named argument:[arg:0] Error: Named parameter $a overwrites previous argument
+call_user_func callback:[arg:1] Error: Named parameter $callback overwrites previous argument
+leak, __call: 0
+leak, closure __invoke: 0
+leak, unknown name: 0
+leak, new dynamic: 0

@@ -245,7 +245,12 @@ class FunctionCall extends Call
          * Resolve parameters
          */
         if (isset($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+            $params = $this->getResolvedParams(
+                $expression['parameters'],
+                $compilationContext,
+                $expression,
+                ['ZVAL_FUNCTION', $compilationContext->backend->getVariableCode($variable)]
+            );
         } else {
             $params = [];
         }
@@ -408,10 +413,11 @@ class FunctionCall extends Call
          * Resolve parameters
          */
         if (isset($expression['parameters'])) {
+            $namedBinding = ['FUNCTION', '"' . str_replace('\\', '\\\\', $resolvedName) . '"'];
             if ($readOnly) {
-                $params = $this->getReadOnlyResolvedParams($expression['parameters'], $compilationContext, $expression);
+                $params = $this->getReadOnlyResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
             } else {
-                $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+                $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
             }
         } else {
             $params = [];

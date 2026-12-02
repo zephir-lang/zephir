@@ -494,7 +494,12 @@ class StaticCall extends Call
 
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+            $params = $this->getResolvedParams(
+                $expression['parameters'],
+                $compilationContext,
+                $expression,
+                $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+            );
         }
 
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
@@ -642,16 +647,21 @@ class StaticCall extends Call
             }
         }
 
-        $isInternal   = null !== $method && $method->isInternal();
-        $cachePointer = null;
+        $isInternal        = null !== $method && $method->isInternal();
+        $cachePointer      = null;
+        [$macro, $leading] = $this->classCallMacro($classEntry, $object);
         if (!$isInternal && !$this->reachesMethod($method, 'CLASS', $callName, $compilationContext)) {
-            [$macro, $leading] = $this->classCallMacro($classEntry, $object);
-            $cachePointer      = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
+            $cachePointer = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
         }
 
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+            $params = $this->getResolvedParams(
+                $expression['parameters'],
+                $compilationContext,
+                $expression,
+                $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+            );
         }
 
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
@@ -756,7 +766,11 @@ class StaticCall extends Call
         [$macro, $leading] = $this->classCallMacro($classEntry, $object);
         $cachePointer      = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
 
-        $params           = $this->resolveStaticParams($expression, $compilationContext);
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
         $paramsStr = count($params) ? ', ' . implode(', ', $params) : '';
@@ -817,7 +831,17 @@ class StaticCall extends Call
             $compilationContext
         );
 
-        $params           = $this->resolveStaticParams($expression, $compilationContext);
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding(
+                $expression,
+                'CLASS_METHOD_ZVAL',
+                $macro,
+                $leading,
+                $compilationContext->backend->getVariableCode($methodNameVariable)
+            )
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
         $this->emitDynamicMethodCall(
@@ -900,7 +924,17 @@ class StaticCall extends Call
             $compilationContext
         );
 
-        $params           = $this->resolveStaticParams($expression, $compilationContext);
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding(
+                $expression,
+                'CLASS_METHOD_ZVAL',
+                $macro,
+                $leadingArguments,
+                $compilationContext->backend->getVariableCode($methodNameVariable)
+            )
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
         $this->emitDynamicMethodCall(
@@ -1071,7 +1105,12 @@ class StaticCall extends Call
 
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+            $params = $this->getResolvedParams(
+                $expression['parameters'],
+                $compilationContext,
+                $expression,
+                $this->namedBinding($expression, 'CLASS_METHOD', 'PARENT_CACHED', $leading, '"' . $callName . '"')
+            );
         }
 
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
@@ -1265,13 +1304,35 @@ class StaticCall extends Call
      *
      * @return list<string>
      */
-    private function resolveStaticParams(array $expression, CompilationContext $compilationContext): array
-    {
+    private function resolveStaticParams(
+        array $expression,
+        CompilationContext $compilationContext,
+        ?array $namedBinding = null
+    ): array {
         if (empty($expression['parameters'])) {
             return [];
         }
 
-        return $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+        return $this->getResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
+    }
+
+    /**
+     * The check each named argument gets before the arguments after it run,
+     * against the CLASS_METHOD[_ZVAL]_NAMED call the site makes (#2847):
+     * `$method` is the C code of the method name, a string literal or the
+     * variable holding it. Null without named arguments.
+     *
+     * @param list<string> $leading
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private function namedBinding(array $expression, string $family, string $macro, array $leading, string $method): ?array
+    {
+        if (!FunctionCall::hasNamedArgument($expression)) {
+            return null;
+        }
+
+        return [$family, $this->namedCallScope($macro, $leading) . ', ' . $method];
     }
 
     /**

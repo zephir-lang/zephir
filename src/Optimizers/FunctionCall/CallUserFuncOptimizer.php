@@ -85,11 +85,23 @@ class CallUserFuncOptimizer extends OptimizerAbstract
     }
 
     /**
-     * The callback comes first, by position or as `callback:`.
+     * The callback comes first, by position or as `callback:`. A `callback:`
+     * after it names the parameter already passed, which the engine refuses
+     * when it binds the call, so that call is left to it (#2847).
      */
     protected function acceptsArguments(array $parameters): bool
     {
-        return [] !== $parameters && 'callback' === ($parameters[0]['name'] ?? 'callback');
+        if ([] === $parameters || 'callback' !== ($parameters[0]['name'] ?? 'callback')) {
+            return false;
+        }
+
+        foreach (array_slice($parameters, 1) as $parameter) {
+            if ('callback' === ($parameter['name'] ?? null)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
