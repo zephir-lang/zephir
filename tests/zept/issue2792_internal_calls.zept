@@ -1,0 +1,173 @@
+--TEST--
+Issue #2792: a call from Zephir to an internal function keeps the frame, typing mode, backtraces and errors of a call through zend_call_function()
+--FILE--
+namespace Stub;
+
+/**
+ * Each method calls an internal function, a Zephir method or a callable the
+ * way Zephir compiles every call. The calls PHP's call API made before #2792
+ * are the reference: coercive typing from the caller's frame (array_map(),
+ * an internal function calling one, is the PHP equivalent), a real frame in
+ * backtraces, a dynamic call (compact() refuses it), and the cases only that
+ * API handles (by-reference and named arguments, deprecation, closures).
+ */
+class Issue2792Calls
+{
+	public function repeat(var s, var n)
+	{
+		return str_repeat(s, n);
+	}
+
+	public function map(var callback, array items)
+	{
+		return array_map(callback, items);
+	}
+
+	public function divide(var a, var b)
+	{
+		return intdiv(a, b);
+	}
+
+	public function compactNames(var name)
+	{
+		return compact(name);
+	}
+
+	public function sortValue(array items) -> array
+	{
+		sort(items);
+
+		return items;
+	}
+
+	public function pad(string s) -> string
+	{
+		return str_pad(s, 3, pad_type: 0, pad_string: "-");
+	}
+
+	public function callValue(var f, var arg)
+	{
+		return {f}(arg);
+	}
+
+	public function firstIsIterable(array items)
+	{
+		return is_iterable(items[0]);
+	}
+
+	private deprecated function old() -> string
+	{
+		return "old";
+	}
+
+	public function callDeprecated() -> string
+	{
+		return this->old();
+	}
+}
+--FILE--
+namespace Stub;
+
+/**
+ * A Zephir function runs in no class, which its body declares in
+ * EG(fake_scope). The method it calls runs in its own class again, so it
+ * reaches that class's private method.
+ */
+class Issue2792Holder
+{
+	public function secret() -> string
+	{
+		return this->hidden();
+	}
+
+	private function hidden() -> string
+	{
+		return "hidden";
+	}
+}
+
+function issue2792_secret_of(<Issue2792Holder> holder) -> string
+{
+	return holder->secret();
+}
+--USAGE--
+declare(strict_types=1);
+
+$messages = [];
+
+set_error_handler(function (int $no, string $message) use (&$messages): bool {
+    $kind = $no === E_DEPRECATED ? "deprecated" : ($no === E_WARNING ? "warning" : "error $no");
+    $messages[] = $kind . ": " . $message;
+
+    return true;
+});
+
+function drain(array &$messages): string
+{
+    $out = implode(" | ", $messages);
+    $messages = [];
+
+    return $out;
+}
+
+function frames(array $frames): string
+{
+    return implode(" < ", array_map(
+        fn (array $f): string => ($f["class"] ?? "") . ($f["type"] ?? "") . $f["function"],
+        $frames
+    ));
+}
+
+$c = new \Stub\Issue2792Calls();
+
+echo "zephir: ", $c->repeat("ab", "2"), "\n";
+echo "array_map: ", array_map("str_repeat", ["ab"], ["2"])[0], "\n";
+try {
+    str_repeat("ab", "2");
+    echo "direct: no error\n";
+} catch (\TypeError $e) {
+    echo "direct: TypeError\n";
+}
+
+$c->repeat("ab", null);
+$zephir = drain($messages);
+array_map("str_repeat", ["ab"], [null]);
+echo "null argument: ", $zephir === drain($messages) ? "same" : "differs", "\n";
+
+echo "backtrace: ", $c->map(fn ($x): string => frames(array_slice(debug_backtrace(), 1, 2)), [1])[0], "\n";
+
+try {
+    $c->divide(1, 0);
+} catch (\DivisionByZeroError $e) {
+    echo "trace: ", frames(array_slice($e->getTrace(), 0, 2)), "\n";
+}
+
+$secret = "caller's local";
+try {
+    $compacted = $c->compactNames("secret");
+    echo "compact: ", json_encode($compacted), "\n";
+} catch (\Error $e) {
+    echo "compact: ", get_class($e), ": ", $e->getMessage(), "\n";
+}
+
+echo "by reference: ", json_encode($c->sortValue([3, 1, 2])), " (", drain($messages), ")\n";
+echo "named: ", $c->pad("a"), "\n";
+echo "deprecated: ", $c->callDeprecated(), " (", drain($messages), ")\n";
+echo "function scope: ", \Stub\issue2792_secret_of(new \Stub\Issue2792Holder()), "\n";
+echo "closure: ", $c->callValue(\Closure::fromCallable("strtoupper"), "ab"), "\n";
+$inner = [1];
+echo "reference: ", var_export($c->firstIsIterable([&$inner]), true), "\n";
+--EXPECT--
+zephir: abab
+array_map: abab
+direct: TypeError
+null argument: same
+backtrace: array_map < Stub\Issue2792Calls->map
+trace: intdiv < Stub\Issue2792Calls->divide
+compact: Error: Cannot call compact() dynamically
+by reference: [1,2,3] ()
+named: --a
+deprecated: old (deprecated: Method Stub\Issue2792Calls::old() is deprecated)
+function scope: hidden
+closure: AB
+reference: true

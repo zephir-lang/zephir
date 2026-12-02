@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed method and function calls that reach an internal function, such as a Zephir method or a PHP function, to call it directly instead of through `zend_call_function()` [#2792](https://github.com/zephir-lang/zephir/issues/2792)
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed

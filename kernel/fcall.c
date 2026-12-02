@@ -15,6 +15,7 @@
 #include <Zend/zend_API.h>
 #include <Zend/zend_exceptions.h>
 #include <Zend/zend_execute.h>
+#include <Zend/zend_observer.h>
 
 #include "kernel/main.h"
 #include "kernel/fcall.h"
@@ -737,9 +738,264 @@ int zephir_check_clone_access(const zval *object)
 static zval *zephir_resolve_only_vector[1] = {NULL};
 #define ZEPHIR_RESOLVE_ONLY zephir_resolve_only_vector
 
+#if !ZEND_DEBUG
+/**
+ * Whether zephir_call_internal() may stand in for zend_call_function(), set
+ * once at MINIT by zephir_fcall_module_init().
+ */
+static bool zephir_direct_internal_calls = 0;
+#endif
+
+/**
+ * Decides once, at MINIT, whether a resolved internal function may be called
+ * by zephir_call_internal() instead of zend_call_function().
+ *
+ * zephir_call_internal() repeats what zend_call_function() does once the
+ * function returns, and patch releases changed that: PHP 8.2.35, 8.3.36,
+ * 8.4.27, 8.5.12 and 8.6.0 delay an out-of-memory error raised where bailing
+ * out is unsafe, and raise it after the call. An extension built against
+ * headers that say otherwise than the running engine, another patch release
+ * of the same PHP, leaves every call to zend_call_function(), which belongs
+ * to the engine it runs in. Debug builds always do, for the checks
+ * zend_call_function() makes there.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2792
+ */
+void zephir_fcall_module_init(void)
+{
+#if !ZEND_DEBUG
+	zval *version = zend_get_constant_str(ZEND_STRL("PHP_VERSION_ID"));
+	zend_long id  = version && Z_TYPE_P(version) == IS_LONG ? Z_LVAL_P(version) : 0;
+	bool delays_oom = (id >= 80235 && id < 80300)
+		|| (id >= 80336 && id < 80400)
+		|| (id >= 80427 && id < 80500)
+		|| id >= 80512;
+
+# ifdef ZEND_HAS_OOM
+	zephir_direct_internal_calls = delays_oom;
+# else
+	zephir_direct_internal_calls = !delays_oom;
+# endif
+#endif
+}
+
+#if !ZEND_DEBUG
+/**
+ * Whether zephir_call_internal() can make a resolved call: an internal
+ * function, Zephir's own methods included, given positional arguments only,
+ * each passed by value, and none of what only zend_call_function() handles.
+ * A closure, a trampoline (Closure::__invoke() is one too), a deprecated
+ * function, a pending exception or out-of-memory error, PHP 8.6's stack limit
+ * and PHP 8.0's fake frame for a call from user code all keep it.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2792
+ */
+static zend_always_inline bool zephir_can_call_internal(const zend_function *fn, uint32_t param_count, zval **params)
+{
+	uint32_t i;
+
+	if (
+		!zephir_direct_internal_calls
+		|| fn->type != ZEND_INTERNAL_FUNCTION
+		|| (fn->common.fn_flags & (ZEND_ACC_CALL_VIA_TRAMPOLINE | ZEND_ACC_CLOSURE | ZEND_ACC_DEPRECATED))
+		|| !EG(active)
+		|| EG(exception)
+		|| !zephir_has_stack_for_direct_call()
+	) {
+		return 0;
+	}
+
+# ifdef ZEND_HAS_OOM
+	if (ZEND_HAS_OOM()) {
+		return 0;
+	}
+# endif
+
+# if PHP_VERSION_ID < 80100
+	if (
+		!EG(current_execute_data)
+		|| !EG(current_execute_data)->func
+		|| ZEND_USER_CODE(EG(current_execute_data)->func->common.type)
+	) {
+		return 0;
+	}
+# endif
+
+	for (i = 0; i < param_count; ++i) {
+		if (Z_ISUNDEF_P(params[i]) || ARG_SHOULD_BE_SENT_BY_REF(fn, i + 1)) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+# ifdef ZEND_HAS_OOM
+/**
+ * Raises the out-of-memory error PHP left pending, as zend_call_function()
+ * does with zend_handle_delayed_oom(). That function is exported only by the
+ * patch releases that added it, so naming it here would keep the extension
+ * from loading on an earlier one. zend_call_function() raises a pending error
+ * before it looks at what it is asked to call, and returns.
+ */
+static void zephir_raise_delayed_oom(void)
+{
+	zend_fcall_info fci;
+	zval unused;
+
+	memset(&fci, 0, sizeof(fci));
+	fci.size   = sizeof(fci);
+	fci.retval = &unused;
+	ZVAL_UNDEF(&fci.function_name);
+
+	zend_call_function(&fci, NULL);
+}
+# endif
+
+/**
+ * What zend_call_function() does once an internal function returns and the
+ * engine has asked to be interrupted: the time limit, an out-of-memory error
+ * PHP delayed, or the interrupt hook (pcntl's signals, for one). Zephir code
+ * never checks the flag itself, so a loop of calls stops at the time limit
+ * here.
+ *
+ * The flag is read, then cleared, as the VM's own check after a call does: the
+ * effect of zend_call_function()'s exchange, without a locked instruction on
+ * every call.
+ */
+static zend_always_inline void zephir_check_interrupt(zval *retval)
+{
+# ifndef ZEND_HAS_OOM
+	(void) retval; /* only a delayed out-of-memory error releases it */
+# endif
+
+# if PHP_VERSION_ID >= 80200
+	if (UNEXPECTED(zend_atomic_bool_load_ex(&EG(vm_interrupt)))) {
+		zend_atomic_bool_store_ex(&EG(vm_interrupt), false);
+
+		if (zend_atomic_bool_load_ex(&EG(timed_out))) {
+			zend_timeout();
+#  ifdef ZEND_HAS_OOM
+		} else if (ZEND_HAS_OOM()) {
+			zephir_raise_delayed_oom();
+			zval_ptr_dtor(retval);
+			ZVAL_UNDEF(retval);
+#  endif
+		} else if (zend_interrupt_function) {
+			zend_interrupt_function(EG(current_execute_data));
+		}
+	}
+# else
+	if (UNEXPECTED(EG(vm_interrupt))) {
+		EG(vm_interrupt) = 0;
+
+		if (EG(timed_out)) {
+			zend_timeout();
+		} else if (zend_interrupt_function) {
+			zend_interrupt_function(EG(current_execute_data));
+		}
+	}
+# endif
+}
+
+/**
+ * Calls the internal function of a resolved call the way zend_call_function()
+ * calls one, as ZEND_DO_ICALL does from PHP code: a real frame, which
+ * backtraces, coercive typing and func_get_args() read, the hooks profilers
+ * and debuggers install, and an exception passed on to user code. The
+ * arguments go into the frame straight from the Zephir argument vector.
+ * zephir_can_call_internal() has ruled out everything else.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2792
+ */
+static void zephir_call_internal(zend_fcall_info_cache *fcic, zval *retval, uint32_t param_count, zval **params)
+{
+	zend_function *fn      = fcic->function_handler;
+	zend_object *object    = (fn->common.fn_flags & ZEND_ACC_STATIC) ? NULL : fcic->object;
+	const zend_class_entry *orig_fake_scope;
+	zend_execute_data *call;
+	uint32_t i;
+
+	if (object) {
+# if PHP_VERSION_ID >= 80600
+		/* PHP 8.6 keeps the object alive until the call is over. */
+		GC_ADDREF(object);
+# endif
+		call = zend_vm_stack_push_call_frame(ZEND_CALL_TOP_FUNCTION | ZEND_CALL_DYNAMIC | ZEND_CALL_HAS_THIS, fn, param_count, object);
+	} else {
+		call = zend_vm_stack_push_call_frame(ZEND_CALL_TOP_FUNCTION | ZEND_CALL_DYNAMIC, fn, param_count, fcic->called_scope);
+	}
+
+	for (i = 0; i < param_count; ++i) {
+		zval *arg = params[i];
+
+		ZVAL_DEREF(arg);
+		ZVAL_COPY(ZEND_CALL_ARG(call, i + 1), arg);
+	}
+
+	orig_fake_scope = EG(fake_scope);
+	EG(fake_scope)  = NULL;
+
+	ZVAL_NULL(retval);
+	call->prev_execute_data  = EG(current_execute_data);
+	EG(current_execute_data) = call;
+
+# if PHP_VERSION_ID >= 80200
+	ZEND_OBSERVER_FCALL_BEGIN(call);
+# endif
+	if (EXPECTED(zend_execute_internal == NULL)) {
+		fn->internal_function.handler(call, retval);
+	} else {
+		zend_execute_internal(call, retval);
+	}
+# if PHP_VERSION_ID >= 80200
+	ZEND_OBSERVER_FCALL_END(call, retval);
+# endif
+
+	EG(current_execute_data) = call->prev_execute_data;
+	zend_vm_stack_free_args(call);
+
+	if (UNEXPECTED(ZEND_CALL_INFO(call) & ZEND_CALL_HAS_EXTRA_NAMED_PARAMS)) {
+		zend_array_release(call->extra_named_params);
+	}
+
+	if (EG(exception)) {
+		zval_ptr_dtor(retval);
+		ZVAL_UNDEF(retval);
+	}
+
+	zephir_check_interrupt(retval);
+
+# if PHP_VERSION_ID >= 80200
+	if (UNEXPECTED(ZEND_CALL_INFO(call) & ZEND_CALL_RELEASE_THIS)) {
+		OBJ_RELEASE(Z_OBJ(call->This));
+	}
+# endif
+
+	EG(fake_scope) = (zend_class_entry *) orig_fake_scope;
+
+# if PHP_VERSION_ID >= 80600
+	if (object) {
+		OBJ_RELEASE(object);
+	}
+# endif
+
+	zend_vm_stack_free_call_frame(call);
+
+	if (UNEXPECTED(EG(exception))) {
+		if (UNEXPECTED(!EG(current_execute_data))) {
+			zend_throw_exception_internal(NULL);
+		} else if (EG(current_execute_data)->func && ZEND_USER_CODE(EG(current_execute_data)->func->common.type)) {
+			zend_rethrow_exception(EG(current_execute_data));
+		}
+	}
+}
+#endif
+
 /**
  * Copies the arguments into the array zend_call_function() reads, and makes
- * the call.
+ * the call. An internal function, unless the call needs what only
+ * zend_call_function() handles, is called by zephir_call_internal() (#2792).
  *
  * Given ZEPHIR_RESOLVE_ONLY instead of arguments, it releases what resolving
  * the call allocated, a trampoline or the `__invoke()` copy of a Closure, and
@@ -778,6 +1034,18 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 
 		return SUCCESS;
 	}
+
+#if !ZEND_DEBUG
+	if (
+		fcic->function_handler
+		&& !fci->named_params
+		&& zephir_can_call_internal(fcic->function_handler, param_count, params)
+	) {
+		zephir_call_internal(fcic, fci->retval, param_count, params);
+
+		return SUCCESS;
+	}
+#endif
 
 #ifdef _MSC_VER
 	zval *p = emalloc(sizeof(zval) * (param_count + 1));

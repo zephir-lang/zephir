@@ -200,6 +200,7 @@
 #include "stub/issue2785child.zep.h"
 #include "stub/issue2786.zep.h"
 #include "stub/issue2790.zep.h"
+#include "stub/issue2792.zep.h"
 #include "stub/issue2799arrayobject.zep.h"
 #include "stub/issue2799child.zep.h"
 #include "stub/issue2799exception.zep.h"
