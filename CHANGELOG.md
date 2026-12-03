@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed a callback naming a missing class, such as `"Missing::m"`, running the autoloader twice [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed `call_user_func_array()` leaking memory when the callback goes to `__call()` and the arguments are not an array [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed `preg_match()` leaking the previous value of its matches variable on PHP built with an external PCRE library [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed `require` and `require_once` crashing the tracing JIT or making it resume the wrong code when they run inside a JIT trace: `zend_execute()` left `EG(jit_trace_num)` at another trace [phalcon/cphalcon#17767](https://github.com/phalcon/cphalcon/issues/17767)
 
 ## [1.11.0] - 2026-11-28
 
