@@ -376,7 +376,7 @@ class MethodCall extends Call
                                     'the method has: %d, passed: %d',
                                     $classDefinition->getCompleteName(),
                                     $expression['name'],
-                                    $expectedNumberParameters,
+                                    $numberParameters,
                                     $callNumberParameters
                                 ),
                                 $expression
@@ -478,10 +478,10 @@ class MethodCall extends Call
                                             throw new CompilerException(
                                                 sprintf(
                                                     "Method '%s::%s' called with a wrong number of parameters, " .
-                                                    'the method has: %d, passed: %s',
+                                                    'the method has: %d, passed: %d',
                                                     $className,
                                                     $expression['name'],
-                                                    $expectedNumberParameters,
+                                                    $numberParameters,
                                                     $callNumberParameters
                                                 ),
                                                 $expression
@@ -652,6 +652,7 @@ class MethodCall extends Call
          */
         $receiver     = $variableVariable;
         $cachePointer = null;
+        $namedBinding = null;
         if ($argumentsHaveEffects && !$isInternal) {
             $receiver     = $this->holdAcrossArguments($variableVariable, $expression['parameters'], $compilationContext);
             $receiverCode = $compilationContext->backend->getVariableCode($receiver);
@@ -688,6 +689,18 @@ class MethodCall extends Call
                     );
                 }
             }
+
+            /**
+             * A named argument binds to the method the object has, which a
+             * method known at compile time may not be, so it is checked
+             * against the call itself even where the method is not looked up
+             * before the arguments (#2847).
+             */
+            if (FunctionCall::hasNamedArgument($expression)) {
+                $namedBinding = self::CALL_DYNAMIC == $type
+                    ? ['CLASS_METHOD_ZVAL', 'zephir_fcall_method, NULL, ' . $receiverCode . ', ' . $methodCode]
+                    : ['CLASS_METHOD', 'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '"'];
+            }
         }
 
         /**
@@ -700,6 +713,7 @@ class MethodCall extends Call
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
+                $namedBinding,
             );
 
             [$params, $named] = $this->splitNamedArguments($params, $compilationContext);

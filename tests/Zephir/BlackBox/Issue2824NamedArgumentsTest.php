@@ -66,6 +66,15 @@ final class Issue2824NamedArgumentsTest extends TestCase
                 'camelize(text: "a_b")',
                 'Named arguments cannot be passed to the built-in function camelize()',
             ],
+            // stdClass has no constructor, but its arguments follow the same rules (#2847)
+            'stdClass positional after named' => [
+                'new \\stdClass(a: 1, 2)',
+                'Cannot use positional argument after named argument',
+            ],
+            'stdClass duplicate name' => [
+                'new \\stdClass(a: 1, a: 2)',
+                'Named parameter $a overwrites previous argument',
+            ],
         ];
     }
 
@@ -84,6 +93,7 @@ final class Issue2824NamedArgumentsTest extends TestCase
             'unknown name of a variadic'  => ['this->variadic(1, zz: 2)'],
             'any name of an unknown call' => ['other->anything(zz: 1)'],
             'optimized php function'      => ['strlen(string: "ab")'],
+            'stdClass with arguments'     => ['new \\stdClass(other, a: 2)'],
         ];
     }
 

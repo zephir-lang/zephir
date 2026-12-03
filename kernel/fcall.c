@@ -993,13 +993,82 @@ static void zephir_call_internal(zend_fcall_info_cache *fcic, zval *retval, uint
 #endif
 
 /**
+ * The position of the parameter `name` names, as zend_get_arg_offset_by_name()
+ * (static in the engine) finds it: num_args for a name a variadic function,
+ * the `__call()` trampoline included, collects, (uint32_t) -1 for none.
+ */
+static uint32_t zephir_arg_offset_by_name(const zend_function *fbc, const zend_string *name)
+{
+	uint32_t i;
+	uint32_t num_args = fbc->common.num_args;
+
+#if PHP_VERSION_ID < 80600
+	/* Internal arg_info names are C strings before PHP 8.6 unified them. */
+	if (fbc->type == ZEND_INTERNAL_FUNCTION && !(fbc->common.fn_flags & ZEND_ACC_USER_ARG_INFO)) {
+		for (i = 0; i < num_args; i++) {
+			const char *arg_name = fbc->internal_function.arg_info[i].name;
+			size_t length        = strlen(arg_name);
+			if (length == ZSTR_LEN(name) && !memcmp(arg_name, ZSTR_VAL(name), length)) {
+				return i;
+			}
+		}
+	} else
+#endif
+	{
+		for (i = 0; i < num_args; i++) {
+			if (zend_string_equals(name, fbc->common.arg_info[i].name)) {
+				return i;
+			}
+		}
+	}
+
+	return (fbc->common.fn_flags & ZEND_ACC_VARIADIC) ? num_args : (uint32_t) -1;
+}
+
+/**
+ * Binds the names of `names`, after `positional` arguments passed by
+ * position, to the parameters of `fbc`, throwing PHP's Error for one that
+ * zend_handle_named_arg() refuses: a name with no parameter, or a parameter
+ * an argument already filled. The values are not read.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2847
+ */
+static int zephir_bind_named_params(const zend_function *fbc, uint32_t positional, HashTable *names)
+{
+	zend_string *name;
+	uint32_t offset;
+
+	ZEND_HASH_FOREACH_STR_KEY(names, name) {
+		if (!name) {
+			continue;
+		}
+
+		offset = zephir_arg_offset_by_name(fbc, name);
+		if (offset == (uint32_t) -1) {
+			zend_throw_error(NULL, "Unknown named parameter $%s", ZSTR_VAL(name));
+			return FAILURE;
+		}
+
+		if (offset < fbc->common.num_args && offset < positional) {
+			zend_throw_error(NULL, "Named parameter $%s overwrites previous argument", ZSTR_VAL(name));
+			return FAILURE;
+		}
+	} ZEND_HASH_FOREACH_END();
+
+	return SUCCESS;
+}
+
+/**
  * Copies the arguments into the array zend_call_function() reads, and makes
  * the call. An internal function, unless the call needs what only
  * zend_call_function() handles, is called by zephir_call_internal() (#2792).
  *
  * Given ZEPHIR_RESOLVE_ONLY instead of arguments, it releases what resolving
  * the call allocated, a trampoline or the `__invoke()` copy of a Closure, and
- * reports that the call could be made, as PHP's INIT opcodes leave it.
+ * reports that the call could be made, as PHP's INIT opcodes leave it. With
+ * named parameters, it reports whether they bind after `param_count`
+ * arguments passed by position, which is then a count only, as PHP binds a
+ * named argument when it is sent (#2847).
  */
 static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint32_t param_count, zval **params)
 {
@@ -1030,9 +1099,14 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 	}
 
 	if (params == ZEPHIR_RESOLVE_ONLY) {
+		status = SUCCESS;
+		if (fci->named_params && fcic->function_handler) {
+			status = zephir_bind_named_params(fcic->function_handler, param_count, fci->named_params);
+		}
+
 		zend_release_fcall_info_cache(fcic);
 
-		return SUCCESS;
+		return status;
 	}
 
 #if !ZEND_DEBUG
@@ -2357,6 +2431,87 @@ int zephir_resolve_function(const char *func_name, uint32_t func_length, zephir_
 int zephir_resolve_zval_function(zval *func_name)
 {
 	return zephir_call_zval_func_aparams(NULL, func_name, NULL, 0, 0, ZEPHIR_RESOLVE_ONLY);
+}
+
+/* The names a zephir_bind_named_*() call passes: the one to check. */
+static void zephir_named_check_init(HashTable *names, const char *name)
+{
+	zend_hash_init(names, 1, NULL, NULL, 0);
+	zend_hash_str_add_empty_element(names, name, strlen(name));
+}
+
+/**
+ * Checks, right after a named argument is evaluated and before the arguments
+ * after it, that the call binds `name` after `positional` arguments passed by
+ * position, as PHP binds each named argument when it is sent
+ * (zend_handle_named_arg()). The call is resolved again, through the entry
+ * point of the call itself, so the name is bound to the function the call
+ * runs. Returns FAILURE with PHP's Error thrown, or SUCCESS.
+ *
+ * Only the name given is checked: an earlier name was checked when it was
+ * evaluated, and no two names are the same.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2847
+ */
+int zephir_bind_named_class_method(
+	zend_class_entry *ce,
+	zephir_call_type type,
+	zval *object,
+	const char *method_name,
+	uint32_t method_len,
+	uint32_t positional,
+	const char *name
+) {
+	HashTable names;
+	int status;
+
+	zephir_named_check_init(&names, name);
+	status = zephir_call_class_method_named(NULL, ce, type, object, method_name, method_len, &names, positional, ZEPHIR_RESOLVE_ONLY);
+	zend_hash_destroy(&names);
+
+	return status;
+}
+
+int zephir_bind_named_class_method_zval(
+	zend_class_entry *ce,
+	zephir_call_type type,
+	zval *object,
+	zval *method,
+	uint32_t positional,
+	const char *name
+) {
+	HashTable names;
+	int status;
+
+	zephir_named_check_init(&names, name);
+	status = zephir_call_class_method_zval_named(NULL, ce, type, object, method, &names, positional, ZEPHIR_RESOLVE_ONLY);
+	zend_hash_destroy(&names);
+
+	return status;
+}
+
+int zephir_bind_named_function(const char *func_name, uint32_t func_length, uint32_t positional, const char *name)
+{
+	HashTable names;
+	int status;
+
+	zephir_named_check_init(&names, name);
+	status = zephir_call_func_named(NULL, func_name, func_length, &names, positional, ZEPHIR_RESOLVE_ONLY);
+	zend_hash_destroy(&names);
+
+	return status;
+}
+
+int zephir_bind_named_zval_function(zval *func_name, uint32_t positional, const char *name)
+{
+	HashTable names;
+	int status;
+
+	zephir_named_check_init(&names, name);
+	status = zephir_call_zval_func_named(NULL, func_name, &names, positional, ZEPHIR_RESOLVE_ONLY);
+	zend_hash_destroy(&names);
+
+	return status;
 }
 
 /**

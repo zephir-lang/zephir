@@ -239,6 +239,35 @@ class Call
     }
 
     /**
+     * Emits the check that the named argument just evaluated binds, before
+     * the arguments after it run: PHP binds each named argument when it is
+     * sent (zend_handle_named_arg()), so a name no parameter has, or one
+     * naming a parameter an argument passed by position filled, throws
+     * there. Only needed when an argument after it can be observed; otherwise
+     * the call itself throws the same.
+     *
+     * @param array{0: string, 1: string} $namedBinding the call family of the
+     *        *_NAMED call that follows, and its leading arguments
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2847
+     */
+    private function bindNamedArgument(
+        array $namedBinding,
+        int $positional,
+        string $name,
+        CompilationContext $context
+    ): void {
+        [$family, $target] = $namedBinding;
+
+        $context->headersManager->add('kernel/fcall');
+        $this->addCallStatusFlag($context);
+        $context->codePrinter->output(
+            'ZEPHIR_BIND_NAMED_' . $family . '(' . $target . ', ' . $positional . ', "' . $name . '");'
+        );
+        $this->addCallStatusOrJump($context);
+    }
+
+    /**
      * The variable a call reads once its arguments have run, held from before
      * them where they may change it: PHP holds the object, the method name or
      * the callable from the moment it looks the call up, so an argument that
@@ -380,9 +409,10 @@ class Call
         array $parameters,
         CompilationContext $compilationContext,
         array $expression,
+        ?array $namedBinding = null,
     ): array {
         $codePrinter = $compilationContext->codePrinter;
-        $exprParams  = $this->getResolvedParamsAsExpr($parameters, $compilationContext, $expression, true);
+        $exprParams  = $this->getResolvedParamsAsExpr($parameters, $compilationContext, $expression, true, $namedBinding);
 
         $params       = [];
         $types        = [];
@@ -614,9 +644,10 @@ class Call
         array $parameters,
         CompilationContext $compilationContext,
         array $expression,
+        ?array $namedBinding = null,
     ): array {
         $codePrinter = $compilationContext->codePrinter;
-        $exprParams  = $this->getResolvedParamsAsExpr($parameters, $compilationContext, $expression);
+        $exprParams  = $this->getResolvedParamsAsExpr($parameters, $compilationContext, $expression, false, $namedBinding);
 
         $params       = [];
         $types        = [];
@@ -856,6 +887,11 @@ class Call
     /**
      * Resolves parameters.
      *
+     * `$namedBinding` is the call family and leading arguments of the *_NAMED
+     * call the arguments go to, see bindNamedArgument().
+     *
+     * @param array{0: string, 1: string}|null $namedBinding
+     *
      * @throws Exception
      * @throws ReflectionException
      */
@@ -863,7 +899,8 @@ class Call
         array $parameters,
         CompilationContext $compilationContext,
         array $expression,
-        bool $readOnly = false
+        bool $readOnly = false,
+        ?array $namedBinding = null
     ): ?array {
         if ($this->resolvedParams) {
             return $this->resolvedParams;
@@ -873,6 +910,7 @@ class Call
         $this->argumentNames = $this->checkArgumentNames($parameters);
         $positions           = $this->calleeParameterPositions();
         $lastRunningCode     = $this->lastArgumentRunningCode($parameters, $compilationContext);
+        $positional          = count(array_filter($this->argumentNames, 'is_null'));
 
         $params = [];
         foreach ($parameters as $written => $parameter) {
@@ -940,6 +978,11 @@ class Call
                 }
 
                 $params[] = $compiled;
+
+                if (null !== $name && $followedByEffects && null !== $namedBinding) {
+                    $this->bindNamedArgument($namedBinding, $positional, $name, $compilationContext);
+                }
+
                 continue;
             }
 
@@ -1431,18 +1474,18 @@ class Call
     }
 
     /**
-     * PHP's compile time rules for named arguments, plus the parameter names
-     * of a callee known at compile time unless it collects extra names in a
-     * variadic parameter.
+     * The rules for named arguments that hold whatever is called: PHP's
+     * compile time rule that no positional argument follows a named one, and
+     * Zephir's refusal of a name written twice. `new` of a class without a
+     * constructor, such as stdClass, has no other.
      *
-     * @return array<int, ?string>
+     * @return array<int, ?string> the argument names, null for a positional one
      */
-    private function checkArgumentNames(array $parameters): array
+    public static function checkArgumentOrder(array $parameters): array
     {
-        $names     = [];
-        $seen      = [];
-        $positions = null;
-        foreach ($parameters as $parameter) {
+        $names = [];
+        $seen  = [];
+        foreach (array_values($parameters) as $parameter) {
             $name = $parameter['name'] ?? null;
             if (null === $name) {
                 if ([] !== $seen) {
@@ -1462,6 +1505,27 @@ class Call
 
             $seen[$name] = true;
             $names[]     = $name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * The rules of checkArgumentOrder(), plus the parameter names of a callee
+     * known at compile time unless it collects extra names in a variadic
+     * parameter.
+     *
+     * @return array<int, ?string>
+     */
+    private function checkArgumentNames(array $parameters): array
+    {
+        $names     = self::checkArgumentOrder($parameters);
+        $positions = null;
+        foreach ($parameters as $written => $parameter) {
+            $name = $names[$written];
+            if (null === $name) {
+                continue;
+            }
 
             $positions ??= $this->calleeParameterPositions();
             if ($this->reflection && !$this->isVariadicCallee() && !isset($positions[$name])) {

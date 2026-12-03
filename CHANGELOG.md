@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed a callback naming a missing class, such as `"Missing::m"`, running the autoloader twice [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed `call_user_func_array()` leaking memory when the callback goes to `__call()` and the arguments are not an array [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 - Fixed `preg_match()` leaking the previous value of its matches variable on PHP built with an external PCRE library [#2788](https://github.com/zephir-lang/zephir/issues/2788)
+- Fixed `new` of a class without a constructor ignoring named arguments instead of throwing "Unknown named parameter" at the first one [#2847](https://github.com/zephir-lang/zephir/issues/2847)
+- Fixed `new stdClass()` with arguments failing to compile instead of evaluating them like PHP [#2847](https://github.com/zephir-lang/zephir/issues/2847)
+- Fixed an unknown named argument, or one naming a parameter already passed by position, throwing only after the arguments that follow it are evaluated [#2847](https://github.com/zephir-lang/zephir/issues/2847)
+- Fixed `call_user_func(f, callback: x)` throwing "Unknown named parameter $callback" instead of "Named parameter $callback overwrites previous argument" [#2847](https://github.com/zephir-lang/zephir/issues/2847)
+- Fixed the compile error for too many arguments to a method reporting "the method has: 0" instead of its number of parameters
 
 ## [1.11.0] - 2026-11-28
 

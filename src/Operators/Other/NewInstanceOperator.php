@@ -22,11 +22,11 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\FunctionCall;
 use Zephir\MethodCall;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Variable\Variable;
 
-use function count;
 use function in_array;
 use function ltrim;
 use function sprintf;
@@ -122,9 +122,7 @@ class NewInstanceOperator extends AbstractOperator
         $isStdClass     = 'stdclass' === $lowerClassName || '\stdclass' === $lowerClassName;
 
         if ($isStdClass) {
-            if (isset($expression['parameters']) && count($expression['parameters']) > 0) {
-                throw new CompilerException('stdclass does not receive parameters in its constructor', $expression);
-            }
+            Call::checkArgumentOrder($expression['parameters'] ?? []);
 
             $compilationContext->backend->initObject($symbolVariable, null, $compilationContext);
             $symbolVariable->setClassTypes('stdclass');
@@ -248,9 +246,19 @@ class NewInstanceOperator extends AbstractOperator
         $symbolVariable->setIsInitialized(true, $compilationContext);
 
         /**
-         * Don't check the constructor for stdclass instances
+         * Don't check the constructor for stdclass instances: it has none, so
+         * its arguments are only evaluated, as PHP does.
          */
         if ($isStdClass) {
+            $parameters = $expression['parameters'] ?? [];
+            if ($this->hasArgumentsToRun($parameters)) {
+                $this->compileArgumentsWithoutConstructor(
+                    $parameters,
+                    $compilationContext->backend->getVariableCode($symbolVariable),
+                    $compilationContext
+                );
+            }
+
             return $this->assignConstructed($symbolVariable, $targetVariable, $compilationContext, $expression);
         }
 
@@ -333,22 +341,11 @@ class NewInstanceOperator extends AbstractOperator
             $this->callConstructor($callExpr, $symbolVariable, $compilationContext);
             $codePrinter->decreaseLevel();
 
-            /**
-             * Without a constructor PHP still evaluates the arguments, in a
-             * call to a function that does nothing. Only an argument whose
-             * evaluation can be observed is compiled again here.
-             */
-            $arguments = Call::argumentsWithEffects($expression['parameters'] ?? []);
-            if ([] !== $arguments) {
+            $parameters = $expression['parameters'] ?? [];
+            if ($this->hasArgumentsToRun($parameters)) {
                 $codePrinter->output('} else {');
                 $codePrinter->increaseLevel();
-                $codePrinter->output('zephir_constructor_start(' . $symbolCode . ');');
-                foreach ($arguments as $argument) {
-                    $argumentExpression = new Expression($argument);
-                    $argumentExpression->setReadOnly(true);
-                    $argumentExpression->compile($compilationContext);
-                }
-                $codePrinter->output('zephir_constructor_finish(' . $symbolCode . ');');
+                $this->compileArgumentsWithoutConstructor($parameters, $symbolCode, $compilationContext);
                 $codePrinter->decreaseLevel();
             }
 
@@ -438,6 +435,54 @@ class NewInstanceOperator extends AbstractOperator
         $symbolVariable->setIdle(true);
 
         return new CompiledExpression('variable', $targetVariable->getRealName(), $expression);
+    }
+
+    /**
+     * Whether `new` of a class without a constructor has anything to run: an
+     * argument whose evaluation can be observed, or a named one, which throws.
+     */
+    private function hasArgumentsToRun(array $parameters): bool
+    {
+        return [] !== Call::argumentsWithEffects($parameters)
+            || FunctionCall::hasNamedArgument(['parameters' => $parameters]);
+    }
+
+    /**
+     * Without a constructor PHP still sends the arguments, to a function that
+     * takes none (ZEND_NEW pushes zend_pass_function): each is evaluated in
+     * turn, and the first named one throws "Unknown named parameter" once its
+     * value is. Only an argument whose evaluation can be observed is compiled
+     * here. The throw leaves the object marked as destructed, so it is freed
+     * without its destructor, as PHP frees an unfinished `new`.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2802
+     * @see https://github.com/zephir-lang/zephir/issues/2847
+     */
+    private function compileArgumentsWithoutConstructor(
+        array $parameters,
+        string $symbolCode,
+        CompilationContext $compilationContext
+    ): void {
+        $codePrinter = $compilationContext->codePrinter;
+
+        $compilationContext->headersManager->add('kernel/fcall');
+        $codePrinter->output('zephir_constructor_start(' . $symbolCode . ');');
+        foreach ($parameters as $parameter) {
+            if ([] !== Call::argumentsWithEffects([$parameter])) {
+                $argumentExpression = new Expression($parameter['parameter']);
+                $argumentExpression->setReadOnly(true);
+                $argumentExpression->compile($compilationContext);
+            }
+
+            if (isset($parameter['name'])) {
+                $codePrinter->output('zend_throw_error(NULL, "Unknown named parameter $' . $parameter['name'] . '");');
+                $compilationContext->emitExceptionExit();
+
+                return;
+            }
+        }
+
+        $codePrinter->output('zephir_constructor_finish(' . $symbolCode . ');');
     }
 
     /**
