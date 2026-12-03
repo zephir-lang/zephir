@@ -275,7 +275,7 @@ class StaticCall extends Call
                                 throw new CompilerException(
                                     "Method '" . $classDefinition->getCompleteName() . '::' . $expression['name']
                                     . "' called with a wrong number of parameters, the method has: "
-                                    . $expectedNumberParameters
+                                    . $numberParameters
                                     . ', passed: '
                                     . $callNumberParameters,
                                     $expression

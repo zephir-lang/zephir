@@ -376,7 +376,7 @@ class MethodCall extends Call
                                     'the method has: %d, passed: %d',
                                     $classDefinition->getCompleteName(),
                                     $expression['name'],
-                                    $expectedNumberParameters,
+                                    $numberParameters,
                                     $callNumberParameters
                                 ),
                                 $expression
@@ -478,10 +478,10 @@ class MethodCall extends Call
                                             throw new CompilerException(
                                                 sprintf(
                                                     "Method '%s::%s' called with a wrong number of parameters, " .
-                                                    'the method has: %d, passed: %s',
+                                                    'the method has: %d, passed: %d',
                                                     $className,
                                                     $expression['name'],
-                                                    $expectedNumberParameters,
+                                                    $numberParameters,
                                                     $callNumberParameters
                                                 ),
                                                 $expression

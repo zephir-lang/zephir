@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `new stdClass()` with arguments failing to compile instead of evaluating them like PHP [#2847](https://github.com/zephir-lang/zephir/issues/2847)
 - Fixed an unknown named argument, or one naming a parameter already passed by position, throwing only after the arguments that follow it are evaluated [#2847](https://github.com/zephir-lang/zephir/issues/2847)
 - Fixed `call_user_func(f, callback: x)` throwing "Unknown named parameter $callback" instead of "Named parameter $callback overwrites previous argument" [#2847](https://github.com/zephir-lang/zephir/issues/2847)
+- Fixed the compile error for too many arguments to a method reporting "the method has: 0" instead of its number of parameters
 
 ## [1.11.0] - 2026-11-28
 
