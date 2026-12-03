@@ -162,15 +162,6 @@ void zephir_property_assign_op(zval *object, zend_string *name, zend_ulong cache
 void zephir_property_assign_op_zval(zval *object, zval *property, zval *value, binary_op_type op);
 void zephir_property_incdec(zval *object, zend_string *name, zend_ulong cache_slot, int increment);
 
-#define zephir_fetch_safe_class(destination, var) { \
-		if (Z_TYPE_P(var) == IS_STRING) { \
-			ZEPHIR_CPY_WRT(destination, var); \
-		} else { \
-			ZEPHIR_INIT_NVAR(destination); \
-			ZVAL_STRING(destination, "<undefined class>"); \
-		} \
-	}
-
 /** Methods */
 int zephir_method_exists_ex(zval *object, const char *method_name, unsigned int method_len);
 

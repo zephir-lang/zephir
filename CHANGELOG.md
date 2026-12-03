@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed an unknown named argument, or one naming a parameter already passed by position, throwing only after the arguments that follow it are evaluated [#2847](https://github.com/zephir-lang/zephir/issues/2847)
 - Fixed `call_user_func(f, callback: x)` throwing "Unknown named parameter $callback" instead of "Named parameter $callback overwrites previous argument" [#2847](https://github.com/zephir-lang/zephir/issues/2847)
 - Fixed the compile error for too many arguments to a method reporting "the method has: 0" instead of its number of parameters
+- Fixed `new {x}()` with an object `x` not instantiating its class, and with any other non-string throwing `Class "<undefined class>" not found` instead of PHP's "Class name must be a valid object or a string" [#2848](https://github.com/zephir-lang/zephir/issues/2848)
+- Fixed `new {x}()` with the string `"self"`, `"static"` or `"parent"` resolving it as a keyword instead of throwing `Class "static" not found` like PHP [#2848](https://github.com/zephir-lang/zephir/issues/2848)
+- Fixed `new {x}()` with a variable named `self`, `stdclass` or after a PHP class such as `exception` using that name instead of the class in the variable [#2848](https://github.com/zephir-lang/zephir/issues/2848)
 
 ## [1.11.0] - 2026-11-28
 

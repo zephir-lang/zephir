@@ -193,13 +193,15 @@ zend_class_entry *zephir_fetch_class_str_ex(const char *class_name, size_t lengt
 }
 
 /**
- * Fetches the class of `{className}::method()` from a zval, as PHP's
- * ZEND_FETCH_CLASS does for `$className::method()`: an object stands for its
- * class, a string is looked up (autoloading, no `self`/`static`/`parent`
- * keywords), and an unknown class throws a catchable Error. Anything else
- * throws as well. Returns NULL whenever it threw.
+ * Fetches the class of `{className}::method()` or `new {className}()` from a
+ * zval, as PHP's ZEND_FETCH_CLASS does for `$className::method()` and
+ * `new $className()`: an object stands for its class, a string is looked up
+ * (autoloading, no `self`/`static`/`parent` keywords), and an unknown class
+ * throws a catchable Error. Anything else throws as well. Returns NULL
+ * whenever it threw.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2723
+ * @see https://github.com/zephir-lang/zephir/issues/2848
  */
 zend_class_entry *zephir_fetch_class(zval *class_name)
 {
