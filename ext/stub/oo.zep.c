@@ -311,9 +311,9 @@ PHP_METHOD(Stub_Oo, testInstance12)
 
 PHP_METHOD(Stub_Oo, createInstancesInLoop)
 {
-	zend_class_entry *_5$$3;
+	zend_class_entry *_4$$3;
 	zval result, _0;
-	zval className, instance, fqcn, _1, *_2, _3$$3, _4$$3, _6$$3, _7$$3;
+	zval className, instance, fqcn, _1, *_2, _3$$3, _5$$3, _6$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
@@ -322,9 +322,8 @@ PHP_METHOD(Stub_Oo, createInstancesInLoop)
 	ZVAL_UNDEF(&fqcn);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_3$$3);
-	ZVAL_UNDEF(&_4$$3);
+	ZVAL_UNDEF(&_5$$3);
 	ZVAL_UNDEF(&_6$$3);
-	ZVAL_UNDEF(&_7$$3);
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[3];
@@ -353,13 +352,12 @@ PHP_METHOD(Stub_Oo, createInstancesInLoop)
 			return;
 		}
 		ZEPHIR_INIT_NVAR(&_3$$3);
-		zephir_fetch_safe_class(&_4$$3, &fqcn);
-		_5$$3 = zephir_fetch_class_str_ex(Z_STRVAL_P(&_4$$3), Z_STRLEN_P(&_4$$3), ZEND_FETCH_CLASS_AUTO | ZEND_FETCH_CLASS_EXCEPTION);
-		if (!_5$$3) {
+		_4$$3 = zephir_fetch_class(&fqcn);
+		if (!_4$$3) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		object_init_ex(&_3$$3, _5$$3);
+		object_init_ex(&_3$$3, _4$$3);
 		ZEPHIR_LAST_CALL_STATUS = zephir_check_constructor_access(&_3$$3);
 		zephir_check_call_status();
 		if (zephir_has_constructor(&_3$$3)) {
@@ -371,16 +369,16 @@ PHP_METHOD(Stub_Oo, createInstancesInLoop)
 
 		ZEPHIR_CPY_WRT(&instance, &_3$$3);
 		ZEPHIR_INIT_NVAR(&_3$$3);
-		ZEPHIR_CALL_METHOD_CACHED(&_6$$3, &instance, "execute", &_zephir_call_cache[1]);
+		ZEPHIR_CALL_METHOD_CACHED(&_5$$3, &instance, "execute", &_zephir_call_cache[1]);
 		zephir_check_call_status();
-		zephir_array_append(&result, &_6$$3, PH_SEPARATE, "stub/oo.zep", 108);
+		zephir_array_append(&result, &_5$$3, PH_SEPARATE, "stub/oo.zep", 108);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_METHOD_CACHED(&_7$$3, &instance, "execute2", &_zephir_call_cache[2]);
+		ZEPHIR_CALL_METHOD_CACHED(&_6$$3, &instance, "execute2", &_zephir_call_cache[2]);
 		zephir_check_call_status();
-		zephir_array_append(&result, &_7$$3, PH_SEPARATE, "stub/oo.zep", 109);
+		zephir_array_append(&result, &_6$$3, PH_SEPARATE, "stub/oo.zep", 109);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

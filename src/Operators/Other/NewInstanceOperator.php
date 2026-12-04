@@ -77,27 +77,32 @@ class NewInstanceOperator extends AbstractOperator
          */
         $symbolVariable->setDynamicTypes('object');
 
-        $dynamic = false;
+        /**
+         * In `new {x}()` the class is the value of the variable x, whatever
+         * the variable is called: a variable named `self` or `stdclass` is
+         * not the keyword or the class.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2848
+         */
+        $dynamic             = !empty($expression['dynamic']);
         $isLateStaticBinding = false;
         if (
-            empty($expression['dynamic'])
+            !$dynamic
             && in_array($expression['class'], ['self', 'static', 'parent'], true)
             && null === $compilationContext->classScope($expression['class'], $expression)
         ) {
             return new CompiledExpression('null', null, $expression);
         }
 
-        if ('self' == $expression['class'] || 'static' == $expression['class']) {
-            $className = $compilationContext->lexicalClassDefinition()->getCompleteName();
-            $isLateStaticBinding = 'static' == $expression['class'];
-        } elseif ('parent' === $expression['class'] && !$expression['dynamic']) {
+        if ($dynamic) {
+            $className = $expression['class'];
+        } elseif ('self' === $expression['class'] || 'static' === $expression['class']) {
+            $className           = $compilationContext->lexicalClassDefinition()->getCompleteName();
+            $isLateStaticBinding = 'static' === $expression['class'];
+        } elseif ('parent' === $expression['class']) {
             $className = $compilationContext->parentClassName($expression);
         } else {
-            $className = $expression['class'];
-            $dynamic   = $expression['dynamic'];
-            if (!$dynamic) {
-                $className = $compilationContext->getFullName($expression['class']);
-            }
+            $className = $compilationContext->getFullName($expression['class']);
         }
 
         if (!$className) {
@@ -119,13 +124,16 @@ class NewInstanceOperator extends AbstractOperator
          * stdclass doesn't have constructors.
          */
         $lowerClassName = strtolower($className);
-        $isStdClass     = 'stdclass' === $lowerClassName || '\stdclass' === $lowerClassName;
+        $isStdClass     = !$dynamic && ('stdclass' === $lowerClassName || '\stdclass' === $lowerClassName);
 
         if ($isStdClass) {
             Call::checkArgumentOrder($expression['parameters'] ?? []);
 
             $compilationContext->backend->initObject($symbolVariable, null, $compilationContext);
             $symbolVariable->setClassTypes('stdclass');
+        } elseif ($dynamic) {
+            $classEntry = $this->fetchDynamicClass($className, $compilationContext, $expression);
+            $compilationContext->backend->initObject($symbolVariable, $classEntry, $compilationContext);
         } else {
             $classDefinition = false;
             if ($compilationContext->compiler->isClass($className)) {
@@ -158,83 +166,42 @@ class NewInstanceOperator extends AbstractOperator
                 /**
                  * Classes outside the extension
                  */
-                if ($dynamic) {
-                    $classNameVariable = $compilationContext->symbolTable->getVariableForRead(
-                        $className,
-                        $compilationContext,
-                        $expression
+                if (!class_exists($className, false)) {
+                    $compilationContext->logger->warning(
+                        'Class "' . $className . '" does not exist at compile time',
+                        ['nonexistent-class', $expression]
                     );
-                    if ($classNameVariable->isNotVariableAndString()) {
-                        throw new CompilerException(
-                            'Only dynamic/string variables can be used in new operator. ' . $classNameVariable->getName(
-                            ),
-                            $expression
-                        );
+                    $classNameToFetch = 'SL("' . Entry::escape($className) . '")';
+
+                    $zendClassEntry = $compilationContext->cacheManager->getClassEntryCache()->get(
+                        $classNameToFetch,
+                        false,
+                        $compilationContext
+                    );
+                    $classEntry     = $zendClassEntry->getName();
+                    $this->exitIfClassNotFound($classEntry, $compilationContext);
+                } else {
+                    $reflectionClass = new ReflectionClass($className);
+                    if ($reflectionClass->isInterface()) {
+                        throw new CompilerException('Interfaces cannot be instantiated', $expression);
+                    }
+
+                    if (method_exists($reflectionClass, 'isTrait') && $reflectionClass->isTrait()) {
+                        throw new CompilerException('Traits cannot be instantiated', $expression);
                     }
 
                     /**
-                     * Use a safe string version of the variable to avoid segfaults
+                     * The resolved name of `parent` is qualified, so Entry
+                     * does not resolve it again against the namespace.
                      */
-                    $compilationContext->headersManager->add('kernel/object');
-                    $safeSymbolVariable = $compilationContext->symbolTable->getTempVariable(
-                        'variable',
-                        $compilationContext
-                    );
-                    $safeSymbolVariable->setMustInitNull(true);
-                    $safeSymbolVariable->setIsInitialized(true, $compilationContext);
-                    $safeSymbolVariable->increaseUses();
-                    $safeSymbol      = $compilationContext->backend->getVariableCode($safeSymbolVariable);
-                    $classNameSymbol = $compilationContext->backend->getVariableCode($classNameVariable);
-
-                    $compilationContext->codePrinter->output(
-                        'zephir_fetch_safe_class(' . $safeSymbol . ', ' . $classNameSymbol . ');'
-                    );
-                    $classNameToFetch = 'Z_STRVAL_P(' . $safeSymbol . '), Z_STRLEN_P(' . $safeSymbol . ')';
-                    $zendClassEntry   = $compilationContext->cacheManager->getClassEntryCache()->get(
-                        $classNameToFetch,
-                        true,
-                        $compilationContext
-                    );
-                    $classEntry       = $zendClassEntry->getName();
-                    $this->exitIfClassNotFound($classEntry, $compilationContext);
-                } else {
-                    if (!class_exists($className, false)) {
-                        $compilationContext->logger->warning(
-                            'Class "' . $className . '" does not exist at compile time',
-                            ['nonexistent-class', $expression]
-                        );
-                        $classNameToFetch = 'SL("' . Entry::escape($className) . '")';
-
-                        $zendClassEntry = $compilationContext->cacheManager->getClassEntryCache()->get(
-                            $classNameToFetch,
-                            false,
-                            $compilationContext
-                        );
-                        $classEntry     = $zendClassEntry->getName();
-                        $this->exitIfClassNotFound($classEntry, $compilationContext);
-                    } else {
-                        $reflectionClass = new ReflectionClass($className);
-                        if ($reflectionClass->isInterface()) {
-                            throw new CompilerException('Interfaces cannot be instantiated', $expression);
-                        }
-
-                        if (method_exists($reflectionClass, 'isTrait') && $reflectionClass->isTrait()) {
-                            throw new CompilerException('Traits cannot be instantiated', $expression);
-                        }
-
-                        /**
-                         * The resolved name of `parent` is qualified, so Entry
-                         * does not resolve it again against the namespace.
-                         */
-                        $entryName  = 'parent' === $expression['class']
-                            ? '\\' . ltrim($className, '\\')
-                            : $expression['class'];
-                        $classEntry = (new Entry($entryName, $compilationContext))->get();
-                        $symbolVariable->setAssociatedClass($reflectionClass);
-                    }
-
-                    $symbolVariable->setClassTypes($className);
+                    $entryName  = 'parent' === $expression['class']
+                        ? '\\' . ltrim($className, '\\')
+                        : $expression['class'];
+                    $classEntry = (new Entry($entryName, $compilationContext))->get();
+                    $symbolVariable->setAssociatedClass($reflectionClass);
                 }
+
+                $symbolVariable->setClassTypes($className);
 
                 $compilationContext->backend->initObject($symbolVariable, $classEntry, $compilationContext);
             }
@@ -286,11 +253,12 @@ class NewInstanceOperator extends AbstractOperator
 
         /**
          * Call the constructor
-         * For classes in the same extension we check if the class does implement a constructor
-         * For external classes we always assume the class does implement a constructor.
+         * For classes in the same extension and classes PHP knows at compile
+         * time we check if the class does implement a constructor. Any other
+         * class, including the class of `new {x}()`, is checked at runtime.
          */
         $callConstructor = false;
-        if ($compilationContext->compiler->isClass($className)) {
+        if (!$dynamic && $compilationContext->compiler->isClass($className)) {
             $classDefinition = $compilationContext->compiler->getClassDefinition($className);
 
             if ('class' != $classDefinition->getType()) {
@@ -298,11 +266,9 @@ class NewInstanceOperator extends AbstractOperator
             }
 
             $callConstructor = $classDefinition->hasMethod('__construct');
-        } else {
-            if ($compilationContext->compiler->isBundledClass($className)) {
-                $classDefinition = $compilationContext->compiler->getInternalClassDefinition($className);
-                $callConstructor = $classDefinition->hasMethod('__construct');
-            }
+        } elseif (!$dynamic && $compilationContext->compiler->isBundledClass($className)) {
+            $classDefinition = $compilationContext->compiler->getInternalClassDefinition($className);
+            $callConstructor = $classDefinition->hasMethod('__construct');
         }
 
         /**
@@ -354,6 +320,47 @@ class NewInstanceOperator extends AbstractOperator
         }
 
         return $this->assignConstructed($symbolVariable, $targetVariable, $compilationContext, $expression);
+    }
+
+    /**
+     * The class `new {x}()` instantiates, fetched as PHP's ZEND_FETCH_CLASS
+     * does before any argument is evaluated: an object stands for its class,
+     * a string is looked up as written (`self`, `static` and `parent` are
+     * not keywords there), and any other value throws "Class name must be a
+     * valid object or a string". Returns the class entry, NULL when it threw.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2848
+     */
+    private function fetchDynamicClass(
+        string $variableName,
+        CompilationContext $compilationContext,
+        array $expression
+    ): string {
+        $classNameVariable = $compilationContext->symbolTable->getVariableForRead(
+            $variableName,
+            $compilationContext,
+            $expression
+        );
+        if ($classNameVariable->isNotVariableAndString()) {
+            throw new CompilerException(
+                'Only dynamic/string variables can be used in new operator. ' . $classNameVariable->getName(),
+                $expression
+            );
+        }
+
+        $compilationContext->headersManager->add('kernel/object');
+        $classEntry = $compilationContext->symbolTable->addTemp('zend_class_entry', $compilationContext)->getName();
+
+        $compilationContext->codePrinter->output(
+            sprintf(
+                '%s = zephir_fetch_class(%s);',
+                $classEntry,
+                $compilationContext->backend->getVariableCode($classNameVariable)
+            )
+        );
+        $this->exitIfClassNotFound($classEntry, $compilationContext);
+
+        return $classEntry;
     }
 
     /**

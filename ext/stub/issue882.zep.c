@@ -31,14 +31,13 @@ ZEPHIR_INIT_CLASS(Stub_Issue882)
 
 PHP_METHOD(Stub_Issue882, initClass)
 {
-	zend_class_entry *_1;
+	zend_class_entry *_0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval className_zv, _0;
+	zval className_zv;
 	zend_string *className = NULL;
 
 	ZVAL_UNDEF(&className_zv);
-	ZVAL_UNDEF(&_0);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(className)
@@ -47,13 +46,12 @@ PHP_METHOD(Stub_Issue882, initClass)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_memory_observe(&className_zv);
 	ZVAL_STR_COPY(&className_zv, className);
-	zephir_fetch_safe_class(&_0, &className_zv);
-	_1 = zephir_fetch_class_str_ex(Z_STRVAL_P(&_0), Z_STRLEN_P(&_0), ZEND_FETCH_CLASS_AUTO | ZEND_FETCH_CLASS_EXCEPTION);
-	if (!_1) {
+	_0 = zephir_fetch_class(&className_zv);
+	if (!_0) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	object_init_ex(return_value, _1);
+	object_init_ex(return_value, _0);
 	ZEPHIR_LAST_CALL_STATUS = zephir_check_constructor_access(return_value);
 	zephir_check_call_status();
 	if (zephir_has_constructor(return_value)) {
