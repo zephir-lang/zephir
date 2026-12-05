@@ -45,10 +45,7 @@ PHP_METHOD(Stub_ArrayManipulation, arrayFillMany)
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("arrayFillQueue", 14, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -58,7 +55,7 @@ PHP_METHOD(Stub_ArrayManipulation, arrayFillMany)
 	ZVAL_STRING(&_2, "message");
 	ZEPHIR_CALL_FUNCTION(&_3, "array_fill", NULL, 5, &_0, &_1, &_2);
 	zephir_check_call_status();
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 20, &_3);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "arrayFillQueue"), 20, &_3);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -80,14 +77,7 @@ PHP_METHOD(Stub_ArrayManipulation, issue774)
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	static zend_string *_zephir_prop_0 = NULL;
-	static zend_string *_zephir_prop_1 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("prop0", 5, 1);
-	}
-	if (UNEXPECTED(!_zephir_prop_1)) {
-		_zephir_prop_1 = zend_string_init("prop1", 5, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -97,14 +87,14 @@ PHP_METHOD(Stub_ArrayManipulation, issue774)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_LONG(&_1, 0);
-	zephir_update_property_zval_cached(&obj, _zephir_prop_0, 0, &_1);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "prop0"), 0, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZVAL_UNDEF(&_1);
 	ZVAL_LONG(&_1, 1);
-	zephir_update_property_zval_cached(&obj, _zephir_prop_1, 0, &_1);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "prop1"), 0, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

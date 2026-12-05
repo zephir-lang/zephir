@@ -450,7 +450,9 @@ static inline void zephir_throw_variable_type_error(zval *value, const char *nam
 
 /* Globals functions */
 int zephir_get_global(zval *arr, const char *global, unsigned int global_length);
+int zephir_get_global_fast(zval *arr, zend_string *name);
 int zephir_set_global(const char *global, unsigned int global_length, zval *value);
+int zephir_set_global_fast(zend_string *name, zval *value);
 
 /* Count */
 void zephir_fast_count(zval *result, zval *array);
@@ -605,6 +607,25 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
  * when it is made during a request. See kernel/main.c.
  */
 zend_string *zephir_persist_string(const char *val, size_t len);
+
+/**
+ * The one string of the process that holds `val`, made with
+ * zephir_persist_string() the first time any code asks for it. See
+ * kernel/main.c.
+ */
+zend_string *zephir_intern_string(const char *val, size_t len);
+
+/**
+ * A literal array key, property name or superglobal name, made once for the
+ * process instead of on each use. `site` is a slot of the C function that
+ * uses it, declared `ZEND_TLS zend_string *`; the generated code passes the
+ * literal itself, so the C compiler measures it, escapes and NUL bytes
+ * included.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2794
+ */
+#define ZEPHIR_INTERNED(site, literal) \
+	(EXPECTED((site) != NULL) ? (site) : ((site) = zephir_intern_string((literal), sizeof(literal) - 1)))
 
 /* Declare class constants */
 int zephir_declare_class_constant(zend_class_entry *ce, const char *name, size_t name_length, zval *value);

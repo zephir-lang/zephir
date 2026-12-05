@@ -924,17 +924,14 @@ PHP_METHOD(Stub_Concat, resetStore)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("store", 5, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "");
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 34, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -958,45 +955,42 @@ PHP_METHOD(Stub_Concat, appendPropertyLiterals)
 	ZVAL_BOOL(&__$false, 0);
 	ZVAL_NULL(&__$null);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("store", 5, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "s");
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_LONG(&_0, 5);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_DOUBLE(&_0, 1.5);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &__$true, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &__$true, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &__$false, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &__$false, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &__$null, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &__$null, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1020,11 +1014,7 @@ PHP_METHOD(Stub_Concat, appendPropertyVariables)
 
 	ZVAL_UNDEF(&text_zv);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("store", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_LONG(number)
 		Z_PARAM_DOUBLE(fraction)
@@ -1041,33 +1031,33 @@ PHP_METHOD(Stub_Concat, appendPropertyVariables)
 	c = 'A';
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_LONG(&_0, number);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_DOUBLE(&_0, fraction);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_BOOL(&_0, flag);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRINGL(&_0, &c, 1);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &text_zv, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &text_zv, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1089,10 +1079,7 @@ PHP_METHOD(Stub_Concat, appendPropertyArray)
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("store", 5, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -1104,7 +1091,7 @@ PHP_METHOD(Stub_Concat, appendPropertyArray)
 	ZEPHIR_INIT_NVAR(&_1);
 	ZVAL_LONG(&_1, 2);
 	zephir_array_fast_append(&_0, &_1);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 34, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 34, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

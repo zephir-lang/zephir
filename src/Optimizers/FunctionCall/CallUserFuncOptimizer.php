@@ -188,7 +188,8 @@ class CallUserFuncOptimizer extends OptimizerAbstract
             $context->codePrinter->output(
                 null === $names[$position]
                     ? 'zephir_array_fast_append(' . $code . ', ' . $param . ');'
-                    : 'zephir_array_update_string(' . $code . ', SL("' . $names[$position] . '"), ' . $param . ', PH_COPY);'
+                    : 'zephir_array_update_key(' . $code . ', '
+                        . $context->backend->internedString((string) $names[$position], $context) . ', ' . $param . ', PH_COPY);'
             );
         }
 

@@ -103,13 +103,14 @@ PHP_METHOD(Stub_Issue2698, writeOffset)
 
 	ZVAL_UNDEF(&key_zv);
 	ZVAL_UNDEF(&value_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(key)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	value = ZEND_CALL_ARG(execute_data, 2);
 	ZVAL_STR(&key_zv, key);
-	zephir_update_property_array(this_ptr, SL("items"), &key_zv, value);
+	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "items"), &key_zv, value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -121,11 +122,12 @@ PHP_METHOD(Stub_Issue2698, appendValue)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&value_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
-	zephir_update_property_array_append(this_ptr, SL("bag"), value);
+	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -140,6 +142,7 @@ PHP_METHOD(Stub_Issue2698, writeNested)
 	ZVAL_UNDEF(&outer_zv);
 	ZVAL_UNDEF(&inner_zv);
 	ZVAL_UNDEF(&value_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(3, 3)
 		Z_PARAM_STR(outer)
 		Z_PARAM_STR(inner)
@@ -148,7 +151,7 @@ PHP_METHOD(Stub_Issue2698, writeNested)
 	value = ZEND_CALL_ARG(execute_data, 3);
 	ZVAL_STR(&outer_zv, outer);
 	ZVAL_STR(&inner_zv, inner);
-	zephir_update_property_array_multi(this_ptr, SL("matrix"), value, SL("zz"), 2, &outer_zv, &inner_zv);
+	zephir_update_property_array_multi_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "matrix"), value, SL("zz"), 2, &outer_zv, &inner_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -161,11 +164,12 @@ PHP_METHOD(Stub_Issue2698, removeOffset)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&key_zv);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(key)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&key_zv, key);
-	zephir_unset_property_array(this_ptr, ZEND_STRL("removable"), &key_zv);
+	zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "removable"), &key_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -525,6 +529,7 @@ PHP_METHOD(Stub_Issue2698, leakProbeControl)
 	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&_3$$3);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(iterations)
 	ZEND_PARSE_PARAMETERS_END();
@@ -543,7 +548,7 @@ PHP_METHOD(Stub_Issue2698, leakProbeControl)
 		ZVAL_LONG(&_2$$3, 64);
 		ZEPHIR_CALL_FUNCTION(&_3$$3, "str_repeat", &_4, 23, &_1$$3, &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append(this_ptr, SL("retained"), &_3$$3);
+		zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), &_3$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

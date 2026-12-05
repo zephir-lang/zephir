@@ -55,16 +55,12 @@ PHP_METHOD(Stub_Traits_Nameable, setName)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&name_zv);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("name", 4, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(name)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&name_zv, name);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 167, &name_zv);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 170, &name_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -88,11 +84,12 @@ PHP_METHOD(Stub_Traits_Nameable, addTag)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&tag_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(tag)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &tag);
-	zephir_update_property_array_append(this_ptr, SL("tags"), tag);
+	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "tags"), tag);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

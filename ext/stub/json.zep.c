@@ -32,14 +32,15 @@ PHP_METHOD(Stub_Json, testEncodeObject)
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&obj);
+	ZEND_TLS zend_string *_zephir_interned[3];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&obj);
 	zephir_create_array(&obj, 3, 0);
-	add_assoc_stringl_ex(&obj, SL("a"), SL("hello"));
-	add_assoc_stringl_ex(&obj, SL("b"), SL("world"));
-	add_assoc_long_ex(&obj, SL("c"), 128);
+	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("hello"));
+	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "b"), SL("world"));
+	zephir_array_add_key_long(&obj, ZEPHIR_INTERNED(_zephir_interned[2], "c"), 128);
 	zephir_json_encode(return_value, &obj, 0 );
 	RETURN_MM();
 }

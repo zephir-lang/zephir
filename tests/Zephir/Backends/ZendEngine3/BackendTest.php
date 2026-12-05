@@ -27,15 +27,24 @@ use Zephir\Variable\Variable;
 
 final class BackendTest extends TestCase
 {
+    /**
+     * The value is a string body written with PHP's escapes, and C reads an
+     * escape PHP does not know otherwise: `\w` keeps its backslash in PHP and
+     * loses it in C. The C spelling keeps it, and leaves an escape C shares
+     * with PHP, such as `\n` or `\"`, as it is.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2794
+     */
     public function stringDataProvider(): array
     {
         return [
-            'regexp1' => ['/(\w+)\s*=\s*(\[[^\]]*\]|\"[^\"]*\"|[^,)]*)\s*(?:,|$)/', '/(\\w+)\\s*=\\s*(\\[[^\\]]*\\]|\"[^\"]*\"|[^,)]*)\\s*(?:,|$)/'],
-            'regexp2' => ['/@(\w+)(?:\s*(?:\(\s*)?(.*?)(?:\s*\))?)??\s*(?:\n|\*\/)/', '/@(\\w+)(?:\\s*(?:\\(\\s*)?(.*?)(?:\\s*\\))?)??\\s*(?:\n|\\*\\/)/'],
+            'regexp1' => ['/(\w+)\s*=\s*(\[[^\]]*\]|\"[^\"]*\"|[^,)]*)\s*(?:,|$)/', '/(\\\\w+)\\\\s*=\\\\s*(\\\\[[^\\\\]]*\\\\]|\\"[^\\"]*\\"|[^,)]*)\\\\s*(?:,|$)/'],
+            'regexp2' => ['/@(\w+)(?:\s*(?:\(\s*)?(.*?)(?:\s*\))?)??\s*(?:\n|\*\/)/', '/@(\\\\w+)(?:\\\\s*(?:\\\\(\\\\s*)?(.*?)(?:\\\\s*\\\\))?)??\\\\s*(?:\\n|\\\\*\\\\/)/'],
             'simple string' => ['zephir', 'zephir'],
-            'string with slashed' => ['\\Zephir', '\Zephir'],
-            'string with \n' => ['\\Zephir\n', '\Zephir\\n'],
+            'string with slashed' => ['\\Zephir', '\\\\Zephir'],
+            'string with \n' => ['\\Zephir\n', '\\\\Zephir\\n'],
             'string with \null' => ['\\null', '\null'],
+            'already spelled for C' => ['/(\\\\w+)\\"', '/(\\\\w+)\\"'],
         ];
     }
 
@@ -102,7 +111,7 @@ final class BackendTest extends TestCase
         return [
             'string literal' => [
                 new CompiledExpression('string', 'key_a', []),
-                'zephir_array_unset_string(&data, SL("key_a"), PH_SEPARATE);',
+                'zephir_array_unset_key(&data, ZEPHIR_INTERNED(_zephir_interned[0], "key_a"), PH_SEPARATE);',
             ],
             'int literal' => [
                 new CompiledExpression('int', '3', []),
@@ -167,7 +176,7 @@ final class BackendTest extends TestCase
         return [
             'string literal' => [
                 new CompiledExpression('string', 'key_a', []),
-                'zephir_array_isset_string_fetch(&found, &data, SL("key_a"), 1)',
+                'zephir_array_isset_key_fetch(&found, &data, ZEPHIR_INTERNED(_zephir_interned[0], "key_a"), 1)',
             ],
             'int literal' => [
                 new CompiledExpression('int', '3', []),
@@ -234,11 +243,12 @@ final class BackendTest extends TestCase
         $backend = new Backend(new Config(), '', '');
 
         $this->assertSame(
-            'zephir_array_isset_value_string(&data, SL("key_a"))',
+            'zephir_array_isset_value_key(&data, ZEPHIR_INTERNED(_zephir_interned[0], "key_a"))',
             $backend->arrayIsset(
                 new Variable('variable', 'data'),
                 new CompiledExpression('string', 'key_a', []),
-                []
+                [],
+                $this->wiredContext()
             )->getCode()
         );
     }

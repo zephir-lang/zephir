@@ -18,7 +18,6 @@ use Zephir\CompilationContext;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
-use Zephir\Name;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -312,8 +311,11 @@ class UnsetStatement extends StatementAbstract
 
         $compilationContext->headersManager->add('kernel/object');
         $compilationContext->codePrinter->output(
-            'zephir_unset_property_array(' . $variableCode . ', ZEND_STRL("'
-            . $expression['left']['right']['value'] . '"), ' . $offsetCode . ');'
+            'zephir_unset_property_array_fast(' . $variableCode . ', '
+            . $compilationContext->backend->internedString(
+                (string) $expression['left']['right']['value'],
+                $compilationContext
+            ) . ', ' . $offsetCode . ');'
         );
     }
 
@@ -345,9 +347,10 @@ class UnsetStatement extends StatementAbstract
         $symbolTable = $compilationContext->symbolTable;
 
         switch ($resolved->getType()) {
+            /* A literal key made once for the process, boxed without a copy (#2794) */
             case Types::T_STRING:
                 $temp = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
-                $backend->assignString($temp, Name::addSlashes($resolved->getCode()), $compilationContext);
+                $backend->assignInternedString($temp, $resolved->getCode(), $compilationContext);
 
                 return $backend->getVariableCode($temp);
 

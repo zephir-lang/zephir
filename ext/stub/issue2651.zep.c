@@ -94,13 +94,14 @@ PHP_METHOD(Stub_Issue2651, addHeader)
 
 	ZVAL_UNDEF(&key_zv);
 	ZVAL_UNDEF(&value_zv);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(key)
 		Z_PARAM_STR(value)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&key_zv, key);
 	ZVAL_STR(&value_zv, value);
-	zephir_update_property_array(this_ptr, SL("headers"), &key_zv, &value_zv);
+	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "headers"), &key_zv, &value_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

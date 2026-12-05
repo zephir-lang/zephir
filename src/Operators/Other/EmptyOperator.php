@@ -152,9 +152,9 @@ class EmptyOperator extends AbstractOperator
             case 'string':
             case 'istring':
                 $code = sprintf(
-                    'zephir_isempty_dim_string(%s, SL("%s"))',
+                    'zephir_isempty_dim_key(%s, %s)',
                     $containerCode,
-                    $offset->getCode()
+                    $compilationContext->backend->internedString($offset->getCode(), $compilationContext)
                 );
                 break;
 

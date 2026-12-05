@@ -138,6 +138,20 @@ static zval *zephir_array_write_create_symtable(HashTable *ht, const char *index
 }
 
 /**
+ * The same with a key zephir_array_offset_key() has already converted, so it
+ * is known not to be numeric and carries its hash: the table keeps the key
+ * itself instead of a copy (#2794).
+ */
+static zval *zephir_array_write_create_key(HashTable *ht, zend_string *key)
+{
+	zval null_value;
+
+	ZVAL_NULL(&null_value);
+
+	return zend_hash_add_new(ht, key, &null_value);
+}
+
+/**
  * Hands a found array element to the caller under one of three contracts.
  *
  * PH_WRITE is the write context. The element becomes a real reference, which is
@@ -1476,7 +1490,7 @@ int zephir_array_fetch(zval *return_value, zval *arr, zval *index, int flags ZEP
 			case IS_STRING:
 				zv = zephir_array_find_key(ht, key);
 				if (zv == NULL && (flags & PH_WRITE) == PH_WRITE) {
-					zv = zephir_array_write_create_symtable(ht, ZSTR_VAL(key), ZSTR_LEN(key));
+					zv = zephir_array_write_create_key(ht, key);
 				}
 				if (zv == NULL && (flags & PH_NOISY) == PH_NOISY) {
 					zephir_array_undefined_key(key);
@@ -1789,6 +1803,132 @@ int zephir_array_update_string(zval *arr, const char *index, uint32_t index_leng
 	zephir_array_update_settle(value, flags, &dup);
 
 	return status;
+}
+
+/**
+ * The element a literal key the generated code made once for the process
+ * names (see ZEPHIR_INTERNED in kernel/main.h), as a string offset finds it:
+ * a numeric key is the integer key, and a symbol table's IS_INDIRECT slot is
+ * followed.
+ *
+ * The functions below look a plain array up with it directly, the common
+ * case, and hand every other container to the function a string zval offset
+ * takes, which keeps PHP's diagnostics and the ArrayAccess string. Going
+ * through that function for an array too would cost more than the hash the
+ * key saves.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2794
+ */
+static zval *zephir_array_find_interned(HashTable *ht, zend_string *key)
+{
+	zend_ulong hval;
+
+	if (ZEND_HANDLE_NUMERIC_STR(ZSTR_VAL(key), ZSTR_LEN(key), hval)) {
+		return zend_hash_index_find(ht, hval);
+	}
+
+	return zephir_array_find_key(ht, key);
+}
+
+int zephir_array_fetch_key(zval *return_value, zval *arr, zend_string *key, int flags ZEPHIR_DEBUG_PARAMS)
+{
+	zval index, *zv;
+
+	if (EXPECTED(Z_TYPE_P(arr) == IS_ARRAY) && (flags & PH_WRITE) != PH_WRITE) {
+		zv = zephir_array_find_interned(Z_ARRVAL_P(arr), key);
+		if (EXPECTED(zv != NULL)) {
+			zephir_array_fetch_found(return_value, zv, flags);
+
+			return SUCCESS;
+		}
+	}
+
+	ZVAL_STR(&index, key);
+
+	return zephir_array_fetch(return_value, arr, &index, flags, file, line);
+}
+
+int zephir_array_isset_key_fetch(zval *fetched, const zval *arr, zend_string *key, int readonly)
+{
+	zval index, *zv;
+
+	if (EXPECTED(Z_TYPE_P(arr) == IS_ARRAY)) {
+		zv = zephir_array_find_interned(Z_ARRVAL_P(arr), key);
+		if (zv == NULL) {
+			ZVAL_NULL(fetched);
+
+			return 0;
+		}
+
+		/* As zephir_array_isset_fetch() hands it over. */
+		ZVAL_DEREF(zv);
+
+		if (!readonly) {
+			ZVAL_COPY(fetched, zv);
+		} else {
+			ZVAL_COPY_VALUE(fetched, zv);
+		}
+
+		return 1;
+	}
+
+	ZVAL_STR(&index, key);
+
+	return zephir_array_isset_fetch(fetched, arr, &index, readonly);
+}
+
+int ZEPHIR_FASTCALL zephir_array_isset_value_key(const zval *arr, zend_string *key)
+{
+	zval index, *zv;
+
+	if (EXPECTED(arr != NULL && Z_TYPE_P(arr) == IS_ARRAY)) {
+		zv = zephir_array_find_interned(Z_ARRVAL_P(arr), key);
+		if (zv == NULL) {
+			return 0;
+		}
+
+		ZVAL_DEREF(zv);
+
+		return Z_TYPE_P(zv) != IS_NULL;
+	}
+
+	ZVAL_STR(&index, key);
+
+	return zephir_array_isset_value(arr, &index);
+}
+
+/**
+ * The same plain array path as zephir_array_update_string().
+ */
+int zephir_array_update_key(zval *arr, zend_string *key, zval *value, int flags)
+{
+	zval dup, index;
+	zval *stored = value, *slot;
+
+	if (EXPECTED(Z_TYPE_P(arr) == IS_ARRAY)) {
+		if ((flags & PH_CTOR) == PH_CTOR) {
+			ZVAL_DUP(&dup, value);
+			stored = &dup;
+		}
+
+		if ((flags & PH_SEPARATE) == PH_SEPARATE) {
+			SEPARATE_ARRAY(arr);
+		}
+
+		slot = zend_symtable_find(Z_ARRVAL_P(arr), key);
+		slot = slot != NULL
+			? zephir_array_update_slot(slot)
+			: zend_symtable_update(Z_ARRVAL_P(arr), key, &EG(uninitialized_zval));
+
+		zephir_array_assign_value(slot, stored);
+		zephir_array_update_settle(value, flags, &dup);
+
+		return SUCCESS;
+	}
+
+	ZVAL_STR(&index, key);
+
+	return zephir_array_update_zval(arr, &index, value, flags);
 }
 
 int zephir_array_update_long(zval *arr, zend_long index, zval *value, int flags ZEPHIR_DEBUG_PARAMS)
@@ -2314,6 +2454,12 @@ void zephir_array_assign_op(zval *container, zval *value, binary_op_type op, con
 				break;
 			}
 
+			/* A literal key made once for the process (#2794). */
+			case 'k':
+				ZVAL_STR(&offset, va_arg(ap, zend_string *));
+				dim = &offset;
+				break;
+
 			case 'l':
 				ZVAL_LONG(&offset, va_arg(ap, zend_long));
 				dim = &offset;
@@ -2484,6 +2630,12 @@ static int zephir_array_assign_walk(zval *container, zval *value, const char *ty
 				dim = &offset;
 				break;
 			}
+
+			/* A literal key made once for the process (#2794). */
+			case 'k':
+				ZVAL_STR(&offset, va_arg(ap, zend_string *));
+				dim = &offset;
+				break;
 
 			case 'l':
 				ZVAL_LONG(&offset, va_arg(ap, zend_long));

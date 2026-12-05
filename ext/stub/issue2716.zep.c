@@ -399,6 +399,7 @@ PHP_METHOD(Stub_Issue2716, leakProbeControl)
 	ZVAL_UNDEF(&after);
 	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(iterations)
 	ZEND_PARSE_PARAMETERS_END();
@@ -420,7 +421,7 @@ PHP_METHOD(Stub_Issue2716, leakProbeControl)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_array_append(this_ptr, SL("retained"), &_2$$3);
+		zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

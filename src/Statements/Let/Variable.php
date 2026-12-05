@@ -835,9 +835,9 @@ class Variable
                         );
                         break;
                     case 'concat-assign':
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
                     default:
@@ -863,9 +863,9 @@ class Variable
                         );
                         break;
                     case 'concat-assign':
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
                     default:
@@ -891,9 +891,9 @@ class Variable
 
                     case 'concat-assign':
                         $compilationContext->headersManager->add('kernel/operators');
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
 
@@ -1449,7 +1449,7 @@ class Variable
                         $compilationContext->headersManager->add('kernel/operators');
                         $codePrinter->output(
                             'zephir_concat_self_str(' . $compilationContext->backend->getVariableCode($symbolVariable)
-                            . ', SL("' . $resolvedExpr->getCode() . '"));'
+                            . ', SL("' . Name::addSlashes($resolvedExpr->getCode()) . '"));'
                         );
                         break;
 

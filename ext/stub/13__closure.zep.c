@@ -37,12 +37,13 @@ PHP_METHOD(stub_13__closure, __invoke)
 	ZVAL_UNDEF(&name);
 	ZVAL_UNDEF(&__$zephir_this);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_read_property(&__$zephir_this, this_ptr, SL("__$zephir_this"), PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_fast(&__$zephir_this, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "__$zephir_this"), PH_NOISY_CC | PH_READONLY);
 	zephir_memory_observe(&name);
-	zephir_read_property(&name, this_ptr, SL("name"), PH_NOISY_CC);
+	zephir_read_property_fast(&name, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "name"), PH_NOISY_CC);
 	this_ptr = &__$zephir_this;
 
 	ZEPHIR_CALL_METHOD_CACHED(&_0, this_ptr, "issue2497Helper", &_zephir_call_cache[0]);

@@ -46,11 +46,8 @@ PHP_METHOD(Stub_Issue2808Counter, increment)
 {
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("counter", 7, 1);
-	}
-	zephir_property_incdec(this_ptr, _zephir_prop_0, 92, 1);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 95, 1);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -60,11 +57,8 @@ PHP_METHOD(Stub_Issue2808Counter, decrement)
 {
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("counter", 7, 1);
-	}
-	zephir_property_incdec(this_ptr, _zephir_prop_0, 92, 0);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 95, 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -76,16 +70,12 @@ PHP_METHOD(Stub_Issue2808Counter, addCounter)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("counter", 7, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &v);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 92, v, add_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 95, v, add_function);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -97,16 +87,12 @@ PHP_METHOD(Stub_Issue2808Counter, appendText)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("text", 4, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &v);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 93, v, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "text"), 96, v, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -118,16 +104,12 @@ PHP_METHOD(Stub_Issue2808Counter, addPlain)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("plain", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &v);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 94, v, add_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "plain"), 97, v, add_function);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -139,16 +121,12 @@ PHP_METHOD(Stub_Issue2808Counter, appendPlain)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("plain", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &v);
-	zephir_property_assign_op(this_ptr, _zephir_prop_0, 94, v, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "plain"), 97, v, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -158,11 +136,8 @@ PHP_METHOD(Stub_Issue2808Counter, incrementPlain)
 {
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("plain", 5, 1);
-	}
-	zephir_property_incdec(this_ptr, _zephir_prop_0, 94, 1);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "plain"), 97, 1);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

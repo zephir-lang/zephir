@@ -110,6 +110,7 @@ void zephir_init_static_properties_Stub_Issue2706Keys()
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 		ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[3];
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
@@ -119,10 +120,10 @@ void zephir_init_static_properties_Stub_Issue2706Keys()
 	add_index_stringl(&_0, 1, SL("a"));
 	add_index_stringl(&_0, 1, SL("b"));
 	add_index_stringl(&_0, 0, SL("c"));
-	add_assoc_stringl_ex(&_0, SL(""), SL("d"));
+	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[0], ""), SL("d"));
 	add_index_stringl(&_0, 2, SL("e"));
-	add_assoc_stringl_ex(&_0, SL("3"), SL("f"));
-	add_assoc_stringl_ex(&_0, SL("03"), SL("g"));
+	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[1], "3"), SL("f"));
+	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[2], "03"), SL("g"));
 	add_index_stringl(&_0, -1, SL("h"));
 	zephir_update_static_property_cached(stub_issue2706keys_ce, stub_issue2706keys_ce, SL("staticKeys"), &_zephir_sprop_cache[0], &_0);
 	if (UNEXPECTED(EG(exception))) {

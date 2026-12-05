@@ -392,6 +392,23 @@ int zephir_set_symbol_str(const char *key_name, size_t key_length, zval *value)
 }
 
 /**
+ * `let {"name"} = value` and `let {"name"} op= value` with the name the
+ * generated code made once for the process (see ZEPHIR_INTERNED in
+ * kernel/main.h).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2794
+ */
+int zephir_set_symbol_key(zend_string *name, zval *value)
+{
+	return zephir_symbol_assign(name, value, NULL);
+}
+
+int zephir_set_symbol_key_op(zend_string *name, zval *value, binary_op_type op)
+{
+	return zephir_symbol_assign(name, value, op);
+}
+
+/**
  * `let {name} op= value`, one of the engine's binary operator functions.
  */
 int zephir_set_symbol_op(zval *key_name, zval *value, binary_op_type op)

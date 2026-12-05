@@ -100,11 +100,12 @@ PHP_METHOD(Stub_ArrayIsset, issetStringLiteral)
 	zval *a, a_sub;
 
 	ZVAL_UNDEF(&a_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	_0 = zephir_array_isset_value_string(a, SL("zz"));
+	_0 = zephir_array_isset_value_key(a, ZEPHIR_INTERNED(_zephir_interned[0], "zz"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

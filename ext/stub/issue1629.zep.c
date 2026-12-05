@@ -287,11 +287,7 @@ PHP_METHOD(Stub_Issue1629, propertyAppendTarget)
 	ZVAL_UNDEF(&keyspace_zv);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_2);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("parts", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(keyspace)
 		Z_PARAM_LONG(nb)
@@ -303,7 +299,7 @@ PHP_METHOD(Stub_Issue1629, propertyAppendTarget)
 	ZVAL_STR_COPY(&keyspace_zv, keyspace);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 54, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "parts"), 54, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -314,7 +310,7 @@ PHP_METHOD(Stub_Issue1629, propertyAppendTarget)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_array_append(this_ptr, SL("parts"), &_2);
+	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "parts"), &_2);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -335,11 +331,7 @@ PHP_METHOD(Stub_Issue1629, propertyIndexTarget)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("parts", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(keyspace)
 		Z_PARAM_LONG(nb)
@@ -351,7 +343,7 @@ PHP_METHOD(Stub_Issue1629, propertyIndexTarget)
 	ZVAL_STR_COPY(&keyspace_zv, keyspace);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 54, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "parts"), 54, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -363,8 +355,8 @@ PHP_METHOD(Stub_Issue1629, propertyIndexTarget)
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_3);
-	ZVAL_STRING(&_3, "k");
-	zephir_update_property_array(this_ptr, SL("parts"), &_3, &_2);
+	ZVAL_INTERNED_STR(&_3, ZEPHIR_INTERNED(_zephir_interned[1], "k"));
+	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "parts"), &_3, &_2);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -643,6 +635,7 @@ PHP_METHOD(Stub_Issue1629, keyedCharArray)
 
 	ZVAL_UNDEF(&keyspace_zv);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(keyspace)
 		Z_PARAM_LONG(nb)
@@ -664,7 +657,7 @@ PHP_METHOD(Stub_Issue1629, keyedCharArray)
 	zephir_array_update_long(return_value, 1, &_0, PH_COPY ZEPHIR_DEBUG_PARAMS_DUMMY);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_LONG(&_0, ch);
-	zephir_array_update_string(return_value, SL("k"), &_0, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[0], "k"), &_0, PH_COPY | PH_SEPARATE);
 	RETURN_MM();
 }
 

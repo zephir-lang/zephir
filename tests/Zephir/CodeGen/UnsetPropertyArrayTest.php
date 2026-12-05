@@ -46,14 +46,15 @@ final class UnsetPropertyArrayTest extends TestCase
 
     /**
      * The offset must be boxed into a tracked temp, the same shape the write
-     * counterpart `let this->prop["k"] = v` already emits.
+     * counterpart `let this->prop["k"] = v` already emits. The key is made
+     * once for the process, so the box holds it without a copy (#2794).
      */
     public function testStringLiteralOffsetIsBoxedIntoATrackedTemp(): void
     {
         $body = $this->bodyOf('unsetStringLiteral');
 
         $this->assertMatchesRegularExpression(
-            '/ZEPHIR_INIT_[N]?VAR\(&(\w+)\);\s*\n\s*ZVAL_STRING\(&\1, "key_a"\);/',
+            '/ZEPHIR_INIT_[N]?VAR\(&(\w+)\);\s*\n\s*ZVAL_INTERNED_STR\(&\1, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "key_a"\)\);/',
             $body,
             "The literal offset must be assigned into a memory manager owned temp.\n$body"
         );
@@ -92,7 +93,7 @@ final class UnsetPropertyArrayTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression(
-            '/zephir_unset_property_array\([^;]*, &\w+\);/',
+            '/zephir_unset_property_array_fast\([^;]*, &\w+\);/',
             $body,
             "The offset argument must be a zval pointer, not a bare zend_long.\n$body"
         );
@@ -106,7 +107,7 @@ final class UnsetPropertyArrayTest extends TestCase
         $body = $this->bodyOf('unsetVarOffset');
 
         $this->assertStringContainsString(
-            'zephir_unset_property_array(this_ptr, ZEND_STRL("data"), key);',
+            'zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), key);',
             $body,
             "A var offset needs no boxing.\n$body"
         );
@@ -121,7 +122,7 @@ final class UnsetPropertyArrayTest extends TestCase
 
         $this->assertSame(
             1,
-            substr_count($body, 'zephir_unset_property_array('),
+            substr_count($body, 'zephir_unset_property_array_fast('),
             "Expected exactly one property unset call.\n$body"
         );
 

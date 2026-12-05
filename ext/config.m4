@@ -208,6 +208,8 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2792.zep.c
 	stub/issue2793.zep.c
 	stub/issue2793functions.zep.c
+	stub/issue2794.zep.c
+	stub/issue2794escapes.zep.c
 	stub/issue2799arrayobject.zep.c
 	stub/issue2799child.zep.c
 	stub/issue2799exception.zep.c

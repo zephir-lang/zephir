@@ -17,8 +17,10 @@ use Zephir\Call;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception;
+use Zephir\Expression;
 use Zephir\Optimizers\OptimizerAbstract;
 
+use function array_merge;
 use function count;
 
 /**
@@ -48,14 +50,34 @@ class ArrayKeyExistsOptimizer extends OptimizerAbstract
 
         $context->headersManager->add('kernel/array');
 
-        $resolvedParams = $call->getReadOnlyResolvedParams(
-            $expression['parameters'],
-            $context,
-            $expression
-        );
+        $parameters = $expression['parameters'];
+        if ('string' === ($parameters[0]['parameter']['type'] ?? null)) {
+            $resolvedParams = [$this->literalKey($parameters[0]['parameter'], $context)];
+            $resolvedParams = array_merge(
+                $resolvedParams,
+                $call->getReadOnlyResolvedParams([$parameters[1]], $context, $expression)
+            );
+        } else {
+            $resolvedParams = $call->getReadOnlyResolvedParams($parameters, $context, $expression);
+        }
 
         // array_key_exists() throws for a non-array or an illegal key
         return new CompiledExpression('bool', $context->emitCheckedBool($this->getCode($resolvedParams)), $expression);
+    }
+
+    /**
+     * A literal key, made once for the process and boxed without a copy
+     * instead of copied into a new string on each call.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2794
+     */
+    private function literalKey(array $parameter, CompilationContext $context): string
+    {
+        $code = (new Expression($parameter))->compile($context)->getCode();
+        $key  = $context->symbolTable->getTempVariableForWrite('variable', $context);
+        $context->backend->assignInternedString($key, $code, $context);
+
+        return $context->backend->getVariableCode($key);
     }
 
     /**

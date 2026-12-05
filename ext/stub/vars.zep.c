@@ -49,6 +49,7 @@ PHP_METHOD(Stub_Vars, testParam)
 	ZVAL_UNDEF(&_8);
 	ZVAL_UNDEF(&_6$$3);
 	ZVAL_UNDEF(&_10$$4);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[5];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(config, config_param)
@@ -57,7 +58,7 @@ PHP_METHOD(Stub_Vars, testParam)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &config_param);
 	ZEPHIR_OBS_COPY_OR_DUP(&config, config_param);
-	zephir_array_fetch_string(&_0, &config, SL("dir"), PH_NOISY | PH_READONLY, "stub/vars.zep", 8);
+	zephir_array_fetch_key(&_0, &config, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), PH_NOISY | PH_READONLY, "stub/vars.zep", 8);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -81,9 +82,9 @@ PHP_METHOD(Stub_Vars, testParam)
 			}
 			ZEPHIR_INIT_NVAR(&v);
 			ZVAL_COPY(&v, _3);
-			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 60, &v);
+			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 61, &v);
 			zephir_check_call_status();
-			zephir_array_update_multi(&config, &_6$$3, SL("sz"), 3, SL("dir"), &k);
+			zephir_array_update_multi(&config, &_6$$3, SL("kz"), 2, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), &k);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -109,9 +110,9 @@ PHP_METHOD(Stub_Vars, testParam)
 			zephir_check_call_status();
 			ZEPHIR_CALL_METHOD_CACHED(&v, _1, "current", &_zephir_call_cache[4]);
 			zephir_check_call_status();
-				ZEPHIR_CALL_FUNCTION(&_10$$4, "realpath", &_7, 60, &v);
+				ZEPHIR_CALL_FUNCTION(&_10$$4, "realpath", &_7, 61, &v);
 				zephir_check_call_status();
-				zephir_array_update_multi(&config, &_10$$4, SL("sz"), 3, SL("dir"), &k);
+				zephir_array_update_multi(&config, &_10$$4, SL("kz"), 2, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), &k);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;

@@ -1084,8 +1084,10 @@ class Call
         foreach ($named as $name => [$code, $byReference]) {
             $compilationContext->codePrinter->output(
                 $byReference
-                    ? 'Z_TRY_ADDREF_P(' . $code . '); zend_hash_str_update(Z_ARRVAL_P(' . $arrayCode . '), SL("' . $name . '"), ' . $code . ');'
-                    : 'zephir_array_update_string(' . $arrayCode . ', SL("' . $name . '"), ' . $code . ', PH_COPY);'
+                    ? 'Z_TRY_ADDREF_P(' . $code . '); zend_hash_update(Z_ARRVAL_P(' . $arrayCode . '), '
+                        . $backend->internedString((string) $name, $compilationContext) . ', ' . $code . ');'
+                    : 'zephir_array_update_key(' . $arrayCode . ', '
+                        . $backend->internedString((string) $name, $compilationContext) . ', ' . $code . ', PH_COPY);'
             );
         }
 

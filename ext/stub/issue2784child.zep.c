@@ -35,11 +35,7 @@ PHP_METHOD(Stub_Issue2784Child, unsetParentProtected)
 	zval *o, o_sub;
 
 	ZVAL_UNDEF(&o_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("prot", 4, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(o)
 	ZEND_PARSE_PARAMETERS_END();
@@ -48,7 +44,7 @@ PHP_METHOD(Stub_Issue2784Child, unsetParentProtected)
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	_0 = zephir_isset_property_value_fast(o, _zephir_prop_0);
+	_0 = zephir_isset_property_value_fast(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

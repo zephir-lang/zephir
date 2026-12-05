@@ -35,18 +35,11 @@ PHP_METHOD(Stub_Issue2385, __construct)
 
 	ZVAL_NULL(&__$null);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	static zend_string *_zephir_prop_1 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("assignedNull", 12, 1);
-	}
-	if (UNEXPECTED(!_zephir_prop_1)) {
-		_zephir_prop_1 = zend_string_init("assignedValue", 13, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 61, &__$null);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "assignedNull"), 61, &__$null);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -54,7 +47,7 @@ PHP_METHOD(Stub_Issue2385, __construct)
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "set");
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_1, 62, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "assignedValue"), 62, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -67,11 +60,8 @@ PHP_METHOD(Stub_Issue2385, checkDeclaredOnly)
 	zend_bool _0;
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("declaredOnly", 12, 1);
-	}
-	_0 = zephir_isset_property_value_fast(this_ptr, _zephir_prop_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	_0 = zephir_isset_property_value_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "declaredOnly"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -83,11 +73,8 @@ PHP_METHOD(Stub_Issue2385, checkAssignedNull)
 	zend_bool _0;
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("assignedNull", 12, 1);
-	}
-	_0 = zephir_isset_property_value_fast(this_ptr, _zephir_prop_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	_0 = zephir_isset_property_value_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "assignedNull"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -99,11 +86,8 @@ PHP_METHOD(Stub_Issue2385, checkAssignedValue)
 	zend_bool _0;
 	zval *this_ptr = getThis();
 
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("assignedValue", 13, 1);
-	}
-	_0 = zephir_isset_property_value_fast(this_ptr, _zephir_prop_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	_0 = zephir_isset_property_value_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "assignedValue"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -137,13 +121,14 @@ PHP_METHOD(Stub_Issue2385, checkArrayKeyNull)
 
 	ZVAL_NULL(&__$null);
 	ZVAL_UNDEF(&arr);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&arr);
 	zephir_create_array(&arr, 1, 0);
-	zephir_array_update_string(&arr, SL("a"), &__$null, PH_COPY | PH_SEPARATE);
-	_0 = zephir_array_isset_value_string(&arr, SL("a"));
+	zephir_array_update_key(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), &__$null, PH_COPY | PH_SEPARATE);
+	_0 = zephir_array_isset_value_key(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -158,13 +143,14 @@ PHP_METHOD(Stub_Issue2385, checkArrayKeyValue)
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&arr);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&arr);
 	zephir_create_array(&arr, 1, 0);
-	add_assoc_stringl_ex(&arr, SL("a"), SL("v"));
-	_0 = zephir_array_isset_value_string(&arr, SL("a"));
+	zephir_array_add_key_stringl(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("v"));
+	_0 = zephir_array_isset_value_key(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -179,13 +165,14 @@ PHP_METHOD(Stub_Issue2385, checkArrayKeyMissing)
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&arr);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&arr);
 	zephir_create_array(&arr, 1, 0);
-	add_assoc_stringl_ex(&arr, SL("b"), SL("v"));
-	_0 = zephir_array_isset_value_string(&arr, SL("a"));
+	zephir_array_add_key_stringl(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), SL("v"));
+	_0 = zephir_array_isset_value_key(&arr, ZEPHIR_INTERNED(_zephir_interned[1], "a"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -245,6 +232,7 @@ PHP_METHOD(Stub_Issue2385, checkArrayVarKeyNull)
 	ZVAL_UNDEF(&key_sub);
 	ZVAL_NULL(&__$null);
 	ZVAL_UNDEF(&arr);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(key)
 	ZEND_PARSE_PARAMETERS_END();
@@ -253,7 +241,7 @@ PHP_METHOD(Stub_Issue2385, checkArrayVarKeyNull)
 	zephir_fetch_params(1, 1, 0, &key);
 	ZEPHIR_INIT_VAR(&arr);
 	zephir_create_array(&arr, 1, 0);
-	zephir_array_update_string(&arr, SL("a"), &__$null, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), &__$null, PH_COPY | PH_SEPARATE);
 	_0 = zephir_array_isset_value(&arr, key);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -270,6 +258,7 @@ PHP_METHOD(Stub_Issue2385, checkArrayVarKeyValue)
 
 	ZVAL_UNDEF(&key_sub);
 	ZVAL_UNDEF(&arr);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(key)
 	ZEND_PARSE_PARAMETERS_END();
@@ -278,7 +267,7 @@ PHP_METHOD(Stub_Issue2385, checkArrayVarKeyValue)
 	zephir_fetch_params(1, 1, 0, &key);
 	ZEPHIR_INIT_VAR(&arr);
 	zephir_create_array(&arr, 1, 0);
-	add_assoc_stringl_ex(&arr, SL("a"), SL("v"));
+	zephir_array_add_key_stringl(&arr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("v"));
 	_0 = zephir_array_isset_value(&arr, key);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();

@@ -271,8 +271,9 @@ class FetchOperator extends AbstractOperator
 
         /* A name written as a string, `o->{"x"}`, is as known as `o->x` */
         if ('property-dynamic-access' !== $right['type']) {
-            return 'zephir_fetch_property(' . $symbol . ', ' . $evalSymbol
-                . ', SL("' . $right['right']['value'] . '"), PH_SILENT_CC)';
+            return 'zephir_fetch_property_fast(' . $symbol . ', ' . $evalSymbol . ', '
+                . $compilationContext->backend->internedString((string) $right['right']['value'], $compilationContext)
+                . ', PH_SILENT_CC)';
         }
 
         $nameVariable = (new IssetOperator())->propertyNameVariable($right, $compilationContext);

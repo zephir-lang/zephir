@@ -660,11 +660,7 @@ PHP_METHOD(Stub_Issue2773, equalsTenThenContinue)
 	ZVAL_UNDEF(&x_sub);
 	ZVAL_BOOL(&__$true, 1);
 	ZVAL_BOOL(&__$false, 0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("reached", 7, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(x)
 	ZEND_PARSE_PARAMETERS_END();
@@ -675,12 +671,12 @@ PHP_METHOD(Stub_Issue2773, equalsTenThenContinue)
 	}
 	equal = _0;
 	if (1) {
-		zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 89, &__$true);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 89, &__$true);
 		if (UNEXPECTED(EG(exception))) {
 			return;
 		}
 	} else {
-		zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 89, &__$false);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 89, &__$false);
 		if (UNEXPECTED(EG(exception))) {
 			return;
 		}

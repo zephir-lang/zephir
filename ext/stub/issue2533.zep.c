@@ -87,9 +87,10 @@ PHP_METHOD(Stub_Issue2533, bar)
 PHP_METHOD(Stub_Issue2533, map)
 {
 
+	ZEND_TLS zend_string *_zephir_interned[2];
 	zephir_create_array(return_value, 2, 0);
-	add_assoc_long_ex(return_value, SL("a"), 1);
-	add_assoc_long_ex(return_value, SL("b"), 2);
+	zephir_array_add_key_long(return_value, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 1);
+	zephir_array_add_key_long(return_value, ZEPHIR_INTERNED(_zephir_interned[1], "b"), 2);
 	return;
 }
 
@@ -101,6 +102,7 @@ PHP_METHOD(Stub_Issue2533, nested)
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -116,7 +118,7 @@ PHP_METHOD(Stub_Issue2533, nested)
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_create_array(&_0, 1, 0);
-	add_assoc_stringl_ex(&_0, SL("k"), SL("v"));
+	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "k"), SL("v"));
 	zephir_array_fast_append(return_value, &_0);
 	RETURN_MM();
 }

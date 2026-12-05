@@ -89,6 +89,7 @@ PHP_METHOD(Stub_ArrayRead, readStringLiteral)
 
 	ZVAL_UNDEF(&a_sub);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
@@ -96,7 +97,7 @@ PHP_METHOD(Stub_ArrayRead, readStringLiteral)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &a);
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_string(&_0, a, SL("zz"), PH_NOISY, "stub/arrayread.zep", 25);
+	zephir_array_fetch_key(&_0, a, ZEPHIR_INTERNED(_zephir_interned[0], "zz"), PH_NOISY, "stub/arrayread.zep", 25);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -218,6 +219,7 @@ PHP_METHOD(Stub_ArrayRead, readNestedLiteral)
 	ZVAL_UNDEF(&a_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
@@ -225,13 +227,13 @@ PHP_METHOD(Stub_ArrayRead, readNestedLiteral)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &a);
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_string(&_0, a, SL("zz"), PH_NOISY, "stub/arrayread.zep", 50);
+	zephir_array_fetch_key(&_0, a, ZEPHIR_INTERNED(_zephir_interned[0], "zz"), PH_NOISY, "stub/arrayread.zep", 50);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_1);
-	zephir_array_fetch_string(&_1, &_0, SL("yy"), PH_NOISY, "stub/arrayread.zep", 50);
+	zephir_array_fetch_key(&_1, &_0, ZEPHIR_INTERNED(_zephir_interned[1], "yy"), PH_NOISY, "stub/arrayread.zep", 50);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

@@ -59,7 +59,7 @@ final class Issue2824ArrayHeaderTest extends TestCase
                 ZEP,
         );
 
-        $this->assertStringContainsString('zephir_array_update_string', $generated);
+        $this->assertStringContainsString('zephir_array_update_key', $generated);
         $this->assertStringContainsString('#include "kernel/array.h"', $generated);
     }
 

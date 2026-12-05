@@ -85,7 +85,10 @@ final class Issue2747Test extends TestCase
 
         $this->assertSame(0, $exitCode, $stderr);
         $this->assertStringContainsString('zephir_array_assign_op(a, v, bitwise_and_function, SL("z"), 1, k);', $generated);
-        $this->assertStringContainsString('zephir_array_assign_op(a, v, shift_left_function, SL("sl"), 3, SL("k"), (zend_long) 1);', $generated);
+        $this->assertMatchesRegularExpression(
+            '/zephir_array_assign_op\(a, v, shift_left_function, SL\("kl"\), 2, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "k"\), \(zend_long\) 1\);/',
+            $generated
+        );
         $this->assertStringContainsString('zephir_array_assign_op(a, v, sub_function, SL("a"), 1);', $generated);
         $this->assertStringContainsString('zephir_array_assign_op(a, v, concat_function, SL("za"), 2, k);', $generated);
         $this->assertStringContainsString('mod_function, SL("z"), 1, k);', $generated);
