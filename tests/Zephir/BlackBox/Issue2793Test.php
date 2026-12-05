@@ -32,6 +32,7 @@ use function random_bytes;
 use function range;
 use function sort;
 use function str_contains;
+use function str_replace;
 use function sys_get_temp_dir;
 
 /**
@@ -206,6 +207,6 @@ ZEP);
 
         $this->assertSame(0, $result['exitCode'], $result['stdout'] . $result['stderr']);
 
-        return (string) file_get_contents($this->projectDir . '/ext/stub/probe.zep.c');
+        return str_replace("\r\n", "\n", (string) file_get_contents($this->projectDir . '/ext/stub/probe.zep.c'));
     }
 }
