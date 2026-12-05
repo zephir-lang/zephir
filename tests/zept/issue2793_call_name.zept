@@ -1,0 +1,93 @@
+--TEST--
+Issue #2793: __call() and __callStatic() get the method name of a Zephir call site as PHP passes its own: one string made once, not a copy made for each call
+--FILE--
+namespace Stub;
+
+class Issue2793CallName
+{
+	public function literal(var o)
+	{
+		return o->doThing();
+	}
+
+	public function staticCall(string cls)
+	{
+		return {cls}::DoThing();
+	}
+
+	public function handler(var it)
+	{
+		return it->doThing();
+	}
+
+	public function dynamic(var o, string name)
+	{
+		return o->{name}();
+	}
+}
+--USAGE--
+/**
+ * PHP passes `__call()` the name its call site was compiled with: an interned
+ * string that `debug_zval_dump()` shows as "interned" (PHP 8.1+) or with
+ * refcount 1 (PHP 8.0). A Zephir call site used to hand over a copy made for
+ * each call. Each form is compared with the same call made by PHP. The handler
+ * form goes through IteratorIterator's own get_method handler.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+class Magic
+{
+    public function __call($name, $args)
+    {
+        ob_start();
+        debug_zval_dump($name);
+
+        return trim(ob_get_clean());
+    }
+
+    public static function __callStatic($name, $args)
+    {
+        ob_start();
+        debug_zval_dump($name);
+
+        return trim(ob_get_clean());
+    }
+}
+
+class MagicIterator extends \IteratorIterator
+{
+    public function __call($name, $args)
+    {
+        ob_start();
+        debug_zval_dump($name);
+
+        return trim(ob_get_clean());
+    }
+}
+
+function same(string $label, string $zephir, string $php): void
+{
+    echo $label, ': ', $zephir === $php ? 'same' : "differs\n  zephir: " . $zephir . "\n  php:    " . $php, "\n";
+}
+
+$z = new \Stub\Issue2793CallName();
+$magic = new Magic();
+$it = new MagicIterator(new \ArrayIterator([]));
+$cls = 'Magic';
+$name = 'doThing';
+
+for ($i = 0; $i < 2; $i++) {
+    same('literal', $z->literal($magic), $magic->doThing());
+    same('static', $z->staticCall($cls), $cls::DoThing());
+    same('handler', $z->handler($it), $it->doThing());
+    same('dynamic', $z->dynamic($magic, $name), $magic->$name());
+}
+--EXPECT--
+literal: same
+static: same
+handler: same
+dynamic: same
+literal: same
+static: same
+handler: same
+dynamic: same

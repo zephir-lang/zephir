@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed method and function calls to use the name each call site made once, as written and lowercase, instead of copying and lower-casing it on each call [#2793](https://github.com/zephir-lang/zephir/issues/2793)
 - Changed method and function calls that reach an internal function, such as a Zephir method or a PHP function, to call it directly instead of through `zend_call_function()` [#2792](https://github.com/zephir-lang/zephir/issues/2792)
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed a method or function call made by Zephir code after the extension's request shutdown, such as by a session save handler, crashing [#2793](https://github.com/zephir-lang/zephir/issues/2793)
 - Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `==` and `!=` with a string literal not comparing a number, a numeric string, a bool or a stringable object like PHP, such as `10 == "10"` being false [#2773](https://github.com/zephir-lang/zephir/issues/2773)
 - Fixed `<`, `<=`, `>` and `>=` with a string literal on the right failing to compile [#2773](https://github.com/zephir-lang/zephir/issues/2773)

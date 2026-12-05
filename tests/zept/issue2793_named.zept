@@ -1,0 +1,176 @@
+--TEST--
+Issue #2793: a call with named arguments keeps its method name made once and binds each name to the method of the object it reaches, as PHP does
+--FILE--
+namespace Stub;
+
+class Issue2793NamedBase
+{
+	public a;
+
+	public b;
+
+	public function __construct(var a = "-", var b = "-")
+	{
+		let this->a = a;
+		let this->b = b;
+	}
+
+	public static function sm(var a = "-", var b = "-") -> string
+	{
+		return "base a=" . a . " b=" . b;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2793Named extends Issue2793NamedBase
+{
+	public function __construct()
+	{
+		parent::__construct(b: "ctor");
+	}
+
+	public function each(array objects) -> array
+	{
+		var o, e, out = [];
+
+		for o in objects {
+			try {
+				let out[] = o->m(b: 2);
+			} catch \Throwable, e {
+				let out[] = get_class(e) . ": " . e->getMessage();
+			}
+		}
+
+		return out;
+	}
+
+	public function eachEffects(array objects) -> array
+	{
+		var o, e, out = [];
+
+		for o in objects {
+			try {
+				let out[] = o->m(b: 2, a: \side("a"));
+			} catch \Throwable, e {
+				let out[] = get_class(e) . ": " . e->getMessage();
+			}
+		}
+
+		return out;
+	}
+
+	public static function sm(var a = "-", var b = "-") -> string
+	{
+		return "own a=" . a . " b=" . b;
+	}
+
+	public function statics(string cls) -> array
+	{
+		return [
+			self::sm(b: 1),
+			static::sm(b: 2),
+			parent::sm(b: 3),
+			Issue2793NamedBase::sm(b: 4),
+			{cls}::sm(b: 5)
+		];
+	}
+
+	public function constructed() -> string
+	{
+		return this->a . "," . this->b;
+	}
+}
+--USAGE--
+/**
+ * Each object's `m()` orders its parameters differently, or lacks `$b`, so a
+ * named argument binds by the method the call reaches each time, also when
+ * the same call site has seen another class before.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+function side($label)
+{
+    echo '[', $label, ']';
+
+    return $label;
+}
+
+class N1
+{
+    public function m($a = '-', $b = '-')
+    {
+        return "N1 a=$a b=$b";
+    }
+}
+
+class N2
+{
+    public function m($b = '-', $a = '-')
+    {
+        return "N2 a=$a b=$b";
+    }
+}
+
+class N3
+{
+    public function m($a = '-')
+    {
+        return "N3 a=$a";
+    }
+}
+
+class SubNamed extends \Stub\Issue2793Named
+{
+    public static function sm($a = '-', $b = '-'): string
+    {
+        return "sub a=$a b=$b";
+    }
+}
+
+function php_each(array $objects, bool $effects): array
+{
+    $out = [];
+    foreach ($objects as $o) {
+        try {
+            $out[] = $effects ? $o->m(b: 2, a: side('a')) : $o->m(b: 2);
+        } catch (\Throwable $e) {
+            $out[] = get_class($e) . ': ' . $e->getMessage();
+        }
+    }
+
+    return $out;
+}
+
+function same(string $label, callable $zephir, callable $php): void
+{
+    ob_start();
+    $z = var_export($zephir(), true);
+    $z = ob_get_clean() . $z;
+    ob_start();
+    $p = var_export($php(), true);
+    $p = ob_get_clean() . $p;
+    echo $label, ': ', $z === $p ? 'same' : "differs\n  zephir: " . $z . "\n  php:    " . $p, "\n";
+}
+
+$z = new \Stub\Issue2793Named();
+$objects = [new N1(), new N2(), new N3(), new N1(), new N2()];
+
+for ($i = 0; $i < 2; $i++) {
+    same('pass ' . $i, fn() => $z->each($objects), fn() => php_each($objects, false));
+    same('pass ' . $i . ', effects', fn() => $z->eachEffects($objects), fn() => php_each($objects, true));
+}
+
+echo implode(' | ', $z->each($objects)), "\n";
+echo 'constructed: ', $z->constructed(), "\n";
+echo 'statics: ', implode(' | ', $z->statics('Stub\Issue2793NamedBase')), "\n";
+echo 'statics, subclass: ', implode(' | ', (new SubNamed())->statics('SubNamed')), "\n";
+--EXPECT--
+pass 0: same
+pass 0, effects: same
+pass 1: same
+pass 1, effects: same
+N1 a=- b=2 | N2 a=- b=2 | Error: Unknown named parameter $b | N1 a=- b=2 | N2 a=- b=2
+constructed: -,ctor
+statics: own a=- b=1 | own a=- b=2 | base a=- b=3 | base a=- b=4 | base a=- b=5
+statics, subclass: own a=- b=1 | sub a=- b=2 | base a=- b=3 | base a=- b=4 | sub a=- b=5

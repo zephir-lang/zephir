@@ -1,0 +1,144 @@
+--TEST--
+Issue #2793: the kernel's offsetGet(), offsetExists() and offsetUnset() calls reach each ArrayAccess object's own method, from any class
+--FILE--
+namespace Stub;
+
+class Issue2793Box implements \ArrayAccess
+{
+	protected data = [];
+
+	public function offsetExists(var key) -> bool
+	{
+		return isset this->data[key];
+	}
+
+	public function offsetGet(var key) -> var
+	{
+		return "box:" . this->data[key];
+	}
+
+	public function offsetSet(var key, var value) -> void
+	{
+		let this->data[key] = value;
+	}
+
+	public function offsetUnset(var key) -> void
+	{
+		unset this->data[key];
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2793ArrayAccessA
+{
+	public function run(var o, var key) -> array
+	{
+		var out = [], v;
+
+		let out[] = isset o[key] ? "set" : "unset";
+		let out[] = o[key];
+		let out[] = o["s"];
+		let out[] = o[1];
+		if fetch v, o[key] {
+			let out[] = "fetched " . v;
+		}
+		if fetch v, o["s"] {
+			let out[] = "fetched " . v;
+		}
+		if fetch v, o[1] {
+			let out[] = "fetched " . v;
+		}
+		let out[] = isset o["s"] ? "set" : "unset";
+		let out[] = isset o[1] ? "set" : "unset";
+		unset o[key];
+		let out[] = isset o[key] ? "set" : "unset";
+		unset o["s"];
+		unset o[1];
+		let out[] = isset o["s"] ? "set" : "unset";
+		let out[] = isset o[1] ? "set" : "unset";
+
+		return out;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2793ArrayAccessB
+{
+	public function run(var o, var key) -> array
+	{
+		var out = [];
+
+		let out[] = isset o[key] ? "set" : "unset";
+		let out[] = o[key];
+		unset o[key];
+		let out[] = isset o[key] ? "set" : "unset";
+
+		return out;
+	}
+}
+--USAGE--
+/**
+ * The kernel calls these methods by name for every ArrayAccess object a Zephir
+ * array operation meets. Objects of three classes go through the same kernel
+ * code from two Zephir classes, so each kernel call site sees several classes.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+class PhpBox implements \ArrayAccess
+{
+    private $data = [];
+
+    public function offsetExists($key): bool
+    {
+        return isset($this->data[$key]);
+    }
+
+    public function offsetGet($key): mixed
+    {
+        return 'php:' . $this->data[$key];
+    }
+
+    public function offsetSet($key, $value): void
+    {
+        $this->data[$key] = $value;
+    }
+
+    public function offsetUnset($key): void
+    {
+        unset($this->data[$key]);
+    }
+}
+
+function fill($o)
+{
+    $o['k'] = 'K';
+    $o['s'] = 'S';
+    $o[1] = 'one';
+
+    return $o;
+}
+
+$a = new \Stub\Issue2793ArrayAccessA();
+$b = new \Stub\Issue2793ArrayAccessB();
+
+for ($i = 0; $i < 2; $i++) {
+    foreach ([new \Stub\Issue2793Box(), new PhpBox(), new \ArrayObject()] as $o) {
+        echo get_class($o), ' A: ', implode(',', $a->run(fill($o), 'k')), "\n";
+        echo get_class($o), ' B: ', implode(',', $b->run(fill($o), 'k')), "\n";
+    }
+}
+--EXPECT--
+Stub\Issue2793Box A: set,box:K,box:S,box:one,fetched box:K,fetched box:S,fetched box:one,set,set,unset,unset,unset
+Stub\Issue2793Box B: set,box:K,unset
+PhpBox A: set,php:K,php:S,php:one,fetched php:K,fetched php:S,fetched php:one,set,set,unset,unset,unset
+PhpBox B: set,php:K,unset
+ArrayObject A: set,K,S,one,fetched K,fetched S,fetched one,set,set,unset,unset,unset
+ArrayObject B: set,K,unset
+Stub\Issue2793Box A: set,box:K,box:S,box:one,fetched box:K,fetched box:S,fetched box:one,set,set,unset,unset,unset
+Stub\Issue2793Box B: set,box:K,unset
+PhpBox A: set,php:K,php:S,php:one,fetched php:K,fetched php:S,fetched php:one,set,set,unset,unset,unset
+PhpBox B: set,php:K,unset
+ArrayObject A: set,K,S,one,fetched K,fetched S,fetched one,set,set,unset,unset,unset
+ArrayObject B: set,K,unset
