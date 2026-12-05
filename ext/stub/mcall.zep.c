@@ -447,7 +447,7 @@ PHP_METHOD(Stub_Mcall, testCall16)
 	zephir_create_array(&_0, 2, 0);
 	zephir_array_update_string(&_0, SL("a"), c, PH_COPY);
 	zephir_array_update_string(&_0, SL("b"), d, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, this_ptr, "testMethod4", Z_ARRVAL_P(&_0));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, this_ptr, "testMethod4", &_zephir_call_cache[0], Z_ARRVAL_P(&_0));
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -475,7 +475,7 @@ PHP_METHOD(Stub_Mcall, testCall17)
 	zephir_create_array(&_0, 2, 0);
 	zephir_array_update_string(&_0, SL("b"), c, PH_COPY);
 	zephir_array_update_string(&_0, SL("a"), d, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, this_ptr, "testMethod4", Z_ARRVAL_P(&_0));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, this_ptr, "testMethod4", &_zephir_call_cache[0], Z_ARRVAL_P(&_0));
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_check_call_status();
 	RETURN_MM();

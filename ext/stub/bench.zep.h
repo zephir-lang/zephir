@@ -53,6 +53,9 @@ PHP_METHOD(Stub_Bench, siteStaticLoop);
 PHP_METHOD(Stub_Bench, siteStaticOnce);
 PHP_METHOD(Stub_Bench, siteIteratorLoop);
 PHP_METHOD(Stub_Bench, siteIteratorOnce);
+PHP_METHOD(Stub_Bench, polymorphicSiteLoop);
+PHP_METHOD(Stub_Bench, dynamicNameLoop);
+PHP_METHOD(Stub_Bench, arrayAccessObjectLoop);
 void zep_Stub_Bench_zephir_gen_step_generatorRange(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext );
 void zep_Stub_Bench_zephir_gen_step_generatorOverArray(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext );
 
@@ -266,6 +269,22 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stub_bench_siteiteratoronce, 0, 
 	ZEND_ARG_INFO(0, it)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stub_bench_polymorphicsiteloop, 0, 3, IS_LONG, 0)
+	ZEND_ARG_INFO(0, first)
+	ZEND_ARG_INFO(0, second)
+	ZEND_ARG_TYPE_INFO(0, n, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stub_bench_dynamicnameloop, 0, 2, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, n, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stub_bench_arrayaccessobjectloop, 0, 2, IS_LONG, 0)
+	ZEND_ARG_INFO(0, o)
+	ZEND_ARG_TYPE_INFO(0, n, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_bench_zephir_gen_step_generatorrange, 0, 0, 1)
 	ZEND_ARG_INFO(0, zephir_gen)
 ZEND_END_ARG_INFO()
@@ -325,5 +344,8 @@ PHP_ME(Stub_Bench, __construct, arginfo_stub_bench___construct, ZEND_ACC_PUBLIC|
 	PHP_ME(Stub_Bench, siteStaticOnce, arginfo_stub_bench_sitestaticonce, ZEND_ACC_PUBLIC)
 	PHP_ME(Stub_Bench, siteIteratorLoop, arginfo_stub_bench_siteiteratorloop, ZEND_ACC_PUBLIC)
 	PHP_ME(Stub_Bench, siteIteratorOnce, arginfo_stub_bench_siteiteratoronce, ZEND_ACC_PUBLIC)
+	PHP_ME(Stub_Bench, polymorphicSiteLoop, arginfo_stub_bench_polymorphicsiteloop, ZEND_ACC_PUBLIC)
+	PHP_ME(Stub_Bench, dynamicNameLoop, arginfo_stub_bench_dynamicnameloop, ZEND_ACC_PUBLIC)
+	PHP_ME(Stub_Bench, arrayAccessObjectLoop, arginfo_stub_bench_arrayaccessobjectloop, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };

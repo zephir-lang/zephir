@@ -48,6 +48,115 @@ int zephir_has_constructor_ce(const zend_class_entry *ce)
 }
 
 /**
+ * A method name as written and lower-cased, made once for the process.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+typedef struct _zephir_method_names {
+	zend_string *name;
+	zend_string *lc_name;
+} zephir_method_names;
+
+/**
+ * The method names of every call site, keyed by the name as written, so each
+ * distinct name is made once for the whole process however many sites and
+ * threads use it. The strings are made with zephir_persist_string(): marked
+ * interned, never refcounted, hashed, and read only once made, so a string
+ * made by one thread is safe in every other. Nothing here is ever freed: a
+ * site's record may outlive a reload of the module (see globals.h).
+ */
+static HashTable zephir_method_names_table;
+#ifdef ZTS
+static MUTEX_T zephir_method_names_mutex = NULL;
+#endif
+
+/**
+ * Counts the starts of the module: a cache kept for the life of the process
+ * and filled under an earlier start is not used (#2793).
+ */
+static uint32_t zephir_module_generation = 0;
+
+/**
+ * The names of `method_name`, made the first time any call site asks for
+ * them. PHP's method tables are keyed by the name lower-cased the way
+ * zend_str_tolower_copy() does it, ASCII only.
+ */
+static const zephir_method_names *zephir_intern_method_names(const char *method_name, size_t method_len)
+{
+	zephir_method_names *names;
+	char *lc;
+	ALLOCA_FLAG(use_heap);
+
+	/* Folded before the lock: do_alloca() may emalloc(), which may bail out. */
+	lc = do_alloca(method_len + 1, use_heap);
+	zend_str_tolower_copy(lc, method_name, method_len);
+
+#ifdef ZTS
+	tsrm_mutex_lock(zephir_method_names_mutex);
+#endif
+
+	names = zend_hash_str_find_ptr(&zephir_method_names_table, method_name, method_len);
+	if (!names) {
+		names       = pemalloc(sizeof(zephir_method_names), 1);
+		names->name = zephir_persist_string(method_name, method_len);
+		names->lc_name = memcmp(lc, method_name, method_len) == 0
+			? names->name
+			: zephir_persist_string(lc, method_len);
+
+		zend_hash_add_new_ptr(&zephir_method_names_table, names->name, names);
+	}
+
+#ifdef ZTS
+	tsrm_mutex_unlock(zephir_method_names_mutex);
+#endif
+
+	free_alloca(lc, use_heap);
+
+	return names;
+}
+
+/**
+ * Fills a call site's record with its method names the first time it misses,
+ * `lc_name` before `name`, which says the record is filled. Returns 0, and
+ * leaves the record as it is, when the record holds another name: a record
+ * serves one call site, which has one name.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+static bool zephir_method_cache_names(zephir_method_cache *site, const char *method_name, uint32_t method_len)
+{
+	if (EXPECTED(site->name != NULL)) {
+		if (UNEXPECTED(ZSTR_LEN(site->name) != method_len || memcmp(ZSTR_VAL(site->name), method_name, method_len) != 0)) {
+			/* Not ZEND_ASSERT() alone: a release build compiles it to an assumption. */
+#if ZEND_DEBUG
+			ZEND_ASSERT(0 && "a call site's cache record serves one method name");
+#endif
+			return 0;
+		}
+
+		return 1;
+	}
+
+	{
+		const zephir_method_names *names = zephir_intern_method_names(method_name, method_len);
+
+		site->lc_name = names->lc_name;
+		site->name    = names->name;
+	}
+
+	return 1;
+}
+
+/**
+ * Looks a method up in a method table: by the lower-cased name when the call
+ * has it, else by folding `name` as zend_is_callable_check_method() does.
+ */
+static zend_always_inline zend_function *zephir_find_method(const HashTable *table, zend_string *name, zend_string *lc_name)
+{
+	return lc_name ? zend_hash_find_ptr(table, lc_name) : zend_hash_find_ptr_lc(table, name);
+}
+
+/**
  * Creates a unique key to cache the current method/function call address for the current scope
  */
 static int zephir_make_fcall_key(zend_string* s, zephir_call_type type, zend_class_entry *ce, zval *function, const zend_class_entry* called_scope)
@@ -167,8 +276,9 @@ static int zephir_make_fcall_key(zend_string* s, zephir_call_type type, zend_cla
 }
 
 /**
- * Builds the callable zend_call_function() falls back to when no handler was
- * resolved up front: a magic `__call()` / `__callStatic()` dispatch.
+ * Builds the array callable, the object or class and the method name, that
+ * zend_call_function() falls back to when no handler was resolved up front:
+ * a magic `__call()` / `__callStatic()` dispatch.
  *
  * `self`, `parent` and `static` are written as the class they stand for
  * whenever the call knows it. As keywords the engine resolves them against
@@ -179,11 +289,6 @@ static int zephir_make_fcall_key(zend_string* s, zephir_call_type type, zend_cla
  */
 static void resolve_callable(zval* retval, zephir_call_type type, zend_class_entry *ce, zval *object, zval *function)
 {
-	if (type == zephir_fcall_function || IS_ARRAY == Z_TYPE_P(function) || IS_OBJECT == Z_TYPE_P(function)) {
-		ZVAL_COPY(retval, function);
-		return;
-	}
-
 	array_init_size(retval, 2);
 	zend_hash_real_init(Z_ARRVAL_P(retval), 1);
 	ZEND_HASH_FILL_PACKED(Z_ARRVAL_P(retval)) {
@@ -228,6 +333,24 @@ static void resolve_callable(zval* retval, zephir_call_type type, zend_class_ent
 }
 
 /**
+ * The callable of a call for zend_is_callable_at_frame() and
+ * zend_call_function(): a function name, a closure or a callable array is
+ * its own callable; a method call resolves on the object, every static form
+ * on the class the call names, which `self`, `parent` and `static` need
+ * (#2723). Inline, so that a closure call copies a zval and builds nothing,
+ * as it did when resolve_callable() had a single caller (#2793).
+ */
+static zend_always_inline void zephir_build_callable(zval *callable, zephir_call_type type, zend_class_entry *obj_ce, zval *object_pp, zval *function_name)
+{
+	if (type == zephir_fcall_function || IS_ARRAY == Z_TYPE_P(function_name) || IS_OBJECT == Z_TYPE_P(function_name)) {
+		ZVAL_COPY(callable, function_name);
+		return;
+	}
+
+	resolve_callable(callable, type, (object_pp && type == zephir_fcall_method ? Z_OBJCE_P(object_pp) : obj_ce), object_pp, function_name);
+}
+
+/**
  * Fills the fcall info cache (scopes, object, handler) for a call.
  *
  * When `cached_handler` is non-NULL the already-resolved function is reused
@@ -245,12 +368,13 @@ static void resolve_callable(zval* retval, zephir_call_type type, zend_class_ent
  * `zend_is_callable_check_method()` uses this very function.
  *
  * At most one of the lookups below runs per call, and none of them runs once a
- * handler has been cached, so the fold costs one `zend_string_tolower()` per
- * cache miss.
+ * handler has been cached. A call site that has its name lower-cased already
+ * passes it as `lc_name`, and the lookup folds nothing (#2793).
  *
  * @see https://github.com/zephir-lang/zephir/issues/2715
+ * @see https://github.com/zephir-lang/zephir/issues/2793
  */
-static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, zend_class_entry* ce, zval *this_ptr, zval *func, zend_class_entry* called_scope, zend_function* cached_handler)
+static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, zend_class_entry* ce, zval *this_ptr, zval *func, zend_string *lc_name, zend_class_entry* called_scope, zend_function* cached_handler)
 {
 	zend_class_entry* calling_scope;
 
@@ -269,7 +393,7 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 	switch (type) {
 		case zephir_fcall_parent:
 			if (ce && Z_TYPE_P(func) == IS_STRING) {
-				fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&ce->parent->function_table, Z_STR_P(func));
+				fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&ce->parent->function_table, Z_STR_P(func), lc_name);
 				/* The declaring class's parent, not the parent of whatever class
 				 * the object is: an undefined method and the __call() check both
 				 * have to name the class PHP names (#2723). */
@@ -277,7 +401,7 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 				break;
 			} else if (EXPECTED(calling_scope && calling_scope->parent)) {
 				if (Z_TYPE_P(func) == IS_STRING) {
-					fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&calling_scope->parent->function_table, Z_STR_P(func));
+					fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&calling_scope->parent->function_table, Z_STR_P(func), lc_name);
 				}
 				fcic->calling_scope = calling_scope->parent;
 			} else {
@@ -293,10 +417,10 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 
 		case zephir_fcall_static:
 			if (ce && Z_TYPE_P(func) == IS_STRING) {
-				fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&ce->function_table, Z_STR_P(func));
+				fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&ce->function_table, Z_STR_P(func), lc_name);
 				fcic->calling_scope = ce;
 			} else if (calling_scope && Z_TYPE_P(func) == IS_STRING) {
-				fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&calling_scope->function_table, Z_STR_P(func));
+				fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&calling_scope->function_table, Z_STR_P(func), lc_name);
 				fcic->calling_scope = called_scope;
 			}
 
@@ -304,10 +428,10 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 
 		case zephir_fcall_self:
 			if (ce && Z_TYPE_P(func) == IS_STRING) {
-				fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&ce->function_table, Z_STR_P(func));
+				fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&ce->function_table, Z_STR_P(func), lc_name);
 				fcic->calling_scope = ce;
 			} else if (calling_scope && Z_TYPE_P(func) == IS_STRING) {
-				fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&calling_scope->function_table, Z_STR_P(func));
+				fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&calling_scope->function_table, Z_STR_P(func), lc_name);
 				// TODO: Review when error will be enabled in zend_is_callable_ex() calls
 				//fcic->object = zend_get_this_object(EG(current_execute_data));
 				//fcic->called_scope = zend_get_called_scope(EG(current_execute_data));
@@ -328,9 +452,9 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 #if PHP_VERSION_ID >= 80000
 			if (Z_TYPE_P(func) == IS_STRING) {
 				if (ce) {
-					fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&ce->function_table, Z_STR_P(func));
+					fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&ce->function_table, Z_STR_P(func), lc_name);
 				} else if (calling_scope) {
-					fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&calling_scope->function_table, Z_STR_P(func));
+					fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&calling_scope->function_table, Z_STR_P(func), lc_name);
 					fcic->calling_scope = calling_scope;
 				}
 			}
@@ -384,7 +508,7 @@ static void populate_fcic(zend_fcall_info_cache* fcic, zephir_call_type type, ze
 					fcic->calling_scope = ce;
 
 #if PHP_VERSION_ID >= 80000
-					fcic->function_handler = cached_handler ? cached_handler : zend_hash_find_ptr_lc(&ce->function_table, Z_STR_P(func));
+					fcic->function_handler = cached_handler ? cached_handler : zephir_find_method(&ce->function_table, Z_STR_P(func), lc_name);
 #endif
 				} else {
 					fcic->calling_scope = this_ptr ? Z_OBJCE_P(this_ptr) : NULL;
@@ -590,7 +714,7 @@ int zephir_check_constructor_access(zval *object)
 }
 
 /* zend_get_parent_private_method(), static in the engine. */
-static zend_function *zephir_get_parent_private_method(const zend_class_entry *scope, const zend_class_entry *ce, zend_string *method_name)
+static zend_function *zephir_get_parent_private_method(const zend_class_entry *scope, const zend_class_entry *ce, zend_string *method_name, zend_string *lc_name)
 {
 	const zend_class_entry *parent = ce->parent;
 	zend_function *fbc;
@@ -607,7 +731,7 @@ static zend_function *zephir_get_parent_private_method(const zend_class_entry *s
 		return NULL;
 	}
 
-	fbc = zend_hash_find_ptr_lc(&scope->function_table, method_name);
+	fbc = zephir_find_method(&scope->function_table, method_name, lc_name);
 	if (fbc && (fbc->common.fn_flags & ZEND_ACC_PRIVATE) && fbc->common.scope == scope) {
 		return fbc;
 	}
@@ -631,7 +755,7 @@ static zend_function *zephir_get_parent_private_method(const zend_class_entry *s
  *
  * @see https://github.com/zephir-lang/zephir/issues/2734
  */
-static zend_function *zephir_resolve_visible_method(zend_fcall_info_cache *fcic, zephir_call_type type, zend_string *method_name)
+static zend_function *zephir_resolve_visible_method(zend_fcall_info_cache *fcic, zephir_call_type type, zend_string *method_name, zend_string *lc_name)
 {
 	zend_function *fbc = fcic->function_handler;
 	zend_class_entry *scope;
@@ -650,7 +774,7 @@ static zend_function *zephir_resolve_visible_method(zend_fcall_info_cache *fcic,
 		ce = fcic->object->ce;
 
 		if (fbc->common.fn_flags & ZEND_ACC_CHANGED) {
-			zend_function *updated = zephir_get_parent_private_method(scope, ce, method_name);
+			zend_function *updated = zephir_get_parent_private_method(scope, ce, method_name, lc_name);
 
 			if (updated) {
 				return updated;
@@ -776,6 +900,28 @@ void zephir_fcall_module_init(void)
 # else
 	zephir_direct_internal_calls = !delays_oom;
 # endif
+#endif
+
+	/* The method names of the call sites, and the start the kernel's caches belong to (#2793). */
+	zend_hash_init(&zephir_method_names_table, 64, NULL, NULL, 1);
+	zephir_module_generation++;
+#ifdef ZTS
+	zephir_method_names_mutex = tsrm_mutex_alloc();
+#endif
+}
+
+/**
+ * Frees what zephir_fcall_module_init() allocated for threads to share. The
+ * method names stay: a call site's record may point at them after a reload
+ * of the module (#2793).
+ */
+void zephir_fcall_module_shutdown(void)
+{
+#ifdef ZTS
+	if (zephir_method_names_mutex) {
+		tsrm_mutex_free(zephir_method_names_mutex);
+		zephir_method_names_mutex = NULL;
+	}
 #endif
 }
 
@@ -1167,12 +1313,17 @@ static void zephir_finish_call(zval *retval_ptr, zval *local_retval_ptr, int sta
  *
  * `site`, when given, is the inline cache of the call site, filled once the
  * method is resolved (#2790).
+ *
+ * `lc_name`, when given, is the method name lower-cased: the method tables
+ * are searched with it directly, and the call needs no key into the call
+ * cache, whose lookup would cost what the method table's does (#2793).
  */
 static int zephir_call_user_function(
     zval *object_pp,
     zend_class_entry *obj_ce,
     zephir_call_type type,
 	zval *function_name,
+	zend_string *lc_name,
 	zval *retval_ptr,
 	zephir_fcall_cache_entry **cache_entry,
 	int cache_slot,
@@ -1199,13 +1350,21 @@ static int zephir_call_user_function(
 	ZVAL_UNDEF(&callable);
 	ZVAL_UNDEF(&local_retval_ptr);
 
-	if ((!cache_entry || !*cache_entry) && zephir_globals_ptr->cache_enabled) {
+	/**
+	 * The call cache lives from RINIT to RSHUTDOWN: a call made after
+	 * RSHUTDOWN, such as by a session save handler that another extension's
+	 * RSHUTDOWN runs, resolves without it (#2793).
+	 */
+	if (!lc_name && (!cache_entry || !*cache_entry) && zephir_globals_ptr->cache_enabled && zephir_globals_ptr->fcache) {
 		int reload_cache = 1;
 		if (cache_slot > 0 && zephir_globals_ptr->scache[cache_slot]) {
 			reload_cache = 0;
 			temp_cache_entry = zephir_globals_ptr->scache[cache_slot];
 			if (cache_entry) {
 				*cache_entry = temp_cache_entry;
+			} else if (type == zephir_fcall_function) {
+				/* The slot holds the function its name resolves to (#2793). */
+				cache_entry = &temp_cache_entry;
 			}
 		}
 
@@ -1219,6 +1378,22 @@ static int zephir_call_user_function(
 
 				temp_cache_entry = zend_hash_find_ptr(zephir_globals_ptr->fcache, zs);
 				if (temp_cache_entry) {
+					/**
+					 * A function found here is the one the caller's cache
+					 * and the function's slot are for: keep it there, so the
+					 * next call makes no key (#2793). A method keeps the old
+					 * rules: a handler kept without its class is #2790's bug.
+					 */
+					if (type == zephir_fcall_function) {
+						if (cache_entry) {
+							*cache_entry = temp_cache_entry;
+						}
+
+						if (cache_slot > 0) {
+							zephir_globals_ptr->scache[cache_slot] = temp_cache_entry;
+						}
+					}
+
 					cache_entry = &temp_cache_entry;
 				}
 			}
@@ -1235,25 +1410,32 @@ static int zephir_call_user_function(
 	if (cache_entry && *cache_entry) {
 		/* We have a cache record: reuse the resolved handler and skip the
 		 * redundant method-table lookup while still setting up the scopes. */
-		populate_fcic(&fcic, type, obj_ce, object_pp, function_name, called_scope, *cache_entry);
+		populate_fcic(&fcic, type, obj_ce, object_pp, function_name, lc_name, called_scope, *cache_entry);
 		if (!fcic.function_handler) {
 			fcic.function_handler = *cache_entry;
 		}
 
 		ZVAL_UNDEF(&fci.function_name);
-	} else if ((cache_entry && !*cache_entry) || zephir_globals_ptr->cache_enabled) {
+	} else if (lc_name || (cache_entry && !*cache_entry) || zephir_globals_ptr->cache_enabled) {
 		/* The caller is interested in caching OR we have the call cache enabled */
-		/* A method call resolves on the object; every static form on the class
-		 * the call names, which `self`, `parent` and `static` need (#2723). */
-		resolve_callable(&callable, type, (object_pp && type == zephir_fcall_method ? Z_OBJCE_P(object_pp) : obj_ce), object_pp, function_name);
-
 		char *is_callable_error = NULL;
-		zend_execute_data *frame = EG(current_execute_data);
+		bool resolved = 0;
+
+		/**
+		 * Only zend_is_callable_at_frame() and zend_call_function() read the
+		 * callable, so it is built for them alone: a call with a class looks
+		 * its method up below (#2793).
+		 */
+		if (!obj_ce) {
+			zephir_build_callable(&callable, type, obj_ce, object_pp, function_name);
 #if PHP_VERSION_ID >= 80200
-		if (obj_ce || !zend_is_callable_at_frame(&callable, fci.object, frame, IS_CALLABLE_SUPPRESS_DEPRECATIONS, &fcic, &is_callable_error)) {
+			resolved = zend_is_callable_at_frame(&callable, fci.object, EG(current_execute_data), IS_CALLABLE_SUPPRESS_DEPRECATIONS, &fcic, &is_callable_error);
 #else
-		if (obj_ce || !zend_is_callable_at_frame(&callable, fci.object, frame, 0, &fcic, &is_callable_error)) {
+			resolved = zend_is_callable_at_frame(&callable, fci.object, EG(current_execute_data), 0, &fcic, &is_callable_error);
 #endif
+		}
+
+		if (!resolved) {
 			if (is_callable_error) {
 				/* zend_is_callable_ex() fills this in to explain the failure to
 				 * whoever throws; PHP itself raises no diagnostic before the
@@ -1270,7 +1452,7 @@ static int zephir_call_user_function(
 				return FAILURE;
 			}
 
-			populate_fcic(&fcic, type, obj_ce, object_pp, function_name, called_scope, NULL);
+			populate_fcic(&fcic, type, obj_ce, object_pp, function_name, lc_name, called_scope, NULL);
 
 			/**
 			 * A method the class does not have goes to the magic method PHP
@@ -1331,7 +1513,7 @@ static int zephir_call_user_function(
 	raw_is_trampoline = raw_handler && (raw_handler->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE);
 
 	if (raw_handler && type != zephir_fcall_function && Z_TYPE_P(function_name) == IS_STRING) {
-		zend_function *resolved = zephir_resolve_visible_method(&fcic, type, Z_STR_P(function_name));
+		zend_function *resolved = zephir_resolve_visible_method(&fcic, type, Z_STR_P(function_name), lc_name);
 
 		/**
 		 * PHP refuses an abstract method once visibility is settled, before it
@@ -1379,6 +1561,10 @@ static int zephir_call_user_function(
 	}
 
 	if (!fcic.function_handler) {
+		if (Z_TYPE(callable) == IS_UNDEF) {
+			zephir_build_callable(&callable, type, obj_ce, object_pp, function_name);
+		}
+
 		ZVAL_COPY_VALUE(&fci.function_name, &callable);
 	}
 
@@ -1408,9 +1594,12 @@ static int zephir_call_user_function(
 			if (cache_slot > 0) {
 				zephir_globals_ptr->scache[cache_slot] = *cache_entry;
 			}
+		} else if (type == zephir_fcall_function && cache_slot > 0) {
+			/* A call site with no cache of its own still fills the function's slot (#2793). */
+			zephir_globals_ptr->scache[cache_slot] = cache_entry_temp;
 		}
 
-		if (zephir_globals_ptr->cache_enabled) {
+		if (zephir_globals_ptr->cache_enabled && zephir_globals_ptr->fcache) {
 			zend_string *zs = (zend_string*)fcall_key;
 			zend_hash_str_add_ptr(zephir_globals_ptr->fcache, ZSTR_VAL(zs), ZSTR_LEN(zs), cache_entry_temp);
 		}
@@ -1424,7 +1613,9 @@ static int zephir_call_user_function(
 /**
  * The call a call site makes when its cache holds the method: the object and
  * scopes populate_fcic() gives the same call, with no name to copy, no key to
- * build, no lookup and no visibility check (#2790).
+ * build, no lookup and no visibility check (#2790). Named arguments bind to
+ * the cached method, which is the method the object has for the calling class
+ * (#2793).
  */
 static int zephir_call_cached_method(
 	zval *retval_ptr,
@@ -1432,6 +1623,7 @@ static int zephir_call_cached_method(
 	zephir_call_type type,
 	zval *object,
 	zend_function *func,
+	HashTable *named_params,
 	uint32_t param_count,
 	zval **params
 ) {
@@ -1466,7 +1658,43 @@ static int zephir_call_cached_method(
 	fci.size         = sizeof(fci);
 	fci.object       = fcic.object;
 	fci.retval       = retval_ptr ? retval_ptr : &local_retval_ptr;
-	fci.named_params = NULL;
+	fci.named_params = named_params;
+	ZVAL_UNDEF(&fci.function_name);
+
+	status = zephir_invoke(&fci, &fcic, param_count, params);
+	zephir_finish_call(retval_ptr, &local_retval_ptr, status);
+
+	return status;
+}
+
+/**
+ * The call of a function its call site's cache or slot holds: no scope and no
+ * object, as populate_fcic() and zend_is_callable_at_frame() give a function,
+ * and no name to make (#2793).
+ */
+static int zephir_call_cached_function(
+	zval *retval_ptr,
+	zend_function *func,
+	HashTable *named_params,
+	uint32_t param_count,
+	zval **params
+) {
+	zval local_retval_ptr;
+	zend_fcall_info fci;
+	zend_fcall_info_cache fcic;
+	int status;
+
+	ZVAL_UNDEF(&local_retval_ptr);
+
+	fcic.function_handler = func;
+	fcic.object           = NULL;
+	fcic.calling_scope    = NULL;
+	fcic.called_scope     = NULL;
+
+	fci.size         = sizeof(fci);
+	fci.object       = NULL;
+	fci.retval       = retval_ptr ? retval_ptr : &local_retval_ptr;
+	fci.named_params = named_params;
 	ZVAL_UNDEF(&fci.function_name);
 
 	status = zephir_invoke(&fci, &fcic, param_count, params);
@@ -1511,12 +1739,13 @@ static zend_always_inline bool zephir_asks_get_method(zephir_call_type type, con
  * cannot reach is settled here as the standard handler settles it for that
  * code: `__call()` when the class has one, PHP's Error otherwise.
  */
-static zend_function *zephir_get_handler_method(zend_object **object, zend_string *name)
+static zend_function *zephir_get_handler_method(zend_object **object, zend_string *name, zend_string *lc_name)
 {
 	zend_class_entry *scope = zephir_get_calling_scope();
+	zval key;
 
 	if (scope != zend_get_executed_scope()) {
-		zend_function *fbc = zend_hash_find_ptr_lc(&(*object)->ce->function_table, name);
+		zend_function *fbc = zephir_find_method(&(*object)->ce->function_table, name, lc_name);
 
 		if (fbc && !zephir_is_method_accessible(fbc, scope)) {
 			if ((*object)->ce->__call) {
@@ -1529,7 +1758,12 @@ static zend_function *zephir_get_handler_method(zend_object **object, zend_strin
 		}
 	}
 
-	return (*object)->handlers->get_method(object, name, NULL);
+	/* ZEND_INIT_METHOD_CALL passes the lower-cased name as the key too. */
+	if (lc_name) {
+		ZVAL_STR(&key, lc_name);
+	}
+
+	return (*object)->handlers->get_method(object, name, lc_name ? &key : NULL);
 }
 
 /**
@@ -1566,8 +1800,8 @@ static bool zephir_handler_method_is_cacheable(const zend_function *fbc, const z
 static int zephir_call_method_by_handler(
 	zval *return_value,
 	zval *object,
-	const char *method_name,
-	uint32_t method_len,
+	zend_string *name,
+	zend_string *lc_name,
 	zephir_method_cache *site,
 	uint32_t param_count,
 	zval **params,
@@ -1576,7 +1810,6 @@ static int zephir_call_method_by_handler(
 	zend_zephir_globals_def *zephir_globals_ptr = ZEPHIR_VGLOBAL;
 	zend_object *original = Z_OBJ_P(object);
 	zend_object *target   = original;
-	zend_string *name     = zend_string_init(method_name, method_len, 0);
 	zval local_retval_ptr;
 	zend_fcall_info fci;
 	zend_fcall_info_cache fcic;
@@ -1584,20 +1817,18 @@ static int zephir_call_method_by_handler(
 	int status;
 
 	memset(&fcic, 0, sizeof(fcic));
-	fcic.function_handler = zephir_get_handler_method(&target, name);
+	fcic.function_handler = zephir_get_handler_method(&target, name, lc_name);
 
 	if (UNEXPECTED(!fcic.function_handler || EG(exception))) {
-		zend_string_release(name);
-
 		if (fcic.function_handler) {
 			/* Found after an Error the handler threw on the way, such as a
 			 * visibility one; a trampoline is freed by its only caller. */
 			zend_release_fcall_info_cache(&fcic);
 		} else if (!EG(exception)) {
 #if PHP_VERSION_ID >= 80400
-			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(original->ce->name), method_name);
+			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(original->ce->name), ZSTR_VAL(name));
 #else
-			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(target->ce->name), method_name);
+			zend_throw_error(NULL, "Call to undefined method %s::%s()", ZSTR_VAL(target->ce->name), ZSTR_VAL(name));
 #endif
 		}
 
@@ -1614,8 +1845,6 @@ static int zephir_call_method_by_handler(
 		site->func    = fcic.function_handler;
 		site->request = zephir_globals_ptr->request_number;
 	}
-
-	zend_string_release(name);
 
 	if (fcic.function_handler->common.fn_flags & ZEND_ACC_STATIC) {
 		fcic.object = NULL;
@@ -1663,6 +1892,8 @@ static int zephir_call_func_ex(
 ) {
 	int status;
 	zval rv, *rvp = return_value_ptr ? return_value_ptr : &rv;
+	zend_zephir_globals_def *zephir_globals_ptr = ZEPHIR_VGLOBAL;
+	zephir_fcall_cache_entry *known = NULL;
 
 	ZVAL_UNDEF(&rv);
 
@@ -1674,10 +1905,28 @@ static int zephir_call_func_ex(
 	}
 #endif
 
-	zval f;
-	ZVAL_STRINGL(&f, func_name, func_length);
-	status = zephir_call_user_function(NULL, NULL, zephir_fcall_function, &f, rvp, cache_entry, cache_slot, NULL, param_count, params, named_params);
-	zval_ptr_dtor(&f);
+	/**
+	 * A function the call site's cache or the function's slot holds is called
+	 * without making its name; only a call that looks the function up needs
+	 * it (#2793).
+	 */
+	if (cache_entry && *cache_entry) {
+		known = *cache_entry;
+	} else if (cache_slot > 0 && zephir_globals_ptr->cache_enabled && zephir_globals_ptr->scache[cache_slot]) {
+		known = zephir_globals_ptr->scache[cache_slot];
+		if (cache_entry) {
+			*cache_entry = known;
+		}
+	}
+
+	if (known) {
+		status = zephir_call_cached_function(rvp, known, named_params, param_count, params);
+	} else {
+		zval f;
+		ZVAL_STRINGL(&f, func_name, func_length);
+		status = zephir_call_user_function(NULL, NULL, zephir_fcall_function, &f, NULL, rvp, cache_entry, cache_slot, NULL, param_count, params, named_params);
+		zval_ptr_dtor(&f);
+	}
 
 	if (status == FAILURE && !EG(exception)) {
 		/* PHP throws Error here, not an SPL exception (#2712). */
@@ -1703,6 +1952,42 @@ int zephir_call_func_aparams(
 	zval **params
 ) {
 	return zephir_call_func_ex(return_value_ptr, func_name, func_length, cache_entry, cache_slot, param_count, params, NULL);
+}
+
+/**
+ * A call the kernel makes to a function PHP or an extension provides, such as
+ * str_replace(), with `cache` a record of the calling kernel function, kept
+ * for the life of the process. Only a function of an extension loaded at
+ * startup lives that long: a PHP function of the same name, which PHP code
+ * may declare once the internal one is disabled, and a function of an
+ * extension loaded with dl() are freed with their request, so neither is
+ * kept (#2793).
+ */
+int zephir_call_builtin_func_aparams(
+	zval *return_value_ptr,
+	const char *func_name,
+	uint32_t func_length,
+	zephir_builtin_function_cache *cache,
+	uint32_t param_count,
+	zval **params
+) {
+	/* The call fills a local cache: a fatal error in it never leaves a function here. */
+	zephir_fcall_cache_entry *func = cache->generation == zephir_module_generation ? cache->func : NULL;
+	int status = zephir_call_func_ex(return_value_ptr, func_name, func_length, &func, 0, param_count, params, NULL);
+
+	if (
+		func
+		&& func->type == ZEND_INTERNAL_FUNCTION
+		&& func->internal_function.module
+		&& func->internal_function.module->type == MODULE_PERSISTENT
+	) {
+		cache->func       = func;
+		cache->generation = zephir_module_generation;
+	} else {
+		cache->func = NULL;
+	}
+
+	return status;
 }
 
 int zephir_call_func_named(
@@ -1911,7 +2196,7 @@ static int zephir_call_zval_func_ex(
 	}
 #endif
 
-	status = zephir_call_user_function(NULL, NULL, zephir_fcall_function, func_name, rvp, cache_entry, cache_slot, NULL, param_count, params, named_params);
+	status = zephir_call_user_function(NULL, NULL, zephir_fcall_function, func_name, NULL, rvp, cache_entry, cache_slot, NULL, param_count, params, named_params);
 
 	if (status == FAILURE && !EG(exception)) {
 		/* PHP throws Error here, not an SPL exception (#2712). */
@@ -1960,8 +2245,13 @@ static zend_always_inline bool zephir_method_cache_is_current(const zephir_metho
 }
 
 /**
- * Calls a method by a name known at compile time, through the call site's
- * inline cache when it has one (#2790).
+ * Calls a method by its name, through the call site's inline cache when it has
+ * one (#2790).
+ *
+ * A call that misses the cache needs the name as a string: the one `name`
+ * gives (a name held in a variable, with `lc_name` lower-cased), else the one
+ * the call site's record keeps for the life of the process, else one made
+ * for this call (#2793).
  */
 static int zephir_call_class_method_site(
 	zval *return_value,
@@ -1970,6 +2260,8 @@ static int zephir_call_class_method_site(
 	zval *object,
 	const char *method_name,
 	uint32_t method_len,
+	zend_string *name,
+	zend_string *lc_name,
 	zephir_fcall_cache_entry **cache_entry,
 	int cache_slot,
 	zephir_method_cache *site,
@@ -2020,14 +2312,37 @@ static int zephir_call_class_method_site(
 	}
 
 	if (site && ce && site->ce == ce && zephir_method_cache_is_current(site)) {
-		status = zephir_call_cached_method(return_value, ce, type, object, site->func, param_count, params);
-	} else if (zephir_asks_get_method(type, object, method_name, method_len)) {
-		return zephir_call_method_by_handler(return_value, object, method_name, method_len, site, param_count, params, named_params);
+		status = zephir_call_cached_method(return_value, ce, type, object, site->func, named_params, param_count, params);
 	} else {
-		zval method;
-		ZVAL_STRINGL(&method, method_name, method_len);
-		status = zephir_call_user_function(object, ce, type, &method, return_value, cache_entry, cache_slot, site, param_count, params, named_params);
-		zval_ptr_dtor(&method);
+		zend_string *owned = NULL;
+		bool by_handler    = zephir_asks_get_method(type, object, method_name, method_len);
+
+		if (!name) {
+			if (site && zephir_method_cache_names(site, method_name, method_len)) {
+				name    = site->name;
+				lc_name = site->lc_name;
+			} else {
+				name = owned = zend_string_init(method_name, method_len, 0);
+			}
+		}
+
+		if (by_handler) {
+			status = zephir_call_method_by_handler(return_value, object, name, lc_name, site, param_count, params, named_params);
+		} else {
+			/* The call borrows the name: no copy, and nothing to release. */
+			zval method;
+			ZVAL_STR(&method, name);
+			status = zephir_call_user_function(object, ce, type, &method, lc_name, return_value, cache_entry, cache_slot, site, param_count, params, named_params);
+		}
+
+		if (owned) {
+			zend_string_release(owned);
+		}
+
+		/* The handler path throws its own errors. */
+		if (by_handler) {
+			return status;
+		}
 	}
 
 	if (status == FAILURE && !EG(exception)) {
@@ -2173,7 +2488,7 @@ int zephir_call_class_method_aparams(
 		return zephir_call_constructor(return_value, ce, type, object, param_count, params, NULL);
 	}
 
-	return zephir_call_class_method_site(return_value, ce, type, object, method_name, method_len, cache_entry, cache_slot, NULL, param_count, params, NULL);
+	return zephir_call_class_method_site(return_value, ce, type, object, method_name, method_len, NULL, NULL, cache_entry, cache_slot, NULL, param_count, params, NULL);
 }
 
 int zephir_call_class_method_cached(
@@ -2191,7 +2506,7 @@ int zephir_call_class_method_cached(
 		return zephir_call_constructor(return_value, ce, type, object, param_count, params, NULL);
 	}
 
-	return zephir_call_class_method_site(return_value, ce, type, object, method_name, method_len, NULL, 0, cache, param_count, params, NULL);
+	return zephir_call_class_method_site(return_value, ce, type, object, method_name, method_len, NULL, NULL, NULL, 0, cache, param_count, params, NULL);
 }
 
 /**
@@ -2218,6 +2533,26 @@ int zephir_call_class_method_named(
 	uint32_t param_count,
 	zval **params
 ) {
+	return zephir_call_class_method_named_cached(return_value, ce, type, object, method_name, method_len, NULL, named_params, param_count, params);
+}
+
+/**
+ * A call with named arguments by a method name known at compile time, through
+ * the call site's inline cache. `X::__construct()` takes the constructor of
+ * the class the call names, with the named arguments (#2793).
+ */
+int zephir_call_class_method_named_cached(
+	zval *return_value,
+	zend_class_entry *ce,
+	zephir_call_type type,
+	zval *object,
+	const char *method_name,
+	uint32_t method_len,
+	zephir_method_cache *cache,
+	HashTable *named_params,
+	uint32_t param_count,
+	zval **params
+) {
 	if (zephir_is_constructor_call(type, method_name, method_len)) {
 		return zephir_call_constructor(return_value, ce, type, object, param_count, params, named_params);
 	}
@@ -2230,8 +2565,10 @@ int zephir_call_class_method_named(
 		method_name,
 		method_len,
 		NULL,
-		0,
 		NULL,
+		NULL,
+		0,
+		cache,
 		param_count,
 		params,
 		named_params
@@ -2268,6 +2605,9 @@ static int zephir_call_class_method_zval_ex(
 	HashTable *named_params
 ) {
 	zval *name = method;
+	zend_string *lc_name;
+	int status;
+	ALLOCA_FLAG(use_heap);
 
 	if (type != zephir_fcall_method && !ce) {
 		if (!EG(exception)) {
@@ -2285,6 +2625,13 @@ static int zephir_call_class_method_zval_ex(
 		return FAILURE;
 	}
 
+	/**
+	 * The name is folded once, on the stack as zend_std_get_method() folds a
+	 * name with no key, and every lookup of this call uses it (#2793).
+	 */
+	ZSTR_ALLOCA_ALLOC(lc_name, Z_STRLEN_P(name), use_heap);
+	zend_str_tolower_copy(ZSTR_VAL(lc_name), Z_STRVAL_P(name), Z_STRLEN_P(name));
+
 	if (type != zephir_fcall_method) {
 		zend_class_entry *scope = type == zephir_fcall_parent ? ce->parent : ce;
 		zend_function *function;
@@ -2297,10 +2644,11 @@ static int zephir_call_class_method_zval_ex(
 		 * fallback, before it looks at whether the method is abstract (#2789),
 		 * then static (#2734). A name held here is always looked up, so an
 		 * abstract constructor is refused as well. */
-		function = scope ? zend_hash_find_ptr_lc(&scope->function_table, Z_STR_P(name)) : NULL;
+		function = scope ? zend_hash_find_ptr(&scope->function_table, lc_name) : NULL;
 		if (function && zephir_is_method_accessible(function, zephir_get_calling_scope())) {
 			if (function->common.fn_flags & ZEND_ACC_ABSTRACT) {
 				zephir_abstract_method_call(function);
+				ZSTR_ALLOCA_FREE(lc_name, use_heap);
 
 				return FAILURE;
 			}
@@ -2312,19 +2660,22 @@ static int zephir_call_class_method_zval_ex(
 					ZSTR_VAL(function->common.scope->name),
 					ZSTR_VAL(function->common.function_name)
 				);
+				ZSTR_ALLOCA_FREE(lc_name, use_heap);
 
 				return FAILURE;
 			}
 		}
 	}
 
-	return zephir_call_class_method_site(
+	status = zephir_call_class_method_site(
 		return_value,
 		ce,
 		type,
 		object,
 		Z_STRVAL_P(name),
 		(uint32_t) Z_STRLEN_P(name),
+		Z_STR_P(name),
+		lc_name,
 		cache_entry,
 		cache_slot,
 		NULL,
@@ -2332,6 +2683,10 @@ static int zephir_call_class_method_zval_ex(
 		params,
 		named_params
 	);
+
+	ZSTR_ALLOCA_FREE(lc_name, use_heap);
+
+	return status;
 }
 
 int zephir_call_class_method_zval(
@@ -2467,6 +2822,30 @@ int zephir_bind_named_class_method(
 
 	zephir_named_check_init(&names, name);
 	status = zephir_call_class_method_named(NULL, ce, type, object, method_name, method_len, &names, positional, ZEPHIR_RESOLVE_ONLY);
+	zend_hash_destroy(&names);
+
+	return status;
+}
+
+/**
+ * zephir_bind_named_class_method() through the call site's inline cache, which
+ * the call itself uses after it (#2793).
+ */
+int zephir_bind_named_class_method_cached(
+	zend_class_entry *ce,
+	zephir_call_type type,
+	zval *object,
+	const char *method_name,
+	uint32_t method_len,
+	zephir_method_cache *cache,
+	uint32_t positional,
+	const char *name
+) {
+	HashTable names;
+	int status;
+
+	zephir_named_check_init(&names, name);
+	status = zephir_call_class_method_named_cached(NULL, ce, type, object, method_name, method_len, cache, &names, positional, ZEPHIR_RESOLVE_ONLY);
 	zend_hash_destroy(&names);
 
 	return status;

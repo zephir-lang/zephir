@@ -675,9 +675,10 @@ class MethodCall extends Call
                 }
             } elseif (!$this->isResolvedAtCompileTime($variableVariable, $method ?? null, $expression, $compilationContext)) {
                 if (FunctionCall::hasNamedArgument($expression)) {
+                    $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
                     $this->resolveBeforeArguments(
-                        'CLASS_METHOD',
-                        'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '"',
+                        'CLASS_METHOD_CACHED',
+                        'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '", ' . $cachePointer,
                         $compilationContext
                     );
                 } else {
@@ -694,12 +695,19 @@ class MethodCall extends Call
              * A named argument binds to the method the object has, which a
              * method known at compile time may not be, so it is checked
              * against the call itself even where the method is not looked up
-             * before the arguments (#2847).
+             * before the arguments (#2847). A name known at compile time
+             * shares the call site's cache with the call (#2793).
              */
             if (FunctionCall::hasNamedArgument($expression)) {
-                $namedBinding = self::CALL_DYNAMIC == $type
-                    ? ['CLASS_METHOD_ZVAL', 'zephir_fcall_method, NULL, ' . $receiverCode . ', ' . $methodCode]
-                    : ['CLASS_METHOD', 'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '"'];
+                if (self::CALL_DYNAMIC == $type) {
+                    $namedBinding = ['CLASS_METHOD_ZVAL', 'zephir_fcall_method, NULL, ' . $receiverCode . ', ' . $methodCode];
+                } else {
+                    $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+                    $namedBinding = [
+                        'CLASS_METHOD_CACHED',
+                        'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '", ' . $cachePointer,
+                    ];
+                }
             }
         }
 

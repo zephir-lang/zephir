@@ -492,13 +492,15 @@ class StaticCall extends Call
             $cachePointer = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
         }
 
+        $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
             );
         }
 
@@ -511,8 +513,8 @@ class StaticCall extends Call
         if (null !== $named) {
             $compilationContext->backend->emitCall(
                 $isExpecting ? $symbolVariable : null,
-                'CALL_CLASS_METHOD_NAMED',
-                $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $named . $paramsStr,
+                'CALL_CLASS_METHOD_NAMED_CACHED',
+                $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
             $this->releaseNamedArguments($compilationContext);
@@ -654,13 +656,15 @@ class StaticCall extends Call
             $cachePointer = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
         }
 
+        $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
             );
         }
 
@@ -764,12 +768,16 @@ class StaticCall extends Call
         $object = $this->inStaticContext($compilationContext) ? null : $compilationContext->enclosingObjectCode();
 
         [$macro, $leading] = $this->classCallMacro($classEntry, $object);
-        $cachePointer      = $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext);
+        $cachePointer      = $this->namedCallCache(
+            $expression,
+            $this->resolveStaticBeforeArguments($expression, $macro, $leading, $callName, $compilationContext),
+            $compilationContext
+        );
 
         $params           = $this->resolveStaticParams(
             $expression,
             $compilationContext,
-            $this->namedBinding($expression, 'CLASS_METHOD', $macro, $leading, '"' . $callName . '"')
+            $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
         );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
@@ -1103,13 +1111,15 @@ class StaticCall extends Call
             $cachePointer = $this->resolveStaticBeforeArguments($expression, 'PARENT_CACHED', $leading, $callName, $compilationContext);
         }
 
+        $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
+
         $params = [];
         if (isset($expression['parameters']) && count($expression['parameters'])) {
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD', 'PARENT_CACHED', $leading, '"' . $callName . '"')
+                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', 'PARENT_CACHED', $leading, '"' . $callName . '", ' . $cachePointer)
             );
         }
 
@@ -1119,9 +1129,9 @@ class StaticCall extends Call
         if (null !== $named) {
             $compilationContext->backend->emitCall(
                 $isExpecting ? $symbolVariable : null,
-                'CALL_CLASS_METHOD_NAMED',
+                'CALL_CLASS_METHOD_NAMED_CACHED',
                 $this->namedCallScope('PARENT_CACHED', [$classCe, $compilationContext->enclosingObjectCode()])
-                . ', "' . $callName . '", ' . $named . $paramsStr,
+                . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
             $this->releaseNamedArguments($compilationContext);
@@ -1177,12 +1187,13 @@ class StaticCall extends Call
         ?string $cachePointer = null
     ): void {
         [$macro, $leading] = $this->classCallMacro($classEntry, $object);
+        $cachePointer    ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
 
         if (null !== $named) {
             $compilationContext->backend->emitCall(
                 $isExpecting ? $symbolVariable : null,
-                'CALL_CLASS_METHOD_NAMED',
-                $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $named . $paramsStr,
+                'CALL_CLASS_METHOD_NAMED_CACHED',
+                $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
             $this->releaseNamedArguments($compilationContext);
@@ -1190,7 +1201,6 @@ class StaticCall extends Call
             return;
         }
 
-        $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
         $target         = implode(', ', $leading) . ', "' . $callName . '", ' . $cachePointer . $paramsStr;
 
         if (!$isExpecting) {
@@ -1318,9 +1328,10 @@ class StaticCall extends Call
 
     /**
      * The check each named argument gets before the arguments after it run,
-     * against the CLASS_METHOD[_ZVAL]_NAMED call the site makes (#2847):
-     * `$method` is the C code of the method name, a string literal or the
-     * variable holding it. Null without named arguments.
+     * against the CLASS_METHOD_NAMED_CACHED or CLASS_METHOD_ZVAL_NAMED call
+     * the site makes (#2847): `$method` is the C code of the method name, a
+     * string literal followed by the site's cache (#2793), or the variable
+     * holding it. Null without named arguments.
      *
      * @param list<string> $leading
      *
@@ -1333,6 +1344,21 @@ class StaticCall extends Call
         }
 
         return [$family, $this->namedCallScope($macro, $leading) . ', ' . $method];
+    }
+
+    /**
+     * The call site's cache of a call with named arguments by a method name
+     * known at compile time: its resolve step, the binding check of each named
+     * argument and the call share it, and it keeps the name made once (#2793).
+     * The cache given back unchanged without named arguments.
+     */
+    private function namedCallCache(array $expression, ?string $cachePointer, CompilationContext $compilationContext): ?string
+    {
+        if (!FunctionCall::hasNamedArgument($expression)) {
+            return $cachePointer;
+        }
+
+        return $cachePointer ?? $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
     }
 
     /**
@@ -1366,17 +1392,18 @@ class StaticCall extends Call
             return null;
         }
 
+        $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+
         if (FunctionCall::hasNamedArgument($expression)) {
             $this->resolveBeforeArguments(
-                'CLASS_METHOD',
-                $this->namedCallScope($macro, $leading) . ', "' . $callName . '"',
+                'CLASS_METHOD_CACHED',
+                $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $cachePointer,
                 $compilationContext
             );
 
-            return null;
+            return $cachePointer;
         }
 
-        $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
         $this->resolveBeforeArguments(
             $macro,
             implode(', ', array_merge($leading, ['"' . $callName . '"', $cachePointer])),

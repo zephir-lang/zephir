@@ -201,6 +201,13 @@ void zephir_deinitialize_memory()
 {
 	zend_zephir_globals_def *zephir_globals_ptr = ZEPHIR_VGLOBAL;
 
+	/**
+	 * The functions of PHP code are freed after this, and a call site with a
+	 * slot calls the function the slot holds: a call made after this, by a
+	 * post-request destructor, looks it up again (#2793).
+	 */
+	memset(zephir_globals_ptr->scache, '\0', sizeof(zephir_fcall_cache_entry*) * ZEPHIR_MAX_CACHE_SLOTS);
+
 	if (zephir_globals_ptr->initialized != 1) {
 		zephir_globals_ptr->initialized = 0;
 		return;

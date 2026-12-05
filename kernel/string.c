@@ -1184,9 +1184,10 @@ void zephir_fast_str_replace(zval *return_value_ptr, zval *search, zval *replace
 	 */
 	if (Z_TYPE_P(search) == IS_ARRAY) {
 		do {
+			ZEND_TLS zephir_builtin_function_cache str_replace_func;
 			zval *params[] = { search, replace, subject };
 			ZVAL_NULL(return_value_ptr);
-			zephir_call_func_aparams(return_value_ptr, "str_replace", sizeof("str_replace")-1, NULL, 0, 3, params);
+			zephir_call_builtin_func_aparams(return_value_ptr, "str_replace", sizeof("str_replace")-1, &str_replace_func, 3, params);
 			return;
 		} while(0);
 	}
@@ -1332,12 +1333,13 @@ void zephir_preg_match(zval *return_value, zval *regex, zval *subject, zval *mat
 	ZVAL_MAKE_REF(&tmp_matches);
 
 	{
+		ZEND_TLS zephir_builtin_function_cache preg_match_all_func, preg_match_func;
 		zval *tmp_params[5] = { regex, subject, &tmp_matches, &tmp_flags, &tmp_offset };
 
 		if (global) {
-			zephir_call_func_aparams(rvp, SL("preg_match_all"), NULL, 0, 5, tmp_params);
+			zephir_call_builtin_func_aparams(rvp, SL("preg_match_all"), &preg_match_all_func, 5, tmp_params);
 		} else {
-			zephir_call_func_aparams(rvp, SL("preg_match"), NULL, 0, 5, tmp_params);
+			zephir_call_builtin_func_aparams(rvp, SL("preg_match"), &preg_match_func, 5, tmp_params);
 		}
 	}
 

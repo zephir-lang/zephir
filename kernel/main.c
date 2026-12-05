@@ -482,7 +482,8 @@ int zephir_declare_class_constant(zend_class_entry *ce, const char *name, size_t
 
 /**
  * A string owned by the module for the life of the process: persistent, and
- * marked interned so that nothing may addref or release it.
+ * marked interned so that nothing may addref or release it. The method names
+ * of call sites are made with it too (#2793).
  *
  * The interned mark is what lets zephir_persist_constant_zval() below keep
  * HASH_FLAG_STATIC_KEYS truthful. zend_string_addref(), zend_string_delref()
@@ -503,7 +504,7 @@ int zephir_declare_class_constant(zend_class_entry *ce, const char *name, size_t
  * in opcache's zend_set_str_gc_flags(), whose file-cache branch marks a string
  * it allocated IS_STR_INTERNED without interning it.
  */
-static zend_string *zephir_persist_string(const char *val, size_t len)
+zend_string *zephir_persist_string(const char *val, size_t len)
 {
 	/* zend_string_init(..., 1) already sets IS_STR_PERSISTENT. */
 	zend_string *str = zend_string_init(val, len, 1);
@@ -1448,6 +1449,7 @@ void zephir_module_init()
 void zephir_module_shutdown(void)
 {
 	zephir_closure_module_shutdown();
+	zephir_fcall_module_shutdown();
 }
 
 ZEND_INI_MH(zephir_OnUpdateChar)

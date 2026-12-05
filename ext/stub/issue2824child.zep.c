@@ -39,6 +39,7 @@ PHP_METHOD(Stub_Issue2824Child, pair)
 	ZVAL_UNDEF(&b_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(a)
 		Z_PARAM_ZVAL(b)
@@ -50,7 +51,7 @@ PHP_METHOD(Stub_Issue2824Child, pair)
 	zephir_create_array(&_1, 2, 0);
 	zephir_array_update_string(&_1, SL("b"), b, PH_COPY);
 	zephir_array_update_string(&_1, SL("a"), a, PH_COPY);
-	ZEPHIR_CALL_CLASS_METHOD_NAMED(&_0, zephir_fcall_parent, stub_issue2824child_ce, getThis(), "pair", Z_ARRVAL_P(&_1));
+	ZEPHIR_CALL_CLASS_METHOD_NAMED_CACHED(&_0, zephir_fcall_parent, stub_issue2824child_ce, getThis(), "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	ZEPHIR_CONCAT_SV(return_value, "child:", &_0);
@@ -70,6 +71,7 @@ PHP_METHOD(Stub_Issue2824Child, parentPair)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -81,7 +83,7 @@ PHP_METHOD(Stub_Issue2824Child, parentPair)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_parent, stub_issue2824child_ce, getThis(), "spair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_parent, stub_issue2824child_ce, getThis(), "spair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();

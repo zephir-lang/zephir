@@ -57,7 +57,7 @@ PHP_METHOD(Stub_Issue2824, typed)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -88,7 +88,7 @@ PHP_METHOD(Stub_Issue2824, untyped)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -118,7 +118,7 @@ PHP_METHOD(Stub_Issue2824, positionalThenNamed)
 	ZEPHIR_INIT_VAR(&_2);
 	zephir_create_array(&_2, 1, 0);
 	zephir_array_update_string(&_2, SL("b"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2), &_0);
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2), &_0);
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -148,7 +148,7 @@ PHP_METHOD(Stub_Issue2824, typedMixed)
 	ZEPHIR_INIT_VAR(&_2);
 	zephir_create_array(&_2, 1, 0);
 	zephir_array_update_string(&_2, SL("b"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2), &_0);
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2), &_0);
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -175,7 +175,7 @@ PHP_METHOD(Stub_Issue2824, skipped)
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 1, 0);
 	zephir_array_update_string(&_1, SL("b"), &_0, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "withDefault", Z_ARRVAL_P(&_1));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "withDefault", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -202,7 +202,7 @@ PHP_METHOD(Stub_Issue2824, skippedUntyped)
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 1, 0);
 	zephir_array_update_string(&_1, SL("b"), &_0, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "withDefault", Z_ARRVAL_P(&_1));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "withDefault", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -229,7 +229,7 @@ PHP_METHOD(Stub_Issue2824, skippedCallable)
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 1, 0);
 	zephir_array_update_string(&_1, SL("b"), &_0, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "withCallable", Z_ARRVAL_P(&_1));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "withCallable", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -256,7 +256,7 @@ PHP_METHOD(Stub_Issue2824, skippedObject)
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 1, 0);
 	zephir_array_update_string(&_1, SL("b"), &_0, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "withObject", Z_ARRVAL_P(&_1));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "withObject", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -282,7 +282,7 @@ PHP_METHOD(Stub_Issue2824, skippedInt)
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_create_array(&_1, 1, 0);
 	zephir_array_update_string(&_1, SL("b"), &_0, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "withInt", Z_ARRVAL_P(&_1));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "withInt", &_zephir_call_cache[0], Z_ARRVAL_P(&_1));
 	ZEPHIR_INIT_NVAR(&_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -312,7 +312,7 @@ PHP_METHOD(Stub_Issue2824, variadicExtras)
 	ZEPHIR_INIT_VAR(&_3);
 	zephir_create_array(&_3, 1, 0);
 	zephir_array_update_string(&_3, SL("x"), &_2, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "variadic", Z_ARRVAL_P(&_3), &_0, &_1);
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "variadic", &_zephir_call_cache[0], Z_ARRVAL_P(&_3), &_0, &_1);
 	ZEPHIR_INIT_NVAR(&_3);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -343,7 +343,7 @@ PHP_METHOD(Stub_Issue2824, unknownName)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("a"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("zz"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -373,7 +373,7 @@ PHP_METHOD(Stub_Issue2824, overwrite)
 	ZEPHIR_INIT_VAR(&_2);
 	zephir_create_array(&_2, 1, 0);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2), &_0);
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2), &_0);
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -404,7 +404,7 @@ PHP_METHOD(Stub_Issue2824, statement)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_CALL_CLASS_METHOD_NAMED(NULL, zephir_fcall_method, NULL, p, "pair", Z_ARRVAL_P(&_2));
+	ZEPHIR_CALL_CLASS_METHOD_NAMED_CACHED(NULL, zephir_fcall_method, NULL, p, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	ZEPHIR_MM_RESTORE();
@@ -419,6 +419,7 @@ PHP_METHOD(Stub_Issue2824, classStatic)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -430,7 +431,7 @@ PHP_METHOD(Stub_Issue2824, classStatic)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_ce, stub_issue2824pair_ce, NULL, "spair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_ce, stub_issue2824pair_ce, NULL, "spair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -448,6 +449,7 @@ PHP_METHOD(Stub_Issue2824, dynamicClass)
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(className)
 	ZEND_PARSE_PARAMETERS_END();
@@ -468,7 +470,7 @@ PHP_METHOD(Stub_Issue2824, dynamicClass)
 	zephir_create_array(&_3, 2, 0);
 	zephir_array_update_string(&_3, SL("b"), &_1, PH_COPY);
 	zephir_array_update_string(&_3, SL("a"), &_2, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_ce, _0, getThis(), "spair", Z_ARRVAL_P(&_3));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_ce, _0, getThis(), "spair", &_zephir_call_cache[0], Z_ARRVAL_P(&_3));
 	ZEPHIR_INIT_NVAR(&_3);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -740,7 +742,7 @@ PHP_METHOD(Stub_Issue2824, namedArgumentReleased)
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_create_array(&_0, 1, 0);
 	zephir_array_update_string(&_0, SL("o"), &probe, PH_COPY);
-	ZEPHIR_CALL_CLASS_METHOD_NAMED(NULL, zephir_fcall_method, NULL, p, "withObject", Z_ARRVAL_P(&_0));
+	ZEPHIR_CALL_CLASS_METHOD_NAMED_CACHED(NULL, zephir_fcall_method, NULL, p, "withObject", &_zephir_call_cache[3], Z_ARRVAL_P(&_0));
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&probe);
@@ -817,7 +819,7 @@ PHP_METHOD(Stub_Issue2824, construct)
 	zephir_create_array(&_3, 2, 0);
 	zephir_array_update_string(&_3, SL("b"), &_1, PH_COPY);
 	zephir_array_update_string(&_3, SL("a"), &_2, PH_COPY);
-	ZEPHIR_CALL_CLASS_METHOD_NAMED(NULL, zephir_fcall_method, NULL, &_0, "__construct", Z_ARRVAL_P(&_3));
+	ZEPHIR_CALL_CLASS_METHOD_NAMED_CACHED(NULL, zephir_fcall_method, NULL, &_0, "__construct", &_zephir_call_cache[0], Z_ARRVAL_P(&_3));
 	ZEPHIR_INIT_NVAR(&_3);
 	zephir_check_call_status();
 	zephir_constructor_finish(&_0);

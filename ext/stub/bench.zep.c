@@ -2108,6 +2108,123 @@ PHP_METHOD(Stub_Bench, siteIteratorOnce)
 	RETURN_MM_LONG(sum);
 }
 
+/**
+ * One call site reaching objects of two classes in turn: every call misses
+ * the site's inline cache and resolves the method by its name (#2793).
+ */
+PHP_METHOD(Stub_Bench, polymorphicSiteLoop)
+{
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zend_long n, i, sum;
+	zval *first, first_sub, *second, second_sub, *n_param = NULL, o, _0$$3;
+
+	ZVAL_UNDEF(&first_sub);
+	ZVAL_UNDEF(&second_sub);
+	ZVAL_UNDEF(&o);
+	ZVAL_UNDEF(&_0$$3);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_ZVAL(first)
+		Z_PARAM_ZVAL(second)
+		Z_PARAM_LONG(n)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	zephir_fetch_params(1, 3, 0, &first, &second, &n_param);
+	i = 0;
+	sum = 0;
+	while (1) {
+		if (!(i < n)) {
+			break;
+		}
+		if (zephir_safe_mod_long_long(i, 2) == 0) {
+			ZEPHIR_CPY_WRT(&o, first);
+		} else {
+			ZEPHIR_CPY_WRT(&o, second);
+		}
+		ZEPHIR_CALL_METHOD_CACHED(&_0$$3, &o, "returnConst", &_zephir_call_cache[0]);
+		zephir_check_call_status();
+		sum += zephir_get_numberval(&_0$$3);
+		i++;
+	}
+	RETURN_MM_LONG(sum);
+}
+
+/**
+ * A method name held in a variable, in another case than declared (#2793).
+ */
+PHP_METHOD(Stub_Bench, dynamicNameLoop)
+{
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zend_long n, i, sum;
+	zval name_zv, *n_param = NULL, _0$$3;
+	zend_string *name = NULL;
+	zval *this_ptr = getThis();
+
+	ZVAL_UNDEF(&name_zv);
+	ZVAL_UNDEF(&_0$$3);
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(name)
+		Z_PARAM_LONG(n)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	n_param = ZEND_CALL_ARG(execute_data, 2);
+	zephir_memory_observe(&name_zv);
+	ZVAL_STR_COPY(&name_zv, name);
+	i = 0;
+	sum = 0;
+	while (1) {
+		if (!(i < n)) {
+			break;
+		}
+		ZEPHIR_CALL_METHOD_ZVAL(&_0$$3, this_ptr, &name_zv, NULL, 0);
+		zephir_check_call_status();
+		sum += zephir_get_numberval(&_0$$3);
+		i++;
+	}
+	RETURN_MM_LONG(sum);
+}
+
+/**
+ * Reads an ArrayAccess object, which the kernel does by calling its
+ * offsetGet() (#2793).
+ */
+PHP_METHOD(Stub_Bench, arrayAccessObjectLoop)
+{
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long n, i, sum;
+	zval *o, o_sub, *n_param = NULL, v;
+
+	ZVAL_UNDEF(&o_sub);
+	ZVAL_UNDEF(&v);
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_ZVAL(o)
+		Z_PARAM_LONG(n)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	zephir_fetch_params(1, 2, 0, &o, &n_param);
+	i = 0;
+	sum = 0;
+	while (1) {
+		if (!(i < n)) {
+			break;
+		}
+		ZEPHIR_OBS_NVAR(&v);
+		zephir_array_fetch_string(&v, o, SL("k"), PH_NOISY, "stub/bench.zep", 716);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		sum += zephir_get_numberval(&v);
+		i++;
+	}
+	RETURN_MM_LONG(sum);
+}
+
 void zep_Stub_Bench_zephir_gen_step_generatorRange(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;

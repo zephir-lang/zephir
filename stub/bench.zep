@@ -664,4 +664,60 @@ class Bench
 
         return sum;
     }
+
+    /**
+     * One call site reaching objects of two classes in turn: every call misses
+     * the site's inline cache and resolves the method by its name (#2793).
+     */
+    public function polymorphicSiteLoop(var first, var second, long n) -> long
+    {
+        long i = 0, sum = 0;
+        var o;
+
+        while i < n {
+            if i % 2 == 0 {
+                let o = first;
+            } else {
+                let o = second;
+            }
+
+            let sum += o->returnConst();
+            let i++;
+        }
+
+        return sum;
+    }
+
+    /**
+     * A method name held in a variable, in another case than declared (#2793).
+     */
+    public function dynamicNameLoop(string name, long n) -> long
+    {
+        long i = 0, sum = 0;
+
+        while i < n {
+            let sum += this->{name}();
+            let i++;
+        }
+
+        return sum;
+    }
+
+    /**
+     * Reads an ArrayAccess object, which the kernel does by calling its
+     * offsetGet() (#2793).
+     */
+    public function arrayAccessObjectLoop(var o, long n) -> long
+    {
+        long i = 0, sum = 0;
+        var v;
+
+        while i < n {
+            let v = o["k"];
+            let sum += v;
+            let i++;
+        }
+
+        return sum;
+    }
 }

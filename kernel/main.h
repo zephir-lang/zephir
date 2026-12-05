@@ -599,6 +599,13 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
 
 #define ZEPHIR_GET_IMKEY(var, it) it->funcs->get_current_key(it, &var);
 
+/**
+ * A string owned by the module for the life of the process: persistent,
+ * hashed, and marked interned so that nothing addrefs or releases it, also
+ * when it is made during a request. See kernel/main.c.
+ */
+zend_string *zephir_persist_string(const char *val, size_t len);
+
 /* Declare class constants */
 int zephir_declare_class_constant(zend_class_entry *ce, const char *name, size_t name_length, zval *value);
 int zephir_declare_class_constant_array(zend_class_entry *ce, const char *name, size_t name_length, zval *value);

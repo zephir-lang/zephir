@@ -495,6 +495,7 @@ int zephir_array_isset_fetch(zval *fetched, const zval *arr, zval *index, int re
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site, offset_get_site;
 		zval container, exist;
 		int found = 0;
 
@@ -505,11 +506,11 @@ int zephir_array_isset_fetch(zval *fetched, const zval *arr, zval *index, int re
 		ZVAL_COPY(&container, (zval *)arr);
 		ZVAL_UNDEF(&exist);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, index);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, index);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist)) {
 			/* No `readonly` here: offsetGet() owns nothing once it has
 			 * returned, so its result is handed over owned. @see kernel/array.h */
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(fetched, &container, "offsetget", NULL, 0, index);
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(fetched, &container, "offsetget", &offset_get_site, index);
 			found = 1;
 		} else {
 			ZVAL_NULL(fetched);
@@ -575,6 +576,7 @@ int zephir_array_isset_string_fetch(zval *fetched, const zval *arr, char *index,
 	zval *zv;
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site, offset_get_site;
 		zval container, exist, offset;
 		int found = 0;
 
@@ -590,11 +592,11 @@ int zephir_array_isset_string_fetch(zval *fetched, const zval *arr, char *index,
 		 * received the key "offsetget". */
 		ZVAL_STRINGL(&offset, index, index_length);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, &offset);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist)) {
 			/* No `readonly` here: offsetGet() owns nothing once it has
 			 * returned, so its result is handed over owned. @see kernel/array.h */
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(fetched, &container, "offsetget", NULL, 0, &offset);
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(fetched, &container, "offsetget", &offset_get_site, &offset);
 			found = 1;
 		} else {
 			ZVAL_NULL(fetched);
@@ -650,6 +652,7 @@ int zephir_array_isset_long_fetch(zval *fetched, const zval *arr, zend_long inde
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site, offset_get_site;
 		zval container, exist, offset;
 		int found = 0;
 
@@ -661,11 +664,11 @@ int zephir_array_isset_long_fetch(zval *fetched, const zval *arr, zend_long inde
 		ZVAL_UNDEF(&exist);
 		ZVAL_LONG(&offset, index);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, &offset);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist)) {
 			/* No `readonly` here: offsetGet() owns nothing once it has
 			 * returned, so its result is handed over owned. @see kernel/array.h */
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(fetched, &container, "offsetget", NULL, 0, &offset);
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(fetched, &container, "offsetget", &offset_get_site, &offset);
 			found = 1;
 		} else {
 			ZVAL_NULL(fetched);
@@ -720,6 +723,7 @@ int ZEPHIR_FASTCALL zephir_array_isset(const zval *arr, zval *index)
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site;
 		zval container, exist;
 		int found;
 
@@ -730,7 +734,7 @@ int ZEPHIR_FASTCALL zephir_array_isset(const zval *arr, zval *index)
 		ZVAL_COPY(&container, (zval *)arr);
 		ZVAL_UNDEF(&exist);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, index);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, index);
 		found = ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist);
 
 		zval_ptr_dtor(&exist);
@@ -754,6 +758,7 @@ int ZEPHIR_FASTCALL zephir_array_isset_string(const zval *arr, const char *index
 {
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site;
 		zval container, exist, offset;
 		int found;
 
@@ -765,7 +770,7 @@ int ZEPHIR_FASTCALL zephir_array_isset_string(const zval *arr, const char *index
 		ZVAL_UNDEF(&exist);
 		ZVAL_STRINGL(&offset, index, index_length);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, &offset);
 		found = ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist);
 
 		zval_ptr_dtor(&offset);
@@ -803,6 +808,7 @@ int ZEPHIR_FASTCALL zephir_array_isset_long(const zval *arr, zend_long index)
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev((zval *)arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_exists_site;
 		zval container, exist, offset;
 		int found;
 
@@ -814,7 +820,7 @@ int ZEPHIR_FASTCALL zephir_array_isset_long(const zval *arr, zend_long index)
 		ZVAL_UNDEF(&exist);
 		ZVAL_LONG(&offset, index);
 
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(&exist, &container, "offsetexists", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(&exist, &container, "offsetexists", &offset_exists_site, &offset);
 		found = ZEPHIR_LAST_CALL_STATUS != FAILURE && zend_is_true(&exist);
 
 		zval_ptr_dtor(&exist);
@@ -1040,7 +1046,8 @@ int ZEPHIR_FASTCALL zephir_array_unset(zval *arr, zval *index, int flags)
 	if (UNEXPECTED(Z_TYPE_P(arr) != IS_ARRAY)) {
 		if (Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess)) {
 			zend_long ZEPHIR_LAST_CALL_STATUS;
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(NULL, arr, "offsetunset", NULL, 0, index);
+			ZEND_TLS zephir_method_cache offset_unset_site;
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(NULL, arr, "offsetunset", &offset_unset_site, index);
 			if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 				return 1;
 			}
@@ -1078,9 +1085,10 @@ int ZEPHIR_FASTCALL zephir_array_unset_string(zval *arr, const char *index, uint
 	if (UNEXPECTED(Z_TYPE_P(arr) != IS_ARRAY)) {
 		if (Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess)) {
 			zend_long ZEPHIR_LAST_CALL_STATUS;
+			ZEND_TLS zephir_method_cache offset_unset_site;
 			zval offset;
 			ZVAL_STRINGL(&offset, index, index_length);
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(NULL, arr, "offsetunset", NULL, 0, &offset);
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(NULL, arr, "offsetunset", &offset_unset_site, &offset);
 			zval_ptr_dtor(&offset);
 			if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 				return 1;
@@ -1108,9 +1116,10 @@ int ZEPHIR_FASTCALL zephir_array_unset_long(zval *arr, zend_long index, int flag
 	if (UNEXPECTED(Z_TYPE_P(arr) != IS_ARRAY)) {
 		if (Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess)) {
 			zend_long ZEPHIR_LAST_CALL_STATUS;
+			ZEND_TLS zephir_method_cache offset_unset_site;
 			zval offset;
 			ZVAL_LONG(&offset, index);
-			ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(NULL, arr, "offsetunset", NULL, 0, &offset);
+			ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(NULL, arr, "offsetunset", &offset_unset_site, &offset);
 
 			if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 				return 1;
@@ -1435,7 +1444,8 @@ int zephir_array_fetch(zval *return_value, zval *arr, zval *index, int flags ZEP
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(return_value, arr, "offsetget", NULL, 0, index);
+		ZEND_TLS zephir_method_cache offset_get_site;
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(return_value, arr, "offsetget", &offset_get_site, index);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 			/* No PH_READONLY here: offsetGet() owns nothing once it has
 			 * returned, so its result is handed over owned. @see kernel/array.h */
@@ -1511,9 +1521,10 @@ int zephir_array_fetch_string(zval *return_value, zval *arr, const char *index, 
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_get_site;
 		zval offset;
 		ZVAL_STRINGL(&offset, index, index_length);
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(return_value, arr, "offsetget", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(return_value, arr, "offsetget", &offset_get_site, &offset);
 		zval_ptr_dtor(&offset);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 			/* No PH_READONLY here: offsetGet() owns nothing once it has
@@ -1605,9 +1616,10 @@ int zephir_array_fetch_long(zval *return_value, zval *arr, zend_long index, int 
 
 	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
+		ZEND_TLS zephir_method_cache offset_get_site;
 		zval offset;
 		ZVAL_LONG(&offset, index);
-		ZEPHIR_CALL_METHOD_WITHOUT_OBSERVE(return_value, arr, "offsetget", NULL, 0, &offset);
+		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(return_value, arr, "offsetget", &offset_get_site, &offset);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {
 			/* No PH_READONLY here: offsetGet() owns nothing once it has
 			 * returned, so its result is handed over owned. @see kernel/array.h */

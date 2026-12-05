@@ -803,20 +803,22 @@ class Backend
         $paramStr = null != $params ? ', ' . implode(', ', $params) : '';
 
         /**
-         * Named arguments go to the engine with no inline cache: which
-         * parameter each one binds to depends on the method the object has
-         * (#2824). The class comes from the object.
+         * Named arguments bind to the parameters of the method the object has
+         * (#2824), which is what the site's inline cache holds for the object's
+         * class, so a name known at compile time comes with the site's record,
+         * which keeps the name made once (#2793). The class comes from the
+         * object.
          */
         if (null !== $named) {
-            $macro = 'CALL_CLASS_METHOD_NAMED';
             if ($methodName instanceof Variable) {
-                $macro      = 'CALL_CLASS_METHOD_ZVAL_NAMED';
-                $methodName = $this->getVariableCode($methodName);
+                $macro  = 'CALL_CLASS_METHOD_ZVAL_NAMED';
+                $method = $this->getVariableCode($methodName);
             } else {
-                $methodName = '"' . $methodName . '"';
+                $macro  = 'CALL_CLASS_METHOD_NAMED_CACHED';
+                $method = '"' . $methodName . '", ' . $cachePointer;
             }
 
-            $target = 'zephir_fcall_method, NULL, ' . $this->getVariableCode($variable) . ', ' . $methodName
+            $target = 'zephir_fcall_method, NULL, ' . $this->getVariableCode($variable) . ', ' . $method
                 . ', ' . $named . $paramStr;
             $this->emitCall($symbolVariable, $macro, $target, $context);
 

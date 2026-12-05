@@ -265,7 +265,7 @@ PHP_METHOD(Stub_Issue2824Pair, thisPair)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_method, NULL, this_ptr, "pair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, this_ptr, "pair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -280,6 +280,7 @@ PHP_METHOD(Stub_Issue2824Pair, selfPair)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -291,7 +292,7 @@ PHP_METHOD(Stub_Issue2824Pair, selfPair)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_self, zephir_get_calling_scope(), getThis(), "spair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_self, zephir_get_calling_scope(), getThis(), "spair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -306,6 +307,7 @@ PHP_METHOD(Stub_Issue2824Pair, staticPair)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -317,7 +319,7 @@ PHP_METHOD(Stub_Issue2824Pair, staticPair)
 	zephir_create_array(&_2, 2, 0);
 	zephir_array_update_string(&_2, SL("b"), &_0, PH_COPY);
 	zephir_array_update_string(&_2, SL("a"), &_1, PH_COPY);
-	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED(zephir_fcall_static, zephir_get_called_scope(EG(current_execute_data)), getThis(), "spair", Z_ARRVAL_P(&_2));
+	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_static, zephir_get_called_scope(EG(current_execute_data)), getThis(), "spair", &_zephir_call_cache[0], Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
 	RETURN_MM();
