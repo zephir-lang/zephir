@@ -812,6 +812,7 @@ PHP_METHOD(Stub_Issue2666, multiMixedKeys)
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&result);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
@@ -822,7 +823,7 @@ PHP_METHOD(Stub_Issue2666, multiMixedKeys)
 	array_init(&result);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "v");
-	zephir_array_update_multi(&result, &_0, SL("sl"), 3, SL("k"), (zend_long) key);
+	zephir_array_update_multi(&result, &_0, SL("kl"), 2, ZEPHIR_INTERNED(_zephir_interned[0], "k"), (zend_long) key);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

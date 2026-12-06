@@ -37,9 +37,10 @@ PHP_METHOD(stub_60__closure, __invoke)
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_3);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_read_property(&rest, this_ptr, SL("rest"), PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_fast(&rest, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "rest"), PH_NOISY_CC | PH_READONLY);
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_VAR(&_1);

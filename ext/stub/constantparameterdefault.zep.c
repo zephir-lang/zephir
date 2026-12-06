@@ -47,15 +47,7 @@ PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 
 	ZVAL_UNDEF(&cipher);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	static zend_string *_zephir_prop_1 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("cipher", 6, 1);
-	}
-	if (UNEXPECTED(!_zephir_prop_1)) {
-		_zephir_prop_1 = zend_string_init("rounds", 6, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(0, 2)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL(cipher_param)
@@ -70,14 +62,14 @@ PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 	} else {
 		zephir_get_strval(&cipher, cipher_param);
 	}
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 35, &cipher);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "cipher"), 35, &cipher);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, rounds);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_1, 36, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "rounds"), 36, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

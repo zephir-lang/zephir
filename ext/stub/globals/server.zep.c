@@ -38,13 +38,14 @@ PHP_METHOD(Stub_Globals_Server, f1)
 	ZVAL_UNDEF(&_SERVER);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_SERVER, SL("_SERVER"));
+	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[1], "_SERVER"));
 
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_string(&_0, &_SERVER, SL("PHP_SELF"), PH_NOISY, "stub/globals/server.zep", 10);
+	zephir_array_fetch_key(&_0, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[0], "PHP_SELF"), PH_NOISY, "stub/globals/server.zep", 10);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -53,7 +54,7 @@ PHP_METHOD(Stub_Globals_Server, f1)
 	ZEPHIR_CALL_METHOD_CACHED(NULL, this_ptr, "f2", &_zephir_call_cache[0]);
 	zephir_check_call_status();
 	zephir_memory_observe(&_1);
-	zephir_array_fetch_string(&_1, &_SERVER, SL("PHP_SELF"), PH_NOISY, "stub/globals/server.zep", 12);
+	zephir_array_fetch_key(&_1, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[0], "PHP_SELF"), PH_NOISY, "stub/globals/server.zep", 12);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -69,12 +70,13 @@ PHP_METHOD(Stub_Globals_Server, f2)
 
 	ZVAL_UNDEF(&_SERVER);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_SERVER, SL("_SERVER"));
+	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[1], "_SERVER"));
 
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_string(&_0, &_SERVER, SL("SCRIPT_NAME"), PH_NOISY, "stub/globals/server.zep", 17);
+	zephir_array_fetch_key(&_0, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[0], "SCRIPT_NAME"), PH_NOISY, "stub/globals/server.zep", 17);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -93,12 +95,13 @@ PHP_METHOD(Stub_Globals_Server, check)
 
 	ZVAL_UNDEF(&_SERVER);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_SERVER, SL("_SERVER"));
+	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[1], "_SERVER"));
 
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_string(&_0, &_SERVER, SL("HTTP_USER_AGENT"), PH_NOISY, "stub/globals/server.zep", 25);
+	zephir_array_fetch_key(&_0, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[0], "HTTP_USER_AGENT"), PH_NOISY, "stub/globals/server.zep", 25);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

@@ -134,6 +134,7 @@ PHP_METHOD(Stub_Fcall, testCall4)
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_4$$4);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -143,8 +144,8 @@ PHP_METHOD(Stub_Fcall, testCall4)
 	ZVAL_STRING(&_1, "inputfile.txt");
 	ZEPHIR_INIT_VAR(&_2);
 	zephir_create_array(&_2, 2, 0);
-	zephir_array_update_string(&_2, SL("mode"), &_0, PH_COPY);
-	zephir_array_update_string(&_2, SL("filename"), &_1, PH_COPY);
+	zephir_array_update_key(&_2, ZEPHIR_INTERNED(_zephir_interned[0], "mode"), &_0, PH_COPY);
+	zephir_array_update_key(&_2, ZEPHIR_INTERNED(_zephir_interned[1], "filename"), &_1, PH_COPY);
 	ZEPHIR_CALL_FUNCTION_NAMED(&handle, "fopen", Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();
@@ -154,8 +155,8 @@ PHP_METHOD(Stub_Fcall, testCall4)
 	ZVAL_STRING(&_1, "w");
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_create_array(&_2, 2, 0);
-	zephir_array_update_string(&_2, SL("filename"), &_0, PH_COPY);
-	zephir_array_update_string(&_2, SL("mode"), &_1, PH_COPY);
+	zephir_array_update_key(&_2, ZEPHIR_INTERNED(_zephir_interned[1], "filename"), &_0, PH_COPY);
+	zephir_array_update_key(&_2, ZEPHIR_INTERNED(_zephir_interned[0], "mode"), &_1, PH_COPY);
 	ZEPHIR_CALL_FUNCTION_NAMED(&handle2, "fopen", Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
 	zephir_check_call_status();

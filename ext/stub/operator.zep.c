@@ -49,6 +49,7 @@ PHP_METHOD(Stub_Operator, testIdenticalIfComplex)
 	ZVAL_UNDEF(&input_sub);
 	ZVAL_UNDEF(&a);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(input)
 	ZEND_PARSE_PARAMETERS_END();
@@ -57,9 +58,9 @@ PHP_METHOD(Stub_Operator, testIdenticalIfComplex)
 	zephir_fetch_params(1, 1, 0, &input);
 	ZEPHIR_INIT_VAR(&a);
 	zephir_create_array(&a, 1, 0);
-	zephir_array_update_string(&a, SL("1"), input, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(&a, ZEPHIR_INTERNED(_zephir_interned[0], "1"), input, PH_COPY | PH_SEPARATE);
 	b = 0;
-	zephir_array_fetch_string(&_0, &a, SL("1"), PH_NOISY | PH_READONLY, "stub/operator.zep", 16);
+	zephir_array_fetch_key(&_0, &a, ZEPHIR_INTERNED(_zephir_interned[0], "1"), PH_NOISY | PH_READONLY, "stub/operator.zep", 16);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

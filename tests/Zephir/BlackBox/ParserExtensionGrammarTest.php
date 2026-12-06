@@ -135,7 +135,7 @@ final class ParserExtensionGrammarTest extends TestCase
         // An all-caps name is the PDO class in a type hint, not a constant.
         $this->assertStringContainsString('ZEND_ARG_OBJ_INFO(0, pdo, PDO, 0)', $fromExtension);
         // A keyword names the argument.
-        $this->assertStringContainsString('SL("class"), ', $fromExtension);
+        $this->assertMatchesRegularExpression('/ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "class"\), /', $fromExtension);
         $this->assertSame($fromPurePhp, $fromExtension);
     }
 

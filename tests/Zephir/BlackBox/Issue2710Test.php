@@ -84,7 +84,7 @@ final class Issue2710Test extends TestCase
         $this->assertSame(0, $exitCode, $stderr);
         $this->assertMatchesRegularExpression('/zephir_set_symbol_op\(name, &_\d+, add_function\)/', $generated);
         $this->assertMatchesRegularExpression(
-            '/zephir_set_symbol_str_op\(SL\("literal"\), &_\d+, concat_function\)/',
+            '/zephir_set_symbol_key_op\(ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "literal"\), &_\d+, concat_function\)/',
             $generated,
         );
         $this->assertMatchesRegularExpression('/zephir_set_symbol_op\(name, &_\d+, shift_left_function\)/', $generated);
@@ -115,7 +115,7 @@ final class Issue2710Test extends TestCase
             $generated,
         );
         $this->assertMatchesRegularExpression(
-            '/zephir_set_symbol_str\(SL\("literal"\), &_\d+\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{/',
+            '/zephir_set_symbol_key\(ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "literal"\), &_\d+\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{/',
             $generated,
         );
     }

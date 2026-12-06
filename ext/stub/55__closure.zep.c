@@ -29,7 +29,8 @@ PHP_METHOD(stub_55__closure, __invoke)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&seed);
-	zephir_read_property(&seed, this_ptr, SL("seed"), PH_NOISY_CC | PH_READONLY);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&seed, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "seed"), PH_NOISY_CC | PH_READONLY);
 
 	RETVAL_ZVAL(Z_REFVAL_P(&seed), 1, 0);
 	return;

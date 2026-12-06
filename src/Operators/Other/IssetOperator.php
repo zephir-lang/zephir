@@ -103,7 +103,7 @@ class IssetOperator extends AbstractOperator
                     case 'long':
                     case 'string':
                         // isset throws for an illegal key or from offsetExists()
-                        $isset = $compilationContext->backend->arrayIsset($variable, $resolvedExpr, $left['right']);
+                        $isset = $compilationContext->backend->arrayIsset($variable, $resolvedExpr, $left['right'], $compilationContext);
 
                         return new CompiledExpression(
                             'bool',
@@ -120,7 +120,7 @@ class IssetOperator extends AbstractOperator
                         );
 
                         // isset throws for an illegal key or from offsetExists()
-                        $isset = $compilationContext->backend->arrayIsset($variable, $indexVariable, $left['right']);
+                        $isset = $compilationContext->backend->arrayIsset($variable, $indexVariable, $left['right'], $compilationContext);
 
                         return new CompiledExpression(
                             'bool',

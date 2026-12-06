@@ -87,15 +87,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetSelective)
 	ZVAL_UNDEF(&toRemove_sub);
 	ZVAL_UNDEF(&obj);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	static zend_string *_zephir_prop_1 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("keep", 4, 1);
-	}
-	if (UNEXPECTED(!_zephir_prop_1)) {
-		_zephir_prop_1 = zend_string_init("remove", 6, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(toRemove)
 	ZEND_PARSE_PARAMETERS_END();
@@ -108,14 +100,14 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetSelective)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "keep_value");
-	zephir_update_property_zval_cached(&obj, _zephir_prop_0, 0, &_0);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "keep"), 0, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "remove_value");
-	zephir_update_property_zval_cached(&obj, _zephir_prop_1, 0, &_0);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "remove"), 0, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -142,10 +134,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetStringKey)
 
 	ZVAL_UNDEF(&obj);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("name", 4, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -155,7 +144,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetStringKey)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "value");
-	zephir_update_property_zval_cached(&obj, _zephir_prop_0, 0, &_0);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 0, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -165,7 +154,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetStringKey)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	_1 = zephir_isset_property_value_fast(&obj, _zephir_prop_0);
+	_1 = zephir_isset_property_value_fast(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "name"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -187,11 +176,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetNonExistentProperty)
 	ZVAL_UNDEF(&propertyName_sub);
 	ZVAL_UNDEF(&obj);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("keep", 4, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(propertyName)
 	ZEND_PARSE_PARAMETERS_END();
@@ -204,7 +189,7 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetNonExistentProperty)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "keep_value");
-	zephir_update_property_zval_cached(&obj, _zephir_prop_0, 0, &_0);
+	zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "keep"), 0, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

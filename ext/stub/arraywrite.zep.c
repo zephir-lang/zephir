@@ -67,6 +67,7 @@ PHP_METHOD(Stub_ArrayWrite, writeStringLiteral)
 
 	ZVAL_UNDEF(&a_sub);
 	ZVAL_UNDEF(&v_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(a)
 		Z_PARAM_ZVAL(v)
@@ -75,7 +76,7 @@ PHP_METHOD(Stub_ArrayWrite, writeStringLiteral)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &v);
 	ZEPHIR_SEPARATE_PARAM(a);
-	zephir_array_update_string(a, SL("k"), v, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(a, ZEPHIR_INTERNED(_zephir_interned[0], "k"), v, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -272,22 +273,18 @@ PHP_METHOD(Stub_ArrayWrite, writeThis)
 	ZVAL_UNDEF(&p_sub);
 	ZVAL_UNDEF(&k_sub);
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("p", 1, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(3, 3)
 		Z_PARAM_ZVAL(p)
 		Z_PARAM_ZVAL(k)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(3, 0, &p, &k, &v);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 21, p);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 21, p);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	zephir_update_property_array(this_ptr, SL("p"), k, v);
+	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), k, v);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -303,11 +300,7 @@ PHP_METHOD(Stub_ArrayWrite, writeThisNested)
 	ZVAL_UNDEF(&i_sub);
 	ZVAL_UNDEF(&j_sub);
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("p", 1, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_ZVAL(p)
 		Z_PARAM_ZVAL(i)
@@ -315,11 +308,11 @@ PHP_METHOD(Stub_ArrayWrite, writeThisNested)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(4, 0, &p, &i, &j, &v);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 21, p);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 21, p);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	zephir_update_property_array_multi(this_ptr, SL("p"), v, SL("zz"), 2, i, j);
+	zephir_update_property_array_multi_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), v, SL("zz"), 2, i, j);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -333,21 +326,17 @@ PHP_METHOD(Stub_ArrayWrite, appendThis)
 
 	ZVAL_UNDEF(&p_sub);
 	ZVAL_UNDEF(&v_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("p", 1, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(p)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(2, 0, &p, &v);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 21, p);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 21, p);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	zephir_update_property_array_append(this_ptr, SL("p"), v);
+	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), v);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -450,6 +439,7 @@ PHP_METHOD(Stub_ArrayWrite, writeObject)
 	ZVAL_UNDEF(&o_sub);
 	ZVAL_UNDEF(&k_sub);
 	ZVAL_UNDEF(&v_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(3, 3)
 		Z_PARAM_ZVAL(o)
 		Z_PARAM_ZVAL(k)
@@ -459,7 +449,7 @@ PHP_METHOD(Stub_ArrayWrite, writeObject)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 3, 0, &o, &k, &v);
 	ZEPHIR_SEPARATE_PARAM(o);
-	zephir_update_property_array(o, SL("p"), k, v);
+	zephir_update_property_array_fast(o, ZEPHIR_INTERNED(_zephir_interned[0], "p"), k, v);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

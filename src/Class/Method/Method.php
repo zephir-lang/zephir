@@ -1096,10 +1096,9 @@ class Method
         $compilationContext->tryCatchLabelId = 0;
 
         /**
-         * Reset per-method cached-property-access interned-string cache.
+         * Reset per-method literal keys and names.
          */
-        $compilationContext->propertyNameCache        = [];
-        $compilationContext->propertyNameCacheCounter = 0;
+        $compilationContext->internedStrings = [];
 
         /**
          * Reset per-method call site inline caches.
@@ -1935,10 +1934,10 @@ class Method
 
                 $codePrinter->preOutput(
                     sprintf(
-                        "\t" . 'zephir_read_property(&%s, %s, SL("%s"), %s);',
+                        "\t" . 'zephir_read_property_fast(&%s, %s, %s, %s);',
                         $captureName,
                         $carrierCode,
-                        $captureName,
+                        $compilationContext->backend->internedString($captureName, $compilationContext),
                         $mustRelease ? 'PH_NOISY_CC' : 'PH_NOISY_CC | PH_READONLY'
                     )
                 );
@@ -2183,37 +2182,6 @@ class Method
         $codePrinter->preOutput($tempCodePrinter->getOutput());
 
         /**
-         * Emit method-scope interned zend_string slots for cached property
-         * access (see Backend::internedPropertyName). Declared at function
-         * scope — all `static` decls first, then the lazy inits — so a
-         * reference from any nested block is valid. Prepended here so it sits
-         * just below the variable declarations added just after this.
-         */
-        if (!empty($compilationContext->propertyNameCache)) {
-            $slotPrinter = new Printer();
-            foreach ($compilationContext->propertyNameCache as $slotVar) {
-                $slotPrinter->output("\t" . 'static zend_string *' . $slotVar . ' = NULL;');
-            }
-            foreach ($compilationContext->propertyNameCache as $slotName => $slotVar) {
-                /**
-                 * The name is already a C string body: `o->{"a\"b"}` keeps
-                 * its escapes, so the C compiler measures a name that has one.
-                 *
-                 * @see https://github.com/zephir-lang/zephir/issues/2832
-                 */
-                $slotLength = str_contains($slotName, '\\')
-                    ? 'sizeof("' . $slotName . '") - 1'
-                    : (string) strlen($slotName);
-                $slotPrinter->output("\t" . 'if (UNEXPECTED(!' . $slotVar . ')) {');
-                $slotPrinter->output(
-                    "\t\t" . $slotVar . ' = zend_string_init("' . $slotName . '", ' . $slotLength . ', 1);'
-                );
-                $slotPrinter->output("\t" . '}');
-            }
-            $codePrinter->preOutput($slotPrinter->getOutput());
-        }
-
-        /**
          * Declare the inline cache records of the call sites in this function,
          * at function scope so every nested block reaches them. `ZEND_TLS` is
          * `static`, and thread local under ZTS.
@@ -2236,6 +2204,20 @@ class Method
             $codePrinter->preOutput(
                 "\t" . 'ZEND_TLS zephir_static_property_cache _zephir_sprop_cache['
                 . $compilationContext->staticPropertyCacheCounter . '];'
+            );
+        }
+
+        /**
+         * The same for the literal array keys, property names and superglobal
+         * names, each made once for the process the first time it is used (see
+         * Backend::internedString()).
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2794
+         */
+        if (!empty($compilationContext->internedStrings)) {
+            $codePrinter->preOutput(
+                "\t" . 'ZEND_TLS zend_string *_zephir_interned['
+                . count($compilationContext->internedStrings) . '];'
             );
         }
 

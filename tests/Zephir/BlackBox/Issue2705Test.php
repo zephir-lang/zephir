@@ -77,7 +77,7 @@ final class Issue2705Test extends TestCase
     public static function unchangedShapeProvider(): array
     {
         return [
-            'property offset' => ['unset this->p[k];', 'zephir_unset_property_array(this_ptr, ZEND_STRL("p"), k);'],
+            'property offset' => ['unset this->p[k];', 'zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), k);'],
             'local offset'    => ['unset a[k];', 'zephir_array_unset(a, k, PH_SEPARATE);'],
             'property'        => ['unset a->p;', 'zephir_unset_property(a, "p");'],
             'named property'  => ['unset a->{name};', 'zephir_unset_property_zval(a, name);'],

@@ -151,10 +151,24 @@ static zval *zephir_global_slot(zend_string *name)
 int zephir_get_global(zval *arr, const char *global, unsigned int global_length)
 {
 	zend_string *name = zend_string_init(global, global_length, 0);
-	zval *slot        = zephir_global_slot(name);
-	int status        = SUCCESS;
+	int status        = zephir_get_global_fast(arr, name);
 
 	zend_string_release(name);
+
+	return status;
+}
+
+/**
+ * The same with a superglobal name the generated code made once for the
+ * process (see ZEPHIR_INTERNED in kernel/main.h).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2794
+ */
+int zephir_get_global_fast(zval *arr, zend_string *name)
+{
+	zval *slot = zephir_global_slot(name);
+	int status = SUCCESS;
+
 	ZVAL_DEREF(slot);
 
 	if (Z_TYPE_P(slot) == IS_NULL) {
@@ -180,9 +194,19 @@ int zephir_get_global(zval *arr, const char *global, unsigned int global_length)
 int zephir_set_global(const char *global, unsigned int global_length, zval *value)
 {
 	zend_string *name = zend_string_init(global, global_length, 0);
+	int status        = zephir_set_global_fast(name, value);
 
-	zephir_array_assign_value(zephir_global_slot(name), value);
 	zend_string_release(name);
+
+	return status;
+}
+
+/**
+ * The same with a superglobal name made once for the process (#2794).
+ */
+int zephir_set_global_fast(zend_string *name, zval *value)
+{
+	zephir_array_assign_value(zephir_global_slot(name), value);
 
 	return EG(exception) ? FAILURE : SUCCESS;
 }
@@ -512,6 +536,43 @@ zend_string *zephir_persist_string(const char *val, size_t len)
 	GC_ADD_FLAGS(str, IS_STR_INTERNED | IS_STR_PERMANENT);
 	/* An interned string is expected to carry its hash. */
 	zend_string_hash_val(str);
+
+	return str;
+}
+
+/**
+ * The literal array keys, property names and superglobal names of the
+ * generated code, keyed by their text, so each distinct text is made once for
+ * the whole process however many functions and threads use it. Every site
+ * holding "shared" then holds the same pointer, which the engine compares
+ * before it compares bytes. Made with zephir_persist_string() and never
+ * freed: a function's slot may outlive a reload of the module, as a call
+ * site's method names do (#2793).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2794
+ */
+static HashTable zephir_interned_strings;
+#ifdef ZTS
+static MUTEX_T zephir_interned_strings_mutex = NULL;
+#endif
+
+zend_string *zephir_intern_string(const char *val, size_t len)
+{
+	zend_string *str;
+
+#ifdef ZTS
+	tsrm_mutex_lock(zephir_interned_strings_mutex);
+#endif
+
+	str = zend_hash_str_find_ptr(&zephir_interned_strings, val, len);
+	if (!str) {
+		str = zephir_persist_string(val, len);
+		zend_hash_add_new_ptr(&zephir_interned_strings, str, str);
+	}
+
+#ifdef ZTS
+	tsrm_mutex_unlock(zephir_interned_strings_mutex);
+#endif
 
 	return str;
 }
@@ -1433,6 +1494,12 @@ void zephir_module_init()
 	i_static = zend_new_interned_string(zend_string_init(ZEND_STRL("static"), 1));
 	i_self   = zend_new_interned_string(zend_string_init(ZEND_STRL("self"), 1));
 
+	/* Before any class is registered: everything after may make a string (#2794). */
+	zend_hash_init(&zephir_interned_strings, 64, NULL, NULL, 1);
+#ifdef ZTS
+	zephir_interned_strings_mutex = tsrm_mutex_alloc();
+#endif
+
 	zephir_buffer_module_init();
 	zephir_generator_module_init();
 	zephir_fcall_module_init();
@@ -1450,6 +1517,14 @@ void zephir_module_shutdown(void)
 {
 	zephir_closure_module_shutdown();
 	zephir_fcall_module_shutdown();
+
+	/* The strings stay, see zephir_intern_string(); only the lock goes (#2794). */
+#ifdef ZTS
+	if (zephir_interned_strings_mutex) {
+		tsrm_mutex_free(zephir_interned_strings_mutex);
+		zephir_interned_strings_mutex = NULL;
+	}
+#endif
 }
 
 ZEND_INI_MH(zephir_OnUpdateChar)

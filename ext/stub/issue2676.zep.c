@@ -584,11 +584,7 @@ PHP_METHOD(Stub_Issue2676, modAssignProperty)
 	ZVAL_UNDEF(&obj_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(obj)
 		Z_PARAM_LONG(b)
@@ -599,13 +595,13 @@ PHP_METHOD(Stub_Issue2676, modAssignProperty)
 	ZEPHIR_SEPARATE_PARAM(obj);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_LONG(&_0, b);
-	zephir_property_assign_op(obj, _zephir_prop_0, 0, &_0, mod_function);
+	zephir_property_assign_op(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, &_0, mod_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_1);
-	zephir_read_property_cached(&_1, obj, _zephir_prop_0, 0, PH_NOISY_CC);
+	zephir_read_property_cached(&_1, obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -621,11 +617,7 @@ PHP_METHOD(Stub_Issue2676, modAssignPropertyVar)
 	ZVAL_UNDEF(&obj_sub);
 	ZVAL_UNDEF(&b_sub);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(obj)
 		Z_PARAM_ZVAL(b)
@@ -634,13 +626,13 @@ PHP_METHOD(Stub_Issue2676, modAssignPropertyVar)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &obj, &b);
 	ZEPHIR_SEPARATE_PARAM(obj);
-	zephir_property_assign_op(obj, _zephir_prop_0, 0, b, mod_function);
+	zephir_property_assign_op(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, b, mod_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_0);
-	zephir_read_property_cached(&_0, obj, _zephir_prop_0, 0, PH_NOISY_CC);
+	zephir_read_property_cached(&_0, obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -656,11 +648,7 @@ PHP_METHOD(Stub_Issue2676, modAssignPropertyLiteral)
 	ZVAL_UNDEF(&obj_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
@@ -670,13 +658,13 @@ PHP_METHOD(Stub_Issue2676, modAssignPropertyLiteral)
 	ZEPHIR_SEPARATE_PARAM(obj);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_LONG(&_0, 4);
-	zephir_property_assign_op(obj, _zephir_prop_0, 0, &_0, mod_function);
+	zephir_property_assign_op(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, &_0, mod_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_1);
-	zephir_read_property_cached(&_1, obj, _zephir_prop_0, 0, PH_NOISY_CC);
+	zephir_read_property_cached(&_1, obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

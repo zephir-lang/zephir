@@ -34,11 +34,12 @@ PHP_METHOD(Stub_Globals_Session_Base, set)
 	ZVAL_UNDEF(&index_zv);
 	ZVAL_UNDEF(&value_sub);
 	ZVAL_UNDEF(&_SESSION);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(index)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
-	zephir_get_global(&_SESSION, SL("_SESSION"));
+	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	value = ZEND_CALL_ARG(execute_data, 2);
 	ZVAL_STR(&index_zv, index);
 	zephir_array_update_zval(&_SESSION, &index_zv, value, PH_COPY | PH_SEPARATE);
@@ -56,10 +57,11 @@ PHP_METHOD(Stub_Globals_Session_Base, remove)
 
 	ZVAL_UNDEF(&index_zv);
 	ZVAL_UNDEF(&_SESSION);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(index)
 	ZEND_PARSE_PARAMETERS_END();
-	zephir_get_global(&_SESSION, SL("_SESSION"));
+	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	ZVAL_STR(&index_zv, index);
 	zephir_array_unset(&_SESSION, &index_zv, PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
@@ -126,9 +128,10 @@ PHP_METHOD(Stub_Globals_Session_Base, removeSessionData)
 	ZVAL_UNDEF(&key);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_SESSION, SL("_SESSION"));
+	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 
 	if (Z_TYPE_P(&_SESSION) == IS_STRING) {
 		ZEPHIR_INIT_VAR(&_1);

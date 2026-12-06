@@ -50,7 +50,7 @@ final class Issue2832Test extends TestCase
             }
             ZEP);
 
-        $this->assertStringContainsString('zephir_fetch_property(&c, o, SL("x"), PH_SILENT_CC)', $source);
+        $this->assertMatchesRegularExpression('/zephir_fetch_property_fast\(&c, o, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "x"\), PH_SILENT_CC\)/', $source);
     }
 
     public function testFetchOfAPropertyNamedByAnIntCompiles(): void

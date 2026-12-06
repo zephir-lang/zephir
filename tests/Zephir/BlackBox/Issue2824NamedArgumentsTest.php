@@ -101,7 +101,7 @@ final class Issue2824NamedArgumentsTest extends TestCase
     {
         $generated = $this->generateOk('named.zep', $this->source('strlen(string: "ab") + strlen("ab")'));
 
-        $this->assertStringContainsString('SL("string"), ', $generated);
+        $this->assertMatchesRegularExpression('/ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "string"\), /', $generated);
         $this->assertStringContainsString('ZEPHIR_CALL_FUNCTION_NAMED(', $generated);
         $this->assertStringContainsString('zephir_fast_strlen_ev(', $generated);
     }

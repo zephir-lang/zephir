@@ -16,10 +16,12 @@ namespace Zephir\Test\CodeGen;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Verifies that isset(obj->staticProp) emits a per-call-site interned
- * zend_string cache rather than a fresh zend_string_init per call.
+ * Verifies that isset(obj->staticProp) passes a property name made once for
+ * the process, kept in a slot of the method, rather than a fresh
+ * zend_string_init per call.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2385
+ * @see https://github.com/zephir-lang/zephir/issues/2794
  */
 final class IssetPropertyCacheTest extends TestCase
 {
@@ -56,9 +58,9 @@ ZEP;
         $this->assertNotSame('', $body, 'Could not locate check() body.');
 
         $this->assertMatchesRegularExpression(
-            '/static\s+zend_string\s*\*\s*\w+\s*=\s*NULL/',
+            '/ZEND_TLS zend_string \*_zephir_interned\[1\];/',
             $body,
-            "Expected a per-call-site static zend_string * cache slot.\n$body"
+            "Expected a method slot for the made property name.\n$body"
         );
 
         $this->assertStringContainsString(
@@ -103,12 +105,13 @@ ZEP;
 
         // Exactly one cache slot should be emitted for the same property
         // checked twice within a single method body.
-        $count = preg_match_all('/static\s+zend_string\s*\*/', $body);
+        $count = preg_match_all('/ZEPHIR_INTERNED\(_zephir_interned\[0\], "foo"\)/', $body);
         $this->assertSame(
-            1,
+            2,
             $count,
-            "Expected exactly one static zend_string * slot for repeated isset of same property; got $count.\n$body"
+            "Expected both isset of the same property to share one slot; got $count.\n$body"
         );
+        $this->assertStringContainsString('ZEND_TLS zend_string *_zephir_interned[1];', $body);
     }
 
     /**
@@ -139,8 +142,8 @@ ZEP;
         $body = $this->methodBody($c, 'PHP_METHOD(Stub_Issue2385_CacheBlocks, either)');
         $this->assertNotSame('', $body, 'Could not locate either() body.');
 
-        $this->assertSame(1, preg_match_all('/static\s+zend_string\s*\*/', $body), $body);
-        $this->assertLessThan(strpos($body, 'if (first)'), strpos($body, 'static zend_string *'), $body);
+        $this->assertSame(1, preg_match_all('/ZEND_TLS zend_string \*_zephir_interned\[1\];/', $body), $body);
+        $this->assertLessThan(strpos($body, 'if (first)'), strpos($body, 'ZEND_TLS zend_string *'), $body);
     }
 
     private function compileZep(string $className, string $relPath, string $zep): string

@@ -32,17 +32,14 @@ PHP_METHOD(stub_29__closure, __invoke)
 
 	ZVAL_UNDEF(&box);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_memory_observe(&box);
-	zephir_read_property(&box, this_ptr, SL("box"), PH_NOISY_CC);
+	zephir_read_property_fast(&box, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "box"), PH_NOISY_CC);
 
 	zephir_memory_observe(&_0);
-	zephir_read_property_cached(&_0, &box, _zephir_prop_0, 0, PH_NOISY_CC);
+	zephir_read_property_cached(&_0, &box, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

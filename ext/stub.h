@@ -203,6 +203,8 @@
 #include "stub/issue2792.zep.h"
 #include "stub/issue2793.zep.h"
 #include "stub/issue2793functions.zep.h"
+#include "stub/issue2794.zep.h"
+#include "stub/issue2794escapes.zep.h"
 #include "stub/issue2799arrayobject.zep.h"
 #include "stub/issue2799child.zep.h"
 #include "stub/issue2799exception.zep.h"

@@ -435,6 +435,7 @@ PHP_METHOD(Stub_Mcall, testCall16)
 	ZVAL_UNDEF(&c_sub);
 	ZVAL_UNDEF(&d_sub);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(c)
@@ -445,8 +446,8 @@ PHP_METHOD(Stub_Mcall, testCall16)
 	zephir_fetch_params(1, 2, 0, &c, &d);
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_create_array(&_0, 2, 0);
-	zephir_array_update_string(&_0, SL("a"), c, PH_COPY);
-	zephir_array_update_string(&_0, SL("b"), d, PH_COPY);
+	zephir_array_update_key(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "a"), c, PH_COPY);
+	zephir_array_update_key(&_0, ZEPHIR_INTERNED(_zephir_interned[1], "b"), d, PH_COPY);
 	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, this_ptr, "testMethod4", &_zephir_call_cache[0], Z_ARRVAL_P(&_0));
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_check_call_status();
@@ -463,6 +464,7 @@ PHP_METHOD(Stub_Mcall, testCall17)
 	ZVAL_UNDEF(&c_sub);
 	ZVAL_UNDEF(&d_sub);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(c)
@@ -473,8 +475,8 @@ PHP_METHOD(Stub_Mcall, testCall17)
 	zephir_fetch_params(1, 2, 0, &c, &d);
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_create_array(&_0, 2, 0);
-	zephir_array_update_string(&_0, SL("b"), c, PH_COPY);
-	zephir_array_update_string(&_0, SL("a"), d, PH_COPY);
+	zephir_array_update_key(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "b"), c, PH_COPY);
+	zephir_array_update_key(&_0, ZEPHIR_INTERNED(_zephir_interned[1], "a"), d, PH_COPY);
 	ZEPHIR_RETURN_CALL_CLASS_METHOD_NAMED_CACHED(zephir_fcall_method, NULL, this_ptr, "testMethod4", &_zephir_call_cache[0], Z_ARRVAL_P(&_0));
 	ZEPHIR_INIT_NVAR(&_0);
 	zephir_check_call_status();
@@ -996,7 +998,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 	ZVAL_STRING(&_1, "8.0.0");
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, ">=");
-	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 57, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 58, &_0, &_1, &_2);
 	zephir_check_call_status();
 	if (zephir_is_true(&_3)) {
 		ZEPHIR_INIT_VAR(&_4$$3);
@@ -1008,7 +1010,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 		ZEPHIR_CPY_WRT(&_finfo, &_4$$3);
 		ZEPHIR_INIT_NVAR(&_4$$3);
 	} else {
-		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 58);
+		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 59);
 		zephir_check_call_status();
 	}
 	RETURN_CCTOR(&_finfo);

@@ -106,8 +106,8 @@ final class Issue2736Test extends TestCase
         );
 
         $code = $this->classCode();
-        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, _zephir_prop_\d+, 0, 1\)/', $code);
-        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, _zephir_prop_\d+, 0, 0\)/', $code);
+        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), 0, 1\)/', $code);
+        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), 0, 0\)/', $code);
     }
 
     public function testPropertyIncrementOnACapturePassesAPointer(): void
@@ -118,9 +118,9 @@ final class Issue2736Test extends TestCase
         );
 
         $code = $this->closureCode();
-        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, _zephir_prop_\d+, 0, 1\)/', $code);
+        $this->assertMatchesRegularExpression('/zephir_property_incdec\(&box, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), 0, 1\)/', $code);
         $this->assertMatchesRegularExpression(
-            '/zephir_property_incdec\(Z_REFVAL_P\(&shared\), _zephir_prop_\d+, 0, 0\)/',
+            '/zephir_property_incdec\(Z_REFVAL_P\(&shared\), ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), 0, 0\)/',
             $code
         );
     }
@@ -165,7 +165,7 @@ final class Issue2736Test extends TestCase
 
         $this->assertSame(0, $result['exitCode'], $result['stdout'] . $result['stderr']);
         $this->assertMatchesRegularExpression(
-            '/zephir_read_property\(&x, this_ptr, SL\("x"\)/',
+            '/zephir_read_property_fast\(&x, this_ptr, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "x"\)/',
             $this->closureCode()
         );
     }

@@ -40,6 +40,7 @@ use function is_array;
 use function is_finite;
 use function is_int;
 use function is_object;
+use function is_string;
 use function rtrim;
 use function sprintf;
 use function strlen;
@@ -126,18 +127,22 @@ class Backend
             throw new CompilerException('Unknown type mapping: ' . $value->getType());
         }
 
+        /**
+         * A string key is a zend_string: the one a string variable holds, or
+         * the literal made once for the process.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2794
+         */
         if (isset($key)) {
             if ('variable' == $key->getType()) {
                 $var    = $context->symbolTable->getVariableForRead($key->getCode(), $context);
-                $keyStr = 'string' == $typeKey ?
-                    'Z_STRVAL_P('
-                    . $this->getVariableCode($var)
-                    . '), Z_STRLEN_P('
-                    . $this->getVariableCode($var)
-                    . ')' :
-                    $this->nativeIndexCode($var);
+                $keyStr = 'string' == $typeKey
+                    ? 'Z_STR_P(' . $this->getVariableCode($var) . ')'
+                    : $this->nativeIndexCode($var);
             } else {
-                $keyStr = 'string' == $key->getType() ? 'SL("' . $key->getCode() . '")' : $key->getCode();
+                $keyStr = 'string' == $key->getType()
+                    ? $this->internedString($key->getCode(), $context)
+                    : $key->getCode();
             }
         }
 
@@ -149,7 +154,7 @@ class Backend
                     . $this->getVariableCode($value)
                     . ')';
             } else {
-                $valueStr = 'SL("' . $value->getCode() . '")';
+                $valueStr = 'SL("' . Name::addSlashes($value->getCode()) . '")';
             }
         } elseif ('zval' == $type) {
             $valueStr = $this->getVariableCode($value);
@@ -158,9 +163,13 @@ class Backend
         }
 
         if ('assoc' == $keyType) {
-            $output = 'add_assoc_'
+            if ('zval' === $type) {
+                throw new CompilerException('An array literal adds a zval under a string key with updateArray()');
+            }
+
+            $output = 'zephir_array_add_key_'
                 . $type
-                . '_ex('
+                . '('
                 . $this->getVariableCode($variable)
                 . ', '
                 . $keyStr
@@ -302,7 +311,8 @@ class Backend
             } else {
                 $indexAccess = $index->getCode();
                 if ('string' == $type) {
-                    $indexAccess = 'SL("' . $indexAccess . '")';
+                    $indexAccess = $this->internedString($indexAccess, $context);
+                    $type        = 'key';
                 }
             }
             $output = 'zephir_array_fetch_'
@@ -330,7 +340,7 @@ class Backend
         return $output;
     }
 
-    public function arrayIsset(Variable $var, $resolvedExpr, $expression): CompiledExpression
+    public function arrayIsset(Variable $var, $resolvedExpr, $expression, CompilationContext $context): CompiledExpression
     {
         /**
          * isset() must match PHP semantics: key exists AND value is not null.
@@ -342,11 +352,11 @@ class Backend
             if ('string' == $resolvedExpr->getType()) {
                 return new CompiledExpression(
                     'bool',
-                    'zephir_array_isset_value_string('
+                    'zephir_array_isset_value_key('
                     . $this->getVariableCode($var)
-                    . ', SL("'
-                    . $resolvedExpr->getCode()
-                    . '"))',
+                    . ', '
+                    . $this->internedString($resolvedExpr->getCode(), $context)
+                    . ')',
                     $expression
                 );
             }
@@ -402,8 +412,8 @@ class Backend
             if ('string' === $resolvedExpr->getType()) {
                 return new CompiledExpression(
                     'bool',
-                    'zephir_array_isset_string_fetch(' . $code . ', SL("' . $resolvedExpr->getCode(
-                    ) . '"), ' . $flags . ')',
+                    'zephir_array_isset_key_fetch(' . $code . ', '
+                    . $this->internedString($resolvedExpr->getCode(), $context) . ', ' . $flags . ')',
                     $expression
                 );
             } elseif (in_array($resolvedExpr->getType(), ['int', 'uint', 'long', 'ulong'], true)) {
@@ -477,8 +487,8 @@ class Backend
 
             case 'string':
                 $context->codePrinter->output(
-                    'zephir_array_unset_string(' . $variableCode . ', SL("' . $exprIndex->getCode(
-                    ) . '"), ' . $flags . ');'
+                    'zephir_array_unset_key(' . $variableCode . ', '
+                    . $this->internedString($exprIndex->getCode(), $context) . ', ' . $flags . ');'
                 );
                 break;
 
@@ -589,17 +599,16 @@ class Backend
     public function assignArrayProperty(Variable $variable, $property, $key, $value, CompilationContext $context): void
     {
         $resolveValue = $this->resolveValue($value, $context);
+        $name         = $this->internedString((string) $property, $context);
         if (isset($key)) {
             $context->codePrinter->output(
-                'zephir_update_property_array(' . $this->getVariableCode(
-                    $variable
-                ) . ', SL("' . $property . '"), ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
+                'zephir_update_property_array_fast(' . $this->getVariableCode($variable) . ', ' . $name
+                . ', ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
             );
         } else {
             $context->codePrinter->output(
-                'zephir_update_property_array_append(' . $this->getVariableCode(
-                    $variable
-                ) . ', SL("' . $property . '"), ' . $resolveValue . ');'
+                'zephir_update_property_array_append_fast(' . $this->getVariableCode($variable) . ', ' . $name
+                . ', ' . $resolveValue . ');'
             );
         }
         $context->emitExceptionCheck();
@@ -670,9 +679,9 @@ class Backend
         /* A local object is a zval, not a pointer to one (#2770) */
         $compilationContext->codePrinter->output(
             sprintf(
-                'zephir_update_property_array_multi(%s, SL("%s"), %s, SL("%s"), %d, %s);',
+                'zephir_update_property_array_multi_fast(%s, %s, %s, SL("%s"), %d, %s);',
                 $this->getVariableCode($variable),
-                $propertyName,
+                $this->internedString((string) $propertyName, $compilationContext),
                 $valueVariable,
                 $keys,
                 $numberParams,
@@ -717,7 +726,12 @@ class Backend
      * string already held as a zval or as a `zend_string *` has to be routed by
      * the caller through getVariableCode() instead of boxed here.
      *
+     * The body is written with PHP's escapes and spelled for C here, so every
+     * string literal holds the bytes PHP's holds, whatever the caller.
+     * Name::addSlashes() leaves text it already spelled as it is.
+     *
      * @see https://github.com/zephir-lang/zephir/issues/2638
+     * @see https://github.com/zephir-lang/zephir/issues/2794
      */
     public function assignString(
         Variable $variable,
@@ -728,9 +742,21 @@ class Backend
         return $this->assignHelper(
             'ZVAL_STRING',
             $this->getVariableCode($variable),
-            $value,
+            is_string($value) ? Name::addSlashes($value) : $value,
             $context,
             $useCodePrinter
+        );
+    }
+
+    /**
+     * Assigns a string made once for the process, such as a literal key a
+     * kernel function takes as a zval: interned, so nothing copies,
+     * refcounts or frees it.
+     */
+    public function assignInternedString(Variable $variable, string $code, CompilationContext $context): void
+    {
+        $context->codePrinter->output(
+            'ZVAL_INTERNED_STR(' . $this->getVariableCode($variable) . ', ' . $this->internedString($code, $context) . ');'
         );
     }
 
@@ -1117,20 +1143,19 @@ class Backend
 
         $context->codePrinter->output(
             sprintf(
-                'zephir_update_property_reference(%s, SL("%s"), &%s);',
+                'zephir_update_property_reference_fast(%s, %s, &%s);',
                 $this->getVariableCode($carrier),
-                $property,
+                $this->internedString($property, $context),
                 $reference->getName()
             )
         );
     }
 
     /**
-     * Writes one closure capture into the carrier object.
-     *
-     * Deliberately not routed through updateProperty(): the cached emitter
-     * would register an interned-name slot in the enclosing method for a cache
-     * slot that is forced to 0 on a non-`this` object anyway.
+     * Writes one closure capture into the carrier object, by the capture's
+     * name made once for the process. Not routed through updateProperty(),
+     * whose inline cache slot would be forced to 0 on a carrier that is not
+     * `this` anyway.
      */
     public function updateClosureCapture(
         Variable $carrier,
@@ -1140,9 +1165,9 @@ class Backend
     ): void {
         $context->codePrinter->output(
             sprintf(
-                'zephir_update_property_zval(%s, SL("%s"), %s);',
+                'zephir_update_property_zval_cached(%s, %s, 0, %s);',
                 $this->getVariableCode($carrier),
-                $property,
+                $this->internedString($property, $context),
                 $this->resolveValue($value, $context)
             )
         );
@@ -1678,7 +1703,7 @@ class Backend
     public function fetchGlobal(Variable $globalVar, CompilationContext $compilationContext, $useCodePrinter = true)
     {
         $name   = $globalVar->getName();
-        $output = strtr('zephir_get_global(&:name, SL(":name"));', [':name' => $name]);
+        $output = 'zephir_get_global_fast(&' . $name . ', ' . $this->internedString($name, $compilationContext) . ');';
 
         if ($useCodePrinter) {
             $compilationContext->headersManager->add('kernel/main');
@@ -1699,7 +1724,11 @@ class Backend
         $compilationContext->headersManager->add('kernel/main');
         $compilationContext->headersManager->add('kernel/memory');
         $compilationContext->codePrinter->output(
-            sprintf('zephir_set_global(SL("%s"), %s);', $globalVar->getName(), $code)
+            sprintf(
+                'zephir_set_global_fast(%s, %s);',
+                $this->internedString($globalVar->getName(), $compilationContext),
+                $code
+            )
         );
     }
 
@@ -1739,12 +1768,18 @@ class Backend
         } elseif ($context->currentMethod && $context->currentMethod->isInitializer()) {
             /* Are we going to init default object property value? */
             $context->codePrinter->output(
-                sprintf('zephir_read_property_ex(%s, %s, ZEND_STRL("%s"), %s);', $symbol, $variableCode, $property, $flags)
+                sprintf(
+                    'zephir_read_property_ex_fast(%s, %s, %s, %s);',
+                    $symbol,
+                    $variableCode,
+                    $this->internedString((string) $property, $context),
+                    $flags
+                )
             );
         } else {
             /*
-             * Cached read: pass a method-scope interned zend_string for the name
-             * (no per-call alloc) and the site's inline cache slot.
+             * Cached read: pass the name made once for the process (no
+             * per-call alloc) and the site's inline cache slot.
              */
             $nameSlot  = $this->internedPropertyName((string) $property, $context);
             $cacheSlot = $this->propertyCacheSlot($variableVariable, (string) $property, $context);
@@ -1894,20 +1929,37 @@ class Backend
     }
 
     /**
-     * Registers (once per property name per method) a method-scope interned
-     * zend_string slot for a compile-time-known object-property name and
-     * returns its C variable. The `static` declaration and lazy init are
-     * emitted at function scope by Method::compile() so the reference is valid
-     * from any nested block. The `isset` and `empty` `_fast` helpers share
-     * it. See property-access optimization (issue #1884 follow-up).
+     * The property name of a compile-time-known object-property access, made
+     * once for the process like every other literal name (see
+     * internedString()). The `isset` and `empty` `_fast` helpers share it.
      */
     private function internedPropertyName(string $key, CompilationContext $context): string
     {
-        if (!isset($context->propertyNameCache[$key])) {
-            $context->propertyNameCache[$key] = '_zephir_prop_' . $context->propertyNameCacheCounter++;
+        return $this->internedString($key, $context);
+    }
+
+    /**
+     * The C expression of a literal array key, property name or superglobal
+     * name, made once for the process the first time the C function using it
+     * runs, instead of copied and hashed on each use.
+     *
+     * `$code` is the text as written, a C string body with PHP's escapes:
+     * Name::addSlashes() spells them for C, and the C compiler measures the
+     * result, so a key holds the bytes PHP's literal holds. Each distinct
+     * text of a method has one slot of its `_zephir_interned` array, which
+     * Method::compile() declares at function scope.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2794
+     */
+    public function internedString(string $code, CompilationContext $context): string
+    {
+        $literal = Name::addSlashes($code);
+
+        if (!isset($context->internedStrings[$literal])) {
+            $context->internedStrings[$literal] = count($context->internedStrings);
         }
 
-        return $context->propertyNameCache[$key];
+        return 'ZEPHIR_INTERNED(_zephir_interned[' . $context->internedStrings[$literal] . '], "' . $literal . '")';
     }
 
     /**
@@ -2884,9 +2936,9 @@ class Backend
          * PHP isset() semantics — see https://github.com/zephir-lang/zephir/issues/2385.
          *
          * Static-name property isset goes through has_property, which needs
-         * a zend_string. The method-scope interned slot of a cached read is
-         * reused, declared at function scope so an `isset` or `empty` in any
-         * block reaches it.
+         * a zend_string. The slot of the name a cached read made is reused,
+         * declared at function scope so an `isset` or `empty` in any block
+         * reaches it.
          */
         if ($context !== null) {
             return new CompiledExpression(
@@ -3177,9 +3229,8 @@ class Backend
             switch ($key->getType()) {
                 case 'string':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_string(' . $this->getVariableCode(
-                            $symbolVariable
-                        ) . ', SL("' . $key->getCode() . '"), ' . $value . ', ' . $flags . ');'
+                        'zephir_array_update_key(' . $this->getVariableCode($symbolVariable) . ', '
+                        . $this->internedString($key->getCode(), $compilationContext) . ', ' . $value . ', ' . $flags . ');'
                     );
                     break;
 
@@ -3241,7 +3292,12 @@ class Backend
         /* Are we going to init default object property value? */
         if ($context->currentMethod && $context->currentMethod->isInitializer()) {
             $context->codePrinter->output(
-                sprintf('zephir_update_property_zval_ex(%s, ZEND_STRL("%s"), %s);', $this->getVariableCode($variable), $property, $value)
+                sprintf(
+                    'zephir_update_property_zval_ex_fast(%s, %s, %s);',
+                    $this->getVariableCode($variable),
+                    $this->internedString((string) $property, $context),
+                    $value
+                )
             );
             $context->emitExceptionCheck();
 
@@ -3249,7 +3305,7 @@ class Backend
         }
 
         /*
-         * Cached write: method-scope interned zend_string name, cache_slot 0
+         * Cached write: the name made once for the process, cache_slot 0
          * (uncached) in Stage 1; Stage 2 threads a real inline-cache slot.
          */
         $nameSlot  = $this->internedPropertyName((string) $property, $context);
@@ -3463,10 +3519,11 @@ class Backend
                     ++$numberParams;
                     break;
 
+                /* A literal key made once for the process (#2794) */
                 case 'string':
-                    $keys          .= 's';
-                    $offsetItems[] = 'SL("' . $offsetExpr->getCode() . '")';
-                    $numberParams  += 2;
+                    $keys          .= 'k';
+                    $offsetItems[] = $this->internedString($offsetExpr->getCode(), $compilationContext);
+                    ++$numberParams;
                     break;
 
                 case 'variable':

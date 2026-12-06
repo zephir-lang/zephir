@@ -58,16 +58,12 @@ PHP_METHOD(Stub_Issue2656, setContainer)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&container_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("container", 9, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(container)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &container);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 68, container);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "container"), 68, container);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -91,6 +87,7 @@ PHP_METHOD(Stub_Issue2656, fetchLiteral)
 
 	ZVAL_UNDEF(&container_sub);
 	ZVAL_UNDEF(&value);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(container)
 	ZEND_PARSE_PARAMETERS_END();
@@ -100,7 +97,7 @@ PHP_METHOD(Stub_Issue2656, fetchLiteral)
 	ZEPHIR_INIT_VAR(&value);
 	ZVAL_NULL(&value);
 	ZEPHIR_OBS_NVAR(&value);
-	_0 = zephir_array_isset_string_fetch(&value, container, SL("cache.key"), 0);
+	_0 = zephir_array_isset_key_fetch(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "cache.key"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -119,6 +116,7 @@ PHP_METHOD(Stub_Issue2656, fetchLiteralMissing)
 
 	ZVAL_UNDEF(&container_sub);
 	ZVAL_UNDEF(&value);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(container)
 	ZEND_PARSE_PARAMETERS_END();
@@ -128,7 +126,7 @@ PHP_METHOD(Stub_Issue2656, fetchLiteralMissing)
 	ZEPHIR_INIT_VAR(&value);
 	ZVAL_NULL(&value);
 	ZEPHIR_OBS_NVAR(&value);
-	_0 = zephir_array_isset_string_fetch(&value, container, SL("absent.k1"), 0);
+	_0 = zephir_array_isset_key_fetch(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "absent.k1"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -149,11 +147,12 @@ PHP_METHOD(Stub_Issue2656, emptyLiteral)
 	zval *container, container_sub;
 
 	ZVAL_UNDEF(&container_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(container)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &container);
-	_0 = zephir_isempty_dim_string(container, SL("cache.key"));
+	_0 = zephir_isempty_dim_key(container, ZEPHIR_INTERNED(_zephir_interned[0], "cache.key"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -166,11 +165,12 @@ PHP_METHOD(Stub_Issue2656, issetLiteral)
 	zval *container, container_sub;
 
 	ZVAL_UNDEF(&container_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(container)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &container);
-	_0 = zephir_array_isset_value_string(container, SL("cache.key"));
+	_0 = zephir_array_isset_value_key(container, ZEPHIR_INTERNED(_zephir_interned[0], "cache.key"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -286,22 +286,19 @@ PHP_METHOD(Stub_Issue2656, fetchThroughProperty)
 
 	ZVAL_UNDEF(&value);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("container", 9, 1);
-	}
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	ZEPHIR_INIT_VAR(&value);
 	ZVAL_NULL(&value);
 	ZEPHIR_OBS_NVAR(&value);
-	zephir_read_property_cached(&_0, this_ptr, _zephir_prop_0, 68, PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "container"), 68, PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	_1 = zephir_array_isset_string_fetch(&value, &_0, SL("cache.key"), 0);
+	_1 = zephir_array_isset_key_fetch(&value, &_0, ZEPHIR_INTERNED(_zephir_interned[1], "cache.key"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -394,6 +391,7 @@ PHP_METHOD(Stub_Issue2656, leakProbeControl)
 	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&_3$$3);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(iterations)
 	ZEND_PARSE_PARAMETERS_END();
@@ -412,7 +410,7 @@ PHP_METHOD(Stub_Issue2656, leakProbeControl)
 		ZVAL_LONG(&_2$$3, 64);
 		ZEPHIR_CALL_FUNCTION(&_3$$3, "str_repeat", &_4, 23, &_1$$3, &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append(this_ptr, SL("retained"), &_3$$3);
+		zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), &_3$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -446,11 +444,7 @@ PHP_METHOD(Stub_Issue2656, unsetPropertyProbe)
 	ZVAL_UNDEF(&obj);
 	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("probe", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(iterations)
 	ZEND_PARSE_PARAMETERS_END();
@@ -470,7 +464,7 @@ PHP_METHOD(Stub_Issue2656, unsetPropertyProbe)
 		ZEPHIR_INIT_NVAR(&_1$$3);
 		ZVAL_UNDEF(&_2$$3);
 		ZVAL_LONG(&_2$$3, 1);
-		zephir_update_property_zval_cached(&obj, _zephir_prop_0, 0, &_2$$3);
+		zephir_update_property_zval_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "probe"), 0, &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

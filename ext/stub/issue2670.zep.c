@@ -72,16 +72,12 @@ PHP_METHOD(Stub_Issue2670, emptyValue)
 	zval *obj, obj_sub;
 
 	ZVAL_UNDEF(&obj_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isempty_property_fast(obj, _zephir_prop_0);
+	_0 = zephir_isempty_property_fast(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -94,16 +90,12 @@ PHP_METHOD(Stub_Issue2670, issetValue)
 	zval *obj, obj_sub;
 
 	ZVAL_UNDEF(&obj_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isset_property_value_fast(obj, _zephir_prop_0);
+	_0 = zephir_isset_property_value_fast(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

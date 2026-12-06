@@ -64,6 +64,7 @@ PHP_METHOD(Stub_Issue2805, hits)
 	ZVAL_UNDEF(&_7$$3);
 	ZVAL_UNDEF(&_9$$3);
 	ZVAL_UNDEF(&_6$$3);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[19];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
@@ -182,7 +183,7 @@ PHP_METHOD(Stub_Issue2805, hits)
 		i++;
 	}
 	ZEPHIR_INIT_VAR(&_10);
-	ZVAL_STRING(&_10, "k0");
+	ZVAL_INTERNED_STR(&_10, ZEPHIR_INTERNED(_zephir_interned[0], "k0"));
 	zephir_memory_observe(&_11);
 	_12 = zephir_fetch_static_property_write_cached(stub_issue2805_ce, stub_issue2805_ce, SL("items"), &_zephir_sprop_cache[11], &_11);
 	if (UNEXPECTED(EG(exception))) {
@@ -219,7 +220,7 @@ PHP_METHOD(Stub_Issue2805, hits)
 		return;
 	}
 	ZEPHIR_OBS_NVAR(&_13);
-	zephir_array_fetch_string(&_13, &_16, SL("k1"), PH_NOISY, "stub/issue2805.zep", 43);
+	zephir_array_fetch_key(&_13, &_16, ZEPHIR_INTERNED(_zephir_interned[1], "k1"), PH_NOISY, "stub/issue2805.zep", 43);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -230,7 +231,7 @@ PHP_METHOD(Stub_Issue2805, hits)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	_18 = zephir_array_isset_value_string(&_17, SL("k1"));
+	_18 = zephir_array_isset_value_key(&_17, ZEPHIR_INTERNED(_zephir_interned[1], "k1"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -243,7 +244,7 @@ PHP_METHOD(Stub_Issue2805, hits)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	_20 = zephir_array_isset_value_string(&_19, SL("k0"));
+	_20 = zephir_array_isset_value_key(&_19, ZEPHIR_INTERNED(_zephir_interned[0], "k0"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -284,11 +285,7 @@ PHP_METHOD(Stub_Issue2805, readMagic)
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&_0$$3);
 	ZVAL_UNDEF(&_1$$3);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("bag", 3, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(o)
 		Z_PARAM_LONG(n)
@@ -304,13 +301,13 @@ PHP_METHOD(Stub_Issue2805, readMagic)
 			break;
 		}
 		ZEPHIR_OBS_NVAR(&v);
-		zephir_read_property_cached(&v, o, _zephir_prop_0, 0, PH_NOISY_CC);
+		zephir_read_property_cached(&v, o, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), 0, PH_NOISY_CC);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZEPHIR_OBS_NVAR(&_0$$3);
-		zephir_read_property_cached(&_0$$3, o, _zephir_prop_0, 0, PH_NOISY_CC);
+		zephir_read_property_cached(&_0$$3, o, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), 0, PH_NOISY_CC);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -319,7 +316,7 @@ PHP_METHOD(Stub_Issue2805, readMagic)
 			c++;
 		}
 		ZEPHIR_OBS_NVAR(&_1$$3);
-		zephir_read_property_cached(&_1$$3, o, _zephir_prop_0, 0, PH_NOISY_CC);
+		zephir_read_property_cached(&_1$$3, o, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), 0, PH_NOISY_CC);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

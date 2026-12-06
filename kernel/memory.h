@@ -68,6 +68,8 @@ int zephir_set_symbol(zval *key_name, zval *value);
 int zephir_set_symbol_str(const char *key_name, size_t key_length, zval *value);
 int zephir_set_symbol_op(zval *key_name, zval *value, binary_op_type op);
 int zephir_set_symbol_str_op(const char *key_name, size_t key_length, zval *value, binary_op_type op);
+int zephir_set_symbol_key(zend_string *name, zval *value);
+int zephir_set_symbol_key_op(zend_string *name, zval *value, binary_op_type op);
 
 #define ZEPHIR_INIT_VAR(z) \
 	zephir_memory_observe(z); \

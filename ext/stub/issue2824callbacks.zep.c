@@ -224,6 +224,7 @@ PHP_METHOD(Stub_Issue2824Callbacks, fromMethodNamed)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_1);
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
@@ -235,8 +236,8 @@ PHP_METHOD(Stub_Issue2824Callbacks, fromMethodNamed)
 	zephir_array_fast_append(&_0, &_1);
 	ZEPHIR_INIT_VAR(&_2);
 	zephir_create_array(&_2, 2, 0);
-	add_assoc_stringl_ex(&_2, SL("b"), SL("2"));
-	add_assoc_stringl_ex(&_2, SL("a"), SL("1"));
+	zephir_array_add_key_stringl(&_2, ZEPHIR_INTERNED(_zephir_interned[0], "b"), SL("2"));
+	zephir_array_add_key_stringl(&_2, ZEPHIR_INTERNED(_zephir_interned[1], "a"), SL("1"));
 	ZEPHIR_CALL_USER_FUNC_ARRAY(return_value, &_0, &_2);
 	zephir_check_call_status();
 	RETURN_MM();

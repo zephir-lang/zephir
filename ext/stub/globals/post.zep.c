@@ -36,10 +36,11 @@ PHP_METHOD(Stub_Globals_Post, hasValue)
 
 	ZVAL_UNDEF(&name_zv);
 	ZVAL_UNDEF(&_POST);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(name)
 	ZEND_PARSE_PARAMETERS_END();
-	zephir_get_global(&_POST, SL("_POST"));
+	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[0], "_POST"));
 	ZVAL_STR(&name_zv, name);
 	_0 = zephir_array_isset_value(&_POST, &name_zv);
 	if (UNEXPECTED(EG(exception))) {

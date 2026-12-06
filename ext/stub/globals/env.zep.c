@@ -34,12 +34,13 @@ PHP_METHOD(Stub_Globals_Env, read)
 	ZVAL_UNDEF(&name_zv);
 	ZVAL_UNDEF(&_ENV);
 	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(name)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_ENV, SL("_ENV"));
+	zephir_get_global_fast(&_ENV, ZEPHIR_INTERNED(_zephir_interned[0], "_ENV"));
 	zephir_memory_observe(&name_zv);
 	ZVAL_STR_COPY(&name_zv, name);
 	ZEPHIR_INIT_VAR(&_0);
