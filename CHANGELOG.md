@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed assigning an array to a property, such as `let this->x = arr`, to share the array like PHP instead of copying it [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Changed literal array keys, property names and superglobal names to be made and hashed once for the process instead of on each access [#2794](https://github.com/zephir-lang/zephir/issues/2794)
 - Changed method and function calls to use the name each call site made once, as written and lowercase, instead of copying and lower-casing it on each call [#2793](https://github.com/zephir-lang/zephir/issues/2793)
 - Changed method and function calls that reach an internal function, such as a Zephir method or a PHP function, to call it directly instead of through `zend_call_function()` [#2792](https://github.com/zephir-lang/zephir/issues/2792)
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed `merge_append(a, b)` also changing the caller's array, or a property or variable sharing the array `a` [#2795](https://github.com/zephir-lang/zephir/issues/2795)
+- Fixed a write in an `elseif` branch or a nested `unset x[k][j]` after `let x = this->p` or `let x = arr[k]` changing the property or element it was read from [#2795](https://github.com/zephir-lang/zephir/issues/2795)
+- Fixed writing or unsetting an offset of a superglobal after copying it, such as `let copy = _GET; let _GET[k] = v`, not changing the superglobal and freeing it [#2795](https://github.com/zephir-lang/zephir/issues/2795)
+- Fixed a `for` loop reading freed memory when its body writes or replaces the array or object it iterates, instead of iterating what it started with like PHP [#2795](https://github.com/zephir-lang/zephir/issues/2795)
+- Fixed assigning a reference, such as the value of a `for` loop over an array holding references, to a property binding the property to it [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Fixed a string literal key or value written with a PHP escape, such as `\z`, `\e`, `\x41BC` or `\u{41}`, holding another string than in PHP or failing to compile [#2794](https://github.com/zephir-lang/zephir/issues/2794)
 - Fixed a method or function call made by Zephir code after the extension's request shutdown, such as by a session save handler, crashing [#2793](https://github.com/zephir-lang/zephir/issues/2793)
 - Fixed comparing a string offset or another string with a char, such as `s[0] == '/'`, being always false instead of comparing the character like PHP [#2773](https://github.com/zephir-lang/zephir/issues/2773)

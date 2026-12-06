@@ -60,7 +60,7 @@ PHP_METHOD(Stub_Traits_Nameable, setName)
 		Z_PARAM_STR(name)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&name_zv, name);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 170, &name_zv);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 173, &name_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

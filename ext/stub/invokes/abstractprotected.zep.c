@@ -167,8 +167,10 @@ PHP_METHOD(Stub_Invokes_AbstractProtected, renderArrayElementsComplex)
 	zephir_array_fast_append(&_2, &text_zv);
 	zephir_array_fast_append(&_0, &_2);
 	zephir_array_fast_append(&elements, &_0);
-	zephir_is_iterable(&elements, 0, "stub/invokes/abstractprotected.zep", 49);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&elements), _3)
+	ZEPHIR_INIT_NVAR(&_1);
+	ZVAL_COPY(&_1, &elements);
+	zephir_is_iterable(&_1, 0, "stub/invokes/abstractprotected.zep", 49);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_1), _3)
 	{
 		ZEPHIR_INIT_NVAR(&item);
 		ZVAL_COPY(&item, _3);
@@ -197,6 +199,7 @@ PHP_METHOD(Stub_Invokes_AbstractProtected, renderArrayElementsComplex)
 			return;
 		}
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_1);
 	RETURN_CTOR(&result);
 }
 

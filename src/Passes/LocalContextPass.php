@@ -461,6 +461,21 @@ class LocalContextPass
                     if (isset($statement['statements'])) {
                         $this->passStatementBlock($statement['statements']);
                     }
+                    /**
+                     * A write or a call in an elseif branch counts as much as
+                     * one anywhere else: missing it let a variable borrow a
+                     * value the branch then wrote, or a call there freed.
+                     *
+                     * @see https://github.com/zephir-lang/zephir/issues/2795
+                     */
+                    foreach ($statement['elseif_statements'] ?? [] as $clause) {
+                        if (isset($clause['expr'])) {
+                            $this->passExpression($clause['expr']);
+                        }
+                        if (isset($clause['statements'])) {
+                            $this->passStatementBlock($clause['statements']);
+                        }
+                    }
                     if (isset($statement['else_statements'])) {
                         $this->passStatementBlock($statement['else_statements']);
                     }
@@ -581,9 +596,19 @@ class LocalContextPass
 
                 case 'unset':
                     if ('array-access' == $statement['expr']['type']) {
-                        if ('variable' == $statement['expr']['left']['type']) {
-                            $this->markVariableNoLocal($statement['expr']['left']['value']);
-                            $this->increaseMutations($statement['expr']['left']['value']);
+                        /**
+                         * `unset a[k][j]` writes `a` as much as `unset a[k]`.
+                         *
+                         * @see https://github.com/zephir-lang/zephir/issues/2795
+                         */
+                        $container = $statement['expr']['left'];
+                        while ('array-access' === $container['type']) {
+                            $container = $container['left'];
+                        }
+
+                        if ('variable' == $container['type']) {
+                            $this->markVariableNoLocal($container['value']);
+                            $this->increaseMutations($container['value']);
                         }
                     } else {
                         if ('list' == $statement['expr']['type']) {

@@ -167,6 +167,7 @@ PHP_METHOD(Stub_Issue2706, unsetPath)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &key);
+	ZEPHIR_SEPARATE_PARAM(a);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "q"));
 	{ zval *zephir_unset_offsets[] = { key, &_0 }; zephir_array_unset_path(a, 2, zephir_unset_offsets); }

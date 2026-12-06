@@ -16,8 +16,8 @@
 #include "kernel/memory.h"
 #include "kernel/array.h"
 #include "kernel/operators.h"
-#include "kernel/fcall.h"
 #include "kernel/main.h"
+#include "kernel/fcall.h"
 
 
 /**
@@ -3338,6 +3338,7 @@ PHP_METHOD(Stub_Assign, testGlobalVarAssign)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[0], "_POST"));
 	zephir_fetch_params_without_memory_grow(2, 0, &index, &value);
+	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[0], "_POST"));
 	zephir_array_update_zval(&_POST, index, value, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		return;
@@ -3596,36 +3597,41 @@ PHP_METHOD(Stub_Assign, testAssignSuperGlobals)
 	ZEND_TLS zend_string *_zephir_interned[5];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[4], "_GET"));
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 
 	ZEPHIR_INIT_VAR(&v);
 	ZVAL_STRING(&v, "stest2");
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "stest");
-	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "steststr"), &_0, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[1], "steststr"), &_0, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[1], "steststr2"), &v, PH_COPY | PH_SEPARATE);
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
+	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[2], "steststr2"), &v, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_LONG(&_1, 1);
-	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[2], "stestint"), &_1, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[3], "stestint"), &_1, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_LONG(&_2, 2);
-	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[3], "stestint2"), &_2, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[4], "stestint2"), &_2, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 	ZEPHIR_INIT_VAR(&_3);
 	ZVAL_STRING(&_3, "testval");
 	zephir_array_update_zval(&_GET, &v, &_3, PH_COPY | PH_SEPARATE);
@@ -3718,8 +3724,8 @@ PHP_METHOD(Stub_Assign, issue597)
 	ZEND_TLS zend_string *_zephir_interned[5];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[4], "_GET"));
-	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[3], "_POST"));
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[3], "_GET"));
+	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[4], "_POST"));
 
 	_0 = zephir_array_isset_value_key(&_POST, ZEPHIR_INTERNED(_zephir_interned[0], "a"));
 	if (UNEXPECTED(EG(exception))) {
@@ -3755,6 +3761,7 @@ PHP_METHOD(Stub_Assign, issue597)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
+		zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[3], "_GET"));
 		zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[2], "s"), &s$$4, PH_COPY | PH_SEPARATE);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();

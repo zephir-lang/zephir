@@ -1559,6 +1559,21 @@ class Call
         return $positions;
     }
 
+    /**
+     * Declares which parameters a call the compiler emits itself writes
+     * through, as a PHP function's by-reference parameters are, so that a
+     * property or element argument for one is fetched as its slot. It has to
+     * run before the arguments are resolved.
+     *
+     * @param array<int, true> $positions
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2795
+     */
+    public function setByReferenceParameters(array $positions): void
+    {
+        $this->byReferenceParameters = $positions;
+    }
+
     private function isVariadicCallee(): bool
     {
         return (bool) $this->reflection?->isVariadic();

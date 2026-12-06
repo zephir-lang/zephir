@@ -546,7 +546,7 @@ PHP_METHOD(Stub_Destructure, keyedSource)
 PHP_METHOD(Stub_Destructure, inLoop)
 {
 	zval _0;
-	zval pairs, item, out, k, v, _1, *_2, *_3, _4$$3;
+	zval pairs, item, out, k, v, _1, *_2, _3, *_4, _5$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
@@ -556,7 +556,8 @@ PHP_METHOD(Stub_Destructure, inLoop)
 	ZVAL_UNDEF(&k);
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_4$$3);
+	ZVAL_UNDEF(&_3);
+	ZVAL_UNDEF(&_5$$3);
 	ZVAL_UNDEF(&_0);
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
@@ -590,11 +591,13 @@ PHP_METHOD(Stub_Destructure, inLoop)
 	} else {
 		_2 = &pairs;
 	}
-	zephir_is_iterable(_2, 0, "stub/destructure.zep", 138);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(_2), _3)
+	ZEPHIR_INIT_NVAR(&_3);
+	ZVAL_COPY(&_3, _2);
+	zephir_is_iterable(&_3, 0, "stub/destructure.zep", 138);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_3), _4)
 	{
 		ZEPHIR_INIT_NVAR(&item);
-		ZVAL_COPY(&item, _3);
+		ZVAL_COPY(&item, _4);
 		ZEPHIR_OBS_NVAR(&k);
 		zephir_array_fetch_long(&k, &item, 0, PH_NOISY, "stub/destructure.zep", 134);
 		if (UNEXPECTED(EG(exception))) {
@@ -607,18 +610,19 @@ PHP_METHOD(Stub_Destructure, inLoop)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_NVAR(&_4$$3);
-		zephir_add_function(&_4$$3, &k, &v);
+		ZEPHIR_INIT_NVAR(&_5$$3);
+		zephir_add_function(&_5$$3, &k, &v);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_array_append(&out, &_4$$3, PH_SEPARATE, "stub/destructure.zep", 135);
+		zephir_array_append(&out, &_5$$3, PH_SEPARATE, "stub/destructure.zep", 135);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_3);
 	RETURN_CCTOR(&out);
 }
 

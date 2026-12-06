@@ -28,10 +28,10 @@ ZEPHIR_INIT_CLASS(Stub_ArrayIteratorTest)
 
 PHP_METHOD(Stub_ArrayIteratorTest, test)
 {
-	zend_bool _6;
-	zend_string *_4;
-	zend_ulong _3;
-	zval arr, k, v, _0, *_1, *_2, _5;
+	zend_bool _7;
+	zend_string *_5;
+	zend_ulong _4;
+	zval arr, k, v, _0, *_1, _2, *_3, _6;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
@@ -39,7 +39,8 @@ PHP_METHOD(Stub_ArrayIteratorTest, test)
 	ZVAL_UNDEF(&k);
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_5);
+	ZVAL_UNDEF(&_2);
+	ZVAL_UNDEF(&_6);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[6];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
@@ -59,18 +60,20 @@ PHP_METHOD(Stub_ArrayIteratorTest, test)
 	} else {
 		_1 = &arr;
 	}
-	zephir_is_iterable(_1, 0, "stub/arrayiteratortest.zep", 12);
-	if (Z_TYPE_P(_1) == IS_ARRAY) {
-		ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(_1), _3, _4, _2)
+	ZEPHIR_INIT_NVAR(&_2);
+	ZVAL_COPY(&_2, _1);
+	zephir_is_iterable(&_2, 0, "stub/arrayiteratortest.zep", 12);
+	if (Z_TYPE_P(&_2) == IS_ARRAY) {
+		ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(&_2), _4, _5, _3)
 		{
 			ZEPHIR_INIT_NVAR(&k);
-			if (_4 != NULL) { 
-				ZVAL_STR_COPY(&k, _4);
+			if (_5 != NULL) { 
+				ZVAL_STR_COPY(&k, _5);
 			} else {
-				ZVAL_LONG(&k, _3);
+				ZVAL_LONG(&k, _4);
 			}
 			ZEPHIR_INIT_NVAR(&v);
-			ZVAL_COPY(&v, _2);
+			ZVAL_COPY(&v, _3);
 			ZEPHIR_CONCAT_VV(return_value, &k, &v);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
@@ -79,24 +82,24 @@ PHP_METHOD(Stub_ArrayIteratorTest, test)
 			RETURN_MM();
 		} ZEND_HASH_FOREACH_END();
 	} else {
-		ZEPHIR_CALL_METHOD_CACHED(NULL, _1, "rewind", &_zephir_call_cache[1]);
+		ZEPHIR_CALL_METHOD_CACHED(NULL, &_2, "rewind", &_zephir_call_cache[1]);
 		zephir_check_call_status();
-		_6 = 1;
+		_7 = 1;
 		while (1) {
-			if (_6) {
-				_6 = 0;
+			if (_7) {
+				_7 = 0;
 			} else {
-				ZEPHIR_CALL_METHOD_CACHED(NULL, _1, "next", &_zephir_call_cache[2]);
+				ZEPHIR_CALL_METHOD_CACHED(NULL, &_2, "next", &_zephir_call_cache[2]);
 				zephir_check_call_status();
 			}
-			ZEPHIR_CALL_METHOD_CACHED(&_5, _1, "valid", &_zephir_call_cache[3]);
+			ZEPHIR_CALL_METHOD_CACHED(&_6, &_2, "valid", &_zephir_call_cache[3]);
 			zephir_check_call_status();
-			if (!zend_is_true(&_5)) {
+			if (!zend_is_true(&_6)) {
 				break;
 			}
-			ZEPHIR_CALL_METHOD_CACHED(&k, _1, "key", &_zephir_call_cache[4]);
+			ZEPHIR_CALL_METHOD_CACHED(&k, &_2, "key", &_zephir_call_cache[4]);
 			zephir_check_call_status();
-			ZEPHIR_CALL_METHOD_CACHED(&v, _1, "current", &_zephir_call_cache[5]);
+			ZEPHIR_CALL_METHOD_CACHED(&v, &_2, "current", &_zephir_call_cache[5]);
 			zephir_check_call_status();
 				ZEPHIR_CONCAT_VV(return_value, &k, &v);
 				if (UNEXPECTED(EG(exception))) {
@@ -106,6 +109,7 @@ PHP_METHOD(Stub_ArrayIteratorTest, test)
 				RETURN_MM();
 		}
 	}
+	ZEPHIR_INIT_NVAR(&_2);
 	ZEPHIR_MM_RESTORE();
 }
 

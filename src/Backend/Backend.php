@@ -1700,6 +1700,27 @@ class Backend
         return 'zephir_get_internal_ce(SL("' . $str . '"))';
     }
 
+    /**
+     * Makes the local of a superglobal fit for an in-place write.
+     *
+     * The local only borrows the global (see zephir_get_global()), so the
+     * separation an array write starts with must not run on it while another
+     * holder, such as `let copy = _GET`, shares the table: it would drop a
+     * reference the local never held and write a copy the global never sees.
+     * Fetching the global again separates the global's own slot instead and
+     * borrows the result, which the slot alone holds, so the write that
+     * follows lands in the global. Any other variable owns its value and is
+     * left as it is.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2795
+     */
+    public function fetchGlobalForWrite(Variable $variable, CompilationContext $compilationContext): void
+    {
+        if ($variable->isSuperGlobal()) {
+            $this->fetchGlobal($variable, $compilationContext);
+        }
+    }
+
     public function fetchGlobal(Variable $globalVar, CompilationContext $compilationContext, $useCodePrinter = true)
     {
         $name   = $globalVar->getName();
@@ -2071,14 +2092,6 @@ class Backend
 
         $emitTypeWrapper = $mayBeArray && $mayBeObject;
 
-        $codePrinter->output(
-            'zephir_is_iterable(' . $this->getVariableCode(
-                $exprVariable
-            ) . ', ' . $duplicateHash . ', "' . Compiler::getShortUserPath(
-                $statement['file']
-            ) . '", ' . $statement['line'] . ');'
-        );
-
         /**
          * ZEND_HASH_FOREACH macros keep their cursor in block-scoped locals,
          * which a generator resume `goto` would jump past (undefined
@@ -2088,12 +2101,40 @@ class Backend
          * locals the suspension machinery can save/restore, and the
          * snapshot matches PHP's by-value foreach semantics. Issue #1849.
          */
-        if (
-            $mayBeArray
+        $suspendable = $mayBeArray
             && $compilationContext->currentMethod?->isGeneratorStep()
             && isset($statement['statements'])
-            && (new YieldDetector())->detect($statement['statements'])
-        ) {
+            && (new YieldDetector())->detect($statement['statements']);
+
+        /**
+         * PHP's foreach holds what it iterates (FE_RESET_R), so the loop walks
+         * the array or object it started with whatever the body does to the
+         * variable or property it came from: a write separates that source
+         * instead of growing the table under the cursor, and replacing it
+         * frees nothing the loop still reads. The hold is dropped right after
+         * the loop, so a later write does not copy. A value the loop computed
+         * itself, such as a call's result, has no other holder.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2795
+         */
+        $hold = null;
+        if (!$suspendable && self::iteratesSharedSource($statement['expr'])) {
+            $hold = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
+            $codePrinter->output(
+                'ZVAL_COPY(' . $this->getVariableCode($hold) . ', ' . $this->getVariableCode($exprVariable) . ');'
+            );
+            $exprVariable = $hold;
+        }
+
+        $codePrinter->output(
+            'zephir_is_iterable(' . $this->getVariableCode(
+                $exprVariable
+            ) . ', ' . $duplicateHash . ', "' . Compiler::getShortUserPath(
+                $statement['file']
+            ) . '", ' . $statement['line'] . ');'
+        );
+
+        if ($suspendable) {
             $this->forStatementSuspendableArray(
                 $exprVariable,
                 $keyVariable,
@@ -2290,6 +2331,10 @@ class Backend
             }
         }
 
+        if (null !== $hold) {
+            $codePrinter->output('ZEPHIR_INIT_NVAR(' . $this->getVariableCode($hold) . ');');
+        }
+
         /**
          * The key and the value keep the last element after the loop, and
          * what they held before when it does not run, as with PHP's foreach.
@@ -2297,6 +2342,31 @@ class Backend
          *
          * @see https://github.com/zephir-lang/zephir/issues/2856
          */
+    }
+
+    /**
+     * Whether a for-in source is a value something else can reach while the
+     * loop runs: a variable, or a property, a static property or an element
+     * read from a container.
+     */
+    private static function iteratesSharedSource(array $expression): bool
+    {
+        while ('list' === $expression['type']) {
+            $expression = $expression['left'];
+        }
+
+        return in_array(
+            $expression['type'],
+            [
+                'variable',
+                'array-access',
+                'property-access',
+                'property-dynamic-access',
+                'property-string-access',
+                'static-property-access',
+            ],
+            true
+        );
     }
 
     /**

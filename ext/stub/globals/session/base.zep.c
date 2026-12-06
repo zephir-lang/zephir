@@ -12,6 +12,7 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/main.h"
 #include "kernel/array.h"
 #include "kernel/object.h"
 #include "kernel/fcall.h"
@@ -42,6 +43,7 @@ PHP_METHOD(Stub_Globals_Session_Base, set)
 	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	value = ZEND_CALL_ARG(execute_data, 2);
 	ZVAL_STR(&index_zv, index);
+	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	zephir_array_update_zval(&_SESSION, &index_zv, value, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		return;
@@ -63,6 +65,7 @@ PHP_METHOD(Stub_Globals_Session_Base, remove)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	ZVAL_STR(&index_zv, index);
+	zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 	zephir_array_unset(&_SESSION, &index_zv, PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		return;
@@ -118,16 +121,17 @@ PHP_METHOD(Stub_Globals_Session_Base, __unset)
 
 PHP_METHOD(Stub_Globals_Session_Base, removeSessionData)
 {
-	zend_string *_5;
-	zend_ulong _4;
+	zend_string *_6;
+	zend_ulong _5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval _SESSION, key, *_0, _1, _2, *_3;
+	zval _SESSION, key, *_0, _1, _2, _3, *_4;
 
 	ZVAL_UNDEF(&_SESSION);
 	ZVAL_UNDEF(&key);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
+	ZVAL_UNDEF(&_3);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
@@ -141,23 +145,27 @@ PHP_METHOD(Stub_Globals_Session_Base, removeSessionData)
 		_0 = &_SESSION;
 	}
 	ZEPHIR_INIT_VAR(&_2);
-	zephir_is_iterable(_0, 0, "stub/globals/session/base.zep", 36);
-	ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(_0), _4, _5, _3)
+	ZEPHIR_INIT_NVAR(&_3);
+	ZVAL_COPY(&_3, _0);
+	zephir_is_iterable(&_3, 0, "stub/globals/session/base.zep", 36);
+	ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(&_3), _5, _6, _4)
 	{
 		ZEPHIR_INIT_NVAR(&key);
-		if (_5 != NULL) { 
-			ZVAL_STR_COPY(&key, _5);
+		if (_6 != NULL) { 
+			ZVAL_STR_COPY(&key, _6);
 		} else {
-			ZVAL_LONG(&key, _4);
+			ZVAL_LONG(&key, _5);
 		}
 		ZEPHIR_INIT_NVAR(&_2);
-		ZVAL_COPY(&_2, _3);
+		ZVAL_COPY(&_2, _4);
+		zephir_get_global_fast(&_SESSION, ZEPHIR_INTERNED(_zephir_interned[0], "_SESSION"));
 		zephir_array_unset(&_SESSION, &key, PH_SEPARATE);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_3);
 	RETVAL_ZVAL(&_SESSION, 1, 0);
 	RETURN_MM();
 }

@@ -488,6 +488,7 @@ PHP_METHOD(Stub_Issue2705, unsetLocalNested)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
+	ZEPHIR_SEPARATE_PARAM(container);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "a"));
 	ZEPHIR_INIT_VAR(&_1);
@@ -517,6 +518,7 @@ PHP_METHOD(Stub_Issue2705, unsetLocalDeep)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
+	ZEPHIR_SEPARATE_PARAM(container);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "a"));
 	ZEPHIR_INIT_VAR(&_1);

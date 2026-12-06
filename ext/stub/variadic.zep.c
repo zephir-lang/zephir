@@ -57,12 +57,13 @@ PHP_METHOD(Stub_Variadic, collect)
 PHP_METHOD(Stub_Variadic, sum)
 {
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *first_param = NULL, rest, n, *_0, _1, *_2;
+	zval *first_param = NULL, rest, n, *_0, _1, _2, *_3;
 	zend_long first, ZEPHIR_LAST_CALL_STATUS, total;
 
 	ZVAL_UNDEF(&rest);
 	ZVAL_UNDEF(&n);
 	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
 	ZEND_PARSE_PARAMETERS_START(1, -1)
 		Z_PARAM_LONG(first)
 	ZEND_PARSE_PARAMETERS_END();
@@ -79,13 +80,16 @@ PHP_METHOD(Stub_Variadic, sum)
 	} else {
 		_0 = &rest;
 	}
-	zephir_is_iterable(_0, 0, "stub/variadic.zep", 41);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(_0), _2)
+	ZEPHIR_INIT_NVAR(&_2);
+	ZVAL_COPY(&_2, _0);
+	zephir_is_iterable(&_2, 0, "stub/variadic.zep", 41);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_2), _3)
 	{
 		ZEPHIR_INIT_NVAR(&n);
-		ZVAL_COPY(&n, _2);
+		ZVAL_COPY(&n, _3);
 		total += zephir_get_numberval(&n);
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_2);
 	RETURN_MM_LONG(total);
 }
 
@@ -196,11 +200,12 @@ PHP_METHOD(Stub_Variadic, totalLength)
 {
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS, total;
-	zval rows, row, *_0, _1, *_2;
+	zval rows, row, *_0, _1, _2, *_3;
 
 	ZVAL_UNDEF(&rows);
 	ZVAL_UNDEF(&row);
 	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
@@ -215,13 +220,16 @@ PHP_METHOD(Stub_Variadic, totalLength)
 	} else {
 		_0 = &rows;
 	}
-	zephir_is_iterable(_0, 0, "stub/variadic.zep", 90);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(_0), _2)
+	ZEPHIR_INIT_NVAR(&_2);
+	ZVAL_COPY(&_2, _0);
+	zephir_is_iterable(&_2, 0, "stub/variadic.zep", 90);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_2), _3)
 	{
 		ZEPHIR_INIT_NVAR(&row);
-		ZVAL_COPY(&row, _2);
+		ZVAL_COPY(&row, _3);
 		total += zephir_fast_count_int(&row);
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_2);
 	RETURN_MM_LONG(total);
 }
 
@@ -234,12 +242,13 @@ PHP_METHOD(Stub_Variadic, classNames)
 	zval names;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval objects, obj, *_0, _1, *_2, _3$$3;
+	zval objects, obj, *_0, _1, _2, *_3, _4$$3;
 
 	ZVAL_UNDEF(&objects);
 	ZVAL_UNDEF(&obj);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_3$$3);
+	ZVAL_UNDEF(&_2);
+	ZVAL_UNDEF(&_4$$3);
 	ZVAL_UNDEF(&names);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
@@ -256,19 +265,22 @@ PHP_METHOD(Stub_Variadic, classNames)
 	} else {
 		_0 = &objects;
 	}
-	zephir_is_iterable(_0, 0, "stub/variadic.zep", 106);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(_0), _2)
+	ZEPHIR_INIT_NVAR(&_2);
+	ZVAL_COPY(&_2, _0);
+	zephir_is_iterable(&_2, 0, "stub/variadic.zep", 106);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_2), _3)
 	{
 		ZEPHIR_INIT_NVAR(&obj);
-		ZVAL_COPY(&obj, _2);
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		zephir_get_class(&_3$$3, &obj, 0);
-		zephir_array_append(&names, &_3$$3, PH_SEPARATE, "stub/variadic.zep", 103);
+		ZVAL_COPY(&obj, _3);
+		ZEPHIR_INIT_NVAR(&_4$$3);
+		zephir_get_class(&_4$$3, &obj, 0);
+		zephir_array_append(&names, &_4$$3, PH_SEPARATE, "stub/variadic.zep", 103);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_2);
 	RETURN_CTOR(&names);
 }
 
@@ -281,10 +293,11 @@ PHP_FUNCTION(f_Stub_variadicSum) {
 static void zep_f_Stub_variadicSum(INTERNAL_FUNCTION_PARAMETERS) {
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS, total;
-	zval numbers, n, *_0, _1, *_2;
+	zval numbers, n, *_0, _1, _2, *_3;
 		ZVAL_UNDEF(&numbers);
 	ZVAL_UNDEF(&n);
 	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
@@ -299,13 +312,16 @@ static void zep_f_Stub_variadicSum(INTERNAL_FUNCTION_PARAMETERS) {
 	} else {
 		_0 = &numbers;
 	}
-	zephir_is_iterable(_0, 0, "stub/variadic.zep", 16);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(_0), _2)
+	ZEPHIR_INIT_NVAR(&_2);
+	ZVAL_COPY(&_2, _0);
+	zephir_is_iterable(&_2, 0, "stub/variadic.zep", 16);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_2), _3)
 	{
 		ZEPHIR_INIT_NVAR(&n);
-		ZVAL_COPY(&n, _2);
+		ZVAL_COPY(&n, _3);
 		total += zephir_get_numberval(&n);
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_2);
 	RETURN_MM_LONG(total);
 }
 

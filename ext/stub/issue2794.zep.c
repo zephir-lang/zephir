@@ -17,6 +17,7 @@
 #include "kernel/object.h"
 #include "kernel/operators.h"
 #include "kernel/fcall.h"
+#include "kernel/main.h"
 
 
 /**
@@ -364,6 +365,7 @@ PHP_METHOD(Stub_Issue2794, unsetPath)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &a);
+	ZEPHIR_SEPARATE_PARAM(a);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "x"));
 	ZEPHIR_INIT_VAR(&_1);
@@ -733,22 +735,23 @@ PHP_METHOD(Stub_Issue2794, superglobals)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[3], "_SERVER"));
-	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[2], "_GET"));
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
 	zephir_fetch_params(1, 1, 0, &v);
-	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "issue2794"), v, PH_COPY | PH_SEPARATE);
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "_GET"));
+	zephir_array_update_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[1], "issue2794"), v, PH_COPY | PH_SEPARATE);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_create_array(return_value, 3, 0);
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_key(&_0, &_GET, ZEPHIR_INTERNED(_zephir_interned[0], "issue2794"), PH_NOISY, "stub/issue2794.zep", 160);
+	zephir_array_fetch_key(&_0, &_GET, ZEPHIR_INTERNED(_zephir_interned[1], "issue2794"), PH_NOISY, "stub/issue2794.zep", 160);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_array_fast_append(return_value, &_0);
-	_1 = zephir_array_isset_value_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[0], "issue2794"));
+	_1 = zephir_array_isset_value_key(&_GET, ZEPHIR_INTERNED(_zephir_interned[1], "issue2794"));
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -757,7 +760,7 @@ PHP_METHOD(Stub_Issue2794, superglobals)
 	ZVAL_BOOL(&_2, _1);
 	zephir_array_fast_append(return_value, &_2);
 	ZEPHIR_OBS_NVAR(&_0);
-	zephir_array_fetch_key(&_0, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[1], "REQUEST_METHOD"), PH_NOISY, "stub/issue2794.zep", 160);
+	zephir_array_fetch_key(&_0, &_SERVER, ZEPHIR_INTERNED(_zephir_interned[2], "REQUEST_METHOD"), PH_NOISY, "stub/issue2794.zep", 160);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
