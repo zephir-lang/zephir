@@ -272,16 +272,17 @@ PHP_METHOD(Stub_Issue2679, conditionalThenReassign)
  */
 PHP_METHOD(Stub_Issue2679, loopOnly)
 {
-	zend_bool _2;
+	zend_bool _3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval *items_param = NULL, x, item, *_0, _1;
+	zval *items_param = NULL, x, item, _0, *_1, _2;
 	zval items;
 
 	ZVAL_UNDEF(&items);
 	ZVAL_UNDEF(&x);
 	ZVAL_UNDEF(&item);
-	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_2);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(items, items_param)
@@ -291,35 +292,38 @@ PHP_METHOD(Stub_Issue2679, loopOnly)
 	zephir_fetch_params(1, 1, 0, &items_param);
 	zephir_get_arrval(&items, items_param);
 	ZEPHIR_INIT_VAR(&x);
-	zephir_is_iterable(&items, 0, "stub/issue2679.zep", 144);
-	if (Z_TYPE_P(&items) == IS_ARRAY) {
-		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&items), _0)
+	ZEPHIR_INIT_NVAR(&_0);
+	ZVAL_COPY(&_0, &items);
+	zephir_is_iterable(&_0, 0, "stub/issue2679.zep", 144);
+	if (Z_TYPE_P(&_0) == IS_ARRAY) {
+		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_0), _1)
 		{
 			ZEPHIR_INIT_NVAR(&item);
-			ZVAL_COPY(&item, _0);
+			ZVAL_COPY(&item, _1);
 			ZEPHIR_CPY_WRT(&x, &item);
 		} ZEND_HASH_FOREACH_END();
 	} else {
-		ZEPHIR_CALL_METHOD_CACHED(NULL, &items, "rewind", &_zephir_call_cache[0]);
+		ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "rewind", &_zephir_call_cache[0]);
 		zephir_check_call_status();
-		_2 = 1;
+		_3 = 1;
 		while (1) {
-			if (_2) {
-				_2 = 0;
+			if (_3) {
+				_3 = 0;
 			} else {
-				ZEPHIR_CALL_METHOD_CACHED(NULL, &items, "next", &_zephir_call_cache[1]);
+				ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "next", &_zephir_call_cache[1]);
 				zephir_check_call_status();
 			}
-			ZEPHIR_CALL_METHOD_CACHED(&_1, &items, "valid", &_zephir_call_cache[2]);
+			ZEPHIR_CALL_METHOD_CACHED(&_2, &_0, "valid", &_zephir_call_cache[2]);
 			zephir_check_call_status();
-			if (!zend_is_true(&_1)) {
+			if (!zend_is_true(&_2)) {
 				break;
 			}
-			ZEPHIR_CALL_METHOD_CACHED(&item, &items, "current", &_zephir_call_cache[3]);
+			ZEPHIR_CALL_METHOD_CACHED(&item, &_0, "current", &_zephir_call_cache[3]);
 			zephir_check_call_status();
 				ZEPHIR_CPY_WRT(&x, &item);
 		}
 	}
+	ZEPHIR_INIT_NVAR(&_0);
 	RETURN_CCTOR(&x);
 }
 

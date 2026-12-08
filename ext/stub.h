@@ -205,6 +205,7 @@
 #include "stub/issue2793functions.zep.h"
 #include "stub/issue2794.zep.h"
 #include "stub/issue2794escapes.zep.h"
+#include "stub/issue2795.zep.h"
 #include "stub/issue2799arrayobject.zep.h"
 #include "stub/issue2799child.zep.h"
 #include "stub/issue2799exception.zep.h"

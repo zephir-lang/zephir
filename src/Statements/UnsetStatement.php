@@ -170,6 +170,10 @@ class UnsetStatement extends StatementAbstract
                 );
         }
 
+        /**
+         * @see \Zephir\Backend\Backend::fetchGlobalForWrite()
+         */
+        $compilationContext->backend->fetchGlobalForWrite($variable, $compilationContext);
         $compilationContext->backend->arrayUnset($variable, $exprIndex, $flags, $compilationContext);
     }
 
@@ -275,6 +279,7 @@ class UnsetStatement extends StatementAbstract
             );
         } else {
             $container = $this->resolveLocalContainer($base, $compilationContext);
+            $compilationContext->backend->fetchGlobalForWrite($container, $compilationContext);
         }
 
         $compilationContext->codePrinter->output(

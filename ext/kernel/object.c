@@ -1252,7 +1252,18 @@ int zephir_update_property_zval_ex_fast(zval *object, zend_string *name, zval *v
 }
 
 /**
- * Checks whether obj is an object and updates property with another zval
+ * `object->property = value`, PHP's ZEND_ASSIGN_OBJ.
+ *
+ * The value is read as PHP reads the operand, through a reference, and
+ * write_property() takes a reference to it: an array is shared, not copied,
+ * and the first write through any of its holders separates it. Every kernel
+ * write to an array separates first, and the emitter hands a write only a
+ * container that owns its value (see zephir_array_write_container()).
+ *
+ * The array used to be copied here, a 2019 workaround (#1855) for separating
+ * a value the caller only borrowed.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2795
  */
 int zephir_update_property_zval(
 	zval *object,
@@ -1260,7 +1271,7 @@ int zephir_update_property_zval(
 	unsigned int property_length,
 	zval *value
 ) {
-	zval property, sep_value;
+	zval property;
 
 	if (Z_TYPE_P(object) != IS_OBJECT) {
 		zephir_throw_non_object_error(object, property_name, "assign");
@@ -1272,19 +1283,9 @@ int zephir_update_property_zval(
 	}
 
 	ZVAL_STRINGL(&property, property_name, property_length);
-	ZVAL_COPY_VALUE(&sep_value, value);
-	if (Z_TYPE(sep_value) == IS_ARRAY) {
-		ZVAL_ARR(&sep_value, zend_array_dup(Z_ARR(sep_value)));
-		if (EXPECTED(!(GC_FLAGS(Z_ARRVAL(sep_value)) & IS_ARRAY_IMMUTABLE))) {
-			if (UNEXPECTED(GC_REFCOUNT(Z_ARR(sep_value)) > 0)) {
-				GC_DELREF(Z_ARR(sep_value));
-			}
-		}
-	}
+	ZVAL_DEREF(value);
 
-	/* write_property will add 1 to refcount,
-	   so no Z_TRY_ADDREF_P(value) is necessary */
-	Z_OBJ_HT_P(object)->write_property(Z_OBJ_P(object), Z_STR(property), &sep_value, 0);
+	Z_OBJ_HT_P(object)->write_property(Z_OBJ_P(object), Z_STR(property), value, 0);
 
 	zval_ptr_dtor(&property);
 
@@ -1309,7 +1310,6 @@ int zephir_update_property_zval_cached(
 	zend_ulong cache_slot,
 	zval *value
 ) {
-	zval sep_value;
 	void **slot = zephir_property_cache(cache_slot);
 
 	if (Z_TYPE_P(object) != IS_OBJECT) {
@@ -1321,19 +1321,9 @@ int zephir_update_property_zval_cached(
 		zend_error(E_CORE_ERROR, "Property %s of class %s cannot be updated", ZSTR_VAL(name), ZSTR_VAL(Z_OBJCE_P(object)->name));
 	}
 
-	ZVAL_COPY_VALUE(&sep_value, value);
-	if (Z_TYPE(sep_value) == IS_ARRAY) {
-		ZVAL_ARR(&sep_value, zend_array_dup(Z_ARR(sep_value)));
-		if (EXPECTED(!(GC_FLAGS(Z_ARRVAL(sep_value)) & IS_ARRAY_IMMUTABLE))) {
-			if (UNEXPECTED(GC_REFCOUNT(Z_ARR(sep_value)) > 0)) {
-				GC_DELREF(Z_ARR(sep_value));
-			}
-		}
-	}
+	ZVAL_DEREF(value);
 
-	/* write_property will add 1 to refcount,
-	   so no Z_TRY_ADDREF_P(value) is necessary */
-	Z_OBJ_HT_P(object)->write_property(Z_OBJ_P(object), name, &sep_value, slot);
+	Z_OBJ_HT_P(object)->write_property(Z_OBJ_P(object), name, value, slot);
 
 	if (UNEXPECTED(EG(exception))) {
 		return FAILURE;

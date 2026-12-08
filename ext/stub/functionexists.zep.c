@@ -81,8 +81,10 @@ PHP_METHOD(Stub_FunctionExists, testBuiltInFunctions)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "prim");
 	zephir_array_fast_append(&functions, &_0);
-	zephir_is_iterable(&functions, 0, "stub/functionexists.zep", 31);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&functions), _1)
+	ZEPHIR_INIT_NVAR(&_0);
+	ZVAL_COPY(&_0, &functions);
+	zephir_is_iterable(&_0, 0, "stub/functionexists.zep", 31);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_0), _1)
 	{
 		ZEPHIR_INIT_NVAR(&func);
 		ZVAL_COPY(&func, _1);
@@ -94,6 +96,7 @@ PHP_METHOD(Stub_FunctionExists, testBuiltInFunctions)
 			return;
 		}
 	} ZEND_HASH_FOREACH_END();
+	ZEPHIR_INIT_NVAR(&_0);
 	RETURN_CTOR(&result);
 }
 

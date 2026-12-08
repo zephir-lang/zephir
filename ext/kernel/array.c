@@ -1686,29 +1686,45 @@ int zephir_array_fetch_long(zval *return_value, zval *arr, zend_long index, int 
 }
 
 /**
- * Appends every element of an array at the end of the left array
+ * Appends every element of an array at the end of the left array, or the
+ * value itself when it is not an array: `merge_append(left, values)`.
+ *
+ * `left` is written, so it is separated first, as any array write is, and
+ * the emitter passes a container that owns its value: a variable, or the
+ * slot of a property or an element (see zephir_array_write_container()).
+ * The values are held for the loop, so `merge_append(a, a)` reads the
+ * elements `a` had before.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2795
  */
 void zephir_merge_append(zval *left, zval *values)
 {
+	zval held;
+
+	ZVAL_DEREF(left);
+	ZVAL_DEREF(values);
+
 	if (Z_TYPE_P(left) != IS_ARRAY) {
 		zend_error(E_NOTICE, "First parameter of zephir_merge_append must be an array");
 		return;
 	}
 
-	if (Z_TYPE_P(values) == IS_ARRAY) {
+	ZVAL_COPY(&held, values);
+	SEPARATE_ARRAY(left);
+
+	if (Z_TYPE(held) == IS_ARRAY) {
 		zval *tmp;
 
-		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(values), tmp) {
-
+		ZEND_HASH_FOREACH_VAL(Z_ARRVAL(held), tmp) {
 			Z_TRY_ADDREF_P(tmp);
 			add_next_index_zval(left, tmp);
-
 		} ZEND_HASH_FOREACH_END();
-
 	} else {
-		Z_TRY_ADDREF_P(values);
-		add_next_index_zval(left, values);
+		Z_TRY_ADDREF(held);
+		add_next_index_zval(left, &held);
 	}
+
+	zval_ptr_dtor(&held);
 }
 
 /**

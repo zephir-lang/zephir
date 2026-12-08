@@ -43,7 +43,7 @@ PHP_METHOD(stub_19__closure, __invoke)
 	zephir_read_property_fast(&prefix, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "prefix"), PH_NOISY_CC);
 	this_ptr = &__$zephir_this;
 
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property1873"), 176, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property1873"), 179, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

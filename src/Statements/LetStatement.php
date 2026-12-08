@@ -195,6 +195,20 @@ class LetStatement extends StatementAbstract
             }
 
             /**
+             * The local of a superglobal borrows the global, so it is fetched
+             * again right before a write into it, once the value and the
+             * offsets that run code are evaluated.
+             *
+             * @see \Zephir\Backend\Backend::fetchGlobalForWrite()
+             */
+            if (
+                $symbolVariable instanceof Variable
+                && in_array($assignment['assign-type'], ['array-index', 'variable-append', 'array-index-append'], true)
+            ) {
+                $compilationContext->backend->fetchGlobalForWrite($symbolVariable, $compilationContext);
+            }
+
+            /**
              * Process assignment using factory pattern
              */
             AssignmentFactory::process(

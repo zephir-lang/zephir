@@ -145,9 +145,10 @@ final class Issue2790Test extends TestCase
         // A class in a variable may name a non-static method, so $this goes along (#2854).
         $this->assertMatchesRegularExpression('/ZEPHIR_CALL_CE_STATIC_THIS_CACHED\(&_\d+, _\d+, getThis\(\), "sname", &_zephir_call_cache\[\d+\]\);/', $sites);
 
+        // The loop calls the iterator through the hold it keeps on it (#2795).
         foreach (['rewind', 'next', 'valid', 'key', 'current'] as $iteratorMethod) {
             $this->assertMatchesRegularExpression(
-                sprintf('/ZEPHIR_CALL_METHOD_CACHED\((NULL|&\w+), _\d+, "%s", &_zephir_call_cache\[\d+\]\);/', $iteratorMethod),
+                sprintf('/ZEPHIR_CALL_METHOD_CACHED\((NULL|&\w+), &_\d+, "%s", &_zephir_call_cache\[\d+\]\);/', $iteratorMethod),
                 $sites,
             );
         }
