@@ -40,7 +40,7 @@ PHP_METHOD(Stub_Issue1521, test)
 	zephir_create_array(&_0, 2, 0);
 	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "merchantNumber"), SL("0818217122"));
 	zephir_array_add_key_stringl(&_0, ZEPHIR_INTERNED(_zephir_interned[1], "zero"), SL("0"));
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "params"), 53, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "params"), 57, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

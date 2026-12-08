@@ -317,13 +317,13 @@ PHP_METHOD(Stub_Exceptions, testMultiException)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &returnValue, &exception);
 	zephir_memory_observe(&iexc);
-	zephir_read_property_cached(&iexc, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "internalExceptionCallable"), 41, PH_NOISY_CC);
+	zephir_read_property_cached(&iexc, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "internalExceptionCallable"), 45, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&exc);
-	zephir_read_property_cached(&exc, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "exceptionCallable"), 42, PH_NOISY_CC);
+	zephir_read_property_cached(&exc, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "exceptionCallable"), 46, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

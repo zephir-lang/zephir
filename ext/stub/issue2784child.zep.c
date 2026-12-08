@@ -40,11 +40,11 @@ PHP_METHOD(Stub_Issue2784Child, unsetParentProtected)
 		Z_PARAM_ZVAL(o)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &o);
-	zephir_unset_property(o, "prot");
+	zephir_unset_property_cached(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	_0 = zephir_isset_property_value_fast(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"));
+	_0 = zephir_isset_property_cached(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

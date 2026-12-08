@@ -149,12 +149,12 @@ PHP_METHOD(Stub_Issue808, testDynamicUnsetStringKey)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_unset_property(&obj, "name");
+	zephir_unset_property_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	_1 = zephir_isset_property_value_fast(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "name"));
+	_1 = zephir_isset_property_cached(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "name"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

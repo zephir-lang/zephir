@@ -40,7 +40,7 @@ PHP_METHOD(Stub_Interfaces_ImplementInt, set)
 	zephir_fetch_params_without_memory_grow(1, 0, &val_param);
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, val);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "val"), 46, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "val"), 50, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

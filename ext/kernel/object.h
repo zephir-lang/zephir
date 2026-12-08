@@ -69,6 +69,15 @@ int zephir_isset_property_value_fast(zval *object, zend_string *property_name);
 int zephir_isempty_property_fast(zval *object, zend_string *property_name);
 int zephir_isempty_property_zval(zval *object, const zval *property);
 
+/**
+ * isset() and empty() of a property named in the code, with the inline cache
+ * slot of the access, 0 for none (see zephir_read_property_cached()).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2796
+ */
+int zephir_isset_property_cached(zval *object, zend_string *name, zend_ulong cache_slot);
+int zephir_isempty_property_cached(zval *object, zend_string *name, zend_ulong cache_slot);
+
 /** Reading properties */
 int zephir_read_property_ex(zval *result, zval *object, const char *property_name, uint32_t property_length, int flags);
 int zephir_read_property(zval *result, zval *object, const char *property_name, uint32_t property_length, int flags);
@@ -99,9 +108,11 @@ int zephir_fetch_property_zval(zval *result, zval *object, zval *property, int s
  * @see https://github.com/zephir-lang/zephir/issues/2691
  */
 zval *zephir_fetch_property_write(zval *object, zend_string *name, zval *fallback);
+zval *zephir_fetch_property_write_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback);
 zval *zephir_fetch_property_write_zval(zval *object, zval *property, zval *fallback);
 zval *zephir_fetch_static_property_write_ce(zend_class_entry *ce, const char *property, uint32_t property_length, zval *fallback);
 zval *zephir_fetch_property_rw(zval *object, zend_string *name, zval *fallback);
+zval *zephir_fetch_property_rw_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback);
 zval *zephir_fetch_static_property_rw_ce(zend_class_entry *ce, const char *property, uint32_t property_length, zval *fallback);
 
 /** Updating properties */
@@ -111,20 +122,28 @@ int zephir_update_property_zval(zval *obj, const char *property_name, unsigned i
 int zephir_update_property_zval_cached(zval *obj, zend_string *name, zend_ulong cache_slot, zval *value);
 int zephir_update_property_zval_zval(zval *obj, zval *property, zval *value);
 
-/** Updating array properties */
+/**
+ * Updating array properties.
+ *
+ * The `_cached` forms take a property name made once for the process and the
+ * inline cache slot of the access, 0 for none.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2796
+ */
 int zephir_update_property_array(zval *object, const char *property, uint32_t property_length, const zval *index, zval *value);
-int zephir_update_property_array_fast(zval *object, zend_string *name, const zval *index, zval *value);
+int zephir_update_property_array_cached(zval *object, zend_string *name, zend_ulong cache_slot, const zval *index, zval *value);
 int zephir_update_property_array_string(zval *object, char *property, unsigned int property_length, char *index, unsigned int index_length, zval *value);
 int zephir_update_property_array_append(zval *object, char *property, unsigned int property_length, zval *value);
-int zephir_update_property_array_append_fast(zval *object, zend_string *name, zval *value);
+int zephir_update_property_array_append_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *value);
 int zephir_update_property_array_multi(zval *object, const char *property, uint32_t property_length, zval *value, const char *types, int types_length, int types_count, ...);
-int zephir_update_property_array_multi_fast(zval *object, zend_string *name, zval *value, const char *types, int types_length, int types_count, ...);
+int zephir_update_property_array_multi_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *value, const char *types, int types_length, int types_count, ...);
 
 /** Unset properties */
 int zephir_unset_property(zval* object, const char* name);
+int zephir_unset_property_cached(zval *object, zend_string *name, zend_ulong cache_slot);
 int zephir_unset_property_zval(zval *object, const zval *name);
 int zephir_unset_property_array(zval *object, char *property, unsigned int property_length, zval *index);
-int zephir_unset_property_array_fast(zval *object, zend_string *name, zval *index);
+int zephir_unset_property_array_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *index);
 
 /**
  * Static properties.

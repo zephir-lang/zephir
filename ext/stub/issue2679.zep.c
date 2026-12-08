@@ -817,7 +817,7 @@ PHP_METHOD(Stub_Issue2679, leakProbeControl)
 		ZVAL_BOOL(&_2$$3, 1);
 		ZEPHIR_CALL_METHOD_CACHED(&_1$$3, this_ptr, "conditionalHeap", &_zephir_call_cache[0], &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), &_1$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 77, &_1$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

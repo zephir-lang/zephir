@@ -56,7 +56,7 @@ PHP_METHOD(Stub_Interfaces_ImplementInterface, getVoid)
 		Z_PARAM_OBJECT_OF_CLASS(obj, stub_interfaces_interfaceint_ce)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "obj"), 47, obj);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "obj"), 51, obj);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

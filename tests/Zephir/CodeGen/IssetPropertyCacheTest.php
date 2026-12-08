@@ -64,7 +64,7 @@ ZEP;
         );
 
         $this->assertStringContainsString(
-            'zephir_isset_property_value_fast(',
+            'zephir_isset_property_cached(',
             $body,
             "Expected the cache-aware fast helper to be called.\n$body"
         );

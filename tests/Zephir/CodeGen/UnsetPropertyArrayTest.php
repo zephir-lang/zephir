@@ -93,7 +93,7 @@ final class UnsetPropertyArrayTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression(
-            '/zephir_unset_property_array_fast\([^;]*, &\w+\);/',
+            '/zephir_unset_property_array_cached\([^;]*, &\w+\);/',
             $body,
             "The offset argument must be a zval pointer, not a bare zend_long.\n$body"
         );
@@ -107,7 +107,7 @@ final class UnsetPropertyArrayTest extends TestCase
         $body = $this->bodyOf('unsetVarOffset');
 
         $this->assertStringContainsString(
-            'zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), key);',
+            'zephir_unset_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 1, key);',
             $body,
             "A var offset needs no boxing.\n$body"
         );
@@ -122,7 +122,7 @@ final class UnsetPropertyArrayTest extends TestCase
 
         $this->assertSame(
             1,
-            substr_count($body, 'zephir_unset_property_array_fast('),
+            substr_count($body, 'zephir_unset_property_array_cached('),
             "Expected exactly one property unset call.\n$body"
         );
 

@@ -541,6 +541,49 @@ class Backend
         $this->arrayUnset($variable, $exprIndex, $flags, $context);
     }
 
+    /**
+     * `unset o->p`, PHP's UNSET_OBJ, with the inline cache slot of the
+     * property (see propertyCacheSlot()).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
+    public function unsetProperty(Variable $variable, string $property, CompilationContext $context): void
+    {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_unset_property_cached(%s, %s, %d);',
+                $this->getVariableCode($variable),
+                $this->internedString($property, $context),
+                $this->propertyCacheSlot($variable, $property, $context)
+            )
+        );
+    }
+
+    /**
+     * `unset o->p[k]`, PHP's FETCH_OBJ_UNSET then UNSET_DIM, with the inline
+     * cache slot of the property. `$offsetCode` is C denoting a `zval *`.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
+    public function unsetPropertyArray(
+        Variable $variable,
+        string $property,
+        string $offsetCode,
+        CompilationContext $context
+    ): void {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_unset_property_array_cached(%s, %s, %d, %s);',
+                $this->getVariableCode($variable),
+                $this->internedString($property, $context),
+                $this->propertyCacheSlot($variable, $property, $context),
+                $offsetCode
+            )
+        );
+    }
+
     public function assignArrayMulti(
         Variable $variable,
         $symbolVariable,
@@ -596,19 +639,28 @@ class Backend
         $compilationContext->emitExceptionCheck();
     }
 
+    /**
+     * `o->p[k] = v`, or `o->p[] = v` without `$key`, with the inline cache
+     * slot of the property (see propertyCacheSlot()).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
     public function assignArrayProperty(Variable $variable, $property, $key, $value, CompilationContext $context): void
     {
         $resolveValue = $this->resolveValue($value, $context);
-        $name         = $this->internedString((string) $property, $context);
+        $target       = sprintf(
+            '%s, %s, %d',
+            $this->getVariableCode($variable),
+            $this->internedString((string) $property, $context),
+            $this->propertyCacheSlot($variable, (string) $property, $context)
+        );
         if (isset($key)) {
             $context->codePrinter->output(
-                'zephir_update_property_array_fast(' . $this->getVariableCode($variable) . ', ' . $name
-                . ', ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
+                'zephir_update_property_array_cached(' . $target . ', ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
             );
         } else {
             $context->codePrinter->output(
-                'zephir_update_property_array_append_fast(' . $this->getVariableCode($variable) . ', ' . $name
-                . ', ' . $resolveValue . ');'
+                'zephir_update_property_array_append_cached(' . $target . ', ' . $resolveValue . ');'
             );
         }
         $context->emitExceptionCheck();
@@ -679,9 +731,10 @@ class Backend
         /* A local object is a zval, not a pointer to one (#2770) */
         $compilationContext->codePrinter->output(
             sprintf(
-                'zephir_update_property_array_multi_fast(%s, %s, %s, SL("%s"), %d, %s);',
+                'zephir_update_property_array_multi_cached(%s, %s, %d, %s, SL("%s"), %d, %s);',
                 $this->getVariableCode($variable),
                 $this->internedString((string) $propertyName, $compilationContext),
+                $this->propertyCacheSlot($variable, (string) $propertyName, $compilationContext),
                 $valueVariable,
                 $keys,
                 $numberParams,
@@ -1867,11 +1920,12 @@ class Backend
 
         $context->codePrinter->output(
             sprintf(
-                '%s = %s(%s, %s, %s);',
+                '%s = %s(%s, %s, %d, %s);',
                 $this->getVariableCode($slot),
-                $readWrite ? 'zephir_fetch_property_rw' : 'zephir_fetch_property_write',
+                $readWrite ? 'zephir_fetch_property_rw_cached' : 'zephir_fetch_property_write_cached',
                 $this->getVariableCode($variableVariable),
                 $this->internedPropertyName($property, $context),
+                $this->propertyCacheSlot($variableVariable, $property, $context),
                 $this->getVariableCode($fallback)
             )
         );
@@ -1992,6 +2046,12 @@ class Backend
      * slot keyed by (compiling-class, property) stays warm and correct.
      * Accesses on other objects stay uncached to avoid mis-keyed sharing.
      * See https://github.com/zephir-lang/zephir/issues/1902.
+     *
+     * A trait's own methods are not cached: PHP copies them into every PHP
+     * class using the trait, each copy running in its class's scope, and a
+     * record filled in one scope would hand another scope the private
+     * property of the first. A Zephir class compiles its own copy.
+     * See https://github.com/zephir-lang/zephir/issues/2796.
      */
     private function propertyCacheSlot(Variable $objectVariable, string $key, CompilationContext $context): int
     {
@@ -1999,7 +2059,11 @@ class Backend
             return 0;
         }
 
-        $className = $context->classDefinition?->getCompleteName();
+        if ($context->classDefinition === null || $context->classDefinition->isTrait()) {
+            return 0;
+        }
+
+        $className = $context->classDefinition->getCompleteName();
         if (empty($className)) {
             return 0;
         }
@@ -3013,8 +3077,13 @@ class Backend
         if ($context !== null) {
             return new CompiledExpression(
                 'bool',
-                ($empty ? 'zephir_isempty_property_fast(' : 'zephir_isset_property_value_fast(')
-                . $this->getVariableCode($var) . ', ' . $this->internedPropertyName((string) $key, $context) . ')',
+                sprintf(
+                    '%s(%s, %s, %d)',
+                    $empty ? 'zephir_isempty_property_cached' : 'zephir_isset_property_cached',
+                    $this->getVariableCode($var),
+                    $this->internedPropertyName((string) $key, $context),
+                    $this->propertyCacheSlot($var, (string) $key, $context)
+                ),
                 null
             );
         }

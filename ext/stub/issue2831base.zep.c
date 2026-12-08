@@ -52,7 +52,7 @@ PHP_METHOD(Stub_Issue2831Base, readOwnTyped)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
 	zephir_memory_observe(&value);
-	zephir_read_property_cached(&value, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "typed"), 5, PH_NOISY_CC);
+	zephir_read_property_cached(&value, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "typed"), 10, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -67,7 +67,7 @@ PHP_METHOD(Stub_Issue2831Base, readOwnTypedInCondition)
 
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zend_string *_zephir_interned[1];
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "typed"), 5, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "typed"), 10, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

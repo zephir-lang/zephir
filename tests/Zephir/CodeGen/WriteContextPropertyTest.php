@@ -60,7 +60,7 @@ final class WriteContextPropertyTest extends TestCase
 ZEP);
 
         $this->assertStringContainsString(
-            'zephir_fetch_property_write(',
+            'zephir_fetch_property_write_cached(',
             $body,
             "The container of a write context must be fetched as a slot.\n$body"
         );
@@ -93,7 +93,7 @@ ZEP);
             "The slot is a zval *, so the fetch takes it without an ampersand.\n$body"
         );
 
-        preg_match('/(\w+) = zephir_fetch_property_write\(/', $body, $slot);
+        preg_match('/(\w+) = zephir_fetch_property_write_cached\(/', $body, $slot);
         $this->assertNotEmpty($slot, "Could not find the slot temp.\n$body");
 
         $this->assertStringNotContainsString(
@@ -120,7 +120,7 @@ ZEP);
 ZEP);
 
         $this->assertStringContainsString(
-            'zephir_fetch_property_write(',
+            'zephir_fetch_property_write_cached(',
             $body,
             "A property handed to a by-reference parameter is fetched as a slot.\n$body"
         );

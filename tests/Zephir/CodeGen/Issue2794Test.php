@@ -246,10 +246,10 @@ ZEP;
     {
         $body = $this->method('propertyArray');
 
-        $this->assertPassesInterned($body, 'zephir_update_property_array_fast', 'items');
-        $this->assertPassesInterned($body, 'zephir_update_property_array_append_fast', 'items');
-        $this->assertPassesInterned($body, 'zephir_update_property_array_multi_fast', 'items');
-        $this->assertPassesInterned($body, 'zephir_unset_property_array_fast', 'items');
+        $this->assertPassesInterned($body, 'zephir_update_property_array_cached', 'items');
+        $this->assertPassesInterned($body, 'zephir_update_property_array_append_cached', 'items');
+        $this->assertPassesInterned($body, 'zephir_update_property_array_multi_cached', 'items');
+        $this->assertPassesInterned($body, 'zephir_unset_property_array_cached', 'items');
         $this->assertStringNotContainsString('ZVAL_STRING(', $body);
 
         $this->assertMatchesRegularExpression(

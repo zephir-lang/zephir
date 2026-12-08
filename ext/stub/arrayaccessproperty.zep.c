@@ -41,7 +41,7 @@ PHP_METHOD(Stub_ArrayAccessProperty, __construct)
 		Z_PARAM_OBJECT_OF_CLASS(data, zend_ce_arrayaccess)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &data);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 14, data);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 19, data);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -60,7 +60,7 @@ PHP_METHOD(Stub_ArrayAccessProperty, set)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(2, 0, &k, &v);
-	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), k, v);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 19, k, v);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -81,7 +81,7 @@ PHP_METHOD(Stub_ArrayAccessProperty, setNested)
 		Z_PARAM_ZVAL(v)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(3, 0, &a, &b, &v);
-	zephir_update_property_array_multi_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), v, SL("zz"), 2, a, b);
+	zephir_update_property_array_multi_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 19, v, SL("zz"), 2, a, b);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

@@ -120,11 +120,10 @@ class UnsetStatement extends StatementAbstract
                     $compilationContext,
                     $this->statement
                 );
-                $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-                $compilationContext->headersManager->add('kernel/object');
-                $compilationContext->codePrinter->output(
-                    'zephir_unset_property(' . $variableCode . ', "' . $expression['right']['value'] . '");'
+                $compilationContext->backend->unsetProperty(
+                    $variable,
+                    (string) $expression['right']['value'],
+                    $compilationContext
                 );
 
                 return;
@@ -138,15 +137,15 @@ class UnsetStatement extends StatementAbstract
                     $compilationContext,
                     $this->statement
                 );
-                $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-                $compilationContext->headersManager->add('kernel/object');
-
                 if ('string' === $expression['right']['type']) {
-                    $compilationContext->codePrinter->output(
-                        'zephir_unset_property(' . $variableCode . ', "' . $expression['right']['value'] . '");'
+                    $compilationContext->backend->unsetProperty(
+                        $variable,
+                        (string) $expression['right']['value'],
+                        $compilationContext
                     );
                 } else {
+                    $variableCode = $compilationContext->backend->getVariableCode($variable);
+                    $compilationContext->headersManager->add('kernel/object');
                     $propExpr     = new Expression($expression['right']);
                     $propExpr->setReadOnly(true);
                     $propCompiled = $propExpr->compile($compilationContext);
@@ -312,15 +311,11 @@ class UnsetStatement extends StatementAbstract
             $compilationContext,
             $this->statement
         );
-        $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-        $compilationContext->headersManager->add('kernel/object');
-        $compilationContext->codePrinter->output(
-            'zephir_unset_property_array_fast(' . $variableCode . ', '
-            . $compilationContext->backend->internedString(
-                (string) $expression['left']['right']['value'],
-                $compilationContext
-            ) . ', ' . $offsetCode . ');'
+        $compilationContext->backend->unsetPropertyArray(
+            $variable,
+            (string) $expression['left']['right']['value'],
+            $offsetCode,
+            $compilationContext
         );
     }
 
