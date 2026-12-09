@@ -207,22 +207,6 @@ class Backend
         }
     }
 
-    public function addStaticProperty($classEntry, $property, $value, CompilationContext $context): void
-    {
-        $value = $this->resolveValue($value, $context);
-        $context->codePrinter->output(
-            sprintf(
-                'zephir_add_static_property_cached(%s, %s, SL("%s"), %s, %s);',
-                $classEntry,
-                $this->staticPropertyScope($context),
-                $property,
-                $this->staticPropertyCacheSite($context),
-                $value
-            )
-        );
-        $context->emitExceptionCheck();
-    }
-
     /**
      * Boxes a `double`, `bool` or literal `null` array key into a temp zval,
      * so that the kernel converts it to the key PHP uses, with PHP's
@@ -3161,22 +3145,6 @@ class Backend
         return $this->returnHelper('RETURN_MM_STRING', $value, $context, $useCodePrinter);
     }
 
-    public function subStaticProperty($classEntry, $property, $value, CompilationContext $context): void
-    {
-        $value = $this->resolveValue($value, $context);
-        $context->codePrinter->output(
-            sprintf(
-                'zephir_sub_static_property_cached(%s, %s, SL("%s"), %s, %s);',
-                $classEntry,
-                $this->staticPropertyScope($context),
-                $property,
-                $this->staticPropertyCacheSite($context),
-                $value
-            )
-        );
-        $context->emitExceptionCheck();
-    }
-
     /**
      * Renders the offset for the kernel string-offset helpers.
      *
@@ -3494,6 +3462,33 @@ class Backend
             );
         }
 
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `X::x op= v`, PHP's ASSIGN_STATIC_PROP_OP: `$operatorFunction` is the
+     * engine's operator, applied by the kernel to the property in place.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2797
+     */
+    public function assignStaticPropertyOperator(
+        string $classEntry,
+        string $property,
+        Variable | string $value,
+        string $operatorFunction,
+        CompilationContext $context
+    ): void {
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_static_property_assign_op(%s, %s, SL("%s"), %s, %s, %s);',
+                $classEntry,
+                $this->staticPropertyScope($context),
+                $property,
+                $this->staticPropertyCacheSite($context),
+                $this->resolveValue($value, $context),
+                $operatorFunction
+            )
+        );
         $context->emitExceptionCheck();
     }
 

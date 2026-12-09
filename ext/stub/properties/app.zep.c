@@ -49,7 +49,7 @@ PHP_METHOD(Stub_Properties_App, __construct)
 
 	ZEPHIR_CALL_CE_STATIC_CACHED(&_0, stub_properties_staticprivateproperties_ce, "getInstance", &_zephir_call_cache[0]);
 	zephir_check_call_status();
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "instance"), 147, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "instance"), 149, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

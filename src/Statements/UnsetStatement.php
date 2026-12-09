@@ -80,8 +80,8 @@ class UnsetStatement extends StatementAbstract
                 /**
                  * Unset of object property.
                  *
-                 * zephir_unset_property_array() reads the property, separates
-                 * it, unsets and writes it back, so it is the whole statement.
+                 * zephir_unset_property_array() unsets the offset in the
+                 * property's own slot, so it is the whole statement.
                  * Falling through to the generic array-access path below
                  * emitted it a second time, which for an ArrayAccess property
                  * meant two offsetUnset() calls where PHP makes one.

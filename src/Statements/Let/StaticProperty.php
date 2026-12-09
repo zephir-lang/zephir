@@ -13,117 +13,259 @@ declare(strict_types=1);
 
 namespace Zephir\Statements\Let;
 
-use ReflectionException;
+use Zephir\Class\Visibility;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
+use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Variable\Variable;
 
+use function in_array;
+use function sprintf;
+
 /**
- * Updates static properties
+ * Compiles an assignment to a static property, `X::p = e` and `X::p op= e`.
+ *
+ * A compound operator goes to PropertyOperator, which applies it in place as
+ * PHP's ASSIGN_STATIC_PROP_OP does (#2797).
  */
-class StaticProperty extends StaticPropertySub
+class StaticProperty
 {
     use VariablesTrait;
 
-    protected string $methodName = 'updateStaticProperty';
-
     /**
-     * @throws ReflectionException
+     * @throws CompilerException
      */
-    protected function processDefaultType(
-        CompilationContext $compilationContext,
-        array $statement,
-        string $classEntry,
+    public function assignStatic(
+        string $className,
         string $property,
-        Variable $variableVariable
-    ): void {
-        switch ($variableVariable->getType()) {
-            case 'string':
-                switch ($statement['operator']) {
-                    case 'assign':
-                        $compilationContext->backend->updateStaticProperty(
-                            $classEntry,
-                            $property,
-                            $variableVariable,
-                            $compilationContext
-                        );
-                        $this->checkVariableTemporal($variableVariable);
-                        break;
-                    default:
-                        throw CompilerException::illegalOperationTypeOnStaticVariable(
-                            $statement['operator'],
-                            $variableVariable->getType(),
-                            $statement
-                        );
-                }
-                break;
-            case 'variable':
-            case 'array':
-                $compilationContext->backend->updateStaticProperty(
-                    $classEntry,
-                    $property,
-                    $variableVariable,
-                    $compilationContext
-                );
-                $this->checkVariableTemporal($variableVariable);
-                break;
-
-            default:
-                throw new CompilerException(
-                    'Unknown type ' . $variableVariable->getType(),
-                    $statement
-                );
-        }
-    }
-
-    protected function processStringType(
         CompiledExpression $resolvedExpr,
         CompilationContext $compilationContext,
         array $statement
-    ): Variable {
-        // TODO: add-assign
-        if ('assign' !== $statement['operator']) {
-            throw CompilerException::illegalOperationTypeOnStaticVariable(
-                $statement['operator'],
-                $resolvedExpr->getType(),
+    ): void {
+        if (
+            in_array($className, ['self', 'static', 'parent'], true)
+            && null === $compilationContext->classScope($className, $statement)
+        ) {
+            return;
+        }
+
+        $classDefinition = 'parent' === $className
+            ? $compilationContext->parentClassDefinition('assign static property "' . $property . '"', $statement)
+            : $compilationContext->classLookup($className, $statement);
+
+        if (!$propertyDefinition = $classDefinition->getProperty($property)) {
+            throw CompilerException::classDoesNotHaveProperty(
+                $classDefinition->getCompleteName(),
+                $property,
                 $statement
             );
         }
 
-        return $compilationContext->symbolTable->getTempNonTrackedVariable(
-            'variable',
-            $compilationContext,
-            true
+        $this->checkAccessNonStaticProperty(
+            $propertyDefinition,
+            $classDefinition,
+            $property,
+            $statement
         );
-    }
 
-    protected function processVariableDoubleType(
-        array $statement,
-        Variable $variableVariable
-    ): void {
-        // TODO: mul-assign, div-assign, sub-assign, add-assign
-        if ('assign' !== $statement['operator']) {
-            throw CompilerException::illegalOperationTypeOnStaticVariable(
-                $statement['operator'],
-                $variableVariable->getType(),
+        /**
+         * @see https://github.com/zephir-lang/zephir/issues/2734
+         */
+        if (!Visibility::canAccessProperty($propertyDefinition, $compilationContext)) {
+            throw new CompilerException(
+                sprintf(
+                    "Cannot access %s static property '%s::%s' out of its declaring context",
+                    $propertyDefinition->isPrivate() ? 'private' : 'protected',
+                    $classDefinition->getCompleteName(),
+                    $property
+                ),
                 $statement
             );
         }
+
+        $compilationContext->headersManager->add('kernel/object');
+
+        try {
+            $classEntry = $classDefinition->getClassEntry($compilationContext);
+        } catch (Exception $e) {
+            throw new CompilerException($e->getMessage(), $statement, $e->getCode(), $e);
+        }
+
+        if (PropertyOperator::handles($statement)) {
+            (new PropertyOperator())->assignStatic($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
+
+            return;
+        }
+
+        $operator = $statement['operator'] ?? 'assign';
+        if ('assign' !== $operator) {
+            throw new CompilerException("Operator '" . $operator . "' is not supported for a static property", $statement);
+        }
+
+        $this->assignValue($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
     }
 
-    protected function processVariableIntType(
-        array $statement,
-        Variable $variableVariable
+    /**
+     * `X::p = e`: the value as a zval the kernel assigns.
+     *
+     * @throws CompilerException
+     */
+    private function assignValue(
+        string $classEntry,
+        string $property,
+        CompiledExpression $resolvedExpr,
+        CompilationContext $compilationContext,
+        array $statement
     ): void {
-        // TODO: mul-assign, div-assign, sub-assign, add-assign
-        if ('assign' !== $statement['operator']) {
-            throw CompilerException::illegalOperationTypeOnStaticVariable(
-                $statement['operator'],
-                $variableVariable->getType(),
-                $statement
-            );
+        $backend     = $compilationContext->backend;
+        $codePrinter = $compilationContext->codePrinter;
+
+        switch ($resolvedExpr->getType()) {
+            case 'null':
+                $backend->updateStaticProperty($classEntry, $property, 'null', $compilationContext);
+                break;
+
+            case 'int':
+            case 'uint':
+            case 'long':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignLong($tempVariable, $resolvedExpr->getBooleanCode(), $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'char':
+            case 'uchar':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignLong($tempVariable, $resolvedExpr->getCharCode(), $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'double':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignDouble($tempVariable, $resolvedExpr->getCode(), $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'string':
+                $tempVariable = $this->temp($compilationContext);
+                $tempVariable->initVariant($compilationContext);
+
+                if ($resolvedExpr->getCode()) {
+                    $backend->assignString($tempVariable, $resolvedExpr->getCode(), $compilationContext);
+                } else {
+                    // ZVAL_EMPTY_STRING expects a zval *; use the variable code
+                    // (&_0) rather than the bare name (_0). See #2409.
+                    $codePrinter->output('ZVAL_EMPTY_STRING(' . $backend->getVariableCode($tempVariable) . ');');
+                }
+
+                $this->checkVariableTemporal($tempVariable);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                break;
+
+            case 'bool':
+                $booleanCode = $resolvedExpr->getBooleanCode();
+                if ('1' == $booleanCode) {
+                    $backend->updateStaticProperty($classEntry, $property, 'true', $compilationContext);
+                } elseif ('0' == $booleanCode) {
+                    $backend->updateStaticProperty($classEntry, $property, 'false', $compilationContext);
+                } else {
+                    $codePrinter->output('if (' . $booleanCode . ') {');
+                    $codePrinter->increaseLevel();
+                    $backend->updateStaticProperty($classEntry, $property, 'true', $compilationContext);
+                    $codePrinter->decreaseLevel();
+                    $codePrinter->output('} else {');
+                    $codePrinter->increaseLevel();
+                    $backend->updateStaticProperty($classEntry, $property, 'false', $compilationContext);
+                    $codePrinter->decreaseLevel();
+                    $codePrinter->output('}');
+                }
+                break;
+
+            case 'empty-array':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->initArray($tempVariable, $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'array':
+                $backend->updateStaticProperty($classEntry, $property, $resolvedExpr, $compilationContext);
+                break;
+
+            case 'variable':
+                $this->assignVariable($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
+                break;
+
+            default:
+                throw new CompilerException('Unknown type ' . $resolvedExpr->getType(), $statement);
         }
+    }
+
+    /**
+     * `X::p = v` for a local `v`: a native one is boxed first.
+     *
+     * @throws CompilerException
+     */
+    private function assignVariable(
+        string $classEntry,
+        string $property,
+        CompiledExpression $resolvedExpr,
+        CompilationContext $compilationContext,
+        array $statement
+    ): void {
+        $backend  = $compilationContext->backend;
+        $variable = $compilationContext->symbolTable->getVariableForRead(
+            $resolvedExpr->getCode(),
+            $compilationContext,
+            $statement
+        );
+
+        switch ($variable->getType()) {
+            case 'int':
+            case 'uint':
+            case 'long':
+            case 'ulong':
+            case 'char':
+            case 'uchar':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignLong($tempVariable, $variable, $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'double':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignDouble($tempVariable, $variable, $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'bool':
+                $tempVariable = $this->temp($compilationContext);
+                $backend->assignBool($tempVariable, $variable, $compilationContext);
+                $backend->updateStaticProperty($classEntry, $property, $tempVariable, $compilationContext);
+                $this->checkVariableTemporal($tempVariable);
+                break;
+
+            case 'string':
+            case 'variable':
+            case 'array':
+                $backend->updateStaticProperty($classEntry, $property, $variable, $compilationContext);
+                $this->checkVariableTemporal($variable);
+                break;
+
+            default:
+                throw new CompilerException('Unknown type ' . $variable->getType(), $statement);
+        }
+    }
+
+    private function temp(CompilationContext $compilationContext): Variable
+    {
+        return $compilationContext->symbolTable->getTempNonTrackedVariable('variable', $compilationContext, true);
     }
 }

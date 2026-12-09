@@ -110,22 +110,17 @@ PHP_METHOD(Stub_PropertyCache, setPriv)
 PHP_METHOD(Stub_PropertyCache, incPub)
 {
 	zval _0;
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zend_string *_zephir_interned[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-
-	ZEPHIR_INIT_VAR(&_0);
+	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 1);
 	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "pub"), 13, &_0, add_function);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_MM_MEMBER(getThis(), "pub");
+	RETURN_MEMBER(getThis(), "pub");
 }
 
 /**

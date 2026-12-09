@@ -47,7 +47,7 @@ PHP_METHOD(stub_31__closure, __invoke)
 	if (ZEPHIR_IS_STRING_IDENTICAL(&suffix, "")) {
 		RETURN_MM_MEMBER(this_ptr, "_name");
 	}
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 205, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 207, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

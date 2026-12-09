@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed compound assignments to a static property, such as `let self::s .= x` or `let self::a += b`, to apply the operator in place like PHP instead of copying the string or array [#2797](https://github.com/zephir-lang/zephir/issues/2797)
 - Changed `this->p[k]` writes, appends and unsets, `this->p` passed by reference, and `isset`, `empty` and `unset` of `this->p` to use the property's inline cache like other property reads and writes [#2796](https://github.com/zephir-lang/zephir/issues/2796)
 - Changed assigning an array to a property, such as `let this->x = arr`, to share the array like PHP instead of copying it [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Changed literal array keys, property names and superglobal names to be made and hashed once for the process instead of on each access [#2794](https://github.com/zephir-lang/zephir/issues/2794)

@@ -366,7 +366,7 @@ PHP_METHOD(Stub_Bench_Foo, assignAddProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			ZEPHIR_INIT_NVAR(&_3$$3);
+			ZVAL_UNDEF(&_3$$3);
 			ZVAL_LONG(&_3$$3, 2);
 			zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, &_3$$3, add_function);
 			if (UNEXPECTED(EG(exception))) {

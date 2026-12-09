@@ -310,11 +310,19 @@ final class Issue2664Test extends TestCase
                 ZEP,
         );
 
-        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'intLiteral', 'zephir_concat_self_long(');
-        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'doubleLiteral', 'zephir_concat_self_double(');
-        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'boolLiteral', 'zephir_concat_self_bool(');
-        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'stringLiteral', 'zephir_concat_self_str(');
-        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'stringVar', 'zephir_concat_self(');
+        /*
+         * `.=` is PHP's ASSIGN_STATIC_PROP_OP on the property, applied in place
+         * by the kernel with the operand boxed as for `o->x .= v` (#2797).
+         */
+        $append = static fn (string $value): string => sprintf(', %s, concat_function);', $value);
+
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'intLiteral', 'ZVAL_LONG(&_0, 5);');
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'intLiteral', $append('&_0'));
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'doubleLiteral', 'ZVAL_DOUBLE(&_0, 1.5);');
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'boolLiteral', $append('&__$true'));
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'stringLiteral', 'ZVAL_STRING(&_0, "x");');
+        $this->assertMethodEmits($generated, 'Catstatic_Appends', 'stringVar', $append('&s_zv'));
+        $this->assertStringNotContainsString('zephir_concat_self', $generated);
     }
 
     public function testBinaryConcatTakesBoolAndCharOperands(): void

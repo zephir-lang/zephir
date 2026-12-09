@@ -213,6 +213,7 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2795.zep.c
 	stub/issue2796.zep.c
 	stub/issue2796trait.zep.c
+	stub/issue2797.zep.c
 	stub/issue2799arrayobject.zep.c
 	stub/issue2799child.zep.c
 	stub/issue2799exception.zep.c

@@ -67,17 +67,6 @@ class LetStatement extends StatementAbstract
     private const NATIVE_INDEX_TYPES = ['int', 'uint', 'long', 'ulong', 'bool', 'double', 'char', 'uchar'];
 
     /**
-     * Assignments whose target is a property: `this->p`, `self::p`,
-     * `this->{name}` and `this->{"name"}`.
-     */
-    private const PROPERTY_ASSIGN_TYPES = [
-        'object-property',
-        'static-property',
-        'variable-dynamic-object-property',
-        'string-dynamic-object-property',
-    ];
-
-    /**
      * The binary operator each compound assignment applies.
      */
     private const COMPOUND_OPERATORS = [
@@ -269,36 +258,19 @@ class LetStatement extends StatementAbstract
      * once into a string temporary; any other name is converted by the kernel,
      * as PHP converts it.
      *
-     * An object property keeps its operator: PropertyOperator applies it the
-     * way PHP's ASSIGN_OBJ_OP does, in place. A static property becomes a
-     * read, the operator and a write back, which is what ASSIGN_STATIC_PROP_OP
-     * does; `self::p += e`, `self::p -= e` and `self::p .= e` already read and
-     * write in place.
+     * The property keeps its operator: PropertyOperator applies it the way
+     * PHP's ASSIGN_OBJ_OP and ASSIGN_STATIC_PROP_OP do, in place.
      *
      * @throws Exception
      * @throws ReflectionException
      *
      * @see https://github.com/zephir-lang/zephir/issues/2753
+     * @see https://github.com/zephir-lang/zephir/issues/2797
      * @see https://github.com/zephir-lang/zephir/issues/2808
      */
     protected function replacePropertyCompoundAssign(array $assignment, CompilationContext $compilationContext): array
     {
-        $binaryOperator = self::COMPOUND_OPERATORS[$assignment['operator'] ?? ''] ?? null;
-        if (null === $binaryOperator || !in_array($assignment['assign-type'], self::PROPERTY_ASSIGN_TYPES, true)) {
-            return $assignment;
-        }
-
-        $isStatic = 'static-property' === $assignment['assign-type'];
-        $inPlace  = in_array(
-            $assignment['operator'],
-            [
-                AssignVariableOperator::OPERATOR_ADD,
-                AssignVariableOperator::OPERATOR_SUB,
-                AssignVariableOperator::OPERATOR_CONCAT,
-            ],
-            true
-        );
-        if ($isStatic && $inPlace) {
+        if (!PropertyOperator::handles($assignment)) {
             return $assignment;
         }
 
@@ -309,24 +281,6 @@ class LetStatement extends StatementAbstract
         if ('variable-dynamic-object-property' === $assignment['assign-type']) {
             $assignment['property'] = $this->propertyNameOnce($assignment, $compilationContext);
         }
-
-        if (!$isStatic) {
-            return $assignment;
-        }
-
-        $target = $this->astNode($assignment, [
-            'type'  => 'static-property-access',
-            'left'  => $this->astNode($assignment, ['type' => 'variable', 'value' => $assignment['variable']]),
-            'right' => $this->astNode($assignment, ['type' => 'variable', 'value' => $assignment['property']]),
-        ]);
-
-        $assignment['expr']     = $this->astNode($assignment, [
-            'type'                => $binaryOperator,
-            'left'                => $target,
-            'right'               => $assignment['expr'],
-            'compound-assignment' => true,
-        ]);
-        $assignment['operator'] = AssignVariableOperator::OPERATOR_ASSIGN;
 
         return $assignment;
     }
@@ -629,9 +583,6 @@ class LetStatement extends StatementAbstract
             return $assignment;
         }
 
-        /**
-         * A static property was rewritten by replacePropertyCompoundAssign().
-         */
         if ('variable' !== $assignment['assign-type']) {
             throw new CompilerException(
                 "Operator '" . $assignment['operator'] . "' is not supported assign-type: " . $assignment['assign-type']

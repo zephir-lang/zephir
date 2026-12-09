@@ -22,16 +22,19 @@ use Zephir\Variable\Variable as ZephirVariable;
 use function in_array;
 
 /**
- * Compiles a compound assignment on an object property: `o->x += v`,
- * `o->{n} .= v`, `o->{"x"} <<= v` and every other combination.
+ * Compiles a compound assignment on a property: `o->x += v`, `o->{n} .= v`,
+ * `o->{"x"} <<= v`, `self::x .= v` and every other combination.
  *
- * PHP compiles all of them to ZEND_ASSIGN_OBJ_OP: the property is fetched
- * once, read-write, and the operator applies to it in place, or, for an object
- * with no slot to give, reads and writes it back. Here that is one call to the
- * kernel's zephir_property_assign_op(), handed the engine's own operator
- * function. The assignment handlers check the object and the name first.
+ * PHP compiles them to ZEND_ASSIGN_OBJ_OP and ZEND_ASSIGN_STATIC_PROP_OP: the
+ * property is fetched once, read-write, and the operator applies to it in
+ * place, or, for an object with no slot to give, reads and writes it back.
+ * Here that is one call to the kernel's zephir_property_assign_op() or
+ * zephir_static_property_assign_op(), handed the engine's own operator
+ * function. The assignment handlers check the object, the class and the name
+ * first.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2808
+ * @see https://github.com/zephir-lang/zephir/issues/2797
  */
 final class PropertyOperator
 {
@@ -41,6 +44,7 @@ final class PropertyOperator
         'object-property',
         'variable-dynamic-object-property',
         'string-dynamic-object-property',
+        'static-property',
     ];
 
     /**
@@ -83,6 +87,36 @@ final class PropertyOperator
     }
 
     /**
+     * `X::x op= v`. `$classEntry` is the class the property is declared on as
+     * the generated code names it.
+     *
+     * @throws CompilerException
+     */
+    public function assignStatic(
+        string $classEntry,
+        string $property,
+        CompiledExpression $resolvedExpr,
+        CompilationContext $compilationContext,
+        array $statement
+    ): void {
+        $operator = $statement['operator'];
+        $value    = $this->operand($resolvedExpr, 'concat-assign' === $operator, $compilationContext);
+
+        $compilationContext->headersManager->add('kernel/object');
+        $compilationContext->backend->assignStaticPropertyOperator(
+            $classEntry,
+            $property,
+            $value,
+            ArrayIndexOperator::OPERATOR_FUNCTIONS[$operator],
+            $compilationContext
+        );
+
+        if ($value instanceof ZephirVariable) {
+            $this->checkVariableTemporal($value);
+        }
+    }
+
+    /**
      * The right-hand side as a zval. A `char` is the character it holds for
      * `.=`, as a local's `.=` appends it, and its code otherwise.
      *
@@ -108,35 +142,39 @@ final class PropertyOperator
                 case 'mixed':
                 case 'string':
                 case 'array':
+                case 'object':
+                case 'callable':
+                case 'resource':
                     return $variable;
 
                 case 'int':
                 case 'uint':
                 case 'long':
                 case 'ulong':
-                    $temp = $this->temp($compilationContext);
+                    $temp = $this->scalarTemp($compilationContext);
                     $backend->assignLong($temp, $variable, $compilationContext);
 
                     return $temp;
 
                 case 'double':
-                    $temp = $this->temp($compilationContext);
+                    $temp = $this->scalarTemp($compilationContext);
                     $backend->assignDouble($temp, $variable, $compilationContext);
 
                     return $temp;
 
                 case 'bool':
-                    $temp = $this->temp($compilationContext);
+                    $temp = $this->scalarTemp($compilationContext);
                     $backend->assignBool($temp, $variable, $compilationContext);
 
                     return $temp;
 
                 case 'char':
                 case 'uchar':
-                    $temp = $this->temp($compilationContext);
                     if ($concat) {
+                        $temp = $this->temp($compilationContext);
                         $backend->assignChar($temp, $variable, $compilationContext);
                     } else {
+                        $temp = $this->scalarTemp($compilationContext);
                         $backend->assignLong($temp, $variable, $compilationContext);
                     }
 
@@ -164,7 +202,7 @@ final class PropertyOperator
                     return 'false';
                 }
 
-                $temp = $this->temp($compilationContext);
+                $temp = $this->scalarTemp($compilationContext);
                 $backend->assignBool($temp, $code, $compilationContext);
 
                 return $temp;
@@ -173,25 +211,27 @@ final class PropertyOperator
             case 'uint':
             case 'long':
             case 'ulong':
-                $temp = $this->temp($compilationContext);
+                $temp = $this->scalarTemp($compilationContext);
                 $backend->assignLong($temp, $resolvedExpr->getCode(), $compilationContext);
 
                 return $temp;
 
             case 'double':
-                $temp = $this->temp($compilationContext);
+                $temp = $this->scalarTemp($compilationContext);
                 $backend->assignDouble($temp, $resolvedExpr->getCode(), $compilationContext);
 
                 return $temp;
 
             case 'char':
             case 'uchar':
-                $temp = $this->temp($compilationContext);
                 if (!$concat) {
+                    $temp = $this->scalarTemp($compilationContext);
                     $backend->assignLong($temp, $resolvedExpr->getCharCode(), $compilationContext);
 
                     return $temp;
                 }
+
+                $temp = $this->temp($compilationContext);
 
                 $byte = $compilationContext->symbolTable->getTempVariableForWrite('char', $compilationContext);
                 $compilationContext->codePrinter->output(
@@ -204,6 +244,12 @@ final class PropertyOperator
             case 'string':
                 $temp = $this->temp($compilationContext);
                 $backend->assignString($temp, $resolvedExpr->getCode(), $compilationContext);
+
+                return $temp;
+
+            case 'empty-array':
+                $temp = $this->temp($compilationContext);
+                $backend->initArray($temp, $compilationContext);
 
                 return $temp;
 
@@ -225,5 +271,14 @@ final class PropertyOperator
     private function temp(CompilationContext $compilationContext): ZephirVariable
     {
         return $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
+    }
+
+    /**
+     * A box for a long, double or bool: it holds nothing to release, so the
+     * method needs no memory frame for it.
+     */
+    private function scalarTemp(CompilationContext $compilationContext): ZephirVariable
+    {
+        return $compilationContext->symbolTable->getTempNonTrackedVariable('variable', $compilationContext, true);
     }
 }

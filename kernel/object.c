@@ -1880,71 +1880,6 @@ int zephir_update_static_property_cached(
 }
 
 /**
- * `+=` and `-=` on a static property: one read-write lookup, as
- * ZEND_ASSIGN_STATIC_PROP_OP makes.
- */
-static int zephir_static_property_add_sub(
-	zend_class_entry *ce,
-	zend_class_entry *scope,
-	const char *property,
-	uint32_t property_length,
-	zephir_static_property_cache *site,
-	zval *value,
-	zend_bool subtract
-) {
-	zend_property_info *prop_info;
-	zval *slot = zephir_static_property_slot(ce, scope, property, property_length, BP_VAR_RW, site, &prop_info);
-	zval *current, new_value;
-	int status;
-
-	if (slot == NULL) {
-		return FAILURE;
-	}
-
-	current = slot;
-	ZVAL_DEREF(current);
-	ZVAL_UNDEF(&new_value);
-
-	status = subtract
-		? zephir_sub_function(&new_value, current, value)
-		: zephir_add_function(&new_value, current, value);
-
-	/* A failed operator leaves the property untouched, as in PHP */
-	if (status == FAILURE) {
-		zval_ptr_dtor(&new_value);
-		return FAILURE;
-	}
-
-	/* The assignment takes its own reference */
-	status = zephir_assign_static_property_slot(slot, prop_info, &new_value);
-	zval_ptr_dtor(&new_value);
-
-	return status;
-}
-
-int zephir_add_static_property_cached(
-	zend_class_entry *ce,
-	zend_class_entry *scope,
-	const char *property,
-	uint32_t property_length,
-	zephir_static_property_cache *site,
-	zval *value
-) {
-	return zephir_static_property_add_sub(ce, scope, property, property_length, site, value, 0);
-}
-
-int zephir_sub_static_property_cached(
-	zend_class_entry *ce,
-	zend_class_entry *scope,
-	const char *property,
-	uint32_t property_length,
-	zephir_static_property_cache *site,
-	zval *value
-) {
-	return zephir_static_property_add_sub(ce, scope, property, property_length, site, value, 1);
-}
-
-/**
  * The slot of a static property a write context writes through,
  * `ZEND_FETCH_STATIC_PROP_W`.
  *
@@ -2222,6 +2157,68 @@ void zephir_property_assign_op_zval(zval *object, zval *property, zval *value, b
 
 	zephir_property_assign_op(object, name, 0, value, op);
 	zend_tmp_string_release(tmp_name);
+}
+
+/**
+ * `X::$p op= v`, PHP's ZEND_ASSIGN_STATIC_PROP_OP (Zend/zend_vm_def.h).
+ *
+ * The property is fetched once, read-write, and the operator applies to it in
+ * place, as zephir_property_assign_op() applies it to `o->x`: `.=` extends the
+ * string the property owns and `+=` adds to its array. Reading the value out
+ * first, as this used to, left it shared, so the operator copied it whole. A
+ * reference is operated on through, with the types it is bound to checked,
+ * and a typed property takes the result only if its type accepts it.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2797
+ */
+int zephir_static_property_assign_op(
+	zend_class_entry *ce,
+	zend_class_entry *scope,
+	const char *property,
+	uint32_t property_length,
+	zephir_static_property_cache *site,
+	zval *value,
+	binary_op_type op
+) {
+	zend_property_info *prop_info;
+	zval *slot = zephir_static_property_slot(ce, scope, property, property_length, BP_VAR_RW, site, &prop_info);
+
+	if (slot == NULL) {
+		return FAILURE;
+	}
+
+	if (UNEXPECTED(Z_ISREF_P(slot))) {
+		zephir_array_apply_op(slot, value, op);
+	} else {
+		zephir_property_apply_op(ZEND_TYPE_IS_SET(prop_info->type) ? prop_info : NULL, slot, value, op);
+	}
+
+	return EG(exception) ? FAILURE : SUCCESS;
+}
+
+/*
+ * `X::$p += v` and `X::$p -= v` as code generated before #2797 calls them.
+ */
+int zephir_add_static_property_cached(
+	zend_class_entry *ce,
+	zend_class_entry *scope,
+	const char *property,
+	uint32_t property_length,
+	zephir_static_property_cache *site,
+	zval *value
+) {
+	return zephir_static_property_assign_op(ce, scope, property, property_length, site, value, add_function);
+}
+
+int zephir_sub_static_property_cached(
+	zend_class_entry *ce,
+	zend_class_entry *scope,
+	const char *property,
+	uint32_t property_length,
+	zephir_static_property_cache *site,
+	zval *value
+) {
+	return zephir_static_property_assign_op(ce, scope, property, property_length, site, value, sub_function);
 }
 
 /**
