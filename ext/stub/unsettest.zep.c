@@ -48,7 +48,7 @@ PHP_METHOD(Stub_Unsettest, has)
 		Z_PARAM_ZVAL(key)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &key);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), 175, PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), 200, PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -72,7 +72,7 @@ PHP_METHOD(Stub_Unsettest, addValueToProperty)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(2, 0, &key, &value);
-	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), key, value);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), 200, key, value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -89,7 +89,7 @@ PHP_METHOD(Stub_Unsettest, testUnsetValueFromProperty)
 		Z_PARAM_ZVAL(key)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &key);
-	zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), key);
+	zephir_unset_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), 200, key);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -144,7 +144,9 @@ PHP_METHOD(Stub_Unsettest, testUnsetFromArrayByIndexVar)
 PHP_METHOD(Stub_Unsettest, testUnsetProperty)
 {
 	zval *this_ptr = getThis();
-	zephir_unset_property(this_ptr, "property");
+
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_unset_property_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "property"), 200);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -188,7 +190,7 @@ PHP_METHOD(Stub_Unsettest, testStdClassUnset)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_unset_property(&simpleObject, "property2");
+	zephir_unset_property_cached(&simpleObject, ZEPHIR_INTERNED(_zephir_interned[1], "property2"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

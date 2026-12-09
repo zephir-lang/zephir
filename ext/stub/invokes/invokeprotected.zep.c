@@ -34,7 +34,7 @@ PHP_METHOD(Stub_Invokes_InvokeProtected, __construct)
 		Z_PARAM_STR(text)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&text_zv, text);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "text"), 49, &text_zv);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "text"), 53, &text_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

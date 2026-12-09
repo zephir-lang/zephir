@@ -421,7 +421,7 @@ PHP_METHOD(Stub_Issue2716, leakProbeControl)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), &_2$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 101, &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

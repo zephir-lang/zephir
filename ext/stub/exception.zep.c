@@ -40,7 +40,7 @@ PHP_METHOD(Stub_Exception, testRuntimePropertyFetch)
 		Z_PARAM_STR(message)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&message_zv, message);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "message"), 40, &message_zv);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "message"), 44, &message_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

@@ -77,7 +77,7 @@ PHP_METHOD(Stub_Issue2670, emptyValue)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isempty_property_fast(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"));
+	_0 = zephir_isempty_property_cached(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -95,7 +95,7 @@ PHP_METHOD(Stub_Issue2670, issetValue)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isset_property_value_fast(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"));
+	_0 = zephir_isset_property_cached(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

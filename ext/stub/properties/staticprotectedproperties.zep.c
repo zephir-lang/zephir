@@ -64,7 +64,7 @@ PHP_METHOD(Stub_Properties_StaticProtectedProperties, setSomeVar)
 		Z_PARAM_ZVAL(someVar)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &someVar);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someVar"), 134, someVar);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someVar"), 160, someVar);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

@@ -740,7 +740,7 @@ PHP_METHOD(Stub_Issue2747, addThis)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &k, &v);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_rw(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), &_0);
+	_1 = zephir_fetch_property_rw_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 102, &_0);
 	zephir_array_assign_op(_1, v, add_function, SL("z"), 1, k);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -769,7 +769,7 @@ PHP_METHOD(Stub_Issue2747, addThisNested)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 3, 0, &k, &j, &v);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_rw(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), &_0);
+	_1 = zephir_fetch_property_rw_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 102, &_0);
 	zephir_array_assign_op(_1, v, add_function, SL("zz"), 2, k, j);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -794,7 +794,7 @@ PHP_METHOD(Stub_Issue2747, subThisAppend)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &v);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_rw(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), &_0);
+	_1 = zephir_fetch_property_rw_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 102, &_0);
 	zephir_array_assign_op(_1, v, sub_function, SL("a"), 1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -821,7 +821,7 @@ PHP_METHOD(Stub_Issue2747, concatThisNestedAppend)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &k, &v);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_rw(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), &_0);
+	_1 = zephir_fetch_property_rw_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 102, &_0);
 	zephir_array_assign_op(_1, v, concat_function, SL("za"), 2, k);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -850,7 +850,7 @@ PHP_METHOD(Stub_Issue2747, addObject)
 	zephir_fetch_params(1, 3, 0, &o, &k, &v);
 	ZEPHIR_SEPARATE_PARAM(o);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_rw(o, ZEPHIR_INTERNED(_zephir_interned[0], "p"), &_0);
+	_1 = zephir_fetch_property_rw_cached(o, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 0, &_0);
 	zephir_array_assign_op(_1, v, add_function, SL("z"), 1, k);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -1016,7 +1016,7 @@ PHP_METHOD(Stub_Issue2747, setProperties)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 79, value);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 102, value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -1047,7 +1047,7 @@ PHP_METHOD(Stub_Issue2747, key)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), &_0);
+	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1077,7 +1077,7 @@ PHP_METHOD(Stub_Issue2747, value)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_array_append_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), &_0);
+	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1091,7 +1091,7 @@ PHP_METHOD(Stub_Issue2747, bump)
 	zval *this_ptr = getThis();
 
 	ZEND_TLS zend_string *_zephir_interned[1];
-	zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, 1);
+	zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, 1);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -1120,7 +1120,7 @@ PHP_METHOD(Stub_Issue2747, orderLocal)
 	array_init(&a);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1138,7 +1138,7 @@ PHP_METHOD(Stub_Issue2747, orderLocal)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_4);
-	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1171,7 +1171,7 @@ PHP_METHOD(Stub_Issue2747, orderLocalNested)
 	array_init(&a);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1192,7 +1192,7 @@ PHP_METHOD(Stub_Issue2747, orderLocalNested)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_5);
-	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1224,7 +1224,7 @@ PHP_METHOD(Stub_Issue2747, orderLocalAppend)
 	array_init(&a);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1242,7 +1242,7 @@ PHP_METHOD(Stub_Issue2747, orderLocalAppend)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_4);
-	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1275,7 +1275,7 @@ PHP_METHOD(Stub_Issue2747, orderCompound)
 	add_index_stringl(&a, 1, SL("a"));
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1293,7 +1293,7 @@ PHP_METHOD(Stub_Issue2747, orderCompound)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_4);
-	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1323,14 +1323,14 @@ PHP_METHOD(Stub_Issue2747, orderThis)
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_1);
 	array_init(&_1);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 79, &_1);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1341,21 +1341,21 @@ PHP_METHOD(Stub_Issue2747, orderThis)
 	ZVAL_LONG(&_3, 2);
 	ZEPHIR_CALL_METHOD_CACHED(&_4, this_ptr, "value", &_zephir_call_cache[1], &_3);
 	zephir_check_call_status();
-	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), &_2, &_4);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, &_2, &_4);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_5);
-	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_array_fast_append(return_value, &_5);
 	ZEPHIR_OBS_NVAR(&_5);
-	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 79, PH_NOISY_CC);
+	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1385,14 +1385,14 @@ PHP_METHOD(Stub_Issue2747, orderThisNested)
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_1);
 	array_init(&_1);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 79, &_1);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1406,21 +1406,21 @@ PHP_METHOD(Stub_Issue2747, orderThisNested)
 	ZVAL_LONG(&_3, 3);
 	ZEPHIR_CALL_METHOD_CACHED(&_5, this_ptr, "value", &_zephir_call_cache[2], &_3);
 	zephir_check_call_status();
-	zephir_update_property_array_multi_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), &_5, SL("zza"), 3, &_2, &_4);
+	zephir_update_property_array_multi_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, &_5, SL("zza"), 3, &_2, &_4);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_6);
-	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_array_fast_append(return_value, &_6);
 	ZEPHIR_OBS_NVAR(&_6);
-	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 79, PH_NOISY_CC);
+	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "p"), 102, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1451,7 +1451,7 @@ PHP_METHOD(Stub_Issue2747, orderStatic)
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1479,7 +1479,7 @@ PHP_METHOD(Stub_Issue2747, orderStatic)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_6);
-	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1516,7 +1516,7 @@ PHP_METHOD(Stub_Issue2747, orderStaticAppend)
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1541,7 +1541,7 @@ PHP_METHOD(Stub_Issue2747, orderStaticAppend)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_5);
-	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1577,13 +1577,13 @@ PHP_METHOD(Stub_Issue2747, orderPropertyIndex)
 	array_init(&a);
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_1);
-	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, PH_NOISY_CC);
+	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1617,14 +1617,14 @@ PHP_METHOD(Stub_Issue2747, orderPropertyValue)
 	array_init(&a);
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_CALL_METHOD_CACHED(&_1, this_ptr, "bump", &_zephir_call_cache[0]);
 	zephir_check_call_status();
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1658,12 +1658,12 @@ PHP_METHOD(Stub_Issue2747, orderComputedIndex)
 	array_init(&a);
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1708,13 +1708,13 @@ PHP_METHOD(Stub_Issue2747, orderStringOffset)
 	ZVAL_STRING(&s, "abc");
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_1);
-	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 80, PH_NOISY_CC);
+	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), 104, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1838,7 +1838,7 @@ PHP_METHOD(Stub_Issue2747, orderLiteralIndex)
 	array_init(&a);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1861,7 +1861,7 @@ PHP_METHOD(Stub_Issue2747, orderLiteralIndex)
 	}
 	zephir_create_array(return_value, 2, 0);
 	zephir_memory_observe(&_4);
-	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 81, PH_NOISY_CC);
+	zephir_read_property_cached(&_4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "trace"), 103, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

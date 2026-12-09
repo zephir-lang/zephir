@@ -444,17 +444,39 @@ int zephir_clone(zval *destination, zval *obj)
 }
 
 /**
+ * The inline cache record of a property access site, from the per-request
+ * zeroed module globals. Site 0 is uncached: NULL makes the engine resolve
+ * the property every time. A zeroed record is a safe miss, the engine's
+ * `ce == slot[0]` check fails against NULL and it fills the record.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/1884
+ */
+static void **zephir_property_cache(zend_ulong cache_slot)
+{
+	zend_zephir_globals_def *zephir_globals_ptr;
+
+	if (!cache_slot) {
+		return NULL;
+	}
+
+	zephir_globals_ptr = ZEPHIR_VGLOBAL;
+
+	return &zephir_globals_ptr->pcache[cache_slot * ZEPHIR_PROPERTY_CACHE_SLOT_SIZE];
+}
+
+/**
  * PHP's `ZEND_ISSET_ISEMPTY_PROP_OBJ`: `check` is ZEND_PROPERTY_ISSET for
  * isset(), which is true when the property exists and is not null, and
  * ZEND_PROPERTY_NOT_EMPTY for empty(), which answers the negation. The
  * object's has_property handler decides, so `__isset()` is asked first and
  * `__get()` only for empty() once `__isset()` said yes, and an inaccessible
  * or uninitialized property is not set. A non-object is not set and empty.
+ * `cache` is the site's inline cache record, or NULL.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2385
  * @see https://github.com/zephir-lang/zephir/issues/2831
  */
-static int zephir_property_isset_isempty(zval *object, zend_string *name, int check)
+static int zephir_property_isset_isempty(zval *object, zend_string *name, void **cache, int check)
 {
 	int empty = check == ZEND_PROPERTY_NOT_EMPTY;
 
@@ -462,7 +484,7 @@ static int zephir_property_isset_isempty(zval *object, zend_string *name, int ch
 		return empty;
 	}
 
-	return empty ^ Z_OBJ_HT_P(object)->has_property(Z_OBJ_P(object), name, check, NULL);
+	return empty ^ Z_OBJ_HT_P(object)->has_property(Z_OBJ_P(object), name, check, cache);
 }
 
 /**
@@ -485,7 +507,7 @@ static int zephir_property_isset_isempty_zval(zval *object, const zval *property
 		return 0;
 	}
 
-	result = zephir_property_isset_isempty(object, name, check);
+	result = zephir_property_isset_isempty(object, name, NULL, check);
 	zend_tmp_string_release(tmp_name);
 
 	return result;
@@ -501,7 +523,7 @@ int zephir_isset_property_value(zval *object, const char *property_name, unsigne
 	}
 
 	name   = zend_string_init(property_name, property_length, 0);
-	result = zephir_property_isset_isempty(object, name, ZEND_PROPERTY_ISSET);
+	result = zephir_property_isset_isempty(object, name, NULL, ZEND_PROPERTY_ISSET);
 	zend_string_release(name);
 
 	return result;
@@ -514,12 +536,29 @@ int zephir_isset_property_value_zval(zval *object, const zval *property)
 
 int zephir_isset_property_value_fast(zval *object, zend_string *property_name)
 {
-	return zephir_property_isset_isempty(object, property_name, ZEND_PROPERTY_ISSET);
+	return zephir_isset_property_cached(object, property_name, 0);
 }
 
 int zephir_isempty_property_fast(zval *object, zend_string *property_name)
 {
-	return zephir_property_isset_isempty(object, property_name, ZEND_PROPERTY_NOT_EMPTY);
+	return zephir_isempty_property_cached(object, property_name, 0);
+}
+
+/**
+ * isset() and empty() of a property named in the code, with the inline
+ * cache slot of the access (0 for none), as PHP hands its opcode's slot to
+ * has_property().
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2796
+ */
+int zephir_isset_property_cached(zval *object, zend_string *name, zend_ulong cache_slot)
+{
+	return zephir_property_isset_isempty(object, name, zephir_property_cache(cache_slot), ZEND_PROPERTY_ISSET);
+}
+
+int zephir_isempty_property_cached(zval *object, zend_string *name, zend_ulong cache_slot)
+{
+	return zephir_property_isset_isempty(object, name, zephir_property_cache(cache_slot), ZEND_PROPERTY_NOT_EMPTY);
 }
 
 int zephir_isempty_property_zval(zval *object, const zval *property)
@@ -608,27 +647,6 @@ static void zephir_throw_non_object_error(const zval *object, const char *name, 
 #else
 	zend_throw_error(NULL, "Attempt to %s property \"%s\" on %s", verb, name, zend_zval_type_name(object));
 #endif
-}
-
-/**
- * The inline cache record of a property access site, from the per-request
- * zeroed module globals. Site 0 is uncached: NULL makes the engine resolve
- * the property every time. A zeroed record is a safe miss, the engine's
- * `ce == slot[0]` check fails against NULL and it fills the record.
- *
- * @see https://github.com/zephir-lang/zephir/issues/1884
- */
-static void **zephir_property_cache(zend_ulong cache_slot)
-{
-	zend_zephir_globals_def *zephir_globals_ptr;
-
-	if (!cache_slot) {
-		return NULL;
-	}
-
-	zephir_globals_ptr = ZEPHIR_VGLOBAL;
-
-	return &zephir_globals_ptr->pcache[cache_slot * ZEPHIR_PROPERTY_CACHE_SLOT_SIZE];
 }
 
 /**
@@ -861,11 +879,15 @@ int zephir_read_property_cached(
  * plain write would create or initialize it. BP_VAR_UNSET is the fetch of
  * `unset($o->x[k])`, whose caller leaves a non-object alone first.
  *
+ * `cache` is the inline cache record of the access, or NULL, handed to both
+ * handlers as `zend_fetch_property_address()` hands them its opcode's.
+ *
  * @see https://github.com/zephir-lang/zephir/issues/2691
  * @see https://github.com/zephir-lang/zephir/issues/2747
  * @see https://github.com/zephir-lang/zephir/issues/2784
+ * @see https://github.com/zephir-lang/zephir/issues/2796
  */
-static zval *zephir_fetch_property_slot(zval *object, zend_string *name, zval *fallback, int type)
+static zval *zephir_fetch_property_slot(zval *object, zend_string *name, void **cache, zval *fallback, int type)
 {
 	zval tmp;
 	zval *res;
@@ -880,7 +902,7 @@ static zval *zephir_fetch_property_slot(zval *object, zend_string *name, zval *f
 	}
 
 	if (EXPECTED(Z_OBJ_HT_P(object)->get_property_ptr_ptr != NULL)) {
-		res = Z_OBJ_HT_P(object)->get_property_ptr_ptr(Z_OBJ_P(object), name, type, NULL);
+		res = Z_OBJ_HT_P(object)->get_property_ptr_ptr(Z_OBJ_P(object), name, type, cache);
 
 		if (EXPECTED(res != NULL && res != &EG(error_zval))) {
 			return res;
@@ -900,7 +922,7 @@ static zval *zephir_fetch_property_slot(zval *object, zend_string *name, zval *f
 	}
 
 	ZVAL_UNDEF(&tmp);
-	res = Z_OBJ_HT_P(object)->read_property(Z_OBJ_P(object), name, type, NULL, &tmp);
+	res = Z_OBJ_HT_P(object)->read_property(Z_OBJ_P(object), name, type, cache, &tmp);
 
 	/* A getter builds its result in `tmp` and hands over what it owns, while a
 	 * real slot stays the object's and has to be addref'd. */
@@ -915,7 +937,17 @@ static zval *zephir_fetch_property_slot(zval *object, zend_string *name, zval *f
 
 zval *zephir_fetch_property_write(zval *object, zend_string *name, zval *fallback)
 {
-	return zephir_fetch_property_slot(object, name, fallback, BP_VAR_W);
+	return zephir_fetch_property_write_cached(object, name, 0, fallback);
+}
+
+/**
+ * The same with the inline cache slot of the access (0 for none).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2796
+ */
+zval *zephir_fetch_property_write_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback)
+{
+	return zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), fallback, BP_VAR_W);
 }
 
 /**
@@ -983,9 +1015,9 @@ static zend_property_info *zephir_property_info_for_slot(zend_object *obj, zval 
  * @see https://github.com/zephir-lang/zephir/issues/2747
  * @see https://github.com/zephir-lang/zephir/issues/2808
  */
-static zval *zephir_fetch_property_dim(zval *object, zend_string *name, zval *fallback, int type)
+static zval *zephir_fetch_property_dim(zval *object, zend_string *name, void **cache, zval *fallback, int type)
 {
-	zval *slot = zephir_fetch_property_slot(object, name, fallback, type);
+	zval *slot = zephir_fetch_property_slot(object, name, cache, fallback, type);
 
 	if (UNEXPECTED(EG(exception))) {
 		return NULL;
@@ -1002,7 +1034,12 @@ static zval *zephir_fetch_property_dim(zval *object, zend_string *name, zval *fa
 
 zval *zephir_fetch_property_rw(zval *object, zend_string *name, zval *fallback)
 {
-	zval *slot = zephir_fetch_property_dim(object, name, fallback, BP_VAR_RW);
+	return zephir_fetch_property_rw_cached(object, name, 0, fallback);
+}
+
+zval *zephir_fetch_property_rw_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback)
+{
+	zval *slot = zephir_fetch_property_dim(object, name, zephir_property_cache(cache_slot), fallback, BP_VAR_RW);
 
 	return slot != NULL ? slot : fallback;
 }
@@ -1378,7 +1415,7 @@ int zephir_update_property_zval_zval(zval *object, zval *property, zval *value)
 int zephir_update_property_array(zval *object, const char *property, uint32_t property_length, const zval *index, zval *value)
 {
 	zend_string *name = zend_string_init(property, property_length, 0);
-	int status        = zephir_update_property_array_fast(object, name, index, value);
+	int status        = zephir_update_property_array_cached(object, name, 0, index, value);
 
 	zend_string_release(name);
 
@@ -1387,16 +1424,19 @@ int zephir_update_property_array(zval *object, const char *property, uint32_t pr
 
 /**
  * The same with a property name the generated code made once for the
- * process (see ZEPHIR_INTERNED in kernel/main.h), so no call makes it again.
+ * process (see ZEPHIR_INTERNED in kernel/main.h) and the inline cache slot
+ * of the access (0 for none), so no call makes the name again or looks the
+ * property up by it. A NULL `index` appends.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2794
+ * @see https://github.com/zephir-lang/zephir/issues/2796
  */
-int zephir_update_property_array_fast(zval *object, zend_string *name, const zval *index, zval *value)
+int zephir_update_property_array_cached(zval *object, zend_string *name, zend_ulong cache_slot, const zval *index, zval *value)
 {
 	zval fallback, *slot;
 	int status = FAILURE;
 
-	slot = zephir_fetch_property_dim(object, name, &fallback, BP_VAR_W);
+	slot = zephir_fetch_property_dim(object, name, zephir_property_cache(cache_slot), &fallback, BP_VAR_W);
 
 	if (slot != NULL) {
 		status = zephir_array_assign_dim(slot, (zval *) index, value);
@@ -1415,16 +1455,16 @@ int zephir_update_property_array_append(zval *object, char *property, unsigned i
 	return zephir_update_property_array(object, property, property_length, NULL, value);
 }
 
-int zephir_update_property_array_append_fast(zval *object, zend_string *name, zval *value)
+int zephir_update_property_array_append_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *value)
 {
-	return zephir_update_property_array_fast(object, name, NULL, value);
+	return zephir_update_property_array_cached(object, name, cache_slot, NULL, value);
 }
 
-static int zephir_update_property_array_multi_va(zval *object, zend_string *name, zval *value, const char *types, int types_length, int types_count, va_list ap)
+static int zephir_update_property_array_multi_va(zval *object, zend_string *name, void **cache, zval *value, const char *types, int types_length, int types_count, va_list ap)
 {
 	zval fallback, *slot;
 
-	slot = zephir_fetch_property_dim(object, name, &fallback, BP_VAR_W);
+	slot = zephir_fetch_property_dim(object, name, cache, &fallback, BP_VAR_W);
 
 	if (slot != NULL) {
 		zephir_array_update_multi_ex(slot, value, types, types_length, types_count, ap);
@@ -1445,7 +1485,7 @@ int zephir_update_property_array_multi(zval *object, const char *property, uint3
 	va_list ap;
 
 	va_start(ap, types_count);
-	status = zephir_update_property_array_multi_va(object, name, value, types, types_length, types_count, ap);
+	status = zephir_update_property_array_multi_va(object, name, NULL, value, types, types_length, types_count, ap);
 	va_end(ap);
 
 	zend_string_release(name);
@@ -1453,13 +1493,13 @@ int zephir_update_property_array_multi(zval *object, const char *property, uint3
 	return status;
 }
 
-int zephir_update_property_array_multi_fast(zval *object, zend_string *name, zval *value, const char *types, int types_length, int types_count, ...)
+int zephir_update_property_array_multi_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *value, const char *types, int types_length, int types_count, ...)
 {
 	int status;
 	va_list ap;
 
 	va_start(ap, types_count);
-	status = zephir_update_property_array_multi_va(object, name, value, types, types_length, types_count, ap);
+	status = zephir_update_property_array_multi_va(object, name, zephir_property_cache(cache_slot), value, types, types_length, types_count, ap);
 	va_end(ap);
 
 	return status;
@@ -1476,14 +1516,33 @@ int zephir_update_property_array_multi_fast(zval *object, zend_string *name, zva
 int zephir_unset_property(zval* object, const char* name)
 {
 	zend_string *member;
+	int status;
 
 	if (Z_TYPE_P(object) != IS_OBJECT) {
 		return FAILURE;
 	}
 
 	member = zend_string_init(name, strlen(name), 0);
-	Z_OBJ_HT_P(object)->unset_property(Z_OBJ_P(object), member, NULL);
+	status = zephir_unset_property_cached(object, member, 0);
 	zend_string_release(member);
+
+	return status;
+}
+
+/**
+ * The same with a property name made once for the process and the inline
+ * cache slot of the access (0 for none), as PHP hands its opcode's slot to
+ * unset_property().
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2796
+ */
+int zephir_unset_property_cached(zval *object, zend_string *name, zend_ulong cache_slot)
+{
+	if (Z_TYPE_P(object) != IS_OBJECT) {
+		return FAILURE;
+	}
+
+	Z_OBJ_HT_P(object)->unset_property(Z_OBJ_P(object), name, zephir_property_cache(cache_slot));
 
 	return SUCCESS;
 }
@@ -1528,16 +1587,17 @@ int zephir_unset_property_array(zval *object, char *property, unsigned int prope
 	}
 
 	name = zend_string_init(property, property_length, 0);
-	zephir_unset_property_array_fast(object, name, index);
+	zephir_unset_property_array_cached(object, name, 0, index);
 	zend_string_release(name);
 
 	return SUCCESS;
 }
 
 /**
- * The same with a property name made once for the process (#2794).
+ * The same with a property name made once for the process (#2794) and the
+ * inline cache slot of the access, 0 for none (#2796).
  */
-int zephir_unset_property_array_fast(zval *object, zend_string *name, zval *index)
+int zephir_unset_property_array_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *index)
 {
 	zval fallback;
 	zval *slot;
@@ -1546,7 +1606,7 @@ int zephir_unset_property_array_fast(zval *object, zend_string *name, zval *inde
 		return SUCCESS;
 	}
 
-	slot = zephir_fetch_property_slot(object, name, &fallback, BP_VAR_UNSET);
+	slot = zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), &fallback, BP_VAR_UNSET);
 
 	if (!EG(exception)) {
 		zephir_array_unset(slot, index, PH_SEPARATE);

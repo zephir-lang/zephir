@@ -51,7 +51,7 @@ PHP_METHOD(Stub_Issue1134, __construct)
 	} else {
 		zephir_get_arrval(&config, config_param);
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 52, &config);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "data"), 56, &config);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

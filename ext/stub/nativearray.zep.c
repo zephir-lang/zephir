@@ -2182,7 +2182,7 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 	ZVAL_STR_COPY(&prefix_zv, prefix);
 	zephir_memory_observe(&baseDir_zv);
 	ZVAL_STR_COPY(&baseDir_zv, baseDir);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 105, PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 130, PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -2195,14 +2195,14 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 	if (!(_1)) {
 		ZEPHIR_INIT_VAR(&_2$$3);
 		array_init(&_2$$3);
-		zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), &prefix_zv, &_2$$3);
+		zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 130, &prefix_zv, &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	}
 	zephir_memory_observe(&_3);
-	_4 = zephir_fetch_property_write(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), &_3);
+	_4 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 130, &_3);
 	zephir_memory_observe(&_5);
 	zephir_array_fetch(&_5, _4, &prefix_zv, PH_NOISY | PH_WRITE, "stub/nativearray.zep", 639);
 	if (UNEXPECTED(EG(exception))) {

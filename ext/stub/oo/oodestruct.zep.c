@@ -198,30 +198,30 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		ZEPHIR_CALL_SELF_CACHED(NULL, "check", &_zephir_call_cache[0]);
 		zephir_check_call_status();
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, &file_zv);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, &file_zv);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	if ((zephir_file_exists(&_1) == SUCCESS)) {
-		zephir_read_property_cached(&_2$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_2$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZEPHIR_CALL_FUNCTION(&_3$$4, "realpath", NULL, 61, &_2$$4);
 		zephir_check_call_status();
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "realpath"), 112, &_3$$4);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "realpath"), 137, &_3$$4);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_4$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_4$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -235,7 +235,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "width"), 113, &_5$$5);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "width"), 138, &_5$$5);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -246,7 +246,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "height"), 114, &_6$$5);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "height"), 139, &_6$$5);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -257,7 +257,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 115, &_7$$5);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 140, &_7$$5);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -268,13 +268,13 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 116, &_8$$5);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 141, &_8$$5);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 		}
-		zephir_read_property_cached(&_9$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 115, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_9$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 140, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -288,14 +288,14 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_switch_0_clause_0: ;
 			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromgif", NULL, 0);
 			zephir_check_call_status();
-			zephir_read_property_cached(&_10$$6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_10$$6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			ZEPHIR_CALL_FUNCTION(&_11$$6, "imagecreatefromgif", NULL, 0, &_10$$6);
 			zephir_check_call_status();
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_11$$6);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_11$$6);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -304,14 +304,14 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_switch_0_clause_1: ;
 			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromjpeg", NULL, 0);
 			zephir_check_call_status();
-			zephir_read_property_cached(&_12$$7, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_12$$7, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			ZEPHIR_CALL_FUNCTION(&_13$$7, "imagecreatefromjpeg", NULL, 0, &_12$$7);
 			zephir_check_call_status();
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_13$$7);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_13$$7);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -320,14 +320,14 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_switch_0_clause_2: ;
 			ZEPHIR_RESOLVE_FUNCTION("imagecreatefrompng", NULL, 0);
 			zephir_check_call_status();
-			zephir_read_property_cached(&_14$$8, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_14$$8, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			ZEPHIR_CALL_FUNCTION(&_15$$8, "imagecreatefrompng", NULL, 0, &_14$$8);
 			zephir_check_call_status();
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_15$$8);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_15$$8);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -336,14 +336,14 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_switch_0_clause_3: ;
 			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromwbmp", NULL, 0);
 			zephir_check_call_status();
-			zephir_read_property_cached(&_16$$9, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_16$$9, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			ZEPHIR_CALL_FUNCTION(&_17$$9, "imagecreatefromwbmp", NULL, 0, &_16$$9);
 			zephir_check_call_status();
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_17$$9);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_17$$9);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -352,21 +352,21 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_switch_0_clause_4: ;
 			ZEPHIR_RESOLVE_FUNCTION("imagecreatefromxbm", NULL, 0);
 			zephir_check_call_status();
-			zephir_read_property_cached(&_18$$10, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_18$$10, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			ZEPHIR_CALL_FUNCTION(&_19$$10, "imagecreatefromxbm", NULL, 0, &_18$$10);
 			zephir_check_call_status();
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_19$$10);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_19$$10);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 			goto zephir_switch_0_end;
 		zephir_switch_0_clause_5: ;
-			zephir_read_property_cached(&_20$$11, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 116, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_20$$11, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 141, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -385,7 +385,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				zephir_check_call_status();
 				if (zephir_has_constructor(&_21$$12)) {
 					zephir_constructor_start(&_21$$12);
-					zephir_read_property_cached(&_23$$12, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 116, PH_NOISY_CC | PH_READONLY);
+					zephir_read_property_cached(&_23$$12, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 141, PH_NOISY_CC | PH_READONLY);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
@@ -401,7 +401,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 					zephir_constructor_finish(&_21$$12);
 				} else {
 					zephir_constructor_start(&_21$$12);
-					zephir_read_property_cached(&_25$$12, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 116, PH_NOISY_CC | PH_READONLY);
+					zephir_read_property_cached(&_25$$12, this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 141, PH_NOISY_CC | PH_READONLY);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
@@ -446,7 +446,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 
 		ZEPHIR_RESOLVE_FUNCTION("imagesavealpha", NULL, 0);
 		zephir_check_call_status();
-		zephir_read_property_cached(&_30$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_30$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -473,7 +473,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			zephir_check_call_status();
 			if (zephir_has_constructor(&_33$$14)) {
 				zephir_constructor_start(&_33$$14);
-				zephir_read_property_cached(&_35$$14, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+				zephir_read_property_cached(&_35$$14, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -489,7 +489,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 				zephir_constructor_finish(&_33$$14);
 			} else {
 				zephir_constructor_start(&_33$$14);
-				zephir_read_property_cached(&_37$$14, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+				zephir_read_property_cached(&_37$$14, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -511,12 +511,12 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		ZVAL_LONG(&_40$$13, height);
 		ZEPHIR_CALL_FUNCTION(&_41$$13, "imagecreatetruecolor", NULL, 0, &_39$$13, &_40$$13);
 		zephir_check_call_status();
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, &_41$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, &_41$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_39$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_39$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -525,7 +525,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		zephir_check_call_status();
 		ZEPHIR_RESOLVE_FUNCTION("imagesavealpha", NULL, 0);
 		zephir_check_call_status();
-		zephir_read_property_cached(&_40$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 117, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_40$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "image"), 142, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -533,33 +533,33 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		ZVAL_BOOL(&_42$$13, 1);
 		ZEPHIR_CALL_FUNCTION(NULL, "imagesavealpha", NULL, 0, &_40$$13, &_42$$13);
 		zephir_check_call_status();
-		zephir_read_property_cached(&_42$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 111, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_42$$13, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "file"), 136, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "realpath"), 112, &_42$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "realpath"), 137, &_42$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZVAL_UNDEF(&_43$$13);
 		ZVAL_LONG(&_43$$13, width);
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "width"), 113, &_43$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "width"), 138, &_43$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZVAL_UNDEF(&_43$$13);
 		ZVAL_LONG(&_43$$13, height);
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "height"), 114, &_43$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "height"), 139, &_43$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZVAL_UNDEF(&_43$$13);
 		ZVAL_LONG(&_43$$13, 3);
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 115, &_43$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "type"), 140, &_43$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -567,7 +567,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 		ZEPHIR_INIT_VAR(&_44$$13);
 		ZEPHIR_INIT_NVAR(&_44$$13);
 		ZVAL_STRING(&_44$$13, "image/png");
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 116, &_44$$13);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "mime"), 141, &_44$$13);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -589,7 +589,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __destruct)
 	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "image"), 117, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "image"), 142, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed `this->p[k]` writes, appends and unsets, `this->p` passed by reference, and `isset`, `empty` and `unset` of `this->p` to use the property's inline cache like other property reads and writes [#2796](https://github.com/zephir-lang/zephir/issues/2796)
 - Changed assigning an array to a property, such as `let this->x = arr`, to share the array like PHP instead of copying it [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Changed literal array keys, property names and superglobal names to be made and hashed once for the process instead of on each access [#2794](https://github.com/zephir-lang/zephir/issues/2794)
 - Changed method and function calls to use the name each call site made once, as written and lowercase, instead of copying and lower-casing it on each call [#2793](https://github.com/zephir-lang/zephir/issues/2793)
@@ -14,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed a method of a Zephir trait run through `parent::` on an object of a PHP class that also uses the trait reaching that class's private property instead of its own [#2796](https://github.com/zephir-lang/zephir/issues/2796)
 - Fixed `merge_append(a, b)` also changing the caller's array, or a property or variable sharing the array `a` [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Fixed a write in an `elseif` branch or a nested `unset x[k][j]` after `let x = this->p` or `let x = arr[k]` changing the property or element it was read from [#2795](https://github.com/zephir-lang/zephir/issues/2795)
 - Fixed writing or unsetting an offset of a superglobal after copying it, such as `let copy = _GET; let _GET[k] = v`, not changing the superglobal and freeing it [#2795](https://github.com/zephir-lang/zephir/issues/2795)

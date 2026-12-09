@@ -40,11 +40,11 @@ PHP_METHOD(Stub_Issue2784Base, unsetOwnPrivate)
 	zval *this_ptr = getThis();
 
 	ZEND_TLS zend_string *_zephir_interned[1];
-	zephir_unset_property(this_ptr, "priv");
+	zephir_unset_property_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 1);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
-	_0 = zephir_isset_property_value_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"));
+	_0 = zephir_isset_property_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 1);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

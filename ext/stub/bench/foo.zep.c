@@ -276,7 +276,7 @@ PHP_METHOD(Stub_Bench_Foo, readProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			zephir_read_property_cached(&x, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 30, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&x, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -322,7 +322,7 @@ PHP_METHOD(Stub_Bench_Foo, writeProp)
 			ZVAL_LONG(&i, _1);
 			ZVAL_UNDEF(&_3$$3);
 			ZVAL_LONG(&_3$$3, 0);
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 30, &_3$$3);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, &_3$$3);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -368,7 +368,7 @@ PHP_METHOD(Stub_Bench_Foo, assignAddProp)
 			ZVAL_LONG(&i, _1);
 			ZEPHIR_INIT_NVAR(&_3$$3);
 			ZVAL_LONG(&_3$$3, 2);
-			zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 30, &_3$$3, add_function);
+			zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, &_3$$3, add_function);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -427,7 +427,7 @@ PHP_METHOD(Stub_Bench_Foo, postIncProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 30, 1);
+			zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, 1);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -470,7 +470,7 @@ PHP_METHOD(Stub_Bench_Foo, postDecProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 30, 0);
+			zephir_property_incdec(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, 0);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -513,7 +513,7 @@ PHP_METHOD(Stub_Bench_Foo, issetProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			_3$$3 = zephir_isset_property_value_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"));
+			_3$$3 = zephir_isset_property_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -557,7 +557,7 @@ PHP_METHOD(Stub_Bench_Foo, emptyProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			_3$$3 = zephir_isempty_property_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"));
+			_3$$3 = zephir_isempty_property_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;

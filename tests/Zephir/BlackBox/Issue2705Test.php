@@ -40,9 +40,9 @@ final class Issue2705Test extends TestCase
     public static function pathShapeProvider(): array
     {
         return [
-            'brace literal'    => ['unset this->{"p"}["k"];', 'zephir_fetch_property_write(', 1],
+            'brace literal'    => ['unset this->{"p"}["k"];', 'zephir_fetch_property_write_cached(', 1],
             'brace name'       => ['unset this->{name}[k];', 'zephir_fetch_property_write_zval(', 1],
-            'nested property'  => ['unset this->p["a"][k];', 'zephir_fetch_property_write(', 2],
+            'nested property'  => ['unset this->p["a"][k];', 'zephir_fetch_property_write_cached(', 2],
             'brace nested'     => ['unset this->{name}["a"]["b"]["c"];', 'zephir_fetch_property_write_zval(', 3],
             'static'           => ['unset self::sp[k];', 'zephir_fetch_static_property_write_cached(', 1],
             'static nested'    => ['unset self::sp["a"][k];', 'zephir_fetch_static_property_write_cached(', 2],
@@ -77,9 +77,9 @@ final class Issue2705Test extends TestCase
     public static function unchangedShapeProvider(): array
     {
         return [
-            'property offset' => ['unset this->p[k];', 'zephir_unset_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), k);'],
+            'property offset' => ['unset this->p[k];', 'zephir_unset_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 1, k);'],
             'local offset'    => ['unset a[k];', 'zephir_array_unset(a, k, PH_SEPARATE);'],
-            'property'        => ['unset a->p;', 'zephir_unset_property(a, "p");'],
+            'property'        => ['unset a->p;', 'zephir_unset_property_cached(a, ZEPHIR_INTERNED(_zephir_interned[0], "p"), 0);'],
             'named property'  => ['unset a->{name};', 'zephir_unset_property_zval(a, name);'],
         ];
     }

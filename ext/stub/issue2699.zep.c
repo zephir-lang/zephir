@@ -76,7 +76,7 @@ PHP_METHOD(Stub_Issue2699, add)
 		Z_PARAM_STR(key)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&key_zv, key);
-	zephir_update_property_array_fast(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "components"), &key_zv, &__$true);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "components"), 91, &key_zv, &__$true);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
