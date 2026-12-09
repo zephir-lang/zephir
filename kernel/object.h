@@ -187,6 +187,7 @@ int zephir_create_instance_params(zval *return_value, const zval *class_name, zv
 /** Increment/Decrement properties */
 void zephir_property_assign_op(zval *object, zend_string *name, zend_ulong cache_slot, zval *value, binary_op_type op);
 void zephir_property_assign_op_zval(zval *object, zval *property, zval *value, binary_op_type op);
+int zephir_static_property_assign_op(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *value, binary_op_type op);
 void zephir_property_incdec(zval *object, zend_string *name, zend_ulong cache_slot, int increment);
 
 /** Methods */

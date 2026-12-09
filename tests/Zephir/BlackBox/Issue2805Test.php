@@ -138,8 +138,8 @@ final class Issue2805Test extends TestCase
 
         $this->assertMatchesRegularExpression('/zephir_read_static_property_cached\(&r, ' . $child . ', SL\("own"\), ' . $site . ', PH_NOISY_CC\);/', $sites);
         $this->assertMatchesRegularExpression('/zephir_update_static_property_cached\(' . $child . ', SL\("own"\), ' . $site . ', v\);/', $sites);
-        $this->assertMatchesRegularExpression('/zephir_add_static_property_cached\(' . $base . ', SL\("count"\), ' . $site . ', &_\d+\);/', $sites);
-        $this->assertMatchesRegularExpression('/zephir_sub_static_property_cached\(' . $base . ', SL\("count"\), ' . $site . ', &_\d+\);/', $sites);
+        $this->assertMatchesRegularExpression('/zephir_static_property_assign_op\(' . $base . ', SL\("count"\), ' . $site . ', &_\d+, add_function\);/', $sites);
+        $this->assertMatchesRegularExpression('/zephir_static_property_assign_op\(' . $base . ', SL\("count"\), ' . $site . ', &_\d+, sub_function\);/', $sites);
         $this->assertMatchesRegularExpression('/zephir_update_static_property_array_multi_cached\(' . $base . ', SL\("items"\), ' . $site . ', v, SL\("a"\), 1\);/', $sites);
         $this->assertMatchesRegularExpression('/zephir_update_static_property_array_multi_cached\(' . $base . ', SL\("items"\), ' . $site . ', v, SL\("z"\), 1, k\);/', $sites);
         $this->assertMatchesRegularExpression('/zephir_update_static_property_array_multi_cached\(' . $base . ', SL\("items"\), ' . $site . ', v, SL\("za"\), 2, k\);/', $sites);

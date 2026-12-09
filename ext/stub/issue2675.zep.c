@@ -588,7 +588,7 @@ PHP_METHOD(Stub_Issue2675, divAssignProperty)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 2, 0, &obj, &b_param);
 	ZEPHIR_SEPARATE_PARAM(obj);
-	ZEPHIR_INIT_VAR(&_0);
+	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, b);
 	zephir_property_assign_op(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, &_0, div_function);
 	if (UNEXPECTED(EG(exception))) {
@@ -651,7 +651,7 @@ PHP_METHOD(Stub_Issue2675, divAssignPropertyLiteral)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	zephir_fetch_params(1, 1, 0, &obj);
 	ZEPHIR_SEPARATE_PARAM(obj);
-	ZEPHIR_INIT_VAR(&_0);
+	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, 2);
 	zephir_property_assign_op(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0, &_0, div_function);
 	if (UNEXPECTED(EG(exception))) {
