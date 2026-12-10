@@ -30,6 +30,8 @@ ZEPHIR_INIT_CLASS(Stub_Oo_OoDynamicA)
 
 PHP_METHOD(Stub_Oo_OoDynamicA, getNew)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zend_class_entry *_0;
 	zval className, fullClassName;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -38,8 +40,8 @@ PHP_METHOD(Stub_Oo_OoDynamicA, getNew)
 	ZVAL_UNDEF(&className);
 	ZVAL_UNDEF(&fullClassName);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 
 	ZEPHIR_INIT_VAR(&className);
 	zephir_get_called_class(&className);
@@ -69,12 +71,13 @@ PHP_METHOD(Stub_Oo_OoDynamicA, getNew)
 
 PHP_METHOD(Stub_Oo_OoDynamicA, call2)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
 	ZEPHIR_RETURN_CALL_CE_STATIC_CACHED(stub_oo_oodynamica_ce, "getNew", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -83,12 +86,13 @@ PHP_METHOD(Stub_Oo_OoDynamicA, call2)
 
 PHP_METHOD(Stub_Oo_OoDynamicA, call1)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
 	ZEPHIR_RETURN_CALL_CE_STATIC_CACHED(stub_oo_oodynamica_ce, "call2", &_zephir_call_cache[0]);
 	zephir_check_call_status();

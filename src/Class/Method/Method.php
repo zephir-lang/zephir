@@ -430,23 +430,24 @@ class Method
 
             case 'string':
                 /**
-                 * Native zend_string * params: emit zend_string_init() for string
-                 * defaults and ZVAL_STR() to hand ownership to the companion zval.
-                 * mustGrownStack was already set in Round 1 for this path.
+                 * Native zend_string * params. A string default is the literal
+                 * made once for the process (see Backend::internedString()),
+                 * and a null default leaves the zend_string * NULL: neither is
+                 * refcounted, so the companion zval needs no release and the
+                 * default opens no memory frame.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/2798
                  */
                 if ($paramVariable->isNativeString()) {
                     switch ($parameter['default']['type']) {
                         case 'string':
                             $codePrinter->output(
-                                $parameter['name'] . ' = zend_string_init(ZEND_STRL("'
-                                . Name::addSlashes($parameter['default']['value'])
-                                . '"), 0);'
-                            );
-                            // Register the companion zval in the memory frame so that
-                            // ZEPHIR_MM_RESTORE() decrements the refcount of the freshly
-                            // allocated zend_string on return, balancing zend_string_init().
-                            $codePrinter->output(
-                                'zephir_memory_observe(&' . $parameter['name'] . '_zv);'
+                                $parameter['name'] . ' = '
+                                . $compilationContext->backend->internedString(
+                                    $parameter['default']['value'],
+                                    $compilationContext
+                                )
+                                . ';'
                             );
                             $codePrinter->output(
                                 'ZVAL_STR(&' . $parameter['name'] . '_zv, '
@@ -456,13 +457,11 @@ class Method
 
                         case 'null':
                             /**
-                             * zend_string * stays NULL (Z_PARAM_STR_OR_NULL
-                             * didn't set it). Set the companion zval to IS_NULL
-                             * so downstream ZEPHIR_IS_NULL() checks work.
-                             * ZEPHIR_INIT_VAR registers it in the memory frame.
+                             * The companion zval is IS_NULL so that downstream
+                             * ZEPHIR_IS_NULL() checks work.
                              */
                             $codePrinter->output(
-                                'ZEPHIR_INIT_VAR(&' . $parameter['name'] . '_zv);'
+                                'ZVAL_NULL(&' . $parameter['name'] . '_zv);'
                             );
                             break;
 
@@ -1241,25 +1240,6 @@ class Method
                                 );
                                 $companion->setIsInitialized(true, $compilationContext);
                                 $companion->increaseUses();
-
-                                /**
-                                 * Optional param with non-null string default allocates
-                                 * via zend_string_init(). The companion zval takes
-                                 * ownership, so memory-grow is required for the memory
-                                 * manager to free it on return.
-                                 *
-                                 * Null defaults also need memory-grow because
-                                 * ZEPHIR_INIT_VAR registers the companion zval in the
-                                 * memory frame for cleanup.
-                                 *
-                                 * Set mustGrownStack EARLY (Round 1, before statement
-                                 * compilation) so ReturnStatement sees it and emits
-                                 * RETURN_MM_STR instead of RETURN_STR.
-                                 */
-                                if ($defaultType === 'string' || $defaultType === 'null') {
-                                    $symbolTable->mustGrownStack(true);
-                                    $compilationContext->headersManager->add('kernel/memory');
-                                }
                             } else {
                                 /* Mutated or unsupported-default string param: fall back to zval approach */
                                 $symbol->setMustInitNull(true);
@@ -1951,6 +1931,7 @@ class Method
         /**
          * Grow the stack if needed
          */
+        $frameDeclarations = [];
         if ($symbolTable->getMustGrownStack()) {
             $compilationContext->headersManager->add('kernel/memory');
             if (!$compilationContext->symbolTable->hasVariable('ZEPHIR_METHOD_GLOBALS_PTR')) {
@@ -1963,9 +1944,26 @@ class Method
                 $compilationContext->symbolTable->addRawVariable($methodGlobals);
             }
 
-            // #define ZEPHIR_MM_GROW()
-            $codePrinter->preOutput("\t" . 'zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);');
-            $codePrinter->preOutput("\t" . 'ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);');
+            /**
+             * The frame and its slots are declared on the C stack with the
+             * other variables (see below), so opening it allocates nothing.
+             *
+             * @see https://github.com/zephir-lang/zephir/issues/2798
+             */
+            $frameSlots = $this->memoryFrameSlots($symbolTable);
+            $codePrinter->preOutput(
+                "\t" . sprintf(
+                    'zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, %s, %d, __func__);',
+                    $frameSlots > 0 ? 'ZEPHIR_METHOD_SLOTS' : 'NULL',
+                    $frameSlots
+                )
+            );
+            $codePrinter->preOutput("\t" . 'ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;');
+
+            if ($frameSlots > 0) {
+                $frameDeclarations[] = "\t" . 'zval *ZEPHIR_METHOD_SLOTS[' . $frameSlots . '];';
+            }
+            $frameDeclarations[] = "\t" . 'zephir_method_globals ZEPHIR_METHOD_GLOBALS;';
         }
 
         /**
@@ -2236,6 +2234,10 @@ class Method
         );
 
         $codePrinter->preOutput($initCode);
+
+        foreach ($frameDeclarations as $frameDeclaration) {
+            $codePrinter->preOutput($frameDeclaration);
+        }
 
         /**
          * Finalize the method compilation.
@@ -3851,6 +3853,34 @@ class Method
     }
 
     /**
+     * How many variables the memory frame has slots for: one for each zval the
+     * function declares, the variables Backend::generateInitCode() starts
+     * undefined. Only those are registered with the frame. Registering more,
+     * which a variable registered twice or C code does, moves the frame's
+     * addresses to the heap.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2798
+     */
+    private function memoryFrameSlots(SymbolTable $symbolTable): int
+    {
+        $slots = 0;
+        foreach ($symbolTable->getVariables() as $variable) {
+            if (
+                $variable->getNumberUses() > 0
+                && !in_array($variable->getName(), ['this_ptr', 'return_value', 'return_value_ptr'], true)
+                && in_array($variable->getType(), Variable::COMPLEX_ZVAL_TYPES, true)
+                && !$variable->isNativeString()
+                && !$variable->isDoublePointer()
+                && !in_array($variable->getRealName(), ['__$null', '__$true', '__$false'], true)
+            ) {
+                ++$slots;
+            }
+        }
+
+        return $slots;
+    }
+
+    /**
      * Replace macros.
      *
      * @deprecated
@@ -3878,6 +3908,7 @@ class Method
         $containerCode = str_replace('RETURN_MM_FALSE', 'RETURN_FALSE', $containerCode);
         $containerCode = str_replace('RETURN_MM_TRUE', 'RETURN_TRUE', $containerCode);
         $containerCode = str_replace('RETURN_MM_STRING', 'RETURN_STRING', $containerCode);
+        $containerCode = str_replace('RETURN_MM_STR(', 'RETURN_STR(', $containerCode);
         $containerCode = str_replace('RETURN_MM_LONG', 'RETURN_LONG', $containerCode);
         $containerCode = str_replace('RETURN_MM_DOUBLE', 'RETURN_DOUBLE', $containerCode);
         $containerCode = str_replace('RETURN_MM_FALSE', 'RETURN_FALSE', $containerCode);

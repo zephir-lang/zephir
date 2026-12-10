@@ -37,14 +37,16 @@ ZEPHIR_INIT_CLASS(Stub_Variadic)
  */
 PHP_METHOD(Stub_Variadic, collect)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval args;
 
 	ZVAL_UNDEF(&args);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	ZEPHIR_INIT_VAR(&args);
 	zephir_get_args_from(&args, 0);
 	RETVAL_ZVAL(&args, 1, 0);
@@ -56,6 +58,8 @@ PHP_METHOD(Stub_Variadic, collect)
  */
 PHP_METHOD(Stub_Variadic, sum)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *first_param = NULL, rest, n, *_0, _1, _2, *_3;
 	zend_long first, ZEPHIR_LAST_CALL_STATUS, total;
@@ -67,8 +71,8 @@ PHP_METHOD(Stub_Variadic, sum)
 	ZEND_PARSE_PARAMETERS_START(1, -1)
 		Z_PARAM_LONG(first)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params_variadic(1, 1, 0, &first_param);
 	ZEPHIR_INIT_VAR(&rest);
 	zephir_get_args_from(&rest, 1);
@@ -98,6 +102,8 @@ PHP_METHOD(Stub_Variadic, sum)
  */
 PHP_METHOD(Stub_Variadic, countExtra)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *required, required_sub, rest;
 
@@ -106,8 +112,8 @@ PHP_METHOD(Stub_Variadic, countExtra)
 	ZEND_PARSE_PARAMETERS_START(1, -1)
 		Z_PARAM_ZVAL(required)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params_variadic(1, 1, 0, &required);
 	ZEPHIR_INIT_VAR(&rest);
 	zephir_get_args_from(&rest, 1);
@@ -119,6 +125,8 @@ PHP_METHOD(Stub_Variadic, countExtra)
  */
 PHP_METHOD(Stub_Variadic, joinStrings)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval glue_zv, parts;
 	zend_string *glue = NULL;
@@ -128,8 +136,8 @@ PHP_METHOD(Stub_Variadic, joinStrings)
 	ZEND_PARSE_PARAMETERS_START(1, -1)
 		Z_PARAM_STR(glue)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&glue_zv);
 	ZVAL_STR_COPY(&glue_zv, glue);
 	ZEPHIR_INIT_VAR(&parts);
@@ -144,6 +152,8 @@ PHP_METHOD(Stub_Variadic, joinStrings)
  */
 PHP_METHOD(Stub_Variadic, describe)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *req_param = NULL, *opt_param = NULL, params, _0;
 	zend_long req, opt = 0;
@@ -155,8 +165,8 @@ PHP_METHOD(Stub_Variadic, describe)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_LONG(opt)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params_variadic(1, 1, 1, &req_param, &opt_param);
 	ZEPHIR_INIT_VAR(&params);
 	zephir_get_args_from(&params, 2);
@@ -178,14 +188,16 @@ PHP_METHOD(Stub_Variadic, describe)
  */
 PHP_METHOD(Stub_Variadic, staticCollect)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval args;
 
 	ZVAL_UNDEF(&args);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	ZEPHIR_INIT_VAR(&args);
 	zephir_get_args_from(&args, 0);
 	RETVAL_ZVAL(&args, 1, 0);
@@ -198,6 +210,8 @@ PHP_METHOD(Stub_Variadic, staticCollect)
  */
 PHP_METHOD(Stub_Variadic, totalLength)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS, total;
 	zval rows, row, *_0, _1, _2, *_3;
@@ -208,8 +222,8 @@ PHP_METHOD(Stub_Variadic, totalLength)
 	ZVAL_UNDEF(&_2);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	ZEPHIR_INIT_VAR(&rows);
 	zephir_get_args_from(&rows, 0);
 	total = 0;
@@ -239,6 +253,8 @@ PHP_METHOD(Stub_Variadic, totalLength)
  */
 PHP_METHOD(Stub_Variadic, classNames)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zval names;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -252,8 +268,8 @@ PHP_METHOD(Stub_Variadic, classNames)
 	ZVAL_UNDEF(&names);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	ZEPHIR_INIT_VAR(&objects);
 	zephir_get_args_from(&objects, 0);
 	ZEPHIR_INIT_VAR(&names);
@@ -291,6 +307,8 @@ PHP_FUNCTION(f_Stub_variadicSum) {
 }
 
 static void zep_f_Stub_variadicSum(INTERNAL_FUNCTION_PARAMETERS) {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS, total;
 	zval numbers, n, *_0, _1, _2, *_3;
@@ -300,8 +318,8 @@ static void zep_f_Stub_variadicSum(INTERNAL_FUNCTION_PARAMETERS) {
 	ZVAL_UNDEF(&_2);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	ZEPHIR_INIT_VAR(&numbers);
 	zephir_get_args_from(&numbers, 0);
 	total = 0;

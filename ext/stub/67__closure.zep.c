@@ -26,6 +26,8 @@ ZEPHIR_INIT_CLASS(stub_67__closure)
 
 PHP_METHOD(stub_67__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *carry, carry_sub, *row, row_sub;
@@ -37,8 +39,8 @@ PHP_METHOD(stub_67__closure, __invoke)
 		Z_PARAM_ZVAL(carry)
 		Z_PARAM_ZVAL(row)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &carry, &row);
 	ZEPHIR_RETURN_CALL_CE_STATIC_CACHED(stub_issue2167_ce, "implodeRow", &_zephir_call_cache[0], carry, row);
 	zephir_check_call_status();

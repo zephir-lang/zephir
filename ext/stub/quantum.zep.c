@@ -33,6 +33,8 @@ ZEPHIR_INIT_CLASS(Stub_Quantum)
 
 PHP_METHOD(Stub_Quantum, harmos)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[58];
 	zval _9$$4, _11$$4, _12$$4;
 	zend_bool _13, _16$$5, _36$$5, _53$$5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -102,8 +104,8 @@ PHP_METHOD(Stub_Quantum, harmos)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_DOUBLE(x)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 58, __func__);
 	zephir_fetch_params(1, 1, 0, &x_param);
 	dx =  (0.02);
 	k0 =  ((3.0 * 3.14159265358979323846));

@@ -17,13 +17,18 @@
 #include "php_ext.h"
 #include "kernel/globals.h"
 
-/** Memory frame */
+/**
+ * Memory frame: the addresses of the zvals the method registered, released
+ * when the method returns. `slots` is the method's own array on its C stack,
+ * sized by the compiler; `addresses` moves to the heap only when more are
+ * registered than it holds.
+ */
 typedef struct _zephir_memory_entry {
 	size_t pointer;
 	size_t capacity;
 	zval **addresses;
+	zval **slots;
 #ifndef ZEPHIR_RELEASE
-	int permanent;
 	const char *func;
 #endif
 } zephir_memory_entry;
@@ -35,21 +40,29 @@ typedef struct _zephir_symbol_table {
 	struct _zephir_symbol_table *prev;
 } zephir_symbol_table;
 
+/**
+ * A method's memory frame, declared on the method's C stack, so opening and
+ * closing it allocates nothing.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2798
+ */
 typedef struct _zephir_method_globals {
 	/* Memory */
-	zephir_memory_entry *active_memory; /**< The current memory frame */
+	zephir_memory_entry *active_memory; /**< The current memory frame, &memory while open */
 
 	/* Virtual Symbol Tables */
 	zephir_symbol_table *active_symbol_table;
+
+	zephir_memory_entry memory;
 } zephir_method_globals;
 
 /* Memory Frames */
-void ZEPHIR_FASTCALL zephir_memory_grow_stack(zephir_method_globals *g, const char *func);
+void ZEPHIR_FASTCALL zephir_memory_grow_stack(zephir_method_globals *g, zval **slots, size_t capacity, const char *func);
 void ZEPHIR_FASTCALL zephir_memory_restore_stack(zephir_method_globals *g, const char *func);
 
+/* The pointer is cleared so that a use after the frame is closed crashes at once. */
 #define ZEPHIR_MM_RESTORE() \
 	zephir_memory_restore_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__); \
-	pefree(ZEPHIR_METHOD_GLOBALS_PTR, 0); \
 	ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 void zephir_initialize_memory(zend_zephir_globals_def *zephir_globals_ptr);

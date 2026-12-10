@@ -29,6 +29,8 @@ ZEPHIR_INIT_CLASS(Stub_Geometry)
 
 PHP_METHOD(Stub_Geometry, run)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long count, ZEPHIR_LAST_CALL_STATUS, i;
 	zval *list_param = NULL, *count_param = NULL, _0$$3, _1$$3, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3;
@@ -48,8 +50,8 @@ PHP_METHOD(Stub_Geometry, run)
 		ZEPHIR_Z_PARAM_ARRAY(list, list_param)
 		Z_PARAM_LONG(count)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	zephir_fetch_params(1, 2, 0, &list_param, &count_param);
 	zephir_get_arrval(&list, list_param);
 	i = 0;
@@ -110,6 +112,8 @@ PHP_METHOD(Stub_Geometry, run)
 
 PHP_METHOD(Stub_Geometry, runOptimize)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long count, ZEPHIR_LAST_CALL_STATUS, i;
 	zval *list_param = NULL, *count_param = NULL, item, _0$$3, _1$$3, _2$$3, _3$$3;
@@ -126,8 +130,8 @@ PHP_METHOD(Stub_Geometry, runOptimize)
 		ZEPHIR_Z_PARAM_ARRAY(list, list_param)
 		Z_PARAM_LONG(count)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	zephir_fetch_params(1, 2, 0, &list_param, &count_param);
 	zephir_get_arrval(&list, list_param);
 	i = 0;

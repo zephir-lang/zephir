@@ -93,6 +93,8 @@ PHP_METHOD(Stub_Generators, boom)
 
 PHP_METHOD(Stub_Generators, seq)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval label;
 	zend_bool tail;
@@ -107,8 +109,8 @@ PHP_METHOD(Stub_Generators, seq)
 		Z_PARAM_BOOL(tail)
 		Z_PARAM_ZVAL(label_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 4, 0, &n_param, &step_param, &tail_param, &label_param);
 	zephir_get_strval(&label, label_param);
 	zephir_generator_create(return_value, NULL, stub_generators_ce, zep_Stub_Generators_zephir_gen_step_seq, 4);
@@ -122,6 +124,8 @@ PHP_METHOD(Stub_Generators, seq)
 
 PHP_METHOD(Stub_Generators, arr)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *items_param = NULL;
 	zval items;
@@ -131,8 +135,8 @@ PHP_METHOD(Stub_Generators, arr)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(items, items_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &items_param);
 	zephir_get_arrval(&items, items_param);
 	zephir_generator_create(return_value, this_ptr, stub_generators_ce, zep_Stub_Generators_zephir_gen_step_arr, 1);
@@ -143,6 +147,8 @@ PHP_METHOD(Stub_Generators, arr)
 
 PHP_METHOD(Stub_Generators, arrReverse)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *items_param = NULL;
 	zval items;
@@ -152,8 +158,8 @@ PHP_METHOD(Stub_Generators, arrReverse)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(items, items_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &items_param);
 	zephir_get_arrval(&items, items_param);
 	zephir_generator_create(return_value, this_ptr, stub_generators_ce, zep_Stub_Generators_zephir_gen_step_arrReverse, 1);
@@ -164,6 +170,8 @@ PHP_METHOD(Stub_Generators, arrReverse)
 
 PHP_METHOD(Stub_Generators, nested)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *matrix_param = NULL;
 	zval matrix;
@@ -173,8 +181,8 @@ PHP_METHOD(Stub_Generators, nested)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(matrix, matrix_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &matrix_param);
 	zephir_get_arrval(&matrix, matrix_param);
 	zephir_generator_create(return_value, this_ptr, stub_generators_ce, zep_Stub_Generators_zephir_gen_step_nested, 1);
@@ -237,6 +245,8 @@ PHP_METHOD(Stub_Generators, relay)
 
 PHP_METHOD(Stub_Generators, consume)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zend_bool _5;
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -253,8 +263,8 @@ PHP_METHOD(Stub_Generators, consume)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_OBJECT_OF_CLASS(it, zend_ce_iterator)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	zephir_fetch_params(1, 1, 0, &it);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -310,6 +320,8 @@ PHP_METHOD(Stub_Generators, consume)
 
 void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0, _1, _2, _3$$3;
 	zend_long n, i;
@@ -319,8 +331,8 @@ void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *exec
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3$$3);
 	ZEND_TLS zend_string *_zephir_interned[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 5);
@@ -375,6 +387,8 @@ void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *exec
 
 void zep_Stub_Generators_zephir_gen_step_keysMix(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0, _1, _2, _3, _4, _5, _6, _7;
 		ZVAL_UNDEF(&zephir_gen_sub);
@@ -386,8 +400,8 @@ void zep_Stub_Generators_zephir_gen_step_keysMix(int ht, zend_execute_data *exec
 	ZVAL_UNDEF(&_5);
 	ZVAL_UNDEF(&_6);
 	ZVAL_UNDEF(&_7);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 8);
@@ -489,11 +503,13 @@ void zep_Stub_Generators_zephir_gen_step_keysMix(int ht, zend_execute_data *exec
 
 void zep_Stub_Generators_zephir_gen_step_bare(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub;
 		ZVAL_UNDEF(&zephir_gen_sub);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 0);
@@ -518,13 +534,15 @@ void zep_Stub_Generators_zephir_gen_step_bare(int ht, zend_execute_data *execute
 
 void zep_Stub_Generators_zephir_gen_step_withReturn(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0, _1;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 2);
@@ -551,14 +569,16 @@ void zep_Stub_Generators_zephir_gen_step_withReturn(int ht, zend_execute_data *e
 
 void zep_Stub_Generators_zephir_gen_step_three(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0, _1, _2;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 3);
@@ -604,12 +624,14 @@ void zep_Stub_Generators_zephir_gen_step_three(int ht, zend_execute_data *execut
 
 void zep_Stub_Generators_zephir_gen_step_boom(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 1);
@@ -631,6 +653,8 @@ void zep_Stub_Generators_zephir_gen_step_boom(int ht, zend_execute_data *execute
 
 void zep_Stub_Generators_zephir_gen_step_seq(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0$$3;
 	zval label;
@@ -640,8 +664,8 @@ void zep_Stub_Generators_zephir_gen_step_seq(int ht, zend_execute_data *execute_
 		ZVAL_UNDEF(&label);
 	ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0$$3);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 7);
@@ -698,6 +722,8 @@ void zep_Stub_Generators_zephir_gen_step_seq(int ht, zend_execute_data *execute_
 
 void zep_Stub_Generators_zephir_gen_step_arr(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	HashPosition _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -708,8 +734,8 @@ void zep_Stub_Generators_zephir_gen_step_arr(int ht, zend_execute_data *execute_
 	ZVAL_UNDEF(&k);
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 5);
@@ -752,6 +778,8 @@ void zep_Stub_Generators_zephir_gen_step_arr(int ht, zend_execute_data *execute_
 
 void zep_Stub_Generators_zephir_gen_step_arrReverse(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	HashPosition _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -761,8 +789,8 @@ void zep_Stub_Generators_zephir_gen_step_arrReverse(int ht, zend_execute_data *e
 	ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 4);
@@ -801,6 +829,8 @@ void zep_Stub_Generators_zephir_gen_step_arrReverse(int ht, zend_execute_data *e
 
 void zep_Stub_Generators_zephir_gen_step_nested(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[7];
 	zend_bool _7$$3;
 	HashPosition _1, _4$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -815,8 +845,8 @@ void zep_Stub_Generators_zephir_gen_step_nested(int ht, zend_execute_data *execu
 	ZVAL_UNDEF(&_3$$3);
 	ZVAL_UNDEF(&_6$$3);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 9);
@@ -913,6 +943,8 @@ void zep_Stub_Generators_zephir_gen_step_nested(int ht, zend_execute_data *execu
 
 void zep_Stub_Generators_zephir_gen_step_overItems(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zend_bool _5;
 	HashPosition _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -925,8 +957,8 @@ void zep_Stub_Generators_zephir_gen_step_overItems(int ht, zend_execute_data *ex
 	ZVAL_UNDEF(&_4);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 5);
@@ -1003,14 +1035,16 @@ void zep_Stub_Generators_zephir_gen_step_overItems(int ht, zend_execute_data *ex
 
 void zep_Stub_Generators_zephir_gen_step_range4(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zend_bool _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _3$$3;
 	zend_long n, i = 0, _1, _2;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_3$$3);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 6);
@@ -1058,14 +1092,16 @@ void zep_Stub_Generators_zephir_gen_step_range4(int ht, zend_execute_data *execu
 
 void zep_Stub_Generators_zephir_gen_step_viaSwitch(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *zephir_gen, zephir_gen_sub, _0$$3, _1$$4;
 	zend_long mode;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0$$3);
 	ZVAL_UNDEF(&_1$$4);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 3);
@@ -1108,6 +1144,8 @@ void zep_Stub_Generators_zephir_gen_step_viaSwitch(int ht, zend_execute_data *ex
 
 void zep_Stub_Generators_zephir_gen_step_relay(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zend_bool _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -1118,8 +1156,8 @@ void zep_Stub_Generators_zephir_gen_step_relay(int ht, zend_execute_data *execut
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
 	zephir_generator_slots_ensure(zephir_gen, 5);

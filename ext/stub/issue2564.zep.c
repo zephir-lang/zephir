@@ -12,7 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -28,7 +27,6 @@ ZEPHIR_INIT_CLASS(Stub_Issue2564)
 
 PHP_METHOD(Stub_Issue2564, __construct)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_bool useSigning = 1;
 	zval cipher_zv, *useSigning_param = NULL, *padFactory = NULL, padFactory_sub, __$true, __$false, __$null;
 	zend_string *cipher = NULL;
@@ -39,7 +37,7 @@ PHP_METHOD(Stub_Issue2564, __construct)
 	ZVAL_BOOL(&__$true, 1);
 	ZVAL_BOOL(&__$false, 0);
 	ZVAL_NULL(&__$null);
-	ZEND_TLS zend_string *_zephir_interned[3];
+	ZEND_TLS zend_string *_zephir_interned[4];
 	bool is_null_true = 1;
 	ZEND_PARSE_PARAMETERS_START(0, 3)
 		Z_PARAM_OPTIONAL
@@ -47,8 +45,6 @@ PHP_METHOD(Stub_Issue2564, __construct)
 		Z_PARAM_BOOL(useSigning)
 		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(padFactory, stub_issue2564padfactory_ce)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	if (ZEND_NUM_ARGS() > 1) {
 		useSigning_param = ZEND_CALL_ARG(execute_data, 2);
 	}
@@ -56,12 +52,10 @@ PHP_METHOD(Stub_Issue2564, __construct)
 		padFactory = ZEND_CALL_ARG(execute_data, 3);
 	}
 	if (!cipher) {
-		cipher = zend_string_init(ZEND_STRL("aes-256-cfb"), 0);
-		zephir_memory_observe(&cipher_zv);
+		cipher = ZEPHIR_INTERNED(_zephir_interned[3], "aes-256-cfb");
 		ZVAL_STR(&cipher_zv, cipher);
 	} else {
-		zephir_memory_observe(&cipher_zv);
-	ZVAL_STR_COPY(&cipher_zv, cipher);
+		ZVAL_STR(&cipher_zv, cipher);
 	}
 	if (!padFactory) {
 		padFactory = &padFactory_sub;
@@ -69,28 +63,23 @@ PHP_METHOD(Stub_Issue2564, __construct)
 	}
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "cipher"), 70, &cipher_zv);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	if (useSigning) {
 		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "useSigning"), 71, &__$true);
 		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} else {
 		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "useSigning"), 71, &__$false);
 		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	}
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "padFactory"), 72, padFactory);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_MM_RESTORE();
 }
 
 PHP_METHOD(Stub_Issue2564, getCipher)

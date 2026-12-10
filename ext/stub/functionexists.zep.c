@@ -40,6 +40,8 @@ PHP_METHOD(Stub_FunctionExists, testWithPassedName)
 
 PHP_METHOD(Stub_FunctionExists, testBuiltInFunctions)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zval result, functions;
 	zval func, _0, *_1, _2$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -50,8 +52,8 @@ PHP_METHOD(Stub_FunctionExists, testBuiltInFunctions)
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&functions);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);

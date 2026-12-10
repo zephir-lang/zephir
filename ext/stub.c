@@ -313,6 +313,7 @@ zend_class_entry *stub_issue2794escapes_ce;
 zend_class_entry *stub_issue2795_ce;
 zend_class_entry *stub_issue2796_ce;
 zend_class_entry *stub_issue2797_ce;
+zend_class_entry *stub_issue2798_ce;
 zend_class_entry *stub_issue2799arrayobject_ce;
 zend_class_entry *stub_issue2799child_ce;
 zend_class_entry *stub_issue2799exception_ce;
@@ -729,6 +730,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue2795);
 	ZEPHIR_INIT(Stub_Issue2796);
 	ZEPHIR_INIT(Stub_Issue2797);
+	ZEPHIR_INIT(Stub_Issue2798);
 	ZEPHIR_INIT(Stub_Issue2799ArrayObject);
 	ZEPHIR_INIT(Stub_Issue2799Child);
 	ZEPHIR_INIT(Stub_Issue2799Exception);

@@ -28,6 +28,8 @@ ZEPHIR_INIT_CLASS(Stub_ArrayIteratorTest)
 
 PHP_METHOD(Stub_ArrayIteratorTest, test)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zend_bool _7;
 	zend_string *_5;
 	zend_ulong _4;
@@ -42,8 +44,8 @@ PHP_METHOD(Stub_ArrayIteratorTest, test)
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_6);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[6];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
 	object_init_ex(&_0, stub_arrayiterator_ce);

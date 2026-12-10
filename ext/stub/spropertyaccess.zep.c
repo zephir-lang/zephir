@@ -40,6 +40,8 @@ ZEPHIR_INIT_CLASS(Stub_SPropertyAccess)
 
 PHP_METHOD(Stub_SPropertyAccess, __construct)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zval _0, _1, _2, _3, _4, _5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
@@ -50,8 +52,8 @@ PHP_METHOD(Stub_SPropertyAccess, __construct)
 	ZVAL_UNDEF(&_4);
 	ZVAL_UNDEF(&_5);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[7];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 
 	ZVAL_UNDEF(&_0);
 	ZEPHIR_INIT_VAR(&_0);
@@ -102,6 +104,8 @@ PHP_METHOD(Stub_SPropertyAccess, __construct)
 
 PHP_METHOD(Stub_SPropertyAccess, testArgumentWithUnderscore)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *delimiter = NULL, delimiter_sub, __$null;
 
@@ -113,8 +117,8 @@ PHP_METHOD(Stub_SPropertyAccess, testArgumentWithUnderscore)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL_OR_NULL(delimiter)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 0, 1, &delimiter);
 	if (!delimiter) {
 		delimiter = &delimiter_sub;
@@ -136,6 +140,8 @@ PHP_METHOD(Stub_SPropertyAccess, testArgumentWithUnderscore)
 
 PHP_METHOD(Stub_SPropertyAccess, testArgument)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *delimiter = NULL, delimiter_sub, __$null, _0$$3;
 
@@ -148,8 +154,8 @@ PHP_METHOD(Stub_SPropertyAccess, testArgument)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL_OR_NULL(delimiter)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 0, 1, &delimiter);
 	if (!delimiter) {
 		delimiter = &delimiter_sub;
@@ -172,6 +178,8 @@ PHP_METHOD(Stub_SPropertyAccess, testArgument)
 
 PHP_METHOD(Stub_SPropertyAccess, mutateStringVarInsideCycle)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zend_long _1, _2;
 	zend_bool _0;
 	zval i, _5, _3$$3, _4$$3;
@@ -182,8 +190,8 @@ PHP_METHOD(Stub_SPropertyAccess, mutateStringVarInsideCycle)
 	ZVAL_UNDEF(&_3$$3);
 	ZVAL_UNDEF(&_4$$3);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[3];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	_2 = 3;
 	_1 = 0;
@@ -315,6 +323,8 @@ PHP_METHOD(Stub_SPropertyAccess, mutateDoubleVarInsideCycle)
 
 PHP_METHOD(Stub_SPropertyAccess, mutateArrayVarInsideCycle)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zend_long _1, _2;
 	zend_bool _0;
 	zval i, j, _5, _3$$3, _4$$3;
@@ -326,8 +336,8 @@ PHP_METHOD(Stub_SPropertyAccess, mutateArrayVarInsideCycle)
 	ZVAL_UNDEF(&_3$$3);
 	ZVAL_UNDEF(&_4$$3);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[3];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	_2 = 3;
 	_1 = 0;
@@ -379,12 +389,14 @@ PHP_METHOD(Stub_SPropertyAccess, mutateArrayVarInsideCycle)
 
 void zephir_init_static_properties_Stub_SPropertyAccess()
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 		ZVAL_UNDEF(&_0);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);

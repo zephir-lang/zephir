@@ -28,6 +28,8 @@ ZEPHIR_INIT_CLASS(Stub_Oo_ExtendPdoClass)
 
 PHP_METHOD(Stub_Oo_ExtendPdoClass, __construct)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -49,21 +51,21 @@ PHP_METHOD(Stub_Oo_ExtendPdoClass, __construct)
 		Z_PARAM_STR_OR_NULL(password)
 		Z_PARAM_ZVAL(attrs)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	if (ZEND_NUM_ARGS() > 3) {
 		attrs = ZEND_CALL_ARG(execute_data, 4);
 	}
 	zephir_memory_observe(&dsn_zv);
 	ZVAL_STR_COPY(&dsn_zv, dsn);
 	if (!username) {
-		ZEPHIR_INIT_VAR(&username_zv);
+		ZVAL_NULL(&username_zv);
 	} else {
 		zephir_memory_observe(&username_zv);
 	ZVAL_STR_COPY(&username_zv, username);
 	}
 	if (!password) {
-		ZEPHIR_INIT_VAR(&password_zv);
+		ZVAL_NULL(&password_zv);
 	} else {
 		zephir_memory_observe(&password_zv);
 	ZVAL_STR_COPY(&password_zv, password);

@@ -209,6 +209,7 @@
 #include "stub/issue2796.zep.h"
 #include "stub/issue2796trait.zep.h"
 #include "stub/issue2797.zep.h"
+#include "stub/issue2798.zep.h"
 #include "stub/issue2799arrayobject.zep.h"
 #include "stub/issue2799child.zep.h"
 #include "stub/issue2799exception.zep.h"

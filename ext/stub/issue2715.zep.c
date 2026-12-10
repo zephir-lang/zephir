@@ -38,6 +38,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2715)
 
 PHP_METHOD(Stub_Issue2715, callMixedCase)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *receiver, receiver_sub;
@@ -47,8 +49,8 @@ PHP_METHOD(Stub_Issue2715, callMixedCase)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(receiver)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &receiver);
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(receiver, "NoPeCaSe", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -57,6 +59,8 @@ PHP_METHOD(Stub_Issue2715, callMixedCase)
 
 PHP_METHOD(Stub_Issue2715, callDynamicStringName)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *receiver, receiver_sub;
@@ -66,8 +70,8 @@ PHP_METHOD(Stub_Issue2715, callDynamicStringName)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(receiver)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &receiver);
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(receiver, "NoPeCaSe", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -76,6 +80,8 @@ PHP_METHOD(Stub_Issue2715, callDynamicStringName)
 
 PHP_METHOD(Stub_Issue2715, callDynamicVariableName)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *receiver, receiver_sub, *name, name_sub;
@@ -86,8 +92,8 @@ PHP_METHOD(Stub_Issue2715, callDynamicVariableName)
 		Z_PARAM_ZVAL(receiver)
 		Z_PARAM_ZVAL(name)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &receiver, &name);
 	ZEPHIR_RETURN_CALL_METHOD_ZVAL(receiver, name, NULL, 0);
 	zephir_check_call_status();
@@ -96,6 +102,8 @@ PHP_METHOD(Stub_Issue2715, callDynamicVariableName)
 
 PHP_METHOD(Stub_Issue2715, callStaticMixedCase)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zend_class_entry *_0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -106,8 +114,8 @@ PHP_METHOD(Stub_Issue2715, callStaticMixedCase)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(className)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &className);
 	_0 = zephir_fetch_class(className);
 	if (UNEXPECTED(EG(exception))) {
@@ -121,6 +129,8 @@ PHP_METHOD(Stub_Issue2715, callStaticMixedCase)
 
 PHP_METHOD(Stub_Issue2715, callStaticDynamicName)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zend_class_entry *_0;
 	zval name;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -132,8 +142,8 @@ PHP_METHOD(Stub_Issue2715, callStaticDynamicName)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(className)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &className);
 	ZEPHIR_INIT_VAR(&name);
 	ZVAL_STRING(&name, "NoPeCaSe");
@@ -153,6 +163,8 @@ PHP_METHOD(Stub_Issue2715, callStaticDynamicName)
  */
 PHP_METHOD(Stub_Issue2715, callServiceGetter)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *receiver, receiver_sub;
@@ -162,8 +174,8 @@ PHP_METHOD(Stub_Issue2715, callServiceGetter)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(receiver)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &receiver);
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(receiver, "getMyService", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -175,6 +187,8 @@ PHP_METHOD(Stub_Issue2715, callServiceGetter)
  */
 PHP_METHOD(Stub_Issue2715, callDeclaredMethod)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *receiver, receiver_sub;
@@ -184,8 +198,8 @@ PHP_METHOD(Stub_Issue2715, callDeclaredMethod)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(receiver)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &receiver);
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(receiver, "DECLAREDmethod", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -200,12 +214,13 @@ PHP_METHOD(Stub_Issue2715, staticControl)
 
 PHP_METHOD(Stub_Issue2715, callSelfMixedCase)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
 	ZEPHIR_RETURN_CALL_SELF_CACHED("STATICCONTROL", &_zephir_call_cache[0]);
 	zephir_check_call_status();

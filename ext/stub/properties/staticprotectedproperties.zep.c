@@ -189,14 +189,16 @@ PHP_METHOD(Stub_Properties_StaticProtectedProperties, getSomeString)
  */
 PHP_METHOD(Stub_Properties_StaticProtectedProperties, compareStaticNull)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval someNull, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&someNull);
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 
 	zephir_memory_observe(&_0);
 	zephir_read_static_property_cached(&_0, stub_properties_staticprotectedproperties_ce, stub_properties_staticprotectedproperties_ce, SL("someNull"), &_zephir_sprop_cache[0], PH_NOISY_CC);
