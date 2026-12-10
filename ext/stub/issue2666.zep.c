@@ -48,6 +48,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2666)
  */
 PHP_METHOD(Stub_Issue2666, longParamToString)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval retval;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *number_param = NULL;
@@ -57,8 +59,8 @@ PHP_METHOD(Stub_Issue2666, longParamToString)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(number)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &number_param);
 	ZEPHIR_INIT_VAR(&retval);
 	ZVAL_STRING(&retval, "n=");
@@ -72,6 +74,8 @@ PHP_METHOD(Stub_Issue2666, longParamToString)
 
 PHP_METHOD(Stub_Issue2666, ulongParamToString)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval retval;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *number_param = NULL;
@@ -81,8 +85,8 @@ PHP_METHOD(Stub_Issue2666, ulongParamToString)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(number)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &number_param);
 	ZEPHIR_INIT_VAR(&retval);
 	ZVAL_STRING(&retval, "n=");
@@ -96,6 +100,8 @@ PHP_METHOD(Stub_Issue2666, ulongParamToString)
 
 PHP_METHOD(Stub_Issue2666, intParamToString)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval retval;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *number_param = NULL;
@@ -105,8 +111,8 @@ PHP_METHOD(Stub_Issue2666, intParamToString)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(number)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &number_param);
 	ZEPHIR_INIT_VAR(&retval);
 	ZVAL_STRING(&retval, "n=");
@@ -211,6 +217,8 @@ PHP_METHOD(Stub_Issue2666, longAdd)
 /** Array key built from a `long`: `zephir_array_update_long()`. */
 PHP_METHOD(Stub_Issue2666, longArrayKey)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, *value, value_sub;
@@ -222,8 +230,8 @@ PHP_METHOD(Stub_Issue2666, longArrayKey)
 		Z_PARAM_LONG(key)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &key_param, &value);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -238,6 +246,8 @@ PHP_METHOD(Stub_Issue2666, longArrayKey)
 /** `zephir_array_fetch_long()` with a 64-bit key. */
 PHP_METHOD(Stub_Issue2666, longArrayFetch)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long key;
 	zval *source_param = NULL, *key_param = NULL, _0;
@@ -249,8 +259,8 @@ PHP_METHOD(Stub_Issue2666, longArrayFetch)
 		ZEPHIR_Z_PARAM_ARRAY(source, source_param)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &source_param, &key_param);
 	ZEPHIR_OBS_COPY_OR_DUP(&source, source_param);
 	zephir_array_fetch_long(&_0, &source, key, PH_NOISY | PH_READONLY, "stub/issue2666.zep", 103);
@@ -264,6 +274,8 @@ PHP_METHOD(Stub_Issue2666, longArrayFetch)
 /** `zephir_array_isset_long()`. */
 PHP_METHOD(Stub_Issue2666, longArrayIsset)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zend_bool _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long key;
@@ -275,8 +287,8 @@ PHP_METHOD(Stub_Issue2666, longArrayIsset)
 		ZEPHIR_Z_PARAM_ARRAY(source, source_param)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 2, 0, &source_param, &key_param);
 	ZEPHIR_OBS_COPY_OR_DUP(&source, source_param);
 	_0 = zephir_array_isset_value_long(&source, key);
@@ -649,14 +661,16 @@ PHP_METHOD(Stub_Issue2666, modLiteralDoubleByDouble)
  */
 PHP_METHOD(Stub_Issue2666, multiLiteralKeys)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval _0;
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -672,6 +686,8 @@ PHP_METHOD(Stub_Issue2666, multiLiteralKeys)
 
 PHP_METHOD(Stub_Issue2666, multiIntKey)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, _0;
@@ -682,8 +698,8 @@ PHP_METHOD(Stub_Issue2666, multiIntKey)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &key_param);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -699,6 +715,8 @@ PHP_METHOD(Stub_Issue2666, multiIntKey)
 
 PHP_METHOD(Stub_Issue2666, multiUintKey)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, _0;
@@ -709,8 +727,8 @@ PHP_METHOD(Stub_Issue2666, multiUintKey)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &key_param);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -726,6 +744,8 @@ PHP_METHOD(Stub_Issue2666, multiUintKey)
 
 PHP_METHOD(Stub_Issue2666, multiLongKey)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, _0;
@@ -736,8 +756,8 @@ PHP_METHOD(Stub_Issue2666, multiLongKey)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &key_param);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -753,6 +773,8 @@ PHP_METHOD(Stub_Issue2666, multiLongKey)
 
 PHP_METHOD(Stub_Issue2666, multiUlongKey)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, _0;
@@ -763,8 +785,8 @@ PHP_METHOD(Stub_Issue2666, multiUlongKey)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &key_param);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -781,14 +803,16 @@ PHP_METHOD(Stub_Issue2666, multiUlongKey)
 /** Enough offsets to spill past the register arguments. */
 PHP_METHOD(Stub_Issue2666, multiDeepKeys)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval _0;
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -805,6 +829,8 @@ PHP_METHOD(Stub_Issue2666, multiDeepKeys)
 /** Mixed string and integer offsets in one call. */
 PHP_METHOD(Stub_Issue2666, multiMixedKeys)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval result;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *key_param = NULL, _0;
@@ -816,8 +842,8 @@ PHP_METHOD(Stub_Issue2666, multiMixedKeys)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(key)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &key_param);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);

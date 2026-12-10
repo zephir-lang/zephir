@@ -26,12 +26,13 @@ ZEPHIR_INIT_CLASS(stub_80__closure)
 
 PHP_METHOD(stub_80__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
 	object_init_ex(return_value, stub_namespaces_a_b_sub_ce);
 	if (zephir_has_constructor(return_value)) {

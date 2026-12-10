@@ -229,6 +229,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch12)
 
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch13)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *a_param = NULL, _0, _1, _2;
@@ -240,8 +242,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch13)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	ZVAL_LONG(&_0, 1);
 	ZVAL_LONG(&_1, 2);
@@ -258,6 +260,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch13)
 
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch14)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zend_bool _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *result_type = NULL, result_type_sub, ret, _0;
@@ -269,8 +273,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch14)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL(result_type)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 0, 1, &result_type);
 	if (!result_type) {
 		result_type = &result_type_sub;
@@ -309,6 +313,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch14)
  */
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch15)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval r;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a_param = NULL;
@@ -318,8 +324,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch15)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	ZEPHIR_INIT_VAR(&r);
 	ZVAL_STRING(&r, "");
@@ -354,6 +360,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch15)
  */
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch16)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval r;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a_param = NULL;
@@ -363,8 +371,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch16)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	ZEPHIR_INIT_VAR(&r);
 	ZVAL_STRING(&r, "");
@@ -401,6 +409,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch16)
  */
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch17)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zend_long _1, _2;
 	zend_bool _0;
 	zval i;
@@ -410,8 +420,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch17)
 	ZVAL_UNDEF(&r);
 	ZVAL_UNDEF(&_3$$3);
 	ZVAL_UNDEF(&i);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&r);
 	ZVAL_STRING(&r, "");
@@ -459,6 +469,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch17)
  */
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch18)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval _1$$3;
 	zend_long n, _0;
 	zval r, _2$$3;
@@ -467,8 +479,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch18)
 	ZVAL_UNDEF(&r);
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&_1$$3);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&r);
 	ZVAL_STRING(&r, "");
@@ -514,6 +526,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch18)
  */
 PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch19)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval r;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a_param = NULL;
@@ -523,8 +537,8 @@ PHP_METHOD(Stub_Flow_SwitchFlow, testSwitch19)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	ZEPHIR_INIT_VAR(&r);
 	ZVAL_STRING(&r, "");

@@ -33,6 +33,8 @@ ZEPHIR_INIT_CLASS(Stub_FortyTwo)
 
 PHP_METHOD(Stub_FortyTwo, proof)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zend_bool _5$$3;
 	zval _0;
 	zval box, side, _1, *_2, _3, *_4, _8$$4;
@@ -45,8 +47,8 @@ PHP_METHOD(Stub_FortyTwo, proof)
 	ZVAL_UNDEF(&_3);
 	ZVAL_UNDEF(&_8$$4);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 
 	ZEPHIR_INIT_VAR(&box);
 	zephir_create_array(&box, 15, 0);

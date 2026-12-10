@@ -351,46 +351,34 @@ final class ReturnStatement extends StatementAbstract
                         case Types::T_ARRAY:
                             if ($symbolVariable->isNativeString()) {
                                 $name = $symbolVariable->getName();
-                                $mustGrow = $compilationContext->symbolTable->getMustGrownStack();
 
                                 /**
+                                 * Always the restoring forms: whether the method
+                                 * opens a memory frame is known only once its
+                                 * whole body is compiled, and a call after this
+                                 * return may open one. Method::removeMemoryStackReferences()
+                                 * turns them into RETURN_STR/RETURN_NULL when it
+                                 * does not.
+                                 *
                                  * Nullable native strings (null-default) can be
                                  * NULL at runtime. Guard with a null check to
                                  * prevent zend_string_copy(NULL) segfault.
+                                 *
+                                 * zend_string_copy() increments the refcount so that both
+                                 * the return_value and the caller's argument zval can safely
+                                 * coexist.  Plain RETURN_STR() would transfer ownership
+                                 * without addref, causing use-after-free when the caller
+                                 * releases the return value.
+                                 *
+                                 * @see https://github.com/zephir-lang/zephir/issues/2798
                                  */
                                 if ($symbolVariable->isNullableNativeString()) {
                                     $codePrinter->output('if (' . $name . ') {');
-                                    if ($mustGrow) {
-                                        $codePrinter->output("\t" . 'RETURN_MM_STR(zend_string_copy(' . $name . '));');
-                                    } else {
-                                        $codePrinter->output("\t" . 'RETURN_STR(zend_string_copy(' . $name . '));');
-                                    }
+                                    $codePrinter->output("\t" . 'RETURN_MM_STR(zend_string_copy(' . $name . '));');
                                     $codePrinter->output('}');
-                                    if ($mustGrow) {
-                                        $codePrinter->output('RETURN_MM_NULL();');
-                                    } else {
-                                        $codePrinter->output('RETURN_NULL();');
-                                    }
+                                    $codePrinter->output('RETURN_MM_NULL();');
                                 } else {
-                                    /**
-                                     * zend_string_copy() increments the refcount so that both
-                                     * the return_value and the caller's argument zval can safely
-                                     * coexist.  Plain RETURN_STR() would transfer ownership
-                                     * without addref, causing use-after-free when the caller
-                                     * releases the return value.
-                                     *
-                                     * Methods with memory-grow need RETURN_MM_STR to restore
-                                     * the memory frame (which frees the companion zval).
-                                     */
-                                    if ($mustGrow) {
-                                        $codePrinter->output(
-                                            'RETURN_MM_STR(zend_string_copy(' . $name . '));'
-                                        );
-                                    } else {
-                                        $codePrinter->output(
-                                            'RETURN_STR(zend_string_copy(' . $name . '));'
-                                        );
-                                    }
+                                    $codePrinter->output('RETURN_MM_STR(zend_string_copy(' . $name . '));');
                                 }
                             } else {
                                 $codePrinter->output(

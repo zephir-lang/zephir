@@ -31,6 +31,8 @@ ZEPHIR_INIT_CLASS(Stub_Optimizers_StrReplace)
  */
 PHP_METHOD(Stub_Optimizers_StrReplace, issue1055)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval _1, _3;
 	zval _0, _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -39,8 +41,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue1055)
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_3);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_create_array(&_0, 1, 0);
@@ -61,6 +63,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue1055)
 
 PHP_METHOD(Stub_Optimizers_StrReplace, issue1087)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval filtered, sanitize, _0, _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
@@ -68,8 +72,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue1087)
 	ZVAL_UNDEF(&sanitize);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&filtered);
 	ZVAL_STRING(&filtered, "test_test");
@@ -109,6 +113,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue1087)
 
 PHP_METHOD(Stub_Optimizers_StrReplace, issue732A)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval subject;
 	zval _0;
 	zval search, replace;
@@ -118,8 +124,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue732A)
 	ZVAL_UNDEF(&replace);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&subject);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&search);
 	zephir_create_array(&search, 5, 0);
@@ -164,6 +170,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue732A)
 
 PHP_METHOD(Stub_Optimizers_StrReplace, issue732B)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval subject;
 	zval _0;
 	zval patterns, replacements;
@@ -174,8 +182,8 @@ PHP_METHOD(Stub_Optimizers_StrReplace, issue732B)
 	ZVAL_UNDEF(&replacements);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&subject);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&patterns);
 	zephir_create_array(&patterns, 3, 0);

@@ -34,6 +34,8 @@ ZEPHIR_INIT_CLASS(Stub_Fannkuch)
 
 PHP_METHOD(Stub_Fannkuch, process)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[19];
 	zend_bool _0, _5$$4, _14$$8;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, perm, perm0, perm1, count, temp, _3$$3, _4$$6, _9$$4, _8$$7, _10$$8, _11$$8, _12$$8, _13$$8, _17$$9, _18$$14, _19$$15, _20$$13, _21$$13, _22$$13;
@@ -61,8 +63,8 @@ PHP_METHOD(Stub_Fannkuch, process)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 19, __func__);
 	zephir_fetch_params(1, 1, 0, &n_param);
 	maxFlipsCount = 0;
 	permCount = 0;

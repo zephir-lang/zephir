@@ -29,6 +29,8 @@ ZEPHIR_INIT_CLASS(Stub_ArraySearch)
 /** @issue https://github.com/zephir-lang/zephir/issues/1609 */
 PHP_METHOD(Stub_ArraySearch, simpleSearch)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zend_bool strict = 0;
@@ -44,8 +46,8 @@ PHP_METHOD(Stub_ArraySearch, simpleSearch)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_BOOL(strict)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 1, &needle, &haystack_param, &strict_param);
 	zephir_get_arrval(&haystack, haystack_param);
 	ZVAL_BOOL(&_0, (strict ? 1 : 0));
@@ -57,6 +59,8 @@ PHP_METHOD(Stub_ArraySearch, simpleSearch)
 /** @issue https://github.com/zephir-lang/zephir/issues/1609 */
 PHP_METHOD(Stub_ArraySearch, searchUsingArrayInsideZephir)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval _0, pos;
 	zval itoA64;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -65,8 +69,8 @@ PHP_METHOD(Stub_ArraySearch, searchUsingArrayInsideZephir)
 	ZVAL_UNDEF(&itoA64);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&pos);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&itoA64);
 	zephir_create_array(&itoA64, 9, 0);

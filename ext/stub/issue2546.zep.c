@@ -41,6 +41,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2546)
  */
 PHP_METHOD(Stub_Issue2546, collectExcluding)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[7];
 	zend_bool _5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -58,8 +60,8 @@ PHP_METHOD(Stub_Issue2546, collectExcluding)
 		Z_PARAM_ZVAL(items)
 		Z_PARAM_ZVAL(skip)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
 	zephir_fetch_params(1, 2, 0, &items, &skip);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -124,6 +126,8 @@ PHP_METHOD(Stub_Issue2546, collectExcluding)
  */
 PHP_METHOD(Stub_Issue2546, collectUntil)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[7];
 	zend_bool _5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -141,8 +145,8 @@ PHP_METHOD(Stub_Issue2546, collectUntil)
 		Z_PARAM_ZVAL(items)
 		Z_PARAM_ZVAL(stop)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
 	zephir_fetch_params(1, 2, 0, &items, &stop);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);
@@ -208,6 +212,8 @@ PHP_METHOD(Stub_Issue2546, collectUntil)
  */
 PHP_METHOD(Stub_Issue2546, collectKeysExcluding)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[8];
 	zend_bool _7;
 	zend_string *_5;
 	zend_ulong _4;
@@ -228,8 +234,8 @@ PHP_METHOD(Stub_Issue2546, collectKeysExcluding)
 		Z_PARAM_ZVAL(items)
 		Z_PARAM_ZVAL(skipKey)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 8, __func__);
 	zephir_fetch_params(1, 2, 0, &items, &skipKey);
 	ZEPHIR_INIT_VAR(&result);
 	array_init(&result);

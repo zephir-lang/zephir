@@ -186,6 +186,8 @@ PHP_METHOD(Stub_IssetTest, testIssetProperty3)
 
 PHP_METHOD(Stub_IssetTest, testIssetDynamicProperty1)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zend_bool _0;
 	zval g;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -193,8 +195,8 @@ PHP_METHOD(Stub_IssetTest, testIssetDynamicProperty1)
 
 	ZVAL_UNDEF(&g);
 	ZEND_TLS zend_string *_zephir_interned[2];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	zephir_memory_observe(&g);
 	zephir_read_property_cached(&g, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "s"), 55, PH_NOISY_CC);
@@ -215,6 +217,8 @@ PHP_METHOD(Stub_IssetTest, testIssetDynamicProperty1)
 
 PHP_METHOD(Stub_IssetTest, testIssetDynamicProperty2)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zend_bool _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *inp, inp_sub, g;
@@ -225,8 +229,8 @@ PHP_METHOD(Stub_IssetTest, testIssetDynamicProperty2)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(inp)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &inp);
 	zephir_memory_observe(&g);
 	zephir_read_property_cached(&g, inp, ZEPHIR_INTERNED(_zephir_interned[0], "s"), 0, PH_NOISY_CC);

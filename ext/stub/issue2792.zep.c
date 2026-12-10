@@ -33,6 +33,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2792)
 
 PHP_METHOD(Stub_Issue2792, map)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval items;
@@ -44,8 +46,8 @@ PHP_METHOD(Stub_Issue2792, map)
 		Z_PARAM_ZVAL(callback)
 		ZEPHIR_Z_PARAM_ARRAY(items, items_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &callback, &items_param);
 	zephir_get_arrval(&items, items_param);
 	ZEPHIR_RETURN_CALL_FUNCTION("array_map", NULL, 9, callback, &items);

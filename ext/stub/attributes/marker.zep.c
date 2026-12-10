@@ -12,8 +12,8 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
+#include "kernel/memory.h"
 #include "kernel/operators.h"
 
 
@@ -73,6 +73,8 @@ ZEPHIR_INIT_CLASS(Stub_Attributes_Marker)
 
 PHP_METHOD(Stub_Attributes_Marker, __construct)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long number = 0;
 	zval extra;
@@ -86,7 +88,7 @@ PHP_METHOD(Stub_Attributes_Marker, __construct)
 	ZVAL_BOOL(&__$false, 0);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&extra);
-	ZEND_TLS zend_string *_zephir_interned[4];
+	ZEND_TLS zend_string *_zephir_interned[5];
 	ZEND_PARSE_PARAMETERS_START(0, 4)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_STR(text)
@@ -94,8 +96,8 @@ PHP_METHOD(Stub_Attributes_Marker, __construct)
 		ZEPHIR_Z_PARAM_ARRAY(extra, extra_param)
 		Z_PARAM_LONG(number)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	if (ZEND_NUM_ARGS() > 1) {
 		flag_param = ZEND_CALL_ARG(execute_data, 2);
 	}
@@ -106,12 +108,10 @@ PHP_METHOD(Stub_Attributes_Marker, __construct)
 		number_param = ZEND_CALL_ARG(execute_data, 4);
 	}
 	if (!text) {
-		text = zend_string_init(ZEND_STRL(""), 0);
-		zephir_memory_observe(&text_zv);
+		text = ZEPHIR_INTERNED(_zephir_interned[4], "");
 		ZVAL_STR(&text_zv, text);
 	} else {
-		zephir_memory_observe(&text_zv);
-	ZVAL_STR_COPY(&text_zv, text);
+		ZVAL_STR(&text_zv, text);
 	}
 	if (!extra_param) {
 		ZEPHIR_INIT_VAR(&extra);
