@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed `+`, `-`, `*`, `/` and `%` of a variable and an integer, such as `a + 1`, and `++` and `--` of a variable, to compute an int value inline instead of calling PHP's operator [#2800](https://github.com/zephir-lang/zephir/issues/2800)
 - Changed the memory frame of a method to live on the C stack, sized for its variables, instead of three allocations on each call, and a `string` parameter defaulting to a literal or `null` to need no frame [#2798](https://github.com/zephir-lang/zephir/issues/2798)
 - Changed compound assignments to a static property, such as `let self::s .= x` or `let self::a += b`, to apply the operator in place like PHP instead of copying the string or array [#2797](https://github.com/zephir-lang/zephir/issues/2797)
 - Changed `this->p[k]` writes, appends and unsets, `this->p` passed by reference, and `isset`, `empty` and `unset` of `this->p` to use the property's inline cache like other property reads and writes [#2796](https://github.com/zephir-lang/zephir/issues/2796)
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed `*` with a literal on the left, such as `3 * a`, naming the operand types of its TypeError in the other order than PHP [#2800](https://github.com/zephir-lang/zephir/issues/2800)
 - Fixed returning a `string` parameter before a later call in the method leaking the parameter and the memory frame [#2798](https://github.com/zephir-lang/zephir/issues/2798)
 - Fixed a method of a Zephir trait run through `parent::` on an object of a PHP class that also uses the trait reaching that class's private property instead of its own [#2796](https://github.com/zephir-lang/zephir/issues/2796)
 - Fixed `merge_append(a, b)` also changing the caller's array, or a property or variable sharing the array `a` [#2795](https://github.com/zephir-lang/zephir/issues/2795)

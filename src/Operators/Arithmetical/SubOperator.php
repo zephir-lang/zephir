@@ -18,6 +18,8 @@ namespace Zephir\Operators\Arithmetical;
  */
 class SubOperator extends ArithmeticalBaseOperator
 {
-    protected string $operator     = '-';
-    protected string $zvalOperator = 'zephir_sub_function';
+    protected string $operator         = '-';
+    protected string $zvalOperator     = 'zephir_sub_function';
+    protected string $zvalLongOperator = 'zephir_sub_zval_long';
+    protected string $longZvalOperator = 'zephir_sub_long_zval';
 }

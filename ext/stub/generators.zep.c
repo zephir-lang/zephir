@@ -321,26 +321,24 @@ PHP_METHOD(Stub_Generators, consume)
 void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *execute_data, zval *return_value, zval *this_ptr, int return_value_used, zval *zephir_gen_ext )
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[5];
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *zephir_gen, zephir_gen_sub, _0, _1, _2, _3$$3;
+	zval *zephir_gen, zephir_gen_sub, _0, _1, _2$$3;
 	zend_long n, i;
 		ZVAL_UNDEF(&zephir_gen_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_2);
-	ZVAL_UNDEF(&_3$$3);
+	ZVAL_UNDEF(&_2$$3);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_gen = zephir_gen_ext;
 	/* Generator resume dispatch (issue #1849) */
-	zephir_generator_slots_ensure(zephir_gen, 5);
+	zephir_generator_slots_ensure(zephir_gen, 4);
 	if (Z_TYPE_P(zephir_generator_slot(zephir_gen, 0)) != IS_UNDEF) { n = (zend_long) Z_LVAL_P(zephir_generator_slot(zephir_gen, 0)); }
 	ZEPHIR_GEN_RESTORE_ZVAL(zephir_gen, 1, &_1);
-	ZEPHIR_GEN_RESTORE_ZVAL(zephir_gen, 2, &_2);
-	ZEPHIR_GEN_RESTORE_ZVAL(zephir_gen, 3, &_3$$3);
-	if (Z_TYPE_P(zephir_generator_slot(zephir_gen, 4)) != IS_UNDEF) { i = (zend_long) Z_LVAL_P(zephir_generator_slot(zephir_gen, 4)); }
+	ZEPHIR_GEN_RESTORE_ZVAL(zephir_gen, 2, &_2$$3);
+	if (Z_TYPE_P(zephir_generator_slot(zephir_gen, 3)) != IS_UNDEF) { i = (zend_long) Z_LVAL_P(zephir_generator_slot(zephir_gen, 3)); }
 	switch (zephir_generator_get_state(zephir_gen)) {
 		case 1: goto zephir_yield_resume_1;
 		default: break;
@@ -352,14 +350,12 @@ void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *exec
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_1);
-	ZVAL_LONG(&_1, 1);
-	ZEPHIR_INIT_NVAR(&_2);
-	zephir_add_function(&_2, &_0, &_1);
+	zephir_add_zval_long(&_1, &_0, 1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "sideEffects"), 48, &_2);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "sideEffects"), 48, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -368,14 +364,13 @@ void zep_Stub_Generators_zephir_gen_step_countTo(int ht, zend_execute_data *exec
 		if (!(i <= n)) {
 			break;
 		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		ZVAL_LONG(&_3$$3, i);
-		zephir_generator_yield(zephir_gen, NULL, &_3$$3, 1);
+		ZEPHIR_INIT_NVAR(&_2$$3);
+		ZVAL_LONG(&_2$$3, i);
+		zephir_generator_yield(zephir_gen, NULL, &_2$$3, 1);
 		zephir_generator_slot_set_long(zephir_gen, 0, (zend_long) n);
 		zephir_generator_slot_set(zephir_gen, 1, &_1);
-		zephir_generator_slot_set(zephir_gen, 2, &_2);
-		zephir_generator_slot_set(zephir_gen, 3, &_3$$3);
-		zephir_generator_slot_set_long(zephir_gen, 4, (zend_long) i);
+		zephir_generator_slot_set(zephir_gen, 2, &_2$$3);
+		zephir_generator_slot_set_long(zephir_gen, 3, (zend_long) i);
 		ZEPHIR_MM_RESTORE();
 		return;
 		zephir_yield_resume_1:;

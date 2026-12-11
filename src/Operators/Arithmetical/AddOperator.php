@@ -25,6 +25,8 @@ class AddOperator extends ArithmeticalBaseOperator
      */
     protected array $zvalResultTypes = [Types::T_LONG, Types::T_DOUBLE, Types::T_ARRAY, Types::T_OBJECT];
 
-    protected string $operator     = '+';
-    protected string $zvalOperator = 'zephir_add_function';
+    protected string $operator         = '+';
+    protected string $zvalOperator     = 'zephir_add_function';
+    protected string $zvalLongOperator = 'zephir_add_zval_long';
+    protected string $longZvalOperator = 'zephir_add_long_zval';
 }

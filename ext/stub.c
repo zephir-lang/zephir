@@ -149,6 +149,7 @@ zend_class_entry *stub_79__closure_ce;
 zend_class_entry *stub_7__closure_ce;
 zend_class_entry *stub_80__closure_ce;
 zend_class_entry *stub_81__closure_ce;
+zend_class_entry *stub_82__closure_ce;
 zend_class_entry *stub_8__closure_ce;
 zend_class_entry *stub_9__closure_ce;
 zend_class_entry *stub_args_single_integer_ce;
@@ -318,6 +319,7 @@ zend_class_entry *stub_issue2799arrayobject_ce;
 zend_class_entry *stub_issue2799child_ce;
 zend_class_entry *stub_issue2799exception_ce;
 zend_class_entry *stub_issue2799multiline_ce;
+zend_class_entry *stub_issue2800_ce;
 zend_class_entry *stub_issue2805_ce;
 zend_class_entry *stub_issue2805request_ce;
 zend_class_entry *stub_issue2808_ce;
@@ -735,6 +737,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue2799Child);
 	ZEPHIR_INIT(Stub_Issue2799Exception);
 	ZEPHIR_INIT(Stub_Issue2799Multiline);
+	ZEPHIR_INIT(Stub_Issue2800);
 	ZEPHIR_INIT(Stub_Issue2805);
 	ZEPHIR_INIT(Stub_Issue2805Request);
 	ZEPHIR_INIT(Stub_Issue2808);
@@ -969,6 +972,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(stub_7__closure);
 	ZEPHIR_INIT(stub_80__closure);
 	ZEPHIR_INIT(stub_81__closure);
+	ZEPHIR_INIT(stub_82__closure);
 	ZEPHIR_INIT(stub_8__closure);
 	ZEPHIR_INIT(stub_9__closure);
 	{

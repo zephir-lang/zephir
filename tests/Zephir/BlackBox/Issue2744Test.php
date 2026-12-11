@@ -18,10 +18,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * A zval combined with a native number by `+`, `-` or `*` can hold a float,
  * a numeric string or something PHP rejects, so the result must come from
- * PHP's own operator. Reading it as a C number and typing the result `int`
- * truncates floats. Two native operands keep plain C arithmetic.
+ * PHP's own operator, or for a native integer from a kernel helper that
+ * computes only an int zval inline (#2800). Reading it as a C number and
+ * typing the result `int` truncates floats. Two native operands keep plain C
+ * arithmetic.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2744
+ * @see https://github.com/zephir-lang/zephir/issues/2800
  */
 final class Issue2744Test extends TestCase
 {
@@ -96,13 +99,13 @@ final class Issue2744Test extends TestCase
     public static function zvalShapeProvider(): array
     {
         return [
-            'var + literal'  => ['varPlusLiteral', 'zephir_add_function('],
-            'long - var'     => ['longMinusVar', 'zephir_sub_function('],
+            'var + literal'  => ['varPlusLiteral', 'zephir_add_zval_long('],
+            'long - var'     => ['longMinusVar', 'zephir_sub_long_zval('],
             'double * var'   => ['doubleTimesVar', 'mul_function('],
             'bool + var'     => ['boolPlusVar', 'zephir_add_function('],
-            'char + var'     => ['charPlusVar', 'zephir_add_function('],
-            'var + long'     => ['varPlusLong', 'zephir_add_function('],
-            'array + int'    => ['arrayPlusLiteral', 'zephir_add_function('],
+            'char + var'     => ['charPlusVar', 'zephir_add_long_zval('],
+            'var + long'     => ['varPlusLong', 'zephir_add_zval_long('],
+            'array + int'    => ['arrayPlusLiteral', 'zephir_add_zval_long('],
         ];
     }
 

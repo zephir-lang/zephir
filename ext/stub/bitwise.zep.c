@@ -1161,24 +1161,20 @@ PHP_METHOD(Stub_Bitwise, intLiteralShiftLeftDynamic)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &remainingBits);
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, 8);
+	zephir_sub_long_zval(&_0, 8, remainingBits);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_INIT_VAR(&_1);
-	zephir_sub_function(&_1, &_0, remainingBits);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_LONG(&_0, 1);
+	ZVAL_LONG(&_1, 1);
 	ZEPHIR_INIT_VAR(&_2);
-	zephir_shift_left_function(&_2, &_0, &_1);
+	zephir_shift_left_function(&_2, &_1, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_LONG(&_0, 1);
-	zephir_sub_function(return_value, &_2, &_0);
+	zephir_sub_zval_long(return_value, &_2, 1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

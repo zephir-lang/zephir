@@ -40,13 +40,21 @@ class ArithmeticalBaseOperator extends AbstractOperator
     protected array $zvalResultTypes = [Types::T_LONG, Types::T_DOUBLE, Types::T_OBJECT];
 
     /**
+     * The kernel helpers for a zval and a native integer, in that order and
+     * the other way round. They compute an int zval inline.
+     */
+    protected string $zvalLongOperator;
+    protected string $longZvalOperator;
+
+    /**
      * Compiles `+`, `-` or `*`.
      *
      * Two native numbers stay a C expression: an int for two integers, a
      * double when either is a double. A bool is the integer 0 or 1. Any other
      * operand, a zval local or a string, null or array literal, is left to
-     * PHP's own operator, which coerces it or throws the TypeError, and the
-     * native side is boxed for it.
+     * PHP's own operator, which coerces it or throws the TypeError. A native
+     * integer next to it goes to a kernel helper that computes an int zval
+     * inline; any other native side is boxed.
      *
      * @param array              $expression
      * @param CompilationContext $compilationContext
@@ -58,6 +66,7 @@ class ArithmeticalBaseOperator extends AbstractOperator
      *
      * @see https://github.com/zephir-lang/zephir/issues/2676
      * @see https://github.com/zephir-lang/zephir/issues/2677
+     * @see https://github.com/zephir-lang/zephir/issues/2800
      */
     public function compile($expression, CompilationContext $compilationContext)
     {
@@ -179,7 +188,9 @@ class ArithmeticalBaseOperator extends AbstractOperator
     }
 
     /**
-     * `+`, `-` or `*` through PHP's own operator, with the native side boxed.
+     * `+`, `-` or `*` with a zval operand: a native integer is passed as it is
+     * to the kernel helper for it, any other native side is boxed for PHP's
+     * own operator. The operands are in the order PHP's VM runs them.
      *
      * @throws CompilerException
      */
@@ -189,13 +200,24 @@ class ArithmeticalBaseOperator extends AbstractOperator
         array $expression,
         CompilationContext $compilationContext
     ): CompiledExpression {
-        $left  = $this->boxedOperand($left, $compilationContext);
-        $right = $this->boxedOperand($right, $compilationContext);
+        if ($this->runsSwapped($expression)) {
+            [$left, $right] = [$right, $left];
+        }
 
         $compilationContext->headersManager->add('kernel/operators');
 
+        $operator = match (true) {
+            self::KIND_ZVAL === $left['kind'] && self::KIND_LONG === $right['kind'] => $this->zvalLongOperator,
+            self::KIND_LONG === $left['kind'] && self::KIND_ZVAL === $right['kind'] => $this->longZvalOperator,
+            default                                                                 => $this->zvalOperator,
+        };
+        if ($operator === $this->zvalOperator) {
+            $left  = $this->boxedOperand($left, $compilationContext);
+            $right = $this->boxedOperand($right, $compilationContext);
+        }
+
         return $this->zvalResult(
-            $this->zvalOperator,
+            $operator,
             $left,
             $right,
             $expression,

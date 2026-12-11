@@ -156,10 +156,10 @@ PHP_METHOD(Stub_Concat, testConcat3)
 PHP_METHOD(Stub_Concat, testConcat4)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[8];
+	zval *ZEPHIR_METHOD_SLOTS[7];
 	zval query;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *value, value_sub, min, max, _0, _1, _2, _3;
+	zval *value, value_sub, min, max, _0, _1, _2;
 
 	ZVAL_UNDEF(&value_sub);
 	ZVAL_UNDEF(&min);
@@ -167,13 +167,12 @@ PHP_METHOD(Stub_Concat, testConcat4)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
-	ZVAL_UNDEF(&_3);
 	ZVAL_UNDEF(&query);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 8, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
 	zephir_fetch_params(1, 1, 0, &value);
 	ZEPHIR_INIT_VAR(&query);
 	ZVAL_STRING(&query, "");
@@ -183,10 +182,8 @@ PHP_METHOD(Stub_Concat, testConcat4)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_INIT_VAR(&_1);
-	ZVAL_LONG(&_1, 25);
 	ZEPHIR_INIT_VAR(&min);
-	mul_function(&min, &_0, &_1);
+	zephir_mul_zval_long(&min, &_0, 25);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -197,32 +194,30 @@ PHP_METHOD(Stub_Concat, testConcat4)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_INIT_NVAR(&_1);
-	ZVAL_LONG(&_1, 50);
 	ZEPHIR_INIT_VAR(&max);
-	mul_function(&max, &_0, &_1);
+	zephir_mul_zval_long(&max, &_0, 50);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_INIT_VAR(&_1);
+	ZEPHIR_CONCAT_SV(&_1, "SELECT * FROM TEST WHERE value <= ", &max);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_concat_self(&query, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_2);
-	ZEPHIR_CONCAT_SV(&_2, "SELECT * FROM TEST WHERE value <= ", &max);
+	ZEPHIR_CONCAT_SV(&_2, " AND value >= ", &min);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_concat_self(&query, &_2);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	ZEPHIR_INIT_VAR(&_3);
-	ZEPHIR_CONCAT_SV(&_3, " AND value >= ", &min);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	zephir_concat_self(&query, &_3);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
