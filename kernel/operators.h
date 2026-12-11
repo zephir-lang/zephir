@@ -225,23 +225,66 @@ void zephir_mod_double_zval(zval *result, double op1, zval *op2);
 #define zephir_pow_function(result, op1, op2) pow_function(result, op1, op2)
 
 /**
- * `+`, `-` and `*` of a zval and a native integer. A zval holding an int is
- * computed inline with the engine's own overflow handling, so an overflow
- * gives the float PHP gives. Any other value goes to PHP's operator with the
- * operands in the same order, which throws or warns as PHP does.
+ * `+`, `-` and `*` of two ints as PHP computes them: an overflow gives the
+ * float of the exact result. The integers are passed by value, so the result
+ * may be the zval one of them was read from.
+ *
+ * `+` and `-` are taken in unsigned arithmetic, as PHP 8.3.18 and later do in
+ * the portable path of fast_long_add_function() (php-src GH-17666). The
+ * signed sum of the older engine headers is undefined on overflow, and MSVC
+ * dropped their overflow check once an operand was a known constant.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2800
+ */
+static zend_always_inline void zephir_add_long_long(zval *result, zend_long op1, zend_long op2)
+{
+	zend_long sum = (zend_long) ((zend_ulong) op1 + (zend_ulong) op2);
+
+	if (UNEXPECTED((op1 & LONG_SIGN_MASK) == (op2 & LONG_SIGN_MASK)
+		&& (op1 & LONG_SIGN_MASK) != (sum & LONG_SIGN_MASK))) {
+		ZVAL_DOUBLE(result, (double) op1 + (double) op2);
+		return;
+	}
+
+	ZVAL_LONG(result, sum);
+}
+
+static zend_always_inline void zephir_sub_long_long(zval *result, zend_long op1, zend_long op2)
+{
+	zend_long difference = (zend_long) ((zend_ulong) op1 - (zend_ulong) op2);
+
+	if (UNEXPECTED((op1 & LONG_SIGN_MASK) != (op2 & LONG_SIGN_MASK)
+		&& (op1 & LONG_SIGN_MASK) != (difference & LONG_SIGN_MASK))) {
+		ZVAL_DOUBLE(result, (double) op1 - (double) op2);
+		return;
+	}
+
+	ZVAL_LONG(result, difference);
+}
+
+static zend_always_inline void zephir_mul_long_long(zval *result, zend_long op1, zend_long op2)
+{
+	zend_long overflow;
+
+	ZEND_SIGNED_MULTIPLY_LONG(op1, op2, Z_LVAL_P(result), Z_DVAL_P(result), overflow);
+	Z_TYPE_INFO_P(result) = overflow ? IS_DOUBLE : IS_LONG;
+}
+
+/**
+ * `+`, `-` and `*` of a zval and a native integer. A zval holding an int is
+ * computed inline as above. Any other value goes to PHP's operator with the
+ * operands in the same order, which throws or warns as PHP does.
  */
 static zend_always_inline void zephir_add_zval_long(zval *result, zval *op1, zend_long op2)
 {
 	zval right;
 
-	ZVAL_LONG(&right, op2);
 	if (EXPECTED(Z_TYPE_P(op1) == IS_LONG)) {
-		fast_long_add_function(result, op1, &right);
+		zephir_add_long_long(result, Z_LVAL_P(op1), op2);
 		return;
 	}
 
+	ZVAL_LONG(&right, op2);
 	zephir_add_function(result, op1, &right);
 }
 
@@ -249,12 +292,12 @@ static zend_always_inline void zephir_add_long_zval(zval *result, zend_long op1,
 {
 	zval left;
 
-	ZVAL_LONG(&left, op1);
 	if (EXPECTED(Z_TYPE_P(op2) == IS_LONG)) {
-		fast_long_add_function(result, &left, op2);
+		zephir_add_long_long(result, op1, Z_LVAL_P(op2));
 		return;
 	}
 
+	ZVAL_LONG(&left, op1);
 	zephir_add_function(result, &left, op2);
 }
 
@@ -262,12 +305,12 @@ static zend_always_inline void zephir_sub_zval_long(zval *result, zval *op1, zen
 {
 	zval right;
 
-	ZVAL_LONG(&right, op2);
 	if (EXPECTED(Z_TYPE_P(op1) == IS_LONG)) {
-		fast_long_sub_function(result, op1, &right);
+		zephir_sub_long_long(result, Z_LVAL_P(op1), op2);
 		return;
 	}
 
+	ZVAL_LONG(&right, op2);
 	zephir_sub_function(result, op1, &right);
 }
 
@@ -275,25 +318,13 @@ static zend_always_inline void zephir_sub_long_zval(zval *result, zend_long op1,
 {
 	zval left;
 
-	ZVAL_LONG(&left, op1);
 	if (EXPECTED(Z_TYPE_P(op2) == IS_LONG)) {
-		fast_long_sub_function(result, &left, op2);
+		zephir_sub_long_long(result, op1, Z_LVAL_P(op2));
 		return;
 	}
 
+	ZVAL_LONG(&left, op1);
 	zephir_sub_function(result, &left, op2);
-}
-
-/**
- * As mul_function() does for two ints. The integers are passed by value, so
- * the result may be the zval one of them was read from.
- */
-static zend_always_inline void zephir_mul_long_long(zval *result, zend_long op1, zend_long op2)
-{
-	zend_long overflow;
-
-	ZEND_SIGNED_MULTIPLY_LONG(op1, op2, Z_LVAL_P(result), Z_DVAL_P(result), overflow);
-	Z_TYPE_INFO_P(result) = overflow ? IS_DOUBLE : IS_LONG;
 }
 
 static zend_always_inline void zephir_mul_zval_long(zval *result, zval *op1, zend_long op2)

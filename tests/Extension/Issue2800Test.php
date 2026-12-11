@@ -146,6 +146,10 @@ final class Issue2800Test extends TestCase
      */
     public function testCompoundAssignmentsShouldMatchPhp(mixed $value): void
     {
+        if (PHP_INT_MIN + 1 === $value && self::phpWrapsInPlaceSubtraction()) {
+            $this->markTestSkipped('This PHP wraps `$a -= 3` below PHP_INT_MIN, php-src GH-17666 fixed in 8.3.18');
+        }
+
         $this->assertMatchesPhp(
             fn () => $this->test->compoundRounds($value, 3),
             static function () use ($value): array {
@@ -163,6 +167,22 @@ final class Issue2800Test extends TestCase
                 return $results;
             }
         );
+    }
+
+    /**
+     * PHP before 8.3.18 built without the compiler's overflow builtins, as on
+     * Windows, writes `$a -= $b` before it checks for an overflow, so the
+     * result wraps to an int instead of the float PHP gives elsewhere.
+     */
+    private static function phpWrapsInPlaceSubtraction(): bool
+    {
+        $subtract = static function (int $a, int $b): int|float {
+            $a -= $b;
+
+            return $a;
+        };
+
+        return is_int($subtract(PHP_INT_MIN, 1));
     }
 
     public static function divisionProvider(): iterable
