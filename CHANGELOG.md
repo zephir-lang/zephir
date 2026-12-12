@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `new {x}()` with an object `x` not instantiating its class, and with any other non-string throwing `Class "<undefined class>" not found` instead of PHP's "Class name must be a valid object or a string" [#2848](https://github.com/zephir-lang/zephir/issues/2848)
 - Fixed `new {x}()` with the string `"self"`, `"static"` or `"parent"` resolving it as a keyword instead of throwing `Class "static" not found` like PHP [#2848](https://github.com/zephir-lang/zephir/issues/2848)
 - Fixed `new {x}()` with a variable named `self`, `stdclass` or after a PHP class such as `exception` using that name instead of the class in the variable [#2848](https://github.com/zephir-lang/zephir/issues/2848)
+- Fixed `require` and `require_once` crashing the tracing JIT or making it resume the wrong code when they run inside a JIT trace: `zend_execute()` left `EG(jit_trace_num)` at another trace [phalcon/cphalcon#17767](https://github.com/phalcon/cphalcon/issues/17767)
 
 ## [1.11.0] - 2026-11-28
 
