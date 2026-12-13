@@ -229,37 +229,32 @@ void zephir_mod_double_zval(zval *result, double op1, zval *op2);
  * float of the exact result. The integers are passed by value, so the result
  * may be the zval one of them was read from.
  *
- * `+` and `-` are taken in unsigned arithmetic, as PHP 8.3.18 and later do in
- * the portable path of fast_long_add_function() (php-src GH-17666). The
- * signed sum of the older engine headers is undefined on overflow, and MSVC
- * dropped their overflow check once an operand was a known constant.
+ * `+` and `-` compare op1 with the limit op2 leaves before they compute, so
+ * no step can overflow. The engine's portable path computes first and tests
+ * the sign of the result, and MSVC 19.29 (VS 2019) drops that test once an
+ * operand is a known constant, in the signed form of the engine headers
+ * before PHP 8.3.18 as well as in the unsigned form of php-src GH-17666.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2800
  */
 static zend_always_inline void zephir_add_long_long(zval *result, zend_long op1, zend_long op2)
 {
-	zend_long sum = (zend_long) ((zend_ulong) op1 + (zend_ulong) op2);
-
-	if (UNEXPECTED((op1 & LONG_SIGN_MASK) == (op2 & LONG_SIGN_MASK)
-		&& (op1 & LONG_SIGN_MASK) != (sum & LONG_SIGN_MASK))) {
+	if (UNEXPECTED(op2 > 0 ? op1 > ZEND_LONG_MAX - op2 : op1 < ZEND_LONG_MIN - op2)) {
 		ZVAL_DOUBLE(result, (double) op1 + (double) op2);
 		return;
 	}
 
-	ZVAL_LONG(result, sum);
+	ZVAL_LONG(result, op1 + op2);
 }
 
 static zend_always_inline void zephir_sub_long_long(zval *result, zend_long op1, zend_long op2)
 {
-	zend_long difference = (zend_long) ((zend_ulong) op1 - (zend_ulong) op2);
-
-	if (UNEXPECTED((op1 & LONG_SIGN_MASK) != (op2 & LONG_SIGN_MASK)
-		&& (op1 & LONG_SIGN_MASK) != (difference & LONG_SIGN_MASK))) {
+	if (UNEXPECTED(op2 > 0 ? op1 < ZEND_LONG_MIN + op2 : op1 > ZEND_LONG_MAX + op2)) {
 		ZVAL_DOUBLE(result, (double) op1 - (double) op2);
 		return;
 	}
 
-	ZVAL_LONG(result, difference);
+	ZVAL_LONG(result, op1 - op2);
 }
 
 static zend_always_inline void zephir_mul_long_long(zval *result, zend_long op1, zend_long op2)
