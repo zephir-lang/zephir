@@ -25,20 +25,27 @@
 
 typedef struct _zephir_struct_db { 
 	zend_bool my_setting_1;
+	zend_ini_entry * zephir_ini_my_setting_1;
 	zend_long my_setting_2;
+	zend_ini_entry * zephir_ini_my_setting_2;
 	double my_setting_3;
+	zend_ini_entry * zephir_ini_my_setting_3;
 } zephir_struct_db;
 
 typedef struct _zephir_struct_orm { 
 	zend_long cache_level;
+	zend_ini_entry * zephir_ini_cache_level;
 	zend_bool cache_enable;
+	zend_ini_entry * zephir_ini_cache_enable;
 	char * cache_prefix;
 	char * zephir_owned_cache_prefix;
+	zend_ini_entry * zephir_ini_cache_prefix;
 	HashTable * ast_cache;
 } zephir_struct_orm;
 
 typedef struct _zephir_struct_extension { 
 	zend_bool test_ini_variable;
+	zend_ini_entry * zephir_ini_test_ini_variable;
 } zephir_struct_extension;
 
 
@@ -69,13 +76,20 @@ ZEND_BEGIN_MODULE_GLOBALS(stub)
 	zephir_struct_orm orm;
 	zephir_struct_extension extension;
 	zend_bool my_setting_1;
+	zend_ini_entry * zephir_ini_my_setting_1;
 	zend_bool test_setting_1;
+	zend_ini_entry * zephir_ini_test_setting_1;
 	zend_long my_setting_2;
+	zend_ini_entry * zephir_ini_my_setting_2;
 	double my_setting_3;
+	zend_ini_entry * zephir_ini_my_setting_3;
 	char my_setting_4;
+	zend_ini_entry * zephir_ini_my_setting_4;
 	char * my_setting_5;
 	char * zephir_owned_my_setting_5;
+	zend_ini_entry * zephir_ini_my_setting_5;
 	zend_ulong my_setting_6;
+	zend_ini_entry * zephir_ini_my_setting_6;
 	HashTable * my_setting_7;
 	zend_bool module_setting;
 

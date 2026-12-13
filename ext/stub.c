@@ -495,31 +495,6 @@ PHP_INI_BEGIN()
 	STD_PHP_INI_BOOLEAN("stub.module_setting", "1", PHP_INI_ALL, OnUpdateBool, module_setting, zend_stub_globals, stub_globals)
 PHP_INI_END()
 
-/**
- * Directives whose globals are put back to their php.ini value at the start
- * of every request. globals_set() writes the struct member directly, so the
- * engine cannot restore it the way it restores an ini_set(); without this the
- * value would survive into the next request. Module-scoped globals are
- * deliberately absent: they are set up once per process.
- */
-static const char *const zephir_request_ini_entries[] = {
-	"stub.db.my_setting_1",
-	"stub.db.my_setting_2",
-	"stub.db.my_setting_3",
-	"stub.orm.cache_level",
-	"stub.orm.cache_enable",
-	"stub.orm.cache_prefix",
-	"extension.test_ini_variable",
-	"ini-entry.my_setting_1",
-	"stub.test_setting_1",
-	"stub.my_setting_2",
-	"stub.my_setting_3",
-	"stub.my_setting_4",
-	"stub.my_setting_5",
-	"stub.my_setting_6",
-	NULL
-};
-
 static PHP_MINIT_FUNCTION(stub)
 {
 	REGISTER_INI_ENTRIES();
@@ -1045,8 +1020,22 @@ static void php_zephir_init_module_globals(zend_stub_globals *stub_globals)
 {
 	/* No request yet: a call site's inline cache starts zeroed, so it never matches */
 	stub_globals->request_number = 0;
+	stub_globals->db.zephir_ini_my_setting_1 = NULL;
+	stub_globals->db.zephir_ini_my_setting_2 = NULL;
+	stub_globals->db.zephir_ini_my_setting_3 = NULL;
+	stub_globals->orm.zephir_ini_cache_level = NULL;
+	stub_globals->orm.zephir_ini_cache_enable = NULL;
 	stub_globals->orm.zephir_owned_cache_prefix = NULL;
+	stub_globals->orm.zephir_ini_cache_prefix = NULL;
+	stub_globals->extension.zephir_ini_test_ini_variable = NULL;
+	stub_globals->zephir_ini_my_setting_1 = NULL;
+	stub_globals->zephir_ini_test_setting_1 = NULL;
+	stub_globals->zephir_ini_my_setting_2 = NULL;
+	stub_globals->zephir_ini_my_setting_3 = NULL;
+	stub_globals->zephir_ini_my_setting_4 = NULL;
 	stub_globals->zephir_owned_my_setting_5 = NULL;
+	stub_globals->zephir_ini_my_setting_5 = NULL;
+	stub_globals->zephir_ini_my_setting_6 = NULL;
 }
 
 void zephir_init_static_properties_Stub_Issue1629();
@@ -1069,7 +1058,6 @@ static PHP_RINIT_FUNCTION(stub)
 
 	php_zephir_init_globals(stub_globals_ptr);
 	stub_globals_ptr->request_number++;
-	zephir_ini_activate_globals(zephir_request_ini_entries);
 	zephir_initialize_memory(stub_globals_ptr);
 
 		zephir_init_static_properties_Stub_Issue1629();

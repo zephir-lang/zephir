@@ -34,18 +34,6 @@ PHP_INI_BEGIN()
 	
 PHP_INI_END()
 
-/**
- * Directives whose globals are put back to their php.ini value at the start
- * of every request. globals_set() writes the struct member directly, so the
- * engine cannot restore it the way it restores an ini_set(); without this the
- * value would survive into the next request. Module-scoped globals are
- * deliberately absent: they are set up once per process.
- */
-static const char *const zephir_request_ini_entries[] = {
-	
-	NULL
-};
-
 static PHP_MINIT_FUNCTION(lifecycle)
 {
 	REGISTER_INI_ENTRIES();
@@ -117,7 +105,6 @@ static PHP_RINIT_FUNCTION(lifecycle)
 
 	php_zephir_init_globals(lifecycle_globals_ptr);
 	lifecycle_globals_ptr->request_number++;
-	zephir_ini_activate_globals(zephir_request_ini_entries);
 	zephir_initialize_memory(lifecycle_globals_ptr);
 
 	ext_setup_request();

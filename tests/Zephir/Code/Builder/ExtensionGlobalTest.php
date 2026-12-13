@@ -360,6 +360,79 @@ final class ExtensionGlobalTest extends TestCase
         );
     }
 
+    /**
+     * globals_set() hands the directive of a request global to the engine,
+     * which puts its value back when the request ends; the entry is looked
+     * up once per thread and kept next to the global (#2801).
+     */
+    public function testShouldNameTheIniEntryOfARequestGlobal(): void
+    {
+        $global = new ExtensionGlobal('setting', ['type' => 'bool', 'default' => true]);
+
+        $this->assertSame('zephir_ini_setting', $global->iniEntryMember());
+    }
+
+    public function testShouldNameTheIniEntryOfARequestGlobalInAStruct(): void
+    {
+        $global = new ExtensionGlobal('db.setting', ['type' => 'string', 'default' => 'value']);
+
+        $this->assertSame('db.zephir_ini_setting', $global->iniEntryMember());
+    }
+
+    public function testShouldStartTheIniEntryEmpty(): void
+    {
+        $global = new ExtensionGlobal('db.setting', ['type' => 'int', 'default' => 10]);
+
+        $this->assertSame('stub_globals->db.zephir_ini_setting = NULL;', $global->iniEntryInit('stub'));
+    }
+
+    public function testShouldMarkTheDirectiveModified(): void
+    {
+        $global = new ExtensionGlobal('db.setting', ['type' => 'int', 'default' => 10]);
+
+        $this->assertSame(
+            'zephir_ini_mark_modified(&ZEPHIR_GLOBAL(db).zephir_ini_setting, SL("stub.db.setting"));',
+            $global->markModified('stub'),
+        );
+    }
+
+    public function testShouldMarkARenamedDirectiveModified(): void
+    {
+        $global = new ExtensionGlobal('setting', [
+            'type'      => 'double',
+            'default'   => 1.5,
+            'ini-entry' => ['name' => 'ini-entry.setting', 'scope' => 'PHP_INI_SYSTEM'],
+        ]);
+
+        $this->assertSame(
+            'zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_setting), SL("ini-entry.setting"));',
+            $global->markModified('stub'),
+        );
+    }
+
+    public function notHandedToTheEngineProvider(): array
+    {
+        return [
+            // Set up once per process, so nothing puts it back.
+            'module' => [['type' => 'int', 'default' => 10, 'module' => true]],
+            // No directive at all.
+            'hash'   => [['type' => 'hash', 'default' => 'NULL']],
+        ];
+    }
+
+    /**
+     * @dataProvider notHandedToTheEngineProvider
+     */
+    public function testShouldHandNothingToTheEngineFor(array $definition): void
+    {
+        $global = new ExtensionGlobal('setting', $definition);
+
+        $this->assertSame(
+            [null, '', ''],
+            [$global->iniEntryMember(), $global->iniEntryInit('stub'), $global->markModified('stub')],
+        );
+    }
+
     public function validNameProvider(): array
     {
         return [
@@ -401,6 +474,8 @@ final class ExtensionGlobalTest extends TestCase
             'two levels'          => ['a.b.c', 'only "member" or "struct.member" is supported'],
             'owned prefix'        => ['zephir_owned_str', 'the "zephir_owned_" prefix is reserved'],
             'owned prefix field'  => ['db.zephir_owned_str', 'the "zephir_owned_" prefix is reserved'],
+            'ini prefix'          => ['zephir_ini_flag', 'the "zephir_ini_" prefix is reserved'],
+            'ini prefix field'    => ['db.zephir_ini_flag', 'the "zephir_ini_" prefix is reserved'],
             'kernel member'       => ['initialized', '"initialized" is a member the Zephir kernel declares'],
             'kernel member struct' => ['scache.x', '"scache" is a member the Zephir kernel declares'],
             'request number'      => ['request_number', '"request_number" is a member the Zephir kernel declares'],
