@@ -214,6 +214,7 @@
 #include "stub/issue2799child.zep.h"
 #include "stub/issue2799exception.zep.h"
 #include "stub/issue2799multiline.zep.h"
+#include "stub/issue2800.zep.h"
 #include "stub/issue2805.zep.h"
 #include "stub/issue2805request.zep.h"
 #include "stub/issue2808.zep.h"
@@ -453,5 +454,6 @@
 #include "stub/79__closure.zep.h"
 #include "stub/80__closure.zep.h"
 #include "stub/81__closure.zep.h"
+#include "stub/82__closure.zep.h"
 
 #endif

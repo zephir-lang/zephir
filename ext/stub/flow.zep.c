@@ -452,20 +452,19 @@ PHP_METHOD(Stub_Flow, testWhile9)
 PHP_METHOD(Stub_Flow, testWhile10)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[3];
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	double c = 0;
 	zend_long b = 0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *a, a_sub, _0, _1;
+	zval *a, a_sub, _0;
 
 	ZVAL_UNDEF(&a_sub);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &a);
 	ZEPHIR_SEPARATE_PARAM(a);
 	b = 0;
@@ -488,36 +487,33 @@ PHP_METHOD(Stub_Flow, testWhile10)
 		}
 	}
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, b);
-	ZEPHIR_INIT_VAR(&_1);
-	zephir_add_function(&_1, a, &_0);
+	zephir_add_zval_long(&_0, a, b);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	c = zephir_get_numberval(&_1);
+	c = zephir_get_numberval(&_0);
 	RETURN_MM_DOUBLE(c);
 }
 
 PHP_METHOD(Stub_Flow, testWhile11)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[4];
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	double c = 0;
 	zend_long b = 0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *a, a_sub, *d, d_sub, _0, _1;
+	zval *a, a_sub, *d, d_sub, _0;
 
 	ZVAL_UNDEF(&a_sub);
 	ZVAL_UNDEF(&d_sub);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(a)
 		Z_PARAM_ZVAL(d)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &d);
 	ZEPHIR_SEPARATE_PARAM(a);
 	b = 0;
@@ -540,14 +536,12 @@ PHP_METHOD(Stub_Flow, testWhile11)
 		}
 	}
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, b);
-	ZEPHIR_INIT_VAR(&_1);
-	zephir_add_function(&_1, a, &_0);
+	zephir_add_zval_long(&_0, a, b);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	c = zephir_get_numberval(&_1);
+	c = zephir_get_numberval(&_0);
 	RETURN_MM_DOUBLE(c);
 }
 

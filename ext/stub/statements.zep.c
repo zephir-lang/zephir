@@ -176,180 +176,15 @@ PHP_METHOD(Stub_Statements, testElseIf2)
 PHP_METHOD(Stub_Statements, test544Issue)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[17];
+	zval *ZEPHIR_METHOD_SLOTS[16];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zephir_fcall_cache_entry *_10 = NULL;
-	zval *step_param = NULL, _0, _1, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3, _8$$3, _9$$3, _11$$3, _12$$3, _13$$3, _14$$4, _15$$4, _16$$5, _17$$5;
+	zephir_fcall_cache_entry *_9 = NULL;
+	zval *step_param = NULL, _0, _1, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3, _8$$3, _10$$3, _11$$3, _12$$3, _13$$4, _14$$4, _15$$5, _16$$5;
 	zend_long step, ZEPHIR_LAST_CALL_STATUS, filledWidth = 0, unfilledWidth = 0;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_2$$3);
-	ZVAL_UNDEF(&_3$$3);
-	ZVAL_UNDEF(&_4$$3);
-	ZVAL_UNDEF(&_5$$3);
-	ZVAL_UNDEF(&_6$$3);
-	ZVAL_UNDEF(&_7$$3);
-	ZVAL_UNDEF(&_8$$3);
-	ZVAL_UNDEF(&_9$$3);
-	ZVAL_UNDEF(&_11$$3);
-	ZVAL_UNDEF(&_12$$3);
-	ZVAL_UNDEF(&_13$$3);
-	ZVAL_UNDEF(&_14$$4);
-	ZVAL_UNDEF(&_15$$4);
-	ZVAL_UNDEF(&_16$$5);
-	ZVAL_UNDEF(&_17$$5);
-	ZEND_TLS zend_string *_zephir_interned[5];
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(step)
-	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 17, __func__);
-	zephir_fetch_params(1, 1, 0, &step_param);
-	if (UNEXPECTED(Z_TYPE_P(step_param) != IS_LONG)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'step' must be of the type int"));
-		RETURN_MM_NULL();
-	}
-	step = Z_LVAL_P(step_param);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	if (ZEPHIR_GT_LONG(&_0, step)) {
-		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZEPHIR_INIT_VAR(&_3$$3);
-		ZVAL_LONG(&_3$$3, 1);
-		ZEPHIR_INIT_VAR(&_4$$3);
-		zephir_sub_function(&_4$$3, &_2$$3, &_3$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		div_function(&_3$$3, &_4$$3, &_2$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZEPHIR_INIT_VAR(&_5$$3);
-		ZVAL_LONG(&_5$$3, step);
-		ZEPHIR_INIT_NVAR(&_4$$3);
-		mul_function(&_4$$3, &_3$$3, &_5$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		filledWidth = zephir_get_intval(&_4$$3);
-		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		ZVAL_LONG(&_3$$3, 1);
-		ZEPHIR_INIT_VAR(&_6$$3);
-		zephir_sub_function(&_6$$3, &_2$$3, &_3$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		ZVAL_LONG(&_3$$3, filledWidth);
-		ZEPHIR_INIT_VAR(&_7$$3);
-		zephir_sub_function(&_7$$3, &_6$$3, &_3$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		unfilledWidth = zephir_get_intval(&_7$$3);
-		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZVAL_LONG(&_8$$3, filledWidth);
-		ZEPHIR_CALL_FUNCTION(&_9$$3, "str_repeat", &_10, 23, &_2$$3, &_8$$3);
-		zephir_check_call_status();
-		zephir_read_property_cached(&_8$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "arrow"), 198, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		zephir_read_property_cached(&_11$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		ZVAL_LONG(&_12$$3, unfilledWidth);
-		ZEPHIR_CALL_FUNCTION(&_13$$3, "str_repeat", &_10, 23, &_11$$3, &_12$$3);
-		zephir_check_call_status();
-		ZEPHIR_CONCAT_VVV(return_value, &_9$$3, &_8$$3, &_13$$3);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		RETURN_MM();
-	} else {
-		zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
-		if (ZEPHIR_IS_LONG_IDENTICAL(&_1, step)) {
-			zephir_read_property_cached(&_14$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
-			if (UNEXPECTED(EG(exception))) {
-				ZEPHIR_MM_RESTORE();
-				return;
-			}
-			zephir_read_property_cached(&_15$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
-			if (UNEXPECTED(EG(exception))) {
-				ZEPHIR_MM_RESTORE();
-				return;
-			}
-			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_10, 23, &_14$$4, &_15$$4);
-			zephir_check_call_status();
-			RETURN_MM();
-		} else {
-			zephir_read_property_cached(&_16$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
-			if (UNEXPECTED(EG(exception))) {
-				ZEPHIR_MM_RESTORE();
-				return;
-			}
-			zephir_read_property_cached(&_17$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
-			if (UNEXPECTED(EG(exception))) {
-				ZEPHIR_MM_RESTORE();
-				return;
-			}
-			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_10, 23, &_16$$5, &_17$$5);
-			zephir_check_call_status();
-			RETURN_MM();
-		}
-	}
-}
-
-PHP_METHOD(Stub_Statements, test544IssueWithVariable)
-{
-	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[16];
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zephir_fcall_cache_entry *_9 = NULL;
-	zval *step_param = NULL, _0, _1$$3, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3, _8$$3, _10$$3, _11$$3, _12$$3, _13$$4, _14$$4, _15$$5, _16$$5;
-	zend_long step, ZEPHIR_LAST_CALL_STATUS, filledWidth = 0, unfilledWidth = 0, totalSteps = 0;
-	zval *this_ptr = getThis();
-
-	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&_3$$3);
 	ZVAL_UNDEF(&_4$$3);
@@ -381,65 +216,61 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	totalSteps = zephir_get_intval(&_0);
-	if (step < totalSteps) {
-		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+	if (ZEPHIR_GT_LONG(&_0, step)) {
+		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_VAR(&_2$$3);
-		ZVAL_LONG(&_2$$3, 1);
 		ZEPHIR_INIT_VAR(&_3$$3);
-		zephir_sub_function(&_3$$3, &_1$$3, &_2$$3);
+		zephir_sub_zval_long(&_3$$3, &_2$$3, 1);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_NVAR(&_2$$3);
-		zephir_div_zval_long(&_2$$3, &_3$$3, totalSteps);
+		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZEPHIR_INIT_VAR(&_4$$3);
-		ZVAL_LONG(&_4$$3, step);
+		div_function(&_4$$3, &_3$$3, &_2$$3);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
 		ZEPHIR_INIT_NVAR(&_3$$3);
-		mul_function(&_3$$3, &_2$$3, &_4$$3);
+		zephir_mul_long_zval(&_3$$3, step, &_4$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		filledWidth = zephir_get_intval(&_3$$3);
-		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_NVAR(&_2$$3);
-		ZVAL_LONG(&_2$$3, 1);
 		ZEPHIR_INIT_VAR(&_5$$3);
-		zephir_sub_function(&_5$$3, &_1$$3, &_2$$3);
+		zephir_sub_zval_long(&_5$$3, &_2$$3, 1);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_NVAR(&_2$$3);
-		ZVAL_LONG(&_2$$3, filledWidth);
 		ZEPHIR_INIT_VAR(&_6$$3);
-		zephir_sub_function(&_6$$3, &_5$$3, &_2$$3);
+		zephir_sub_zval_long(&_6$$3, &_5$$3, filledWidth);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		unfilledWidth = zephir_get_intval(&_6$$3);
-		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_2$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 		ZVAL_LONG(&_7$$3, filledWidth);
-		ZEPHIR_CALL_FUNCTION(&_8$$3, "str_repeat", &_9, 23, &_1$$3, &_7$$3);
+		ZEPHIR_CALL_FUNCTION(&_8$$3, "str_repeat", &_9, 23, &_2$$3, &_7$$3);
 		zephir_check_call_status();
 		zephir_read_property_cached(&_7$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "arrow"), 198, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
@@ -460,32 +291,183 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 			return;
 		}
 		RETURN_MM();
+	} else {
+		zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (ZEPHIR_IS_LONG_IDENTICAL(&_1, step)) {
+			zephir_read_property_cached(&_13$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			zephir_read_property_cached(&_14$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 23, &_13$$4, &_14$$4);
+			zephir_check_call_status();
+			RETURN_MM();
+		} else {
+			zephir_read_property_cached(&_15$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			zephir_read_property_cached(&_16$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 23, &_15$$5, &_16$$5);
+			zephir_check_call_status();
+			RETURN_MM();
+		}
+	}
+}
+
+PHP_METHOD(Stub_Statements, test544IssueWithVariable)
+{
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[15];
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zephir_fcall_cache_entry *_8 = NULL;
+	zval *step_param = NULL, _0, _1$$3, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3, _9$$3, _10$$3, _11$$3, _12$$4, _13$$4, _14$$5, _15$$5;
+	zend_long step, ZEPHIR_LAST_CALL_STATUS, filledWidth = 0, unfilledWidth = 0, totalSteps = 0;
+	zval *this_ptr = getThis();
+
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1$$3);
+	ZVAL_UNDEF(&_2$$3);
+	ZVAL_UNDEF(&_3$$3);
+	ZVAL_UNDEF(&_4$$3);
+	ZVAL_UNDEF(&_5$$3);
+	ZVAL_UNDEF(&_6$$3);
+	ZVAL_UNDEF(&_7$$3);
+	ZVAL_UNDEF(&_9$$3);
+	ZVAL_UNDEF(&_10$$3);
+	ZVAL_UNDEF(&_11$$3);
+	ZVAL_UNDEF(&_12$$4);
+	ZVAL_UNDEF(&_13$$4);
+	ZVAL_UNDEF(&_14$$5);
+	ZVAL_UNDEF(&_15$$5);
+	ZEND_TLS zend_string *_zephir_interned[5];
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(step)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 15, __func__);
+	zephir_fetch_params(1, 1, 0, &step_param);
+	if (UNEXPECTED(Z_TYPE_P(step_param) != IS_LONG)) {
+		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'step' must be of the type int"));
+		RETURN_MM_NULL();
+	}
+	step = Z_LVAL_P(step_param);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "totalSteps"), 195, PH_NOISY_CC | PH_READONLY);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	totalSteps = zephir_get_intval(&_0);
+	if (step < totalSteps) {
+		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZEPHIR_INIT_VAR(&_2$$3);
+		zephir_sub_zval_long(&_2$$3, &_1$$3, 1);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZEPHIR_INIT_VAR(&_3$$3);
+		zephir_div_zval_long(&_3$$3, &_2$$3, totalSteps);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZEPHIR_INIT_NVAR(&_2$$3);
+		zephir_mul_long_zval(&_2$$3, step, &_3$$3);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		filledWidth = zephir_get_intval(&_2$$3);
+		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZEPHIR_INIT_VAR(&_4$$3);
+		zephir_sub_zval_long(&_4$$3, &_1$$3, 1);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZEPHIR_INIT_VAR(&_5$$3);
+		zephir_sub_zval_long(&_5$$3, &_4$$3, filledWidth);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		unfilledWidth = zephir_get_intval(&_5$$3);
+		zephir_read_property_cached(&_1$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZVAL_LONG(&_6$$3, filledWidth);
+		ZEPHIR_CALL_FUNCTION(&_7$$3, "str_repeat", &_8, 23, &_1$$3, &_6$$3);
+		zephir_check_call_status();
+		zephir_read_property_cached(&_6$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "arrow"), 198, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		zephir_read_property_cached(&_9$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		ZVAL_LONG(&_10$$3, unfilledWidth);
+		ZEPHIR_CALL_FUNCTION(&_11$$3, "str_repeat", &_8, 23, &_9$$3, &_10$$3);
+		zephir_check_call_status();
+		ZEPHIR_CONCAT_VVV(return_value, &_7$$3, &_6$$3, &_11$$3);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		RETURN_MM();
 	} else if (step == totalSteps) {
-		zephir_read_property_cached(&_13$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_12$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "filledChar"), 197, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_14$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_13$$4, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 23, &_13$$4, &_14$$4);
+		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 23, &_12$$4, &_13$$4);
 		zephir_check_call_status();
 		RETURN_MM();
 	} else {
-		zephir_read_property_cached(&_15$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_14$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "unfilledChar"), 199, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_16$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_15$$5, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "width"), 196, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 23, &_15$$5, &_16$$5);
+		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 23, &_14$$5, &_15$$5);
 		zephir_check_call_status();
 		RETURN_MM();
 	}

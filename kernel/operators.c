@@ -830,6 +830,12 @@ void zephir_div_zval_long(zval *result, zval *op1, zend_long op2)
 {
 	zval divisor;
 
+	/* An int is divided here, as div_function() would (#2800). */
+	if (EXPECTED(Z_TYPE_P(op1) == IS_LONG)) {
+		zephir_div_long_long(result, Z_LVAL_P(op1), op2);
+		return;
+	}
+
 	ZVAL_LONG(&divisor, op2);
 	div_function(result, op1, &divisor);
 }
@@ -837,6 +843,11 @@ void zephir_div_zval_long(zval *result, zval *op1, zend_long op2)
 void zephir_div_long_zval(zval *result, zend_long op1, zval *op2)
 {
 	zval dividend;
+
+	if (EXPECTED(Z_TYPE_P(op2) == IS_LONG)) {
+		zephir_div_long_long(result, op1, Z_LVAL_P(op2));
+		return;
+	}
 
 	ZVAL_LONG(&dividend, op1);
 	div_function(result, &dividend, op2);
@@ -1015,6 +1026,12 @@ void zephir_mod_zval_long(zval *result, zval *op1, zend_long op2)
 {
 	zval divisor;
 
+	/* An int is reduced here, as mod_function() would (#2800). */
+	if (EXPECTED(Z_TYPE_P(op1) == IS_LONG)) {
+		ZVAL_LONG(result, zephir_safe_mod_long_long(Z_LVAL_P(op1), op2));
+		return;
+	}
+
 	ZVAL_LONG(&divisor, op2);
 	mod_function(result, op1, &divisor);
 }
@@ -1022,6 +1039,11 @@ void zephir_mod_zval_long(zval *result, zval *op1, zend_long op2)
 void zephir_mod_long_zval(zval *result, zend_long op1, zval *op2)
 {
 	zval dividend;
+
+	if (EXPECTED(Z_TYPE_P(op2) == IS_LONG)) {
+		ZVAL_LONG(result, zephir_safe_mod_long_long(op1, Z_LVAL_P(op2)));
+		return;
+	}
 
 	ZVAL_LONG(&dividend, op1);
 	mod_function(result, &dividend, op2);

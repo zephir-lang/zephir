@@ -213,11 +213,31 @@ final class Issue2676OperandsTest extends TestCase
      */
     private function assertLiteral(string $method, string $operator, mixed $a, mixed $b): void
     {
+        $literal = self::literalPhp($method);
+
         $this->assertMatchesPhp(
             fn () => $this->test->{$method}($b),
-            fn () => self::php($operator, $a, $b),
+            fn () => null === $literal ? self::php($operator, $a, $b) : $literal($b),
             $method . '(' . var_export($b, true) . ')'
         );
+    }
+
+    /**
+     * PHP's VM runs `*` with a literal left operand swapped, `"abc" * $b` as
+     * `$b * "abc"`, which shows in the TypeError, so those methods are
+     * compared with the literal PHP code.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2800
+     */
+    private static function literalPhp(string $method): ?callable
+    {
+        return match ($method) {
+            'mulLiteralString', 'mulLiteralLong' => static fn ($b) => '10' * $b,
+            'mulLiteralAbc'                      => static fn ($b) => 'abc' * $b,
+            'mulNullVar', 'mulNullLong'          => static fn ($b) => null * $b,
+            'mulLiteralArray'                    => static fn ($b) => [1] * $b,
+            default                              => null,
+        };
     }
 
     private static function php(string $operator, mixed $a, mixed $b): mixed

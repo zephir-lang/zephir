@@ -60,23 +60,22 @@ PHP_METHOD(Stub_Factorial, intIterativeFactorial)
 PHP_METHOD(Stub_Factorial, intRecursiveFactorial)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[4];
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zend_bool _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *num_param = NULL, _0, _2, _3, _4;
+	zval *num_param = NULL, _0, _2, _3;
 	zend_long num, ZEPHIR_LAST_CALL_STATUS;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	ZVAL_UNDEF(&_4);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &num_param);
 	ZEPHIR_INIT_VAR(&_0);
 	_1 = num == 0;
@@ -90,10 +89,8 @@ PHP_METHOD(Stub_Factorial, intRecursiveFactorial)
 		ZVAL_LONG(&_3, (num - 1));
 		ZEPHIR_CALL_METHOD_CACHED(&_2, this_ptr, "intRecursiveFactorial", &_zephir_call_cache[0], &_3);
 		zephir_check_call_status();
-		ZEPHIR_INIT_VAR(&_4);
-		ZVAL_LONG(&_4, num);
 		ZEPHIR_INIT_NVAR(&_0);
-		mul_function(&_0, &_4, &_2);
+		zephir_mul_long_zval(&_0, num, &_2);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

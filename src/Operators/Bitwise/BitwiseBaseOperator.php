@@ -84,19 +84,8 @@ class BitwiseBaseOperator extends AbstractOperator
 
         [$leftOperand, $rightOperand] = $this->classifiedOperands($left, $right, $expression, $compilationContext);
 
-        /**
-         * PHP's VM runs `&`, `|` and `^` with their operands swapped when the
-         * left one has the lower operand type (SPEC(COMMUTATIVE) in
-         * Zend/zend_vm_def.h), so `null | $a` is run as `$a | null`. That order
-         * shows in the TypeError and in which operand is converted, and
-         * diagnosed, first; the value is the same. A compound assignment such
-         * as `$this->p |= $a` is a different opcode and keeps its order.
-         */
-        if (
-            $this->commutative
-            && !isset($expression['compound-assignment'])
-            && self::phpOperandType($expression['left']) < self::phpOperandType($expression['right'])
-        ) {
+        // `null | $a` runs as `$a | null` in PHP, see runsSwapped().
+        if ($this->runsSwapped($expression)) {
             [$leftOperand, $rightOperand] = [$rightOperand, $leftOperand];
         }
 
@@ -121,23 +110,6 @@ class BitwiseBaseOperator extends AbstractOperator
             $expression,
             $compilationContext
         );
-    }
-
-    /**
-     * The operand type PHP compiles an operand node to, by the values of
-     * Zend/zend_compile.h: IS_CONST 1, IS_TMP_VAR 2, IS_VAR 4 (a call result)
-     * and IS_CV 8 (a variable). Parentheses do not change it.
-     */
-    private static function phpOperandType(array $node): int
-    {
-        return match ($node['type']) {
-            'int', 'uint', 'long', 'ulong', 'double', 'bool', 'null',
-            'string', 'istring', 'char', 'uchar', 'constant' => 1,
-            'fcall', 'mcall', 'scall', 'new'                  => 4,
-            'variable'                                        => 8,
-            'list'                                            => self::phpOperandType($node['left']),
-            default                                           => 2,
-        };
     }
 
     /**

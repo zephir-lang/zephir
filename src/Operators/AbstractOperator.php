@@ -39,6 +39,10 @@ abstract class AbstractOperator
     protected const KIND_DOUBLE = 'double';
     protected const KIND_ZVAL   = 'zval';
 
+    /**
+     * Whether PHP's VM may run the operator with its operands swapped.
+     */
+    protected bool      $commutative       = false;
     protected bool      $expecting         = true;
     protected ?Variable $expectingVariable = null;
     protected bool      $literalOnly       = true;
@@ -312,6 +316,42 @@ abstract class AbstractOperator
             && $value >= (float) PHP_INT_MIN
             && $value < (float) PHP_INT_MAX
             && (float) (int) $value === $value;
+    }
+
+    /**
+     * PHP's VM runs `*`, `&`, `|` and `^` with their operands swapped when the
+     * left one has the lower operand type (SPEC(COMMUTATIVE) in
+     * Zend/zend_vm_def.h), so `3 * $a` is run as `$a * 3`. That order shows in
+     * the TypeError and in which operand is converted, and diagnosed, first;
+     * the value is the same. `+` is not one of them, since an array union is
+     * not commutative. A compound assignment such as `$a *= 3` is a different
+     * opcode and keeps its order.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2753
+     * @see https://github.com/zephir-lang/zephir/issues/2800
+     */
+    protected function runsSwapped(array $expression): bool
+    {
+        return $this->commutative
+            && !isset($expression['compound-assignment'])
+            && self::phpOperandType($expression['left']) < self::phpOperandType($expression['right']);
+    }
+
+    /**
+     * The operand type PHP compiles an operand node to, by the values of
+     * Zend/zend_compile.h: IS_CONST 1, IS_TMP_VAR 2, IS_VAR 4 (a call result)
+     * and IS_CV 8 (a variable). Parentheses do not change it.
+     */
+    private static function phpOperandType(array $node): int
+    {
+        return match ($node['type']) {
+            'int', 'uint', 'long', 'ulong', 'double', 'bool', 'null',
+            'string', 'istring', 'char', 'uchar', 'constant' => 1,
+            'fcall', 'mcall', 'scall', 'new'                  => 4,
+            'variable'                                        => 8,
+            'list'                                            => self::phpOperandType($node['left']),
+            default                                           => 2,
+        };
     }
 
     /**
