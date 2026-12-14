@@ -758,23 +758,30 @@ void zephir_module_shutdown(void);
 ZEND_INI_MH(zephir_OnUpdateChar);
 
 /**
- * Re-applies the current value of each named ini directive to the global it
- * backs, at the start of a request.
+ * Has the engine put the value of a directive back into the global it backs
+ * when the request ends, after globals_set() wrote that global.
  *
- * REGISTER_INI_ENTRIES() already seeds every INI-backed global at MINIT, and
- * the engine restores anything ini_set() touched at request shutdown. What it
- * cannot see is globals_set(), which writes the struct member directly; that
- * value would otherwise survive into the next request. Re-running each
- * entry's own on_modify handler resets exactly those, for every type, without
- * the generated code having to know which type each global is.
+ * REGISTER_INI_ENTRIES() seeds every INI-backed global at MINIT, and the
+ * engine restores whatever ini_set() changed at request shutdown. It cannot
+ * see globals_set(), which writes the struct member directly, so that value
+ * would survive into the next request (#2449). This hands the entry to the
+ * engine the way PHP's own error_reporting() does for EG(error_reporting):
+ * listed in EG(modified_ini_directives), with its current value as the one
+ * to restore. zend_ini_deactivate() then runs its on_modify handler with that
+ * value after every RSHUTDOWN, and ini_restore() does it at once. The
+ * directive's value is left alone, so ini_get() keeps reporting it (#2725).
  *
- * Mirrors zend_ini_refresh_caches(), which the engine runs for the same
- * reason when a new thread starts.
+ * An entry already listed, by an earlier call or by ini_set(), needs nothing
+ * more. The entry is looked up by name on the first call of the thread only
+ * and kept in *entry, so a request that never calls globals_set() pays
+ * nothing, and one that does pays a lookup per directive per thread.
  *
- * @param names NULL-terminated list of directive names
- * @see https://github.com/zephir-lang/zephir/issues/2449
+ * @param entry  the entry, kept per thread; NULL until the first call
+ * @param name   directive name
+ * @param length its length
+ * @see https://github.com/zephir-lang/zephir/issues/2801
  */
-void zephir_ini_activate_globals(const char *const *names);
+void zephir_ini_mark_modified(zend_ini_entry **entry, const char *name, size_t length);
 
 /**
  * globals_set() for an extension global declared as `string`.

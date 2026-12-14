@@ -855,7 +855,6 @@ final class Compiler
             $globalStruct,
             $globalsDefault,
             $initEntries,
-            $requestIniGlobals,
             $globalsRelease,
             $requestGlobalsRelease,
         ] = $this->processExtensionGlobals($project);
@@ -994,10 +993,6 @@ final class Compiler
             '%FE_HEADER%'            => $feHeader,
             '%FE_ENTRIES%'           => $feEntries,
             '%PROJECT_INI_ENTRIES%'  => implode(PHP_EOL . "\t", $initEntries),
-            '%PROJECT_REQUEST_INI_ENTRIES%' => implode(
-                PHP_EOL . "\t",
-                array_map(static fn(string $name): string => '"' . $name . '",', $requestIniGlobals)
-            ),
             '%PROJECT_DEPENDENCIES%' => implode(PHP_EOL . "\t", $modRequires),
         ];
         foreach ($toReplace as $mark => $replace) {
@@ -2266,10 +2261,9 @@ final class Compiler
      *
      * Returns, in order: the globals struct members, the typedefs of the
      * compound ones, the [request, module] default assignments, the
-     * PHP_INI_BEGIN() entries, the names of the request-scoped directives
-     * that have to be re-applied at the start of every request, the
-     * GSHUTDOWN calls that free what globals_set() copied, and the RSHUTDOWN
-     * calls that release the tables request `hash` globals hold.
+     * PHP_INI_BEGIN() entries, the GSHUTDOWN calls that free what
+     * globals_set() copied, and the RSHUTDOWN calls that release the tables
+     * request `hash` globals hold.
      *
      * @throws Exception
      */
@@ -2294,13 +2288,12 @@ final class Compiler
      */
     private function buildExtensionGlobals(string $namespace): array
     {
-        $globalCode        = '';
-        $globalStruct      = '';
-        $globalsDefault    = [[], []];
-        $initEntries       = [];
-        $requestIniGlobals = [];
-        $globalsRelease    = [];
-        $requestRelease    = [];
+        $globalCode     = '';
+        $globalStruct   = '';
+        $globalsDefault = [[], []];
+        $initEntries    = [];
+        $globalsRelease = [];
+        $requestRelease = [];
 
         $globals = $this->config->get('globals');
         if (is_array($globals)) {
@@ -2344,12 +2337,16 @@ final class Compiler
                         $structBuilder->addProperty(explode('.', $owned)[1], Types::T_STRING);
                     }
 
+                    $iniEntry = $extensionGlobal->iniEntryMember();
+                    if (null !== $iniEntry) {
+                        $structBuilder->addMember(explode('.', $iniEntry)[1], ExtensionGlobal::INI_ENTRY_C_TYPE);
+                    }
+
                     $this->collectExtensionGlobal(
                         $extensionGlobal,
                         $namespace,
                         $globalsDefault,
                         $initEntries,
-                        $requestIniGlobals,
                         $globalsRelease,
                         $requestRelease,
                     );
@@ -2373,7 +2370,6 @@ final class Compiler
                     $namespace,
                     $globalsDefault,
                     $initEntries,
-                    $requestIniGlobals,
                     $globalsRelease,
                     $requestRelease,
                 );
@@ -2383,6 +2379,11 @@ final class Compiler
                 $owned = $extensionGlobal->ownedMember();
                 if (null !== $owned) {
                     $globalCode .= "\t" . ExtensionGlobal::cTypeOf(Types::T_STRING) . ' ' . $owned . ';' . PHP_EOL;
+                }
+
+                $iniEntry = $extensionGlobal->iniEntryMember();
+                if (null !== $iniEntry) {
+                    $globalCode .= "\t" . ExtensionGlobal::INI_ENTRY_C_TYPE . ' ' . $iniEntry . ';' . PHP_EOL;
                 }
             }
         }
@@ -2395,23 +2396,21 @@ final class Compiler
             $globalStruct,
             $globalsDefault,
             $initEntries,
-            $requestIniGlobals,
             $globalsRelease,
             $requestRelease,
         ];
     }
 
     /**
-     * Records one global's default, its php.ini directive, whether that
-     * directive has to be re-applied each request, the lifetime of the copy
-     * globals_set() keeps for a `string` global, and the release of the table
-     * a request `hash` global holds.
+     * Records one global's default, its php.ini directive, the lifetime of the
+     * copy globals_set() keeps for a `string` global, the ini entry it keeps
+     * for a request global, and the release of the table a request `hash`
+     * global holds.
      *
-     * @param array $globalsDefault    [request, module] assignment lists
-     * @param array $initEntries       PHP_INI_BEGIN() lines
-     * @param array $requestIniGlobals directive names reset on every request
-     * @param array $globalsRelease    GSHUTDOWN lines freeing owned copies
-     * @param array $requestRelease    RSHUTDOWN lines releasing hash tables
+     * @param array $globalsDefault [request, module] assignment lists
+     * @param array $initEntries    PHP_INI_BEGIN() lines
+     * @param array $globalsRelease GSHUTDOWN lines freeing owned copies
+     * @param array $requestRelease RSHUTDOWN lines releasing hash tables
      *
      * @throws Exception
      */
@@ -2420,7 +2419,6 @@ final class Compiler
         string $namespace,
         array &$globalsDefault,
         array &$initEntries,
-        array &$requestIniGlobals,
         array &$globalsRelease,
         array &$requestRelease,
     ): void {
@@ -2445,18 +2443,17 @@ final class Compiler
             $globalsRelease[]    = $global->ownedRelease($namespace);
         }
 
-        if (!$global->isIniCapable()) {
-            return;
+        /**
+         * Looked up on the first globals_set() of each thread, so it starts
+         * empty once per thread, like the owned copy.
+         */
+        $iniEntryInit = $global->iniEntryInit($namespace);
+        if ('' !== $iniEntryInit) {
+            $globalsDefault[1][] = $iniEntryInit;
         }
 
-        $initEntries[] = $global->iniEntry($namespace);
-
-        /**
-         * A module-scoped global is set up once per process, so it must not be
-         * put back to its php.ini value at the start of every request.
-         */
-        if (!$global->isModule()) {
-            $requestIniGlobals[] = $global->iniName($namespace);
+        if ($global->isIniCapable()) {
+            $initEntries[] = $global->iniEntry($namespace);
         }
     }
 

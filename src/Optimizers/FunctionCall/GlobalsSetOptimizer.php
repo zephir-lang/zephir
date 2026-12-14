@@ -102,6 +102,9 @@ class GlobalsSetOptimizer extends OptimizerAbstract
      * turns the "could not be converted" warning into an exception. PHP's cast
      * produces no value then, so the global is left alone and execution stops.
      *
+     * Once the global is written, its directive is handed to the engine, which
+     * puts the directive's value back when the request ends (#2801).
+     *
      * @throws CompilerException
      * @throws InvalidArgumentException
      */
@@ -178,6 +181,11 @@ class GlobalsSetOptimizer extends OptimizerAbstract
                     "Unknown type '$type' to setting global variable '$name'.",
                     $expression
                 );
+        }
+
+        $markModified = $global->markModified($context->compiler->getExtensionFileName());
+        if ('' !== $markModified) {
+            $context->codePrinter->output($markModified);
         }
     }
 

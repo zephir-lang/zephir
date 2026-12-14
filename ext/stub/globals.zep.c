@@ -33,6 +33,7 @@ PHP_METHOD(Stub_Globals, setBoolValueUsingDotNotation)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
 	ZEPHIR_GLOBAL(db).my_setting_1 = zend_is_true(value);
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(db).zephir_ini_my_setting_1, SL("stub.db.my_setting_1"));
 }
 
 PHP_METHOD(Stub_Globals, setIntValueUsingDotNotation)
@@ -50,6 +51,7 @@ PHP_METHOD(Stub_Globals, setIntValueUsingDotNotation)
 		return;
 	}
 	ZEPHIR_GLOBAL(db).my_setting_2 = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(db).zephir_ini_my_setting_2, SL("stub.db.my_setting_2"));
 }
 
 PHP_METHOD(Stub_Globals, setCharValue)
@@ -67,6 +69,7 @@ PHP_METHOD(Stub_Globals, setCharValue)
 		return;
 	}
 	ZEPHIR_GLOBAL(my_setting_4) = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_4), SL("stub.my_setting_4"));
 }
 
 PHP_METHOD(Stub_Globals, setStringValue)
@@ -83,6 +86,7 @@ PHP_METHOD(Stub_Globals, setStringValue)
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_5), SL("stub.my_setting_5"));
 }
 
 PHP_METHOD(Stub_Globals, setBoolValue)
@@ -95,6 +99,7 @@ PHP_METHOD(Stub_Globals, setBoolValue)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
 	ZEPHIR_GLOBAL(my_setting_1) = zend_is_true(value);
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_1), SL("ini-entry.my_setting_1"));
 }
 
 PHP_METHOD(Stub_Globals, setDefaultGlobalsOrmCacheLevel)
@@ -112,6 +117,7 @@ PHP_METHOD(Stub_Globals, setDefaultGlobalsOrmCacheLevel)
 		return;
 	}
 	ZEPHIR_GLOBAL(orm).cache_level = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(orm).zephir_ini_cache_level, SL("stub.orm.cache_level"));
 }
 
 PHP_METHOD(Stub_Globals, setDefaultGlobalsOrmCachePrefix)
@@ -128,6 +134,7 @@ PHP_METHOD(Stub_Globals, setDefaultGlobalsOrmCachePrefix)
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(orm).zephir_ini_cache_prefix, SL("stub.orm.cache_prefix"));
 }
 
 /**
@@ -237,6 +244,7 @@ PHP_METHOD(Stub_Globals, setUIntValue)
 		return;
 	}
 	ZEPHIR_GLOBAL(my_setting_6) = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_6), SL("stub.my_setting_6"));
 }
 
 PHP_METHOD(Stub_Globals, setIntValue)
@@ -254,6 +262,7 @@ PHP_METHOD(Stub_Globals, setIntValue)
 		return;
 	}
 	ZEPHIR_GLOBAL(my_setting_2) = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_2), SL("stub.my_setting_2"));
 }
 
 PHP_METHOD(Stub_Globals, setDoubleValue)
@@ -271,6 +280,7 @@ PHP_METHOD(Stub_Globals, setDoubleValue)
 		return;
 	}
 	ZEPHIR_GLOBAL(my_setting_3) = _0;
+	zephir_ini_mark_modified(&ZEPHIR_GLOBAL(zephir_ini_my_setting_3), SL("stub.my_setting_3"));
 }
 
 /**

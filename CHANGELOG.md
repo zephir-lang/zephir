@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed `globals_set()` of an INI-backed global to be undone at the end of the request or by `ini_restore()`, like `error_reporting()` in PHP, instead of re-applying every directive at the start of each request [#2801](https://github.com/zephir-lang/zephir/issues/2801)
 - Changed `+`, `-`, `*`, `/` and `%` of a variable and an integer, such as `a + 1`, and `++` and `--` of a variable, to compute an int value inline instead of calling PHP's operator [#2800](https://github.com/zephir-lang/zephir/issues/2800)
 - Changed the memory frame of a method to live on the C stack, sized for its variables, instead of three allocations on each call, and a `string` parameter defaulting to a literal or `null` to need no frame [#2798](https://github.com/zephir-lang/zephir/issues/2798)
 - Changed compound assignments to a static property, such as `let self::s .= x` or `let self::a += b`, to apply the operator in place like PHP instead of copying the string or array [#2797](https://github.com/zephir-lang/zephir/issues/2797)

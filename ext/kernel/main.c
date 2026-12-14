@@ -1536,24 +1536,36 @@ ZEND_INI_MH(zephir_OnUpdateChar)
 	return SUCCESS;
 }
 
-void zephir_ini_activate_globals(const char *const *names)
+void zephir_ini_mark_modified(zend_ini_entry **entry, const char *name, size_t length)
 {
-	for (; *names; names++) {
-		zend_ini_entry *entry = zend_hash_str_find_ptr(EG(ini_directives), *names, strlen(*names));
+	zend_ini_entry *ini_entry = *entry;
 
-		/* An entry the engine refused to register (a duplicate name) leaves
-		 * its global at whatever MINIT left behind, which is the same
-		 * outcome as before this call existed. */
-		if (entry && entry->on_modify) {
-			entry->on_modify(
-				entry,
-				entry->value,
-				entry->mh_arg1,
-				entry->mh_arg2,
-				entry->mh_arg3,
-				ZEND_INI_STAGE_ACTIVATE
-			);
+	if (UNEXPECTED(!ini_entry)) {
+		ini_entry = zend_hash_str_find_ptr(EG(ini_directives), name, length);
+
+		/* The engine refused to register the directive, so there is no
+		 * value to put back. */
+		if (!ini_entry) {
+			return;
 		}
+
+		*entry = ini_entry;
+	}
+
+	if (ini_entry->modified) {
+		return;
+	}
+
+	/* The same steps as error_reporting() in Zend/zend_builtin_functions.c. */
+	if (!EG(modified_ini_directives)) {
+		ALLOC_HASHTABLE(EG(modified_ini_directives));
+		zend_hash_init(EG(modified_ini_directives), 8, NULL, NULL, 0);
+	}
+
+	if (EXPECTED(zend_hash_add_ptr(EG(modified_ini_directives), ini_entry->name, ini_entry) != NULL)) {
+		ini_entry->orig_value      = ini_entry->value;
+		ini_entry->orig_modifiable = ini_entry->modifiable;
+		ini_entry->modified        = 1;
 	}
 }
 
