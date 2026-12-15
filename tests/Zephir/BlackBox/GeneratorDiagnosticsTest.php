@@ -79,23 +79,6 @@ class Kase
 ZEP,
                 "'yield' inside a try/catch block is not supported",
             ],
-            'yield inside for-in-iterator()' => [
-                <<<'ZEP'
-namespace Stub;
-
-class Kase
-{
-    public function gen(<\ArrayIterator> obj)
-    {
-        var v;
-        for v in iterator(obj) {
-            yield v;
-        }
-    }
-}
-ZEP,
-                "'yield' inside `for ... in iterator(...)` is not supported",
-            ],
             'yield inside closure' => [
                 <<<'ZEP'
 namespace Stub;

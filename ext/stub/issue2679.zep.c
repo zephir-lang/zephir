@@ -16,10 +16,11 @@
 #include "kernel/operators.h"
 #include "kernel/object.h"
 #include "kernel/array.h"
-#include "kernel/fcall.h"
+#include "kernel/iterator.h"
 #include "kernel/concat.h"
 #include "kernel/exception.h"
 #include "ext/spl/spl_exceptions.h"
+#include "kernel/fcall.h"
 #include "kernel/generator.h"
 
 
@@ -287,59 +288,46 @@ PHP_METHOD(Stub_Issue2679, conditionalThenReassign)
 PHP_METHOD(Stub_Issue2679, loopOnly)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[5];
-	zend_bool _3;
+	zval *ZEPHIR_METHOD_SLOTS[4];
+	zephir_foreach_cursor _3;
+	HashPosition _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval *items_param = NULL, x, item, _0, *_1, _2;
+	zval *items_param = NULL, x, item, _0, *_2;
 	zval items;
 
 	ZVAL_UNDEF(&items);
 	ZVAL_UNDEF(&x);
 	ZVAL_UNDEF(&item);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_2);
-	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(items, items_param)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &items_param);
 	zephir_get_arrval(&items, items_param);
 	ZEPHIR_INIT_VAR(&x);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_COPY(&_0, &items);
-	zephir_is_iterable(&_0, 0, "stub/issue2679.zep", 144);
-	if (Z_TYPE_P(&_0) == IS_ARRAY) {
-		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_0), _1)
-		{
-			ZEPHIR_INIT_NVAR(&item);
-			ZVAL_COPY(&item, _1);
-			ZEPHIR_CPY_WRT(&x, &item);
-		} ZEND_HASH_FOREACH_END();
-	} else {
-		ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "rewind", &_zephir_call_cache[0]);
-		zephir_check_call_status();
-		_3 = 1;
-		while (1) {
-			if (_3) {
-				_3 = 0;
-			} else {
-				ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "next", &_zephir_call_cache[1]);
-				zephir_check_call_status();
-			}
-			ZEPHIR_CALL_METHOD_CACHED(&_2, &_0, "valid", &_zephir_call_cache[2]);
-			zephir_check_call_status();
-			if (!zend_is_true(&_2)) {
-				break;
-			}
-			ZEPHIR_CALL_METHOD_CACHED(&item, &_0, "current", &_zephir_call_cache[3]);
-			zephir_check_call_status();
-				ZEPHIR_CPY_WRT(&x, &item);
+	_1 = zephir_foreach_init(&_0, &items, 0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	_3 = zephir_foreach_cursor_at(&_0, _1, 0);
+	while (1) {
+		_2 = zephir_foreach_next(&_0, &_3, 0, NULL);
+		if (!_2) {
+			break;
 		}
+		ZEPHIR_INIT_NVAR(&item);
+		ZVAL_COPY_DEREF(&item, _2);
+			ZEPHIR_CPY_WRT(&x, &item);
 	}
 	ZEPHIR_INIT_NVAR(&_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&x);
 }
 

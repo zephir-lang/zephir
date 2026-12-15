@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed a `for` loop over a value whose type is only known at run time to emit its body once and walk an object through its engine iterator like PHP's `foreach`, instead of a second copy of the body calling `rewind()`, `valid()`, `current()`, `key()` and `next()` by name [#2803](https://github.com/zephir-lang/zephir/issues/2803)
+- Changed a `for` loop over null, a bool, an int or a float to warn and skip the loop like PHP's `foreach` instead of throwing "The argument is not initialized or iterable()" [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Changed `globals_set()` of an INI-backed global to be undone at the end of the request or by `ini_restore()`, like `error_reporting()` in PHP, instead of re-applying every directive at the start of each request [#2801](https://github.com/zephir-lang/zephir/issues/2801)
 - Changed `+`, `-`, `*`, `/` and `%` of a variable and an integer, such as `a + 1`, and `++` and `--` of a variable, to compute an int value inline instead of calling PHP's operator [#2800](https://github.com/zephir-lang/zephir/issues/2800)
 - Changed the memory frame of a method to live on the C stack, sized for its variables, instead of three allocations on each call, and a `string` parameter defaulting to a literal or `null` to need no frame [#2798](https://github.com/zephir-lang/zephir/issues/2798)
@@ -19,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed a `for` loop over an `IteratorAggregate` or an object that is not `Traversable` throwing instead of iterating it like PHP [#2803](https://github.com/zephir-lang/zephir/issues/2803)
+- Fixed a `for` loop over an `Iterator` calling `key()` before `current()`, and calling `key()` for a `_` key, unlike PHP [#2803](https://github.com/zephir-lang/zephir/issues/2803)
+- Fixed an exception thrown by the iterator of a `for` loop, also with `iterator()`, skipping the `catch` of an enclosing `try` [#2803](https://github.com/zephir-lang/zephir/issues/2803)
+- Fixed the value of a `for` loop over an array holding references staying a reference and leaking one on each iteration [#2803](https://github.com/zephir-lang/zephir/issues/2803)
+- Fixed `for v in iterator(x)` failing to compile when its body has a `yield`, and a `for` loop over a string in a generator throwing [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Fixed `*` with a literal on the left, such as `3 * a`, naming the operand types of its TypeError in the other order than PHP [#2800](https://github.com/zephir-lang/zephir/issues/2800)
 - Fixed returning a `string` parameter before a later call in the method leaking the parameter and the memory frame [#2798](https://github.com/zephir-lang/zephir/issues/2798)
 - Fixed a method of a Zephir trait run through `parent::` on an object of a PHP class that also uses the trait reaching that class's private property instead of its own [#2796](https://github.com/zephir-lang/zephir/issues/2796)
