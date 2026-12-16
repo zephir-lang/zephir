@@ -1610,10 +1610,9 @@ PHP_METHOD(Stub_Bench, implodeUnoptimizedLoop)
 PHP_METHOD(Stub_Bench, acosLoop)
 {
 	double x, sum;
-	zval *n_param = NULL, _0$$3;
+	zval *n_param = NULL;
 	zend_long n, i;
 
-	ZVAL_UNDEF(&_0$$3);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
 	ZEND_PARSE_PARAMETERS_END();
@@ -1625,7 +1624,6 @@ PHP_METHOD(Stub_Bench, acosLoop)
 		if (!(i < n)) {
 			break;
 		}
-		ZVAL_DOUBLE(&_0$$3, x);
 		sum +=  (acos(x));
 		i++;
 	}

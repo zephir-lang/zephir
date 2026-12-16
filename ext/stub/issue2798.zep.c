@@ -53,7 +53,7 @@ PHP_METHOD(Stub_Issue2798, frameUsage)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	RETURN_CCTOR(&used);
 }
@@ -85,7 +85,7 @@ PHP_METHOD(Stub_Issue2798, nestedUsage)
 		zephir_check_call_status();
 		RETURN_CCTOR(&used);
 	}
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	RETURN_CCTOR(&used);
 }
@@ -205,7 +205,7 @@ PHP_METHOD(Stub_Issue2798, manyLocalsUsage)
 	zephir_check_call_status();
 	ZEPHIR_CALL_METHOD_CACHED(&a31, this_ptr, "zero", &_zephir_call_cache[31]);
 	zephir_check_call_status();
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_add_function(&_0, &used, &a0);
@@ -430,7 +430,7 @@ PHP_METHOD(Stub_Issue2798, stringParamsUsage)
 	if (ZEPHIR_IS_IDENTICAL(&name_zv, &alias_zv)) {
 		RETURN_MM_LONG(-1);
 	}
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	RETURN_CCTOR(&used);
 }
@@ -460,7 +460,7 @@ PHP_METHOD(Stub_Issue2798, defaultLiteralUsage)
 		zephir_memory_observe(&text_zv);
 	ZVAL_STR_COPY(&text_zv, text);
 	}
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	if (ZEPHIR_IS_STRING_IDENTICAL(&text_zv, "")) {
 		RETURN_MM_LONG(-1);
@@ -666,7 +666,7 @@ PHP_METHOD(Stub_Issue2798, observeBeyondSlots)
             ZVAL_STR(&extra[i], zend_string_init("registered beyond the slots", sizeof("registered beyond the slots") - 1, 0));
         }
         
-	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 36);
+	ZEPHIR_CALL_FUNCTION(&used, "memory_get_usage", NULL, 37);
 	zephir_check_call_status();
 	RETURN_CCTOR(&used);
 }

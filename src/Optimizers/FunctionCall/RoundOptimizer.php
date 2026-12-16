@@ -44,7 +44,13 @@ class RoundOptimizer extends OptimizerAbstract
             return false;
         }
 
-        if (count($expression['parameters']) > 4) {
+        /**
+         * round() takes at most 3 arguments: the engine call throws PHP's
+         * ArgumentCountError for more, where this one would drop them.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2804
+         */
+        if (count($expression['parameters']) > 3) {
             return false;
         }
 

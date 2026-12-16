@@ -540,6 +540,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getParsedJson)
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zend_bool assoc = 1;
 	zval str_zv, *assoc_param = NULL, _0, _1;
 	zend_string *str = NULL;
@@ -559,10 +560,10 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getParsedJson)
 	}
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
-	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_BOOL(&_1, (assoc ? 1 : 0));
-	zephir_json_decode(&_0, &str_zv, zephir_get_intval(&str_zv) );
-	RETURN_CCTOR(&_0);
+	ZVAL_BOOL(&_0, (assoc ? 1 : 0));
+	ZEPHIR_CALL_FUNCTION(&_1, "json_decode", NULL, 23, &str_zv, &str_zv, &_0);
+	zephir_check_call_status();
+	RETURN_CCTOR(&_1);
 }
 
 PHP_METHOD(Stub_BuiltIn_StringMethods, getRepeatted)
@@ -587,7 +588,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getRepeatted)
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
 	ZVAL_LONG(&_0, count);
-	ZEPHIR_CALL_FUNCTION(&_1, "str_repeat", NULL, 23, &str_zv, &_0);
+	ZEPHIR_CALL_FUNCTION(&_1, "str_repeat", NULL, 24, &str_zv, &_0);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_1);
 }
@@ -610,7 +611,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getShuffled)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
-	ZEPHIR_CALL_FUNCTION(&_0, "str_shuffle", NULL, 24, &str_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "str_shuffle", NULL, 25, &str_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }
@@ -637,7 +638,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getSplited)
 	ZVAL_STR_COPY(&str_zv, str);
 	zephir_memory_observe(&del_zv);
 	ZVAL_STR_COPY(&del_zv, del);
-	ZEPHIR_CALL_FUNCTION(&_0, "str_split", NULL, 25, &str_zv, &del_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "str_split", NULL, 26, &str_zv, &del_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }
@@ -664,7 +665,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getCompare)
 	ZVAL_STR_COPY(&left_zv, left);
 	zephir_memory_observe(&right_zv);
 	ZVAL_STR_COPY(&right_zv, right);
-	ZEPHIR_CALL_FUNCTION(&_0, "strcmp", NULL, 26, &left_zv, &right_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "strcmp", NULL, 27, &left_zv, &right_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }
@@ -691,7 +692,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getCompareLocale)
 	ZVAL_STR_COPY(&left_zv, left);
 	zephir_memory_observe(&right_zv);
 	ZVAL_STR_COPY(&right_zv, right);
-	ZEPHIR_CALL_FUNCTION(&_0, "strcoll", NULL, 27, &left_zv, &right_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "strcoll", NULL, 28, &left_zv, &right_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }
@@ -714,7 +715,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getReversed)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
-	ZEPHIR_CALL_FUNCTION(&_0, "strrev", NULL, 28, &str_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "strrev", NULL, 29, &str_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }
@@ -737,7 +738,7 @@ PHP_METHOD(Stub_BuiltIn_StringMethods, getHtmlSpecialChars)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
-	ZEPHIR_CALL_FUNCTION(&_0, "htmlspecialchars", NULL, 29, &str_zv);
+	ZEPHIR_CALL_FUNCTION(&_0, "htmlspecialchars", NULL, 30, &str_zv);
 	zephir_check_call_status();
 	RETURN_CCTOR(&_0);
 }

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed `preg_match()` and `preg_match_all()` with a literal pattern to make the pattern once for the process instead of a new string on each call [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Changed `substr()` with a literal offset or length, and `sqrt()`, `sin()`, `cos()`, `tan()`, `acos()` and `asin()` of a native value, to skip converting an argument they never use [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Changed `json_encode()` and `json_decode()` to call PHP's functions instead of Zephir's own [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Changed a `for` loop over a value whose type is only known at run time to emit its body once and walk an object through its engine iterator like PHP's `foreach`, instead of a second copy of the body calling `rewind()`, `valid()`, `current()`, `key()` and `next()` by name [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Changed a `for` loop over null, a bool, an int or a float to warn and skip the loop like PHP's `foreach` instead of throwing "The argument is not initialized or iterable()" [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Changed `globals_set()` of an INI-backed global to be undone at the end of the request or by `ini_restore()`, like `error_reporting()` in PHP, instead of re-applying every directive at the start of each request [#2801](https://github.com/zephir-lang/zephir/issues/2801)
@@ -21,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed `preg_match()` and `preg_match_all()` taking a pattern, subject, flags or offset of another type without PHP's coercion, deprecation or TypeError, such as an array subject or `"abc"` flags [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Fixed an exception thrown by `preg_match()` or `preg_match_all()`, such as the ValueError of invalid flags, not stopping the method or reaching the `catch` of an enclosing `try` [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Fixed `json_encode()` and `json_decode()` ignoring their depth and flags, `json_encode()` returning a string instead of false on failure, and `json_decode()` not clearing `json_last_error()` [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Fixed `sqrt()`, `sin()`, `cos()`, `tan()`, `acos()` and `asin()` running a call in their argument twice, such as warning twice for `sqrt(intval(o))` [#2804](https://github.com/zephir-lang/zephir/issues/2804)
+- Fixed `microtime()`, `round()`, `strpos()`, `explode()`, `class_exists()` and `interface_exists()` ignoring arguments past the ones PHP takes instead of throwing PHP's ArgumentCountError [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Fixed a `for` loop over an `IteratorAggregate` or an object that is not `Traversable` throwing instead of iterating it like PHP [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Fixed a `for` loop over an `Iterator` calling `key()` before `current()`, and calling `key()` for a `_` key, unlike PHP [#2803](https://github.com/zephir-lang/zephir/issues/2803)
 - Fixed an exception thrown by the iterator of a `for` loop, also with `iterator()`, skipping the `catch` of an enclosing `try` [#2803](https://github.com/zephir-lang/zephir/issues/2803)

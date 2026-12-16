@@ -14,9 +14,8 @@
 #include "kernel/main.h"
 #include "kernel/array.h"
 #include "kernel/memory.h"
-#include "kernel/string.h"
+#include "kernel/fcall.h"
 #include "kernel/object.h"
-#include "kernel/operators.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Json)
@@ -32,6 +31,7 @@ PHP_METHOD(Stub_Json, testEncodeObject)
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval obj;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&obj);
 	ZEND_TLS zend_string *_zephir_interned[3];
@@ -43,7 +43,8 @@ PHP_METHOD(Stub_Json, testEncodeObject)
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("hello"));
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "b"), SL("world"));
 	zephir_array_add_key_long(&obj, ZEPHIR_INTERNED(_zephir_interned[2], "c"), 128);
-	zephir_json_encode(return_value, &obj, 0 );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &obj);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 
@@ -53,6 +54,7 @@ PHP_METHOD(Stub_Json, testEncodeArray)
 	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval arr, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&arr);
 	ZVAL_UNDEF(&_0);
@@ -70,7 +72,8 @@ PHP_METHOD(Stub_Json, testEncodeArray)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_LONG(&_0, 3);
 	zephir_array_fast_append(&arr, &_0);
-	zephir_json_encode(return_value, &arr, 0 );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &arr);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 
@@ -80,6 +83,7 @@ PHP_METHOD(Stub_Json, testEncodeOptions)
 	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval arr, _0, _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&arr);
 	ZVAL_UNDEF(&_0);
@@ -102,7 +106,8 @@ PHP_METHOD(Stub_Json, testEncodeOptions)
 	ZVAL_STRING(&_0, "\xc3\xa9");
 	zephir_array_fast_append(&arr, &_0);
 	ZVAL_LONG(&_1, 1);
-	zephir_json_encode(return_value, &arr, zephir_get_intval(&_1) );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &arr, &_1);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 
@@ -112,6 +117,7 @@ PHP_METHOD(Stub_Json, testDecodeObject)
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval obj;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&obj);
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
@@ -119,7 +125,8 @@ PHP_METHOD(Stub_Json, testDecodeObject)
 
 	ZEPHIR_INIT_VAR(&obj);
 	ZVAL_STRING(&obj, "{\"a\":\"hello\",\"b\":\"world\",\"c\":128}");
-	zephir_json_decode(return_value, &obj, 0 );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &obj);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 
@@ -128,6 +135,7 @@ PHP_METHOD(Stub_Json, testDecodeObject2)
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval __$true, obj;
 
 	ZVAL_BOOL(&__$true, 1);
@@ -137,7 +145,8 @@ PHP_METHOD(Stub_Json, testDecodeObject2)
 
 	ZEPHIR_INIT_VAR(&obj);
 	ZVAL_STRING(&obj, "{\"a\":\"hello\",\"b\":\"world\",\"c\":128}");
-	zephir_json_decode(return_value, &obj, zephir_get_intval(&__$true) );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &obj, &__$true);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 
@@ -147,6 +156,7 @@ PHP_METHOD(Stub_Json, testDecodeArray)
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zval arr;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&arr);
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
@@ -154,7 +164,8 @@ PHP_METHOD(Stub_Json, testDecodeArray)
 
 	ZEPHIR_INIT_VAR(&arr);
 	ZVAL_STRING(&arr, "[1,2,3]");
-	zephir_json_decode(return_value, &arr, 0 );
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &arr);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 

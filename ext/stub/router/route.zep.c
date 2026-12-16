@@ -237,14 +237,14 @@ PHP_METHOD(Stub_Router_Route, via)
 PHP_METHOD(Stub_Router_Route, extractNamedParams)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[20];
-	zend_long _0, _5$$11, _26$$19;
-	zval route, item, variable, regexp, _4$$11, _21$$16, _24$$16, _29$$29;
-	zend_bool notValid, _6$$12, _7$$12, _8$$12, _9$$12, _10$$12, _11$$12, _12$$12, _13$$12, _14$$12, _15$$12, _16$$12, _17$$12, _25$$18;
+	zval *ZEPHIR_METHOD_SLOTS[19];
+	zend_long _0, _5$$11, _25$$19;
+	zval route, item, variable, regexp, _4$$11, _20$$16, _23$$16, _28$$29;
+	zend_bool notValid, _6$$12, _7$$12, _8$$12, _9$$12, _10$$12, _11$$12, _12$$12, _13$$12, _14$$12, _15$$12, _16$$12, _17$$12, _24$$18;
 	zend_long tmp = 0, cursor = 0, cursorVar = 0, marker = 0, bracketCount, parenthesesCount, foundPattern, intermediate, numberMatches;
 	char ch = 0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval pattern_zv, matches, _1$$11, _2$$11, _3$$11, _18$$16, _19$$16, _20$$16, _22$$16, _23$$16, _27$$19, _28$$28;
+	zval pattern_zv, matches, _1$$11, _2$$11, _3$$11, _18$$16, _19$$16, _21$$16, _22$$16, _26$$19, _27$$28;
 	zend_string *pattern = NULL;
 
 	ZVAL_UNDEF(&pattern_zv);
@@ -254,24 +254,23 @@ PHP_METHOD(Stub_Router_Route, extractNamedParams)
 	ZVAL_UNDEF(&_3$$11);
 	ZVAL_UNDEF(&_18$$16);
 	ZVAL_UNDEF(&_19$$16);
-	ZVAL_UNDEF(&_20$$16);
+	ZVAL_UNDEF(&_21$$16);
 	ZVAL_UNDEF(&_22$$16);
-	ZVAL_UNDEF(&_23$$16);
-	ZVAL_UNDEF(&_27$$19);
-	ZVAL_UNDEF(&_28$$28);
+	ZVAL_UNDEF(&_26$$19);
+	ZVAL_UNDEF(&_27$$28);
 	ZVAL_UNDEF(&route);
 	ZVAL_UNDEF(&item);
 	ZVAL_UNDEF(&variable);
 	ZVAL_UNDEF(&regexp);
 	ZVAL_UNDEF(&_4$$11);
-	ZVAL_UNDEF(&_21$$16);
-	ZVAL_UNDEF(&_24$$16);
-	ZVAL_UNDEF(&_29$$29);
+	ZVAL_UNDEF(&_20$$16);
+	ZVAL_UNDEF(&_23$$16);
+	ZVAL_UNDEF(&_28$$29);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(pattern)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 20, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 19, __func__);
 	zephir_memory_observe(&pattern_zv);
 	ZVAL_STR_COPY(&pattern_zv, pattern);
 	notValid = 0;
@@ -376,25 +375,24 @@ PHP_METHOD(Stub_Router_Route, extractNamedParams)
 								}
 								if (_17$$12) {
 									if (ch == ':') {
-										ZVAL_LONG(&_18$$16, 0);
-										ZVAL_LONG(&_19$$16, cursorVar);
-										ZEPHIR_INIT_NVAR(&_20$$16);
-										zephir_substr(&_20$$16, &item, 0 , zephir_get_intval(&_19$$16), 0);
-										zephir_cast_to_string(&_21$$16, &_20$$16);
+										ZVAL_LONG(&_18$$16, cursorVar);
+										ZEPHIR_INIT_NVAR(&_19$$16);
+										zephir_substr(&_19$$16, &item, 0 , zephir_get_intval(&_18$$16), 0);
+										zephir_cast_to_string(&_20$$16, &_19$$16);
 										if (UNEXPECTED(EG(exception))) {
 											ZEPHIR_MM_RESTORE();
 											return;
 										}
-										ZEPHIR_CPY_WRT(&variable, &_21$$16);
-										ZVAL_LONG(&_22$$16, (cursorVar + 1));
-										ZEPHIR_INIT_NVAR(&_23$$16);
-										zephir_substr(&_23$$16, &item, zephir_get_intval(&_22$$16), 0, ZEPHIR_SUBSTR_NO_LENGTH);
-										zephir_cast_to_string(&_24$$16, &_23$$16);
+										ZEPHIR_CPY_WRT(&variable, &_20$$16);
+										ZVAL_LONG(&_21$$16, (cursorVar + 1));
+										ZEPHIR_INIT_NVAR(&_22$$16);
+										zephir_substr(&_22$$16, &item, zephir_get_intval(&_21$$16), 0, ZEPHIR_SUBSTR_NO_LENGTH);
+										zephir_cast_to_string(&_23$$16, &_22$$16);
 										if (UNEXPECTED(EG(exception))) {
 											ZEPHIR_MM_RESTORE();
 											return;
 										}
-										ZEPHIR_CPY_WRT(&regexp, &_24$$16);
+										ZEPHIR_CPY_WRT(&regexp, &_23$$16);
 										break;
 									}
 								} else {
@@ -404,14 +402,14 @@ PHP_METHOD(Stub_Router_Route, extractNamedParams)
 							}
 							if (!(notValid)) {
 								tmp = numberMatches;
-								_25$$18 = zephir_is_true(&variable);
-								if (_25$$18) {
-									_25$$18 = zephir_is_true(&regexp);
+								_24$$18 = zephir_is_true(&variable);
+								if (_24$$18) {
+									_24$$18 = zephir_is_true(&regexp);
 								}
-								if (_25$$18) {
+								if (_24$$18) {
 									foundPattern = 0;
-									for (_26$$19 = 0; _26$$19 < Z_STRLEN_P(&regexp); _26$$19++) {
-										ch = ZEPHIR_STRING_OFFSET(&regexp, _26$$19);
+									for (_25$$19 = 0; _25$$19 < Z_STRLEN_P(&regexp); _25$$19++) {
+										ch = ZEPHIR_STRING_OFFSET(&regexp, _25$$19);
 										if (ch == '\0') {
 											break;
 										}
@@ -449,9 +447,9 @@ PHP_METHOD(Stub_Router_Route, extractNamedParams)
 											return;
 										}
 									}
-									ZEPHIR_INIT_NVAR(&_27$$19);
-									ZVAL_LONG(&_27$$19, tmp);
-									zephir_array_update_zval(&matches, &variable, &_27$$19, PH_COPY | PH_SEPARATE);
+									ZEPHIR_INIT_NVAR(&_26$$19);
+									ZVAL_LONG(&_26$$19, tmp);
+									zephir_array_update_zval(&matches, &variable, &_26$$19, PH_COPY | PH_SEPARATE);
 									if (UNEXPECTED(EG(exception))) {
 										ZEPHIR_MM_RESTORE();
 										return;
@@ -462,22 +460,22 @@ PHP_METHOD(Stub_Router_Route, extractNamedParams)
 										ZEPHIR_MM_RESTORE();
 										return;
 									}
-									ZEPHIR_INIT_NVAR(&_28$$28);
-									ZVAL_LONG(&_28$$28, tmp);
-									zephir_array_update_zval(&matches, &item, &_28$$28, PH_COPY | PH_SEPARATE);
+									ZEPHIR_INIT_NVAR(&_27$$28);
+									ZVAL_LONG(&_27$$28, tmp);
+									zephir_array_update_zval(&matches, &item, &_27$$28, PH_COPY | PH_SEPARATE);
 									if (UNEXPECTED(EG(exception))) {
 										ZEPHIR_MM_RESTORE();
 										return;
 									}
 								}
 							} else {
-								ZEPHIR_INIT_NVAR(&_29$$29);
-								ZEPHIR_CONCAT_SVS(&_29$$29, "{", &item, "}");
+								ZEPHIR_INIT_NVAR(&_28$$29);
+								ZEPHIR_CONCAT_SVS(&_28$$29, "{", &item, "}");
 								if (UNEXPECTED(EG(exception))) {
 									ZEPHIR_MM_RESTORE();
 									return;
 								}
-								zephir_concat_self(&route, &_29$$29);
+								zephir_concat_self(&route, &_28$$29);
 								if (UNEXPECTED(EG(exception))) {
 									ZEPHIR_MM_RESTORE();
 									return;

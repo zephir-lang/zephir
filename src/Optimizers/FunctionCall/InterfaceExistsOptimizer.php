@@ -48,6 +48,16 @@ class InterfaceExistsOptimizer extends OptimizerAbstract
         }
 
         /**
+         * interface_exists() takes at most 2 arguments: the engine call throws PHP's
+         * ArgumentCountError for more, where this one would drop them.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2804
+         */
+        if (count($expression['parameters']) > 2) {
+            return false;
+        }
+
+        /**
          * Process autoload.
          */
         $autoload = '1 ';

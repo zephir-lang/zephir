@@ -308,7 +308,7 @@ PHP_METHOD(Stub_Issue2784, pushIntoProt)
 	_1 = zephir_fetch_property_write_cached(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"), 0, &_0);
 	ZVAL_LONG(&_2, 1);
 	ZEPHIR_MAKE_WRITE_REF(_1);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 45, _1, &_2);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 46, _1, &_2);
 	ZEPHIR_UNREF_WRITE(_1);
 	zephir_check_call_status();
 	ZEPHIR_MM_RESTORE();

@@ -306,32 +306,26 @@ PHP_METHOD(Stub_Strings, testSubstr2)
 
 PHP_METHOD(Stub_Strings, testSubstr3)
 {
-	zval *str, str_sub, _0;
+	zval *str, str_sub;
 
 	ZVAL_UNDEF(&str_sub);
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(str)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &str);
-	ZVAL_LONG(&_0, -1);
 	zephir_substr(return_value, str, -1 , 0, ZEPHIR_SUBSTR_NO_LENGTH);
 	return;
 }
 
 PHP_METHOD(Stub_Strings, testSubstr4)
 {
-	zval *str, str_sub, _0, _1;
+	zval *str, str_sub;
 
 	ZVAL_UNDEF(&str_sub);
-	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(str)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &str);
-	ZVAL_LONG(&_0, 0);
-	ZVAL_LONG(&_1, -1);
 	zephir_substr(return_value, str, 0 , -1 , 0);
 	return;
 }
@@ -498,7 +492,7 @@ PHP_METHOD(Stub_Strings, strToHex)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_FUNCTION(&_3$$3, "ord", &_4, 77, &_2$$3);
+		ZEPHIR_CALL_FUNCTION(&_3$$3, "ord", &_4, 85, &_2$$3);
 		zephir_check_call_status();
 		ZEPHIR_CALL_FUNCTION(&_5$$3, "dechex", &_6, 13, &_3$$3);
 		zephir_check_call_status();
@@ -555,17 +549,17 @@ PHP_METHOD(Stub_Strings, issue1267)
 	zephir_fast_str_replace(&_0, &_1, &_2, value);
 	ZEPHIR_CPY_WRT(value, &_0);
 	ZVAL_LONG(&_3, 516);
-	ZEPHIR_CALL_FUNCTION(&_4, "filter_var", NULL, 40, value, &_3);
+	ZEPHIR_CALL_FUNCTION(&_4, "filter_var", NULL, 41, value, &_3);
 	zephir_check_call_status();
 	ZEPHIR_CPY_WRT(value, &_4);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZEPHIR_CALL_FUNCTION(&_4, "strip_tags", &_5, 78, value);
+	ZEPHIR_CALL_FUNCTION(&_4, "strip_tags", &_5, 86, value);
 	zephir_check_call_status();
 	zephir_stripslashes(&_0, &_4);
 	ZEPHIR_INIT_VAR(&x);
 	zephir_fast_trim(&x, &_0, NULL , ZEPHIR_TRIM_BOTH);
 	ZEPHIR_INIT_VAR(&_6);
-	ZEPHIR_CALL_FUNCTION(&_7, "strip_tags", &_5, 78, value);
+	ZEPHIR_CALL_FUNCTION(&_7, "strip_tags", &_5, 86, value);
 	zephir_check_call_status();
 	zephir_stripcslashes(&_6, &_7);
 	zephir_fast_trim(return_value, &_6, NULL , ZEPHIR_TRIM_BOTH);

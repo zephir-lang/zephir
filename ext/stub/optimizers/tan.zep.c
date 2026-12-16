@@ -28,66 +28,46 @@ ZEPHIR_INIT_CLASS(Stub_Optimizers_Tan)
 
 PHP_METHOD(Stub_Optimizers_Tan, testInt)
 {
-	zval _0;
 	zend_long a;
-
-	ZVAL_UNDEF(&_0);
 	a = 0;
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(tan(a));
 }
 
 PHP_METHOD(Stub_Optimizers_Tan, testVar)
 {
-	zval _0;
 	zend_long a;
-
-	ZVAL_UNDEF(&_0);
 	a = 0;
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(tan(a));
 }
 
 PHP_METHOD(Stub_Optimizers_Tan, testVar2)
 {
-	zval _0;
 	zend_long a;
-
-	ZVAL_UNDEF(&_0);
 	a = 1;
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(tan(a));
 }
 
 PHP_METHOD(Stub_Optimizers_Tan, testIntValue1)
 {
-	zval _0;
 
-	ZVAL_UNDEF(&_0);
-	ZVAL_LONG(&_0, 1);
 	RETURN_DOUBLE(tan(1));
 }
 
 PHP_METHOD(Stub_Optimizers_Tan, testIntValue2)
 {
-	zval _0;
 
-	ZVAL_UNDEF(&_0);
-	ZVAL_LONG(&_0, 2);
 	RETURN_DOUBLE(tan(2));
 }
 
 PHP_METHOD(Stub_Optimizers_Tan, testIntParameter)
 {
-	zval *a_param = NULL, _0;
+	zval *a_param = NULL;
 	zend_long a;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a_param);
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(tan(a));
 }
 

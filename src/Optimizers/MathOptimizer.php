@@ -40,11 +40,11 @@ abstract class MathOptimizer extends OptimizerAbstract
         }
 
         /**
-         * Resolve parameters as vars
-         */
-        $call->getResolvedParams($expression['parameters'], $context, $expression);
-        /**
-         * Get CompiledExpression(s) for resolved var(s).
+         * The argument is compiled once and used as it is: a native value goes
+         * straight to the C function, so boxing it as well would only compute
+         * it a second time.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2804
          */
         $resolvedParams     = $call->getResolvedParamsAsExpr(
             $expression['parameters'],
@@ -62,7 +62,11 @@ abstract class MathOptimizer extends OptimizerAbstract
                 $context->headersManager->add('math');
                 return $this->passNativeFCall($compiledExpression, $expression);
             case 'variable':
-                $variable = $context->symbolTable->getVariable($compiledExpression->getCode());
+                $variable = $context->symbolTable->getVariableForRead(
+                    $compiledExpression->getCode(),
+                    $context,
+                    $expression
+                );
                 switch ($variable->getType()) {
                     case 'int':
                     case 'float':

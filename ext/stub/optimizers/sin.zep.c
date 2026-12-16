@@ -28,55 +28,39 @@ ZEPHIR_INIT_CLASS(Stub_Optimizers_Sin)
 
 PHP_METHOD(Stub_Optimizers_Sin, testInt)
 {
-	zval _0;
 	zend_long a;
-
-	ZVAL_UNDEF(&_0);
 	a = 4;
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(sin(a));
 }
 
 PHP_METHOD(Stub_Optimizers_Sin, testVar)
 {
-	zval _0;
 	zend_long a;
-
-	ZVAL_UNDEF(&_0);
 	a = 4;
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(sin(a));
 }
 
 PHP_METHOD(Stub_Optimizers_Sin, testIntValue1)
 {
-	zval _0;
 
-	ZVAL_UNDEF(&_0);
-	ZVAL_LONG(&_0, 4);
 	RETURN_DOUBLE(sin(4));
 }
 
 PHP_METHOD(Stub_Optimizers_Sin, testIntValue2)
 {
-	zval _0;
 
-	ZVAL_UNDEF(&_0);
-	ZVAL_LONG(&_0, 16);
 	RETURN_DOUBLE(sin(16));
 }
 
 PHP_METHOD(Stub_Optimizers_Sin, testIntParameter)
 {
-	zval *a_param = NULL, _0;
+	zval *a_param = NULL;
 	zend_long a;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a_param);
-	ZVAL_LONG(&_0, a);
 	RETURN_DOUBLE(sin(a));
 }
 

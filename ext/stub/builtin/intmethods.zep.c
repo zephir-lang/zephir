@@ -160,15 +160,13 @@ PHP_METHOD(Stub_BuiltIn_IntMethods, getPow)
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getSqrt)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(sqrt(num));
 }
 
@@ -196,71 +194,61 @@ PHP_METHOD(Stub_BuiltIn_IntMethods, getExp)
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getSin)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(sin(num));
 }
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getCos)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(cos(num));
 }
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getTan)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(tan(num));
 }
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getAsin)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(asin(num));
 }
 
 PHP_METHOD(Stub_BuiltIn_IntMethods, getAcos)
 {
-	zval *num_param = NULL, _0;
+	zval *num_param = NULL;
 	zend_long num;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(num)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &num_param);
-	ZVAL_LONG(&_0, num);
 	RETURN_DOUBLE(acos(num));
 }
 
