@@ -18,6 +18,7 @@
 #include "kernel/string.h"
 #include "kernel/concat.h"
 #include "kernel/fcall.h"
+#include "kernel/iterator.h"
 #include "kernel/object.h"
 
 
@@ -36,11 +37,13 @@ ZEPHIR_INIT_CLASS(Stub_RegexDNA)
 PHP_METHOD(Stub_RegexDNA, process)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[16];
+	zval *ZEPHIR_METHOD_SLOTS[15];
+	zephir_foreach_cursor _6;
+	HashPosition _4;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zephir_fcall_cache_entry *_3 = NULL;
-	zval *path, path_sub, variants, vIUB, vIUBnew, stuffToRemove, contents, initialLength, regex, codeLength, discard, _0, _1, _2, *_4, _5, *_6, _7$$3, _8$$3;
+	zval *path, path_sub, variants, vIUB, vIUBnew, stuffToRemove, contents, initialLength, regex, codeLength, discard, _0, _1, _2, *_5, _7$$3, _8$$3;
 
 	ZVAL_UNDEF(&path_sub);
 	ZVAL_UNDEF(&variants);
@@ -55,14 +58,13 @@ PHP_METHOD(Stub_RegexDNA, process)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
-	ZVAL_UNDEF(&_5);
 	ZVAL_UNDEF(&_7$$3);
 	ZVAL_UNDEF(&_8$$3);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(path)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 16, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 15, __func__);
 	zephir_fetch_params(1, 1, 0, &path);
 	ZEPHIR_INIT_VAR(&discard);
 	ZVAL_NULL(&discard);
@@ -274,34 +276,38 @@ PHP_METHOD(Stub_RegexDNA, process)
 	ZEPHIR_CPY_WRT(&contents, &_2);
 	ZEPHIR_INIT_VAR(&codeLength);
 	ZVAL_LONG(&codeLength, zephir_fast_strlen_ev(&contents));
-	if (Z_TYPE_P(&variants) == IS_STRING) {
-		ZEPHIR_INIT_NVAR(&_0);
-		zephir_string_to_char_array(&_0, &variants);
-		_4 = &_0;
-	} else {
-		_4 = &variants;
+	ZEPHIR_INIT_NVAR(&_0);
+	_4 = zephir_foreach_init(&_0, &variants, 0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
 	}
-	ZEPHIR_INIT_NVAR(&_5);
-	ZVAL_COPY(&_5, _4);
-	zephir_is_iterable(&_5, 0, "stub/regexdna.zep", 58);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_5), _6)
-	{
-		ZEPHIR_INIT_NVAR(&regex);
-		ZVAL_COPY(&regex, _6);
-		zend_print_zval(&regex, 0);
-		php_printf("%s", " ");
-		ZEPHIR_INIT_NVAR(&_7$$3);
-		ZEPHIR_CONCAT_SVS(&_7$$3, "/", &regex, "/iS");
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
+	_6 = zephir_foreach_cursor_at(&_0, _4, 0);
+	while (1) {
+		_5 = zephir_foreach_next(&_0, &_6, 0, NULL);
+		if (!_5) {
+			break;
 		}
-		ZEPHIR_INIT_NVAR(&_8$$3);
-		zephir_preg_match(&_8$$3, &_7$$3, &contents, &discard, 1, 0 , 0 );
-		zend_print_zval(&_8$$3, 0);
-		php_printf("%c", '\n');
-	} ZEND_HASH_FOREACH_END();
-	ZEPHIR_INIT_NVAR(&_5);
+		ZEPHIR_INIT_NVAR(&regex);
+		ZVAL_COPY_DEREF(&regex, _5);
+			zend_print_zval(&regex, 0);
+			php_printf("%s", " ");
+			ZEPHIR_INIT_NVAR(&_7$$3);
+			ZEPHIR_CONCAT_SVS(&_7$$3, "/", &regex, "/iS");
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			ZEPHIR_INIT_NVAR(&_8$$3);
+			zephir_preg_match(&_8$$3, &_7$$3, &contents, &discard, 1, 0 , 0 );
+			zend_print_zval(&_8$$3, 0);
+			php_printf("%c", '\n');
+	}
+	ZEPHIR_INIT_NVAR(&_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_CALL_FUNCTION(&_2, "preg_replace", &_3, 10, &vIUB, &vIUBnew, &contents);
 	zephir_check_call_status();
 	ZEPHIR_CPY_WRT(&contents, &_2);

@@ -489,16 +489,6 @@ static inline int zephir_maybe_separate_zval(zval* z)
 	zend_hash_str_update(symbol_table, name, sizeof(name) - 1, value); \
 }
 
-int zephir_is_iterable_ex(zval *arr, int duplicate);
-
-/** Check if an array is iterable or not */
-#define zephir_is_iterable(var, duplicate, file, line) \
-	if (!zephir_is_iterable_ex(var, duplicate)) { \
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STRW(zend_ce_exception, "The argument is not initialized or iterable()", file, line); \
-		ZEPHIR_MM_RESTORE(); \
-		return; \
-	}
-
 /* Fetch Parameters */
 int zephir_fetch_parameters(int num_args, int required_args, int optional_args, ...);
 
@@ -598,8 +588,6 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
 	    ZVAL_COPY(return_value, _constant_ptr); \
 	} \
 } while(0)
-
-#define ZEPHIR_GET_IMKEY(var, it) it->funcs->get_current_key(it, &var);
 
 /**
  * A string owned by the module for the life of the process: persistent,

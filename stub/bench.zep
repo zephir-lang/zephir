@@ -20,8 +20,8 @@ class Bench
     }
 
     /**
-     * For-over-array baseline. The compiler skips the IS_ARRAY branch wrapper
-     * since `arr` is known to be array (see issue #1878).
+     * For-over-array baseline: each element is fetched inline, without a call
+     * (issue #2803).
      */
     public function forOverArray(array! arr) -> long
     {
@@ -34,8 +34,8 @@ class Bench
     }
 
     /**
-     * For-over-Iterator. The compiler skips the IS_ARRAY branch wrapper
-     * since the iterand is known to be an object (issue #1878).
+     * For-over-Iterator: the loop drives the object's engine iterator, as
+     * PHP's foreach does (issue #2803).
      */
     public function forOverIterator() -> long
     {
@@ -49,10 +49,10 @@ class Bench
     }
 
     /**
-     * For-over-Iterator with `continue`, the exact path fixed in issue #2546.
-     * The first-iteration guard (zend_bool flag) introduced by the fix adds one
-     * extra conditional per iteration; this subject quantifies that overhead
-     * against the plain-iterator path and against pure-PHP foreach+continue.
+     * For-over-Iterator with `continue`, the exact path fixed in issue #2546:
+     * `continue` goes back to the fetch, which advances the iterator. This
+     * subject compares it with the plain-iterator path and with pure-PHP
+     * foreach+continue.
      * Skips every even element (5 of 10 trigger continue).
      */
     public function forOverIteratorWithContinue() -> long

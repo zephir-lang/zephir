@@ -16,7 +16,7 @@
 #include "kernel/require.h"
 #include "kernel/object.h"
 #include "kernel/fcall.h"
-#include "kernel/string.h"
+#include "kernel/iterator.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Requires)
@@ -123,32 +123,28 @@ PHP_METHOD(Stub_Requires, setContent)
 PHP_METHOD(Stub_Requires, renderTemplate)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[11];
-	zend_bool _9$$3;
-	zend_ulong _5$$3;
+	zval *ZEPHIR_METHOD_SLOTS[9];
+	zephir_foreach_cursor _5$$3;
+	HashPosition _2$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval templatePath_zv, *params, params_sub, _0, key, value, _11, *_1$$3, _2$$3, _3$$3, *_4$$3, _8$$3, _7$$4, _10$$5;
-	zend_string *templatePath = NULL, *_6$$3;
+	zval templatePath_zv, *params, params_sub, _0, key, value, _7, _1$$3, *_3$$3, _4$$3, _6$$4;
+	zend_string *templatePath = NULL;
 
 	ZVAL_UNDEF(&templatePath_zv);
 	ZVAL_UNDEF(&params_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&key);
 	ZVAL_UNDEF(&value);
-	ZVAL_UNDEF(&_11);
-	ZVAL_UNDEF(&_2$$3);
-	ZVAL_UNDEF(&_3$$3);
-	ZVAL_UNDEF(&_8$$3);
-	ZVAL_UNDEF(&_7$$4);
-	ZVAL_UNDEF(&_10$$5);
-	ZEND_TLS zephir_method_cache _zephir_call_cache[5];
+	ZVAL_UNDEF(&_7);
+	ZVAL_UNDEF(&_1$$3);
+	ZVAL_UNDEF(&_4$$3);
+	ZVAL_UNDEF(&_6$$4);
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(templatePath)
 		Z_PARAM_ZVAL(params)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 11, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	params = ZEND_CALL_ARG(execute_data, 2);
 	zephir_memory_observe(&templatePath_zv);
 	ZVAL_STR_COPY(&templatePath_zv, templatePath);
@@ -156,69 +152,40 @@ PHP_METHOD(Stub_Requires, renderTemplate)
 	ZEPHIR_CREATE_SYMBOL_TABLE();
 	
 	if (Z_TYPE_P(params) == IS_ARRAY) {
-		if (Z_TYPE_P(params) == IS_STRING) {
-			ZEPHIR_INIT_VAR(&_2$$3);
-			zephir_string_to_char_array(&_2$$3, params);
-			_1$$3 = &_2$$3;
-		} else {
-			_1$$3 = params;
+		ZEPHIR_INIT_NVAR(&_1$$3);
+		_2$$3 = zephir_foreach_init(&_1$$3, params, 0);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
 		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		ZVAL_COPY(&_3$$3, _1$$3);
-		zephir_is_iterable(&_3$$3, 0, "stub/requires.zep", 47);
-		if (Z_TYPE_P(&_3$$3) == IS_ARRAY) {
-			ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(&_3$$3), _5$$3, _6$$3, _4$$3)
-			{
-				ZEPHIR_INIT_NVAR(&key);
-				if (_6$$3 != NULL) { 
-					ZVAL_STR_COPY(&key, _6$$3);
-				} else {
-					ZVAL_LONG(&key, _5$$3);
-				}
-				ZEPHIR_INIT_NVAR(&value);
-				ZVAL_COPY(&value, _4$$3);
-				ZEPHIR_CPY_WRT(&_7$$4, &value);
-				zephir_set_symbol(&key, &_7$$4);
+		_5$$3 = zephir_foreach_cursor_at(&_1$$3, _2$$3, 0);
+		while (1) {
+			_3$$3 = zephir_foreach_next(&_1$$3, &_5$$3, 0, &_4$$3);
+			if (!_3$$3) {
+				break;
+			}
+			ZEPHIR_INIT_NVAR(&value);
+			ZVAL_COPY_DEREF(&value, _3$$3);
+			ZEPHIR_INIT_NVAR(&key);
+			ZVAL_COPY_VALUE(&key, &_4$$3);
+				ZEPHIR_CPY_WRT(&_6$$4, &value);
+				zephir_set_symbol(&key, &_6$$4);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
 				}
-			} ZEND_HASH_FOREACH_END();
-		} else {
-			ZEPHIR_CALL_METHOD_CACHED(NULL, &_3$$3, "rewind", &_zephir_call_cache[0]);
-			zephir_check_call_status();
-			_9$$3 = 1;
-			while (1) {
-				if (_9$$3) {
-					_9$$3 = 0;
-				} else {
-					ZEPHIR_CALL_METHOD_CACHED(NULL, &_3$$3, "next", &_zephir_call_cache[1]);
-					zephir_check_call_status();
-				}
-				ZEPHIR_CALL_METHOD_CACHED(&_8$$3, &_3$$3, "valid", &_zephir_call_cache[2]);
-				zephir_check_call_status();
-				if (!zend_is_true(&_8$$3)) {
-					break;
-				}
-				ZEPHIR_CALL_METHOD_CACHED(&key, &_3$$3, "key", &_zephir_call_cache[3]);
-				zephir_check_call_status();
-				ZEPHIR_CALL_METHOD_CACHED(&value, &_3$$3, "current", &_zephir_call_cache[4]);
-				zephir_check_call_status();
-					ZEPHIR_CPY_WRT(&_10$$5, &value);
-					zephir_set_symbol(&key, &_10$$5);
-					if (UNEXPECTED(EG(exception))) {
-						ZEPHIR_MM_RESTORE();
-						return;
-					}
-			}
 		}
-		ZEPHIR_INIT_NVAR(&_3$$3);
+		ZEPHIR_INIT_NVAR(&_1$$3);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
 	}
-	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_11);
-	if (zephir_require_zval_ret(&_11, &templatePath_zv) == FAILURE) {
+	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_7);
+	if (zephir_require_zval_ret(&_7, &templatePath_zv) == FAILURE) {
 		RETURN_MM_NULL();
 	}
-	RETURN_CCTOR(&_11);
+	RETURN_CCTOR(&_7);
 }
 
 PHP_METHOD(Stub_Requires, requireOnce)

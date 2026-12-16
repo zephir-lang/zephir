@@ -31,13 +31,8 @@ use Stub\Bench as Workload;
  *  3. Produce+consume entirely inside the extension (`sumVia*`): isolates
  *     the raw C-level suspend/resume cost from PHP calling overhead.
  *
- * Expected asymmetry in axis 3: Zephir's `for x in <object>` dispatches
- * rewind/valid/current/next through ZEPHIR_CALL_METHOD (full
- * zend_call_function per element), while PHP's foreach drives the
- * generator's native get_iterator handlers directly — so consuming a Zephir
- * generator from PHP is currently faster than consuming it from Zephir.
- * Routing Zephir's object for-in through the native handler is a separate
- * optimization opportunity.
+ * In axis 3 Zephir's `for x in <object>` drives the generator's native
+ * get_iterator handlers, as PHP's foreach does (issue #2803).
  *
  * The *Large subjects (5k elements) also stress sustained suspension; the
  * O(1)-memory guarantee itself is asserted deterministically in

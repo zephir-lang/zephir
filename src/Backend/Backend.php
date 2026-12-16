@@ -20,12 +20,12 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Compiler;
 use Zephir\Config;
-use Zephir\Detectors\YieldDetector;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\FunctionDefinition;
 use Zephir\GlobalConstant;
 use Zephir\Name;
+use Zephir\StatementsBlock;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -1708,11 +1708,6 @@ class Backend
         return $varInitCode;
     }
 
-    public function destroyIterator(Variable $iteratorVariable, CompilationContext $context): void
-    {
-        $context->codePrinter->output('zend_iterator_dtor(' . $iteratorVariable->getName() . ');');
-    }
-
     public function fetchClass(
         Variable $zendClassEntry,
         $className,
@@ -2089,406 +2084,114 @@ class Backend
         $context->emitExceptionCheck();
     }
 
+    /**
+     * A `for k, v in x` loop over a value only the runtime knows the type of,
+     * as PHP's `foreach` runs it (FE_RESET_R / FE_FETCH_R, see kernel/iterator.h):
+     * an array, a string's characters, a Traversable object through its engine
+     * iterator, or another object's visible properties. Anything else warns
+     * and skips the loop.
+     *
+     * The body is emitted once. The loop state and position are plain locals,
+     * so a generator step resumes into the body with both restored, and the
+     * state holds what the loop walks: a write to the source in the body
+     * separates it instead of moving the elements under the cursor (#2795).
+     * The value is assigned before the key, both after the fetch, so they
+     * keep the last element after the loop, as in PHP (#2856).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2803
+     */
     public function forStatement(
-        Variable $exprVariable,
-        $keyVariable,
-        $variable,
-        $duplicateKey,
-        $duplicateHash,
-        $statement,
-        $statementBlock,
-        CompilationContext $compilationContext
-    ): void {
-        /**
-         * Create a temporary zval to fetch the items from the hash.
-         */
-        $compilationContext->headersManager->add('kernel/fcall');
-        $compilationContext->symbolTable->mustGrownStack(true);
-        if (!$compilationContext->symbolTable->hasVariable('ZEPHIR_LAST_CALL_STATUS')) {
-            $callStatus = new Variable(
-                'int',
-                'ZEPHIR_LAST_CALL_STATUS',
-                $compilationContext->branchManager->getCurrentBranch()
-            );
-            $callStatus->setIsInitialized(true, $compilationContext);
-            $callStatus->increaseUses();
-            $callStatus->setReadOnly(true);
-            $compilationContext->symbolTable->addRawVariable($callStatus);
-        }
-        $codePrinter = $compilationContext->codePrinter;
-
-        /**
-         * Use type inference to skip branches that cannot be reached at runtime.
-         * - 'array' / 'object' in dynamicTypes => that branch is reachable
-         * - 'unknown' / 'undefined' => we don't know, keep both branches
-         * Scalar-only types (null, bool, string, long, double) get both branches as a
-         * fallback: zephir_is_iterable() emits a runtime warning but execution then
-         * falls through to the object branch (current behavior).
-         */
-        $dynamicTypes = $exprVariable->getDynamicTypes();
-        $mayBeArray   = isset($dynamicTypes['unknown'])
-            || isset($dynamicTypes['undefined'])
-            || isset($dynamicTypes['array']);
-        $mayBeObject  = isset($dynamicTypes['unknown'])
-            || isset($dynamicTypes['undefined'])
-            || isset($dynamicTypes['object']);
-
-        if (!$mayBeArray && !$mayBeObject) {
-            $mayBeArray  = true;
-            $mayBeObject = true;
-        }
-
-        $emitTypeWrapper = $mayBeArray && $mayBeObject;
-
-        /**
-         * ZEND_HASH_FOREACH macros keep their cursor in block-scoped locals,
-         * which a generator resume `goto` would jump past (undefined
-         * behavior). When the loop body of a generator step contains a
-         * yield, iterate position-based over a snapshot instead: the
-         * snapshot zval and the HashPosition are plain function-scope
-         * locals the suspension machinery can save/restore, and the
-         * snapshot matches PHP's by-value foreach semantics. Issue #1849.
-         */
-        $suspendable = $mayBeArray
-            && $compilationContext->currentMethod?->isGeneratorStep()
-            && isset($statement['statements'])
-            && (new YieldDetector())->detect($statement['statements']);
-
-        /**
-         * PHP's foreach holds what it iterates (FE_RESET_R), so the loop walks
-         * the array or object it started with whatever the body does to the
-         * variable or property it came from: a write separates that source
-         * instead of growing the table under the cursor, and replacing it
-         * frees nothing the loop still reads. The hold is dropped right after
-         * the loop, so a later write does not copy. A value the loop computed
-         * itself, such as a call's result, has no other holder.
-         *
-         * @see https://github.com/zephir-lang/zephir/issues/2795
-         */
-        $hold = null;
-        if (!$suspendable && self::iteratesSharedSource($statement['expr'])) {
-            $hold = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
-            $codePrinter->output(
-                'ZVAL_COPY(' . $this->getVariableCode($hold) . ', ' . $this->getVariableCode($exprVariable) . ');'
-            );
-            $exprVariable = $hold;
-        }
-
-        $codePrinter->output(
-            'zephir_is_iterable(' . $this->getVariableCode(
-                $exprVariable
-            ) . ', ' . $duplicateHash . ', "' . Compiler::getShortUserPath(
-                $statement['file']
-            ) . '", ' . $statement['line'] . ');'
-        );
-
-        if ($suspendable) {
-            $this->forStatementSuspendableArray(
-                $exprVariable,
-                $keyVariable,
-                $variable,
-                $emitTypeWrapper,
-                $statement,
-                $statementBlock,
-                $compilationContext
-            );
-        } elseif ($mayBeArray) {
-            $tempVariable = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
-            $tempVariable->setIsDoublePointer(true);
-
-            if ($emitTypeWrapper) {
-                $codePrinter->output('if (Z_TYPE_P(' . $this->getVariableCode($exprVariable) . ') == IS_ARRAY) {');
-                $codePrinter->increaseLevel();
-            }
-
-            $reverse = $statement['reverse'] ? 'REVERSE_' : '';
-
-            if (isset($keyVariable)) {
-                $arrayNumKey = $compilationContext->symbolTable->addTemp('zend_ulong', $compilationContext);
-                $arrayStrKey = $compilationContext->symbolTable->addTemp('zend_string', $compilationContext);
-            }
-
-            if (isset($keyVariable) && isset($variable)) {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_KEY_VAL';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $arrayNumKey->getName(
-                    ) . ', ' . $arrayStrKey->getName() . ', ' . $tempVariable->getName() . ')'
-                );
-            } elseif (isset($keyVariable)) {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_KEY';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $arrayNumKey->getName(
-                    ) . ', ' . $arrayStrKey->getName() . ')'
-                );
-            } else {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_VAL';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $tempVariable->getName() . ')'
-                );
-            }
-
-            $codePrinter->output('{');
-
-            if (isset($keyVariable)) {
-                $codePrinter->increaseLevel();
-                if ($duplicateKey) {
-                    $compilationContext->symbolTable->mustGrownStack(true);
-                    $keyVariable->initVariant($compilationContext);
-                }
-                $codePrinter->output('if (' . $arrayStrKey->getName() . ' != NULL) { ');
-                $codePrinter->increaseLevel();
-                if ($duplicateKey) {
-                    $codePrinter->output(
-                        'ZVAL_STR_COPY(' . $this->getVariableCode($keyVariable) . ', ' . $arrayStrKey->getName() . ');'
-                    );
-                } else {
-                    $codePrinter->output(
-                        'ZVAL_STR(' . $this->getVariableCode($keyVariable) . ', ' . $arrayStrKey->getName() . ');'
-                    );
-                }
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('} else {');
-                $codePrinter->increaseLevel();
-                $codePrinter->output(
-                    'ZVAL_LONG(' . $this->getVariableCode($keyVariable) . ', ' . $arrayNumKey->getName() . ');'
-                );
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('}');
-                $codePrinter->decreaseLevel();
-            }
-
-            if (isset($variable)) {
-                $compilationContext->symbolTable->mustGrownStack(true);
-                $codePrinter->increaseLevel();
-                $variable->initVariant($compilationContext);
-                $codePrinter->output(
-                    'ZVAL_COPY(' . $this->getVariableCode($variable) . ', ' . $this->getVariableCode($tempVariable) . ');'
-                );
-                $codePrinter->decreaseLevel();
-            }
-
-            /**
-             * Compile statements in the 'for' block
-             */
-            if (isset($statement['statements'])) {
-                $statementBlock->isLoop(true);
-                if (isset($statement['key'])) {
-                    $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
-                }
-                $statementBlock->getMutateGatherer()->increaseMutations($statement['value']);
-                $statementBlock->compile($compilationContext);
-            }
-
-            $codePrinter->output('} ZEND_HASH_FOREACH_END();');
-
-            if ($emitTypeWrapper) {
-                $codePrinter->decreaseLevel();
-            }
-        }
-
-        if ($mayBeObject) {
-            $tempValidVariable = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
-            /*
-             * A first-iteration flag is used to move next() to the TOP of the while(1)
-             * body so that a C `continue` in user code correctly advances the iterator.
-             *
-             * Without this, `continue` jumps to the while(1) condition, skipping the
-             * next() call that was at the bottom of the loop body, producing an infinite
-             * loop on the first element that triggered continue.
-             *
-             * @see https://github.com/zephir-lang/zephir/issues/2546
-             */
-            $firstIterFlag = $compilationContext->symbolTable->addTemp('bool', $compilationContext);
-            $methodCache   = $compilationContext->cacheManager->getMethodCache();
-
-            if ($emitTypeWrapper) {
-                $codePrinter->output('} else {');
-                $codePrinter->increaseLevel();
-            }
-
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(NULL, ' . $this->getVariableCode($exprVariable) . ', "rewind", '
-                . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->output($firstIterFlag->getName() . ' = 1;');
-
-            $codePrinter->output('while (1) {');
-            $codePrinter->increaseLevel();
-
-            // next() lives here so that `continue` in the user body reaches it.
-            $codePrinter->output('if (' . $firstIterFlag->getName() . ') {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output($firstIterFlag->getName() . ' = 0;');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('} else {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(NULL, ' . $this->getVariableCode($exprVariable) . ', "next", '
-                . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(&' . $tempValidVariable->getName() . ', ' . $this->getVariableCode(
-                    $exprVariable
-                ) . ', "valid", ' . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->output('if (!zend_is_true(&' . $tempValidVariable->getName() . ')) {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output('break;');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            if (isset($keyVariable)) {
-                $codePrinter->output(
-                    'ZEPHIR_CALL_METHOD_CACHED(' . $this->getVariableCode($keyVariable) . ', ' . $this->getVariableCode(
-                        $exprVariable
-                    ) . ', "key", ' . $methodCache->get($compilationContext) . ');'
-                );
-                $codePrinter->output('zephir_check_call_status();');
-            }
-
-            if (isset($variable)) {
-                $codePrinter->output(
-                    'ZEPHIR_CALL_METHOD_CACHED(' . $this->getVariableCode($variable) . ', ' . $this->getVariableCode(
-                        $exprVariable
-                    ) . ', "current", ' . $methodCache->get($compilationContext) . ');'
-                );
-                $codePrinter->output('zephir_check_call_status();');
-            }
-
-            if (isset($statement['statements'])) {
-                $statementBlock->isLoop(true);
-                if (isset($statement['key'])) {
-                    $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
-                }
-                $statementBlock->getMutateGatherer()->increaseMutations($statement['value']);
-                $statementBlock->compile($compilationContext);
-            }
-
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            if ($emitTypeWrapper) {
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('}');
-            }
-        }
-
-        if (null !== $hold) {
-            $codePrinter->output('ZEPHIR_INIT_NVAR(' . $this->getVariableCode($hold) . ');');
-        }
-
-        /**
-         * The key and the value keep the last element after the loop, and
-         * what they held before when it does not run, as with PHP's foreach.
-         * Both own what they hold and the memory frame releases them.
-         *
-         * @see https://github.com/zephir-lang/zephir/issues/2856
-         */
-    }
-
-    /**
-     * Whether a for-in source is a value something else can reach while the
-     * loop runs: a variable, or a property, a static property or an element
-     * read from a container.
-     */
-    private static function iteratesSharedSource(array $expression): bool
-    {
-        while ('list' === $expression['type']) {
-            $expression = $expression['left'];
-        }
-
-        return in_array(
-            $expression['type'],
-            [
-                'variable',
-                'array-access',
-                'property-access',
-                'property-dynamic-access',
-                'property-string-access',
-                'static-property-access',
-            ],
-            true
-        );
-    }
-
-    /**
-     * Suspension-safe `for k, v in <array>` used inside generator step
-     * bodies whose loop contains a yield (issue #1849): a HashPosition
-     * cursor over a snapshot zval. Both live at function scope and are
-     * saved/restored by the generator slot machinery; the current entry is
-     * copied into the user variables and the cursor advanced *before* the
-     * body runs, so `continue`, `break` and suspension all behave.
-     */
-    private function forStatementSuspendableArray(
         Variable $exprVariable,
         ?Variable $keyVariable,
         ?Variable $variable,
-        bool $emitTypeWrapper,
-        $statement,
-        $statementBlock,
-        CompilationContext $compilationContext
+        array $statement,
+        ?StatementsBlock $statementBlock,
+        CompilationContext $compilationContext,
+        bool $traversableOnly = false
     ): void {
-        $codePrinter = $compilationContext->codePrinter;
+        $compilationContext->headersManager->add('kernel/iterator');
         $symbolTable = $compilationContext->symbolTable;
-
+        $codePrinter = $compilationContext->codePrinter;
         $symbolTable->mustGrownStack(true);
 
-        if ($emitTypeWrapper) {
-            $codePrinter->output('if (Z_TYPE_P(' . $this->getVariableCode($exprVariable) . ') == IS_ARRAY) {');
-            $codePrinter->increaseLevel();
+        $reverse = !empty($statement['reverse']);
+        $flags   = [];
+        if ($traversableOnly) {
+            $flags[] = 'ZEPHIR_FOREACH_TRAVERSABLE';
+        }
+        if ($reverse) {
+            $flags[] = 'ZEPHIR_FOREACH_REVERSE';
         }
 
-        /* getTempVariableForWrite() already emits the (N)VAR init. */
-        $snapVariable = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
-        $snapCode = $this->getVariableCode($snapVariable);
-        $codePrinter->output('ZVAL_COPY(' . $snapCode . ', ' . $this->getVariableCode($exprVariable) . ');');
+        $state     = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $stateCode = $this->getVariableCode($state);
+        $position  = $symbolTable->addTemp('HashPosition', $compilationContext);
+        $current   = $symbolTable->addTemp('variable', $compilationContext);
+        $current->setIsDoublePointer(true);
+        $key = null === $keyVariable ? null : $symbolTable->getTempNonTrackedVariable('variable', $compilationContext);
 
-        $positionVariable = $symbolTable->addTemp('HashPosition', $compilationContext);
-        $position         = '&' . $positionVariable->getName();
+        $codePrinter->output(sprintf(
+            '%s = zephir_foreach_init(%s, %s, %s);',
+            $position->getName(),
+            $stateCode,
+            $this->getVariableCode($exprVariable),
+            [] === $flags ? '0' : implode(' | ', $flags)
+        ));
+        $compilationContext->emitExceptionCheck();
 
-        $currentVariable = $symbolTable->addTemp('variable', $compilationContext);
-        $currentVariable->setIsDoublePointer(true);
-        $current = $currentVariable->getName();
-
-        $hash    = 'Z_ARRVAL_P(' . $snapCode . ')';
-        $reverse = !empty($statement['reverse']);
-
-        $codePrinter->output(
-            'zend_hash_internal_pointer_' . ($reverse ? 'end' : 'reset') . '_ex(' . $hash . ', ' . $position . ');'
+        /**
+         * The cursor lives in registers across the body. A generator step
+         * resumes into the body, past where it would be set, so it makes the
+         * cursor from the saved position on each fetch and saves it back.
+         */
+        $cursor     = $symbolTable->addTemp('zephir_foreach_cursor', $compilationContext);
+        $makeCursor = sprintf(
+            '%s = zephir_foreach_cursor_at(%s, %s, %d);',
+            $cursor->getName(),
+            $stateCode,
+            $position->getName(),
+            (int) $reverse
         );
+        $suspendable = (bool) $compilationContext->currentMethod?->isGeneratorStep();
+        if (!$suspendable) {
+            $codePrinter->output($makeCursor);
+        }
+
         $codePrinter->output('while (1) {');
         $codePrinter->increaseLevel();
-        $codePrinter->output($current . ' = zend_hash_get_current_data_ex(' . $hash . ', ' . $position . ');');
-        $codePrinter->output('if (' . $current . ' == NULL) {');
+        if ($suspendable) {
+            $codePrinter->output($makeCursor);
+        }
+        $codePrinter->output(sprintf(
+            '%s = zephir_foreach_next(%s, &%s, %d, %s);',
+            $current->getName(),
+            $stateCode,
+            $cursor->getName(),
+            (int) $reverse,
+            null === $key ? 'NULL' : $this->getVariableCode($key)
+        ));
+        if ($suspendable) {
+            $codePrinter->output($position->getName() . ' = ' . $cursor->getName() . '.position;');
+        }
+        $codePrinter->output('if (!' . $current->getName() . ') {');
         $codePrinter->output("\t" . 'break;');
         $codePrinter->output('}');
 
-        if ($keyVariable instanceof Variable) {
-            $keyVariable->initVariant($compilationContext);
-            $codePrinter->output(
-                'zend_hash_get_current_key_zval_ex(' . $hash . ', '
-                . $this->getVariableCode($keyVariable) . ', ' . $position . ');'
-            );
-        }
-
-        if ($variable instanceof Variable) {
+        if (null !== $variable) {
             $variable->initVariant($compilationContext);
             $codePrinter->output(
-                'ZVAL_COPY(' . $this->getVariableCode($variable) . ', ' . $current . ');'
+                'ZVAL_COPY_DEREF(' . $this->getVariableCode($variable) . ', ' . $current->getName() . ');'
             );
         }
 
-        $codePrinter->output(
-            'zend_hash_move_' . ($reverse ? 'backwards' : 'forward') . '_ex(' . $hash . ', ' . $position . ');'
-        );
+        if (null !== $keyVariable) {
+            $keyVariable->initVariant($compilationContext);
+            $codePrinter->output(
+                'ZVAL_COPY_VALUE(' . $this->getVariableCode($keyVariable) . ', ' . $this->getVariableCode($key) . ');'
+            );
+        }
 
-        if (isset($statement['statements'])) {
+        if (null !== $statementBlock) {
             $statementBlock->isLoop(true);
             if (isset($statement['key'])) {
                 $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
@@ -2500,11 +2203,12 @@ class Backend
         $codePrinter->decreaseLevel();
         $codePrinter->output('}');
 
-        if ($emitTypeWrapper) {
-            /* Leave the `if (Z_TYPE... == IS_ARRAY) {` open: the object
-             * branch that follows emits its own `} else {` and final `}`. */
-            $codePrinter->decreaseLevel();
-        }
+        /**
+         * Released right after the loop, as PHP's FE_FREE does: the iterator
+         * goes, and a later write to the source no longer has to copy it.
+         */
+        $codePrinter->output('ZEPHIR_INIT_NVAR(' . $stateCode . ');');
+        $compilationContext->emitExceptionCheck();
     }
 
     public function generateInitCode(&$groupVariables, $type, $pointer, Variable $variable): ?string
@@ -2775,6 +2479,10 @@ class Backend
                 $code = 'HashPosition';
                 break;
 
+            case 'zephir_foreach_cursor':
+                $code = 'zephir_foreach_cursor';
+                break;
+
             case 'zend_class_entry':
             case 'static_zend_class_entry':
                 $pointer = '*';
@@ -2784,11 +2492,6 @@ class Backend
             case 'zend_function':
                 $pointer = '*';
                 $code    = 'zend_function';
-                break;
-
-            case 'zend_object_iterator':
-                $pointer = '*';
-                $code    = 'zend_object_iterator';
                 break;
 
             case 'zend_property_info':

@@ -16,9 +16,9 @@
 #include "kernel/concat.h"
 #include "kernel/memory.h"
 #include "kernel/generator.h"
-#include "kernel/string.h"
-#include "kernel/fcall.h"
+#include "kernel/iterator.h"
 #include "kernel/array.h"
+#include "kernel/fcall.h"
 #include "kernel/main.h"
 #include "kernel/operators.h"
 
@@ -122,74 +122,49 @@ PHP_METHOD(Stub_Issue2785, failing)
 PHP_METHOD(Stub_Issue2785, collect)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[6];
-	zend_bool _5;
+	zval *ZEPHIR_METHOD_SLOTS[4];
+	zephir_foreach_cursor _3;
+	HashPosition _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval *gen, gen_sub, value, values, *_0, _1, _2, *_3, _4;
+	zval *gen, gen_sub, value, values, _0, *_2;
 
 	ZVAL_UNDEF(&gen_sub);
 	ZVAL_UNDEF(&value);
 	ZVAL_UNDEF(&values);
-	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_2);
-	ZVAL_UNDEF(&_4);
-	ZEND_TLS zephir_method_cache _zephir_call_cache[4];
+	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(gen)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &gen);
 	ZEPHIR_INIT_VAR(&values);
 	array_init(&values);
-	if (Z_TYPE_P(gen) == IS_STRING) {
-		ZEPHIR_INIT_VAR(&_1);
-		zephir_string_to_char_array(&_1, gen);
-		_0 = &_1;
-	} else {
-		_0 = gen;
+	ZEPHIR_INIT_NVAR(&_0);
+	_1 = zephir_foreach_init(&_0, gen, 0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
 	}
-	ZEPHIR_INIT_NVAR(&_2);
-	ZVAL_COPY(&_2, _0);
-	zephir_is_iterable(&_2, 0, "stub/issue2785.zep", 61);
-	if (Z_TYPE_P(&_2) == IS_ARRAY) {
-		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_2), _3)
-		{
-			ZEPHIR_INIT_NVAR(&value);
-			ZVAL_COPY(&value, _3);
+	_3 = zephir_foreach_cursor_at(&_0, _1, 0);
+	while (1) {
+		_2 = zephir_foreach_next(&_0, &_3, 0, NULL);
+		if (!_2) {
+			break;
+		}
+		ZEPHIR_INIT_NVAR(&value);
+		ZVAL_COPY_DEREF(&value, _2);
 			zephir_array_append(&values, &value, PH_SEPARATE, "stub/issue2785.zep", 58);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-		} ZEND_HASH_FOREACH_END();
-	} else {
-		ZEPHIR_CALL_METHOD_CACHED(NULL, &_2, "rewind", &_zephir_call_cache[0]);
-		zephir_check_call_status();
-		_5 = 1;
-		while (1) {
-			if (_5) {
-				_5 = 0;
-			} else {
-				ZEPHIR_CALL_METHOD_CACHED(NULL, &_2, "next", &_zephir_call_cache[1]);
-				zephir_check_call_status();
-			}
-			ZEPHIR_CALL_METHOD_CACHED(&_4, &_2, "valid", &_zephir_call_cache[2]);
-			zephir_check_call_status();
-			if (!zend_is_true(&_4)) {
-				break;
-			}
-			ZEPHIR_CALL_METHOD_CACHED(&value, &_2, "current", &_zephir_call_cache[3]);
-			zephir_check_call_status();
-				zephir_array_append(&values, &value, PH_SEPARATE, "stub/issue2785.zep", 58);
-				if (UNEXPECTED(EG(exception))) {
-					ZEPHIR_MM_RESTORE();
-					return;
-				}
-		}
 	}
-	ZEPHIR_INIT_NVAR(&_2);
+	ZEPHIR_INIT_NVAR(&_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&values);
 }
 

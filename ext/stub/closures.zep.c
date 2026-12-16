@@ -21,6 +21,7 @@
 #include "kernel/operators.h"
 #include "kernel/string.h"
 #include "kernel/concat.h"
+#include "kernel/iterator.h"
 #include "kernel/main.h"
 
 
@@ -936,16 +937,17 @@ PHP_METHOD(Stub_Closures, issue2652Loop)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[6];
+	zephir_foreach_cursor _4;
+	HashPosition _2;
 	zval _0;
-	zval result, i, _1, *_2, _3$$3, _4$$3;
+	zval result, i, _1, *_3, _5$$3, _6$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
 
 	ZVAL_UNDEF(&result);
 	ZVAL_UNDEF(&i);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_3$$3);
-	ZVAL_UNDEF(&_4$$3);
+	ZVAL_UNDEF(&_5$$3);
+	ZVAL_UNDEF(&_6$$3);
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
@@ -964,23 +966,37 @@ PHP_METHOD(Stub_Closures, issue2652Loop)
 	ZEPHIR_INIT_NVAR(&_1);
 	ZVAL_LONG(&_1, 2);
 	zephir_array_fast_append(&_0, &_1);
-	zephir_is_iterable(&_0, 0, "stub/closures.zep", 463);
-	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(&_0), _2)
-	{
-		ZEPHIR_INIT_NVAR(&i);
-		ZVAL_COPY(&i, _2);
-		ZEPHIR_INIT_NVAR(&_3$$3);
-		object_init_ex(&_3$$3, stub_33__closure_ce);
-		zephir_update_property_zval_cached(&_3$$3, ZEPHIR_INTERNED(_zephir_interned[0], "i"), 0, &i);
-		ZEPHIR_INIT_NVAR(&_4$$3);
-		ZEPHIR_INIT_NVAR(&_4$$3);
-		zephir_create_closure_bound(&_4$$3, &_3$$3, NULL, stub_33__closure_ce, SL("__invoke"));
-		zephir_array_append(&result, &_4$$3, PH_SEPARATE, "stub/closures.zep", 460);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
+	ZEPHIR_INIT_NVAR(&_1);
+	_2 = zephir_foreach_init(&_1, &_0, 0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	_4 = zephir_foreach_cursor_at(&_1, _2, 0);
+	while (1) {
+		_3 = zephir_foreach_next(&_1, &_4, 0, NULL);
+		if (!_3) {
+			break;
 		}
-	} ZEND_HASH_FOREACH_END();
+		ZEPHIR_INIT_NVAR(&i);
+		ZVAL_COPY_DEREF(&i, _3);
+			ZEPHIR_INIT_NVAR(&_5$$3);
+			object_init_ex(&_5$$3, stub_33__closure_ce);
+			zephir_update_property_zval_cached(&_5$$3, ZEPHIR_INTERNED(_zephir_interned[0], "i"), 0, &i);
+			ZEPHIR_INIT_NVAR(&_6$$3);
+			ZEPHIR_INIT_NVAR(&_6$$3);
+			zephir_create_closure_bound(&_6$$3, &_5$$3, NULL, stub_33__closure_ce, SL("__invoke"));
+			zephir_array_append(&result, &_6$$3, PH_SEPARATE, "stub/closures.zep", 460);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+	}
+	ZEPHIR_INIT_NVAR(&_1);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&result);
 }
 

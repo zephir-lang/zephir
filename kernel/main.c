@@ -35,17 +35,6 @@ zend_string* i_parent = NULL;
 zend_string* i_static = NULL;
 zend_string* i_self   = NULL;
 
-int zephir_is_iterable_ex(zval *arr, int duplicate)
-{
-	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_iterator))) {
-		return 1;
-	} else if (UNEXPECTED(Z_TYPE_P(arr) != IS_ARRAY)) {
-		return 0;
-	}
-    //TODO: duplicate
-    return 1;
-}
-
 /**
  * Parses method parameters with minimum overhead
  */

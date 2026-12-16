@@ -220,6 +220,8 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2799exception.zep.c
 	stub/issue2799multiline.zep.c
 	stub/issue2800.zep.c
+	stub/issue2803.zep.c
+	stub/issue2803props.zep.c
 	stub/issue2805.zep.c
 	stub/issue2805request.zep.c
 	stub/issue2808.zep.c
