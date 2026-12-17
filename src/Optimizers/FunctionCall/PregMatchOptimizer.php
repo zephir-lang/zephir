@@ -18,10 +18,12 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression;
 use Zephir\Optimizers\OptimizerAbstract;
 use Zephir\Variable\Globals;
 use Zephir\Variable\Variable;
 
+use function array_slice;
 use function count;
 use function in_array;
 
@@ -71,7 +73,6 @@ class PregMatchOptimizer extends OptimizerAbstract
         $matches     = null === $superGlobal
             ? $this->createMatches($expression, $context)
             : $context->symbolTable->getTempVariableForWrite('variable', $context);
-        [$flags, $offset] = $this->processOptionals($expression, $call, $context);
 
         /*
          * Process the expected symbol to be returned
@@ -85,7 +86,7 @@ class PregMatchOptimizer extends OptimizerAbstract
         $context->headersManager->add('kernel/string');
 
         try {
-            $resolvedParams = $call->getReadOnlyResolvedParams($expression['parameters'], $context, $expression);
+            [$pattern, $resolvedParams] = $this->resolveArguments($expression, $call, $context);
 
             if ($call->mustInitSymbolVariable()) {
                 $symbolVariable->initVariant($context);
@@ -98,14 +99,20 @@ class PregMatchOptimizer extends OptimizerAbstract
                 sprintf(
                     'zephir_preg_match(%s, %s, %s, %s, %d, %s, %s);',
                     $symbol,
+                    $pattern,
                     $resolvedParams[0],
-                    $resolvedParams[1],
                     $matchesSymbol,
                     static::GLOBAL_MATCH,
-                    $flags,
-                    $offset
+                    $resolvedParams[2] ?? 'NULL',
+                    $resolvedParams[3] ?? 'NULL'
                 )
             );
+
+            /**
+             * PHP's own preg_match() runs for an argument it does not take as
+             * it is, and throws for one it rejects.
+             */
+            $context->emitExceptionCheck();
 
             if (null !== $superGlobal) {
                 $context->backend->assignSuperGlobal($superGlobal, $matches, $context);
@@ -115,6 +122,37 @@ class PregMatchOptimizer extends OptimizerAbstract
         } catch (Exception $e) {
             throw new CompilerException($e->getMessage(), $expression, $e->getCode(), $e);
         }
+    }
+
+    /**
+     * The pattern and the other arguments, each converted once. A literal
+     * pattern is made once for the process instead of copied into a new
+     * string on each call. The flags and the offset stay values, for the
+     * kernel to check as PHP does.
+     *
+     * @return array{0: string, 1: array<int, string>} the pattern, then the
+     *                                                 subject, matches, flags
+     *                                                 and offset as passed
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2804
+     */
+    private function resolveArguments(array $expression, Call $call, CompilationContext $context): array
+    {
+        $parameters = $expression['parameters'];
+        if ('string' !== ($parameters[0]['parameter']['type'] ?? null)) {
+            $resolvedParams = $call->getReadOnlyResolvedParams($parameters, $context, $expression);
+
+            return [$resolvedParams[0], array_slice($resolvedParams, 1)];
+        }
+
+        $code    = (new Expression($parameters[0]['parameter']))->compile($context)->getCode();
+        $pattern = $context->symbolTable->getTempVariableForWrite('variable', $context);
+        $context->backend->assignInternedString($pattern, $code, $context);
+
+        return [
+            $context->backend->getVariableCode($pattern),
+            $call->getReadOnlyResolvedParams(array_slice($parameters, 1), $context, $expression),
+        ];
     }
 
     /**
@@ -199,62 +237,5 @@ class PregMatchOptimizer extends OptimizerAbstract
         $variable->setDynamicTypes('array');
 
         return $variable;
-    }
-
-    /**
-     * Process optional parameters.
-     *
-     *     preg_match(pattern, subject, matches, flags, offset)
-     *
-     * @param array              $expression
-     * @param Call               $call
-     * @param CompilationContext $context
-     *
-     * @return array
-     *
-     * @throws CompilerException
-     */
-    private function processOptionals(array &$expression, Call $call, CompilationContext $context)
-    {
-        $flags  = null;
-        $offset = null;
-
-        $offsetParamOffset = 4;
-        if (isset($expression['parameters'][4]) && 'int' === $expression['parameters'][4]['parameter']['type']) {
-            $offset = $expression['parameters'][4]['parameter']['value'] . ' ';
-            unset($expression['parameters'][4]);
-        }
-
-        if (isset($expression['parameters'][3]) && 'int' === $expression['parameters'][3]['parameter']['type']) {
-            $flags             = $expression['parameters'][3]['parameter']['value'] . ' ';
-            $offsetParamOffset = 3;
-            unset($expression['parameters'][3]);
-        }
-
-        try {
-            $resolvedParams = $call->getReadOnlyResolvedParams($expression['parameters'], $context, $expression);
-
-            if (null === $offset && isset($resolvedParams[$offsetParamOffset])) {
-                $context->headersManager->add('kernel/operators');
-                $offset = 'zephir_get_intval(' . $resolvedParams[$offsetParamOffset] . ') ';
-            }
-
-            if (null === $flags && isset($resolvedParams[3])) {
-                $context->headersManager->add('kernel/operators');
-                $flags = 'zephir_get_intval(' . $resolvedParams[3] . ') ';
-            }
-        } catch (Exception $e) {
-            throw new CompilerException($e->getMessage(), $expression, $e->getCode(), $e);
-        }
-
-        if (null === $flags) {
-            $flags = '0 ';
-        }
-
-        if (null === $offset) {
-            $offset = '0 ';
-        }
-
-        return [$flags, $offset];
     }
 }

@@ -41,19 +41,17 @@ ZEPHIR_INIT_CLASS(Stub_SPropertyAccess)
 PHP_METHOD(Stub_SPropertyAccess, __construct)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[6];
-	zval _0, _1, _2, _3, _4, _5;
+	zval *ZEPHIR_METHOD_SLOTS[4];
+	zval _0, _1, _2, _3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
-	ZVAL_UNDEF(&_4);
-	ZVAL_UNDEF(&_5);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[7];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZVAL_UNDEF(&_0);
 	ZEPHIR_INIT_VAR(&_0);
@@ -68,33 +66,31 @@ PHP_METHOD(Stub_SPropertyAccess, __construct)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZVAL_LONG(&_2, 0);
-	ZVAL_LONG(&_3, 1);
-	ZEPHIR_INIT_VAR(&_4);
-	zephir_substr(&_4, &_1, 0 , 1 , 0);
-	zephir_update_static_property_cached(stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[2], &_4);
+	ZEPHIR_INIT_VAR(&_2);
+	zephir_substr(&_2, &_1, 0 , 1 , 0);
+	zephir_update_static_property_cached(stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[2], &_2);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_memory_observe(&_5);
-	zephir_read_static_property_cached(&_5, stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[3], PH_NOISY_CC);
+	zephir_memory_observe(&_3);
+	zephir_read_static_property_cached(&_3, stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[3], PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_static_property_cached(stub_scallexternal_ce, stub_spropertyaccess_ce, SL("sproperty"), &_zephir_sprop_cache[4], &_5);
+	zephir_update_static_property_cached(stub_scallexternal_ce, stub_spropertyaccess_ce, SL("sproperty"), &_zephir_sprop_cache[4], &_3);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_OBS_NVAR(&_5);
-	zephir_read_static_property_cached(&_5, stub_scallexternal_ce, stub_spropertyaccess_ce, SL("sproperty"), &_zephir_sprop_cache[5], PH_NOISY_CC);
+	ZEPHIR_OBS_NVAR(&_3);
+	zephir_read_static_property_cached(&_3, stub_scallexternal_ce, stub_spropertyaccess_ce, SL("sproperty"), &_zephir_sprop_cache[5], PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_static_property_cached(stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[6], &_5);
+	zephir_update_static_property_cached(stub_spropertyaccess_ce, stub_spropertyaccess_ce, SL("b"), &_zephir_sprop_cache[6], &_3);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

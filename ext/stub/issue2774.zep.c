@@ -387,7 +387,7 @@ PHP_METHOD(Stub_Issue2774, exportFlag)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &value, &flag);
-	ZEPHIR_RETURN_CALL_FUNCTION("var_export", NULL, 48, value, flag);
+	ZEPHIR_RETURN_CALL_FUNCTION("var_export", NULL, 49, value, flag);
 	zephir_check_call_status();
 	RETURN_MM();
 }

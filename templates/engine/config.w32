@@ -7,7 +7,6 @@ if (PHP_%PROJECT_UPPER% != "no") {
   AC_DEFINE("ZEPHIR_USE_PHP_PCRE", 1, "Whether PHP pcre extension is present at compile time");
   if (PHP_JSON != "no") {
     ADD_EXTENSION_DEP("%PROJECT_LOWER%", "json");
-    AC_DEFINE("ZEPHIR_USE_PHP_JSON", 1, "Whether PHP json extension is present at compile time");
   }
   %EXTRA_FILES_COMPILED%
   %FILES_COMPILED%

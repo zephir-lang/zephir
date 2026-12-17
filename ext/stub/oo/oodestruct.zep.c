@@ -216,7 +216,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_FUNCTION(&_3$$4, "realpath", NULL, 61, &_2$$4);
+		ZEPHIR_CALL_FUNCTION(&_3$$4, "realpath", NULL, 69, &_2$$4);
 		zephir_check_call_status();
 		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "realpath"), 139, &_3$$4);
 		if (UNEXPECTED(EG(exception))) {
@@ -228,7 +228,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_FUNCTION(&imageinfo, "getimagesize", NULL, 62, &_4$$4);
+		ZEPHIR_CALL_FUNCTION(&imageinfo, "getimagesize", NULL, 70, &_4$$4);
 		zephir_check_call_status();
 		if (zephir_is_true(&imageinfo)) {
 			zephir_memory_observe(&_5$$5);
@@ -523,7 +523,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, __construct)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_FUNCTION(NULL, "imagealphablending", NULL, 63, &_39$$13, &__$true);
+		ZEPHIR_CALL_FUNCTION(NULL, "imagealphablending", NULL, 71, &_39$$13, &__$true);
 		zephir_check_call_status();
 		ZEPHIR_RESOLVE_FUNCTION("imagesavealpha", NULL, 0);
 		zephir_check_call_status();
@@ -671,7 +671,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, check)
 	ZVAL_STRING(&_4, "2.0.1");
 	ZEPHIR_INIT_VAR(&_5);
 	ZVAL_STRING(&_5, ">=");
-	ZEPHIR_CALL_FUNCTION(&_6, "version_compare", NULL, 58, &version, &_4, &_5);
+	ZEPHIR_CALL_FUNCTION(&_6, "version_compare", NULL, 66, &version, &_4, &_5);
 	zephir_check_call_status();
 	if (UNEXPECTED(!zephir_is_true(&_6))) {
 		ZEPHIR_INIT_VAR(&_7$$5);
@@ -727,9 +727,9 @@ PHP_METHOD(Stub_Oo_OoDestruct, check)
 PHP_METHOD(Stub_Oo_OoDestruct, getVersion)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[11];
+	zval *ZEPHIR_METHOD_SLOTS[10];
 	zend_class_entry *_1$$3 = NULL;
-	zval version, info, matches, _3, _4, _0$$3, _2$$3, _5$$5, _6$$5, _7$$5, _8$$5;
+	zval version, info, matches, _3, _4, _0$$3, _2$$3, _5$$5, _6$$5, _7$$5;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 
@@ -743,11 +743,10 @@ PHP_METHOD(Stub_Oo_OoDestruct, getVersion)
 	ZVAL_UNDEF(&_5$$5);
 	ZVAL_UNDEF(&_6$$5);
 	ZVAL_UNDEF(&_7$$5);
-	ZVAL_UNDEF(&_8$$5);
-	ZEND_TLS zend_string *_zephir_interned[1];
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 11, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 10, __func__);
 
 	if (UNEXPECTED(!((zephir_function_exists_ex(ZEND_STRL("gd_info")) == SUCCESS)))) {
 		ZEPHIR_INIT_VAR(&_0$$3);
@@ -778,29 +777,31 @@ PHP_METHOD(Stub_Oo_OoDestruct, getVersion)
 	ZVAL_NULL(&version);
 	ZEPHIR_INIT_VAR(&_3);
 	ZVAL_STRING(&_3, "GD_VERSION");
-	ZEPHIR_CALL_FUNCTION(&_4, "defined", NULL, 64, &_3);
+	ZEPHIR_CALL_FUNCTION(&_4, "defined", NULL, 72, &_3);
 	zephir_check_call_status();
 	if (zephir_is_true(&_4)) {
 		ZEPHIR_INIT_NVAR(&version);
 		ZEPHIR_GET_CONSTANT(&version, "GD_VERSION");
 	} else {
-		ZEPHIR_CALL_FUNCTION(&info, "gd_info", NULL, 65);
+		ZEPHIR_CALL_FUNCTION(&info, "gd_info", NULL, 73);
 		zephir_check_call_status();
 		ZEPHIR_INIT_VAR(&matches);
 		ZVAL_NULL(&matches);
-		zephir_memory_observe(&_5$$5);
-		zephir_array_fetch_key(&_5$$5, &info, ZEPHIR_INTERNED(_zephir_interned[0], "GD Version"), PH_NOISY, "stub/oo/oodestruct.zep", 182);
+		ZEPHIR_INIT_VAR(&_5$$5);
+		ZEPHIR_INIT_VAR(&_6$$5);
+		ZVAL_INTERNED_STR(&_6$$5, ZEPHIR_INTERNED(_zephir_interned[0], "/\\d+\\.\\d+(?:\\.\\d+)?/"));
+		zephir_memory_observe(&_7$$5);
+		zephir_array_fetch_key(&_7$$5, &info, ZEPHIR_INTERNED(_zephir_interned[1], "GD Version"), PH_NOISY, "stub/oo/oodestruct.zep", 182);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_INIT_VAR(&_6$$5);
-		ZVAL_STRING(&_6$$5, "/\\d+\\.\\d+(?:\\.\\d+)?/");
-		ZEPHIR_INIT_VAR(&_7$$5);
-		ZEPHIR_INIT_VAR(&_8$$5);
-		ZVAL_STRING(&_8$$5, "/\\d+\\.\\d+(?:\\.\\d+)?/");
-		zephir_preg_match(&_7$$5, &_8$$5, &_5$$5, &matches, 0, 0 , 0 );
-		if (zephir_is_true(&_7$$5)) {
+		zephir_preg_match(&_5$$5, &_6$$5, &_7$$5, &matches, 0, NULL, NULL);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
+		}
+		if (zephir_is_true(&_5$$5)) {
 			ZEPHIR_OBS_NVAR(&version);
 			zephir_array_fetch_long(&version, &matches, 0, PH_NOISY, "stub/oo/oodestruct.zep", 183);
 			if (UNEXPECTED(EG(exception))) {

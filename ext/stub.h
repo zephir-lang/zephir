@@ -217,6 +217,7 @@
 #include "stub/issue2800.zep.h"
 #include "stub/issue2803.zep.h"
 #include "stub/issue2803props.zep.h"
+#include "stub/issue2804.zep.h"
 #include "stub/issue2805.zep.h"
 #include "stub/issue2805request.zep.h"
 #include "stub/issue2808.zep.h"

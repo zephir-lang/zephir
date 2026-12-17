@@ -293,14 +293,18 @@ PHP_METHOD(Stub_RegexDNA, process)
 			zend_print_zval(&regex, 0);
 			php_printf("%s", " ");
 			ZEPHIR_INIT_NVAR(&_7$$3);
-			ZEPHIR_CONCAT_SVS(&_7$$3, "/", &regex, "/iS");
+			ZEPHIR_INIT_NVAR(&_8$$3);
+			ZEPHIR_CONCAT_SVS(&_8$$3, "/", &regex, "/iS");
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_INIT_NVAR(&_8$$3);
-			zephir_preg_match(&_8$$3, &_7$$3, &contents, &discard, 1, 0 , 0 );
-			zend_print_zval(&_8$$3, 0);
+			zephir_preg_match(&_7$$3, &_8$$3, &contents, &discard, 1, NULL, NULL);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+			zend_print_zval(&_7$$3, 0);
 			php_printf("%c", '\n');
 	}
 	ZEPHIR_INIT_NVAR(&_0);
