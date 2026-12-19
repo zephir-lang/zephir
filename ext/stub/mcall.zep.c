@@ -1037,7 +1037,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 	ZVAL_STRING(&_1, "8.0.0");
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, ">=");
-	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 66, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 72, &_0, &_1, &_2);
 	zephir_check_call_status();
 	if (zephir_is_true(&_3)) {
 		ZEPHIR_INIT_VAR(&_4$$3);
@@ -1049,7 +1049,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 		ZEPHIR_CPY_WRT(&_finfo, &_4$$3);
 		ZEPHIR_INIT_NVAR(&_4$$3);
 	} else {
-		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 67);
+		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 73);
 		zephir_check_call_status();
 	}
 	RETURN_CCTOR(&_finfo);

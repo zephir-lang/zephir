@@ -343,6 +343,7 @@ zend_class_entry *stub_issue2839pair_ce;
 zend_class_entry *stub_issue2869_ce;
 zend_class_entry *stub_issue2869connection_ce;
 zend_class_entry *stub_issue2869directory_ce;
+zend_class_entry *stub_issue2890_ce;
 zend_class_entry *stub_issue663_ce;
 zend_class_entry *stub_issue760_ce;
 zend_class_entry *stub_issue808_ce;
@@ -739,6 +740,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue2869);
 	ZEPHIR_INIT(Stub_Issue2869Connection);
 	ZEPHIR_INIT(Stub_Issue2869Directory);
+	ZEPHIR_INIT(Stub_Issue2890);
 	ZEPHIR_INIT(Stub_Issue663);
 	ZEPHIR_INIT(Stub_Issue760);
 	ZEPHIR_INIT(Stub_Issue808);
@@ -1055,6 +1057,7 @@ void zephir_init_static_properties_Stub_Issue2794Escapes();
 void zephir_init_static_properties_Stub_Issue2795();
 void zephir_init_static_properties_Stub_Issue2797();
 void zephir_init_static_properties_Stub_Issue2805();
+void zephir_init_static_properties_Stub_Issue2890();
 void zephir_init_static_properties_Stub_Properties_StaticPropertyArray();
 void zephir_init_static_properties_Stub_SPropertyAccess();
 static PHP_RINIT_FUNCTION(stub)
@@ -1077,6 +1080,7 @@ static PHP_RINIT_FUNCTION(stub)
 		zephir_init_static_properties_Stub_Issue2795();
 		zephir_init_static_properties_Stub_Issue2797();
 		zephir_init_static_properties_Stub_Issue2805();
+		zephir_init_static_properties_Stub_Issue2890();
 		zephir_init_static_properties_Stub_Properties_StaticPropertyArray();
 		zephir_init_static_properties_Stub_SPropertyAccess();
 	
@@ -1197,6 +1201,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_f_stub_issue2824_pair, 0, 2, IS_
 	ZEND_ARG_INFO(0, b)
 ZEND_END_ARG_INFO()
 
+PHP_FUNCTION(f_Stub_issue2890_items);
+ZEND_BEGIN_ARG_INFO_EX(arginfo_f_stub_issue2890_items, 0, 0, 1)
+	ZEND_ARG_INFO(0, subject)
+ZEND_END_ARG_INFO()
+
 PHP_FUNCTION(f_Stub_variadicSum);
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_f_stub_variadicsum, 0, 0, IS_LONG, 0)
 	ZEND_ARG_VARIADIC_INFO(0, numbers)
@@ -1216,6 +1225,7 @@ ZEND_NS_NAMED_FE("Stub", issue2784_write, ZEND_FN(f_Stub_issue2784_write), argin
 ZEND_NS_NAMED_FE("Stub", issue2784_unset, ZEND_FN(f_Stub_issue2784_unset), arginfo_f_stub_issue2784_unset)
 ZEND_NS_NAMED_FE("Stub", issue2784_isset, ZEND_FN(f_Stub_issue2784_isset), arginfo_f_stub_issue2784_isset)
 ZEND_NS_NAMED_FE("Stub", issue2824_pair, ZEND_FN(f_Stub_issue2824_pair), arginfo_f_stub_issue2824_pair)
+ZEND_NS_NAMED_FE("Stub", issue2890_items, ZEND_FN(f_Stub_issue2890_items), arginfo_f_stub_issue2890_items)
 ZEND_NS_NAMED_FE("Stub", variadicSum, ZEND_FN(f_Stub_variadicSum), arginfo_f_stub_variadicsum)
 ZEND_FE_END
 

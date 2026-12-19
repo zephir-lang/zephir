@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Zephir;
 
 use ReflectionException;
-use ReflectionMethod;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Visibility;
@@ -600,26 +599,6 @@ class MethodCall extends Call
         }
 
         /**
-         * Some parameters in internal methods receive parameters as references
-         */
-        if (isset($expression['parameters'])) {
-            $references = [];
-            if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
-                if (isset($method)) {
-                    if ($method instanceof ReflectionMethod) {
-                        $position = 0;
-                        foreach ($method->getParameters() as $parameter) {
-                            if ($parameter->isPassedByReference()) {
-                                $references[$position] = true;
-                            }
-                            ++$position;
-                        }
-                    }
-                }
-            }
-        }
-
-        /**
          * Include fcall header
          */
         $compilationContext->headersManager->add('kernel/fcall');
@@ -712,7 +691,7 @@ class MethodCall extends Call
         }
 
         /**
-         * Mark references
+         * Resolve the arguments
          */
         $params = [];
         $named  = null;
@@ -725,14 +704,6 @@ class MethodCall extends Call
             );
 
             [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
-
-            if (count($references)) {
-                foreach ($params as $position => $param) {
-                    if (isset($references[$position])) {
-                        $compilationContext->codePrinter->output('Z_SET_ISREF_P(' . $param . ');');
-                    }
-                }
-            }
 
             // We check here if a correct parameter type is passed to the called method
             if (self::CALL_NORMAL == $type) {
@@ -1034,17 +1005,6 @@ class MethodCall extends Call
         // We can mark temporary variables generated as idle
         foreach ($this->getTemporalVariables() as $tempVariable) {
             $tempVariable->setIdle(true);
-        }
-
-        // Release parameters marked as references
-        if (isset($expression['parameters'])) {
-            if (count($references)) {
-                foreach ($params as $position => $param) {
-                    if (isset($references[$position])) {
-                        $compilationContext->codePrinter->output('Z_UNSET_ISREF_P(' . $param . ');');
-                    }
-                }
-            }
         }
 
         $this->addCallStatusOrJump($compilationContext);
