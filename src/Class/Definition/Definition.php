@@ -48,6 +48,7 @@ use function str_replace;
 use function strtolower;
 
 use const DIRECTORY_SEPARATOR;
+use const PHP_VERSION_ID;
 
 /**
  * Represents a class/interface and their properties and methods.
@@ -57,6 +58,16 @@ final class Definition extends AbstractDefinition
     public const TYPE_CLASS     = 'class';
     public const TYPE_INTERFACE = 'interface';
     public const TYPE_TRAIT     = 'trait';
+
+    /**
+     * PHP's ZEND_ACC_PUBLIC < ZEND_ACC_PROTECTED < ZEND_ACC_PRIVATE order: a
+     * method may keep or widen what it overrides, never raise it.
+     */
+    private const VISIBILITY_RANK = [
+        'public'    => 1,
+        'protected' => 2,
+        'private'   => 4,
+    ];
 
     /**
      * Contains "abstract" in the definition
@@ -473,6 +484,198 @@ final class Definition extends AbstractDefinition
     }
 
     /**
+     * Ensures no method narrows the visibility of the method it overrides.
+     * PHP rejects that with "Access level to C::m() must be public (as in
+     * class P)" when it links the class; an extension links its classes at
+     * startup, where that error stops PHP from starting at all.
+     *
+     * Mirrors do_inheritance_check_on_method(): a private parent method is
+     * not checked, nor is a constructor unless it implements an abstract one.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2872
+     *
+     * @throws CompilerException
+     * @throws ReflectionException
+     */
+    public function checkMethodAccessLevels(): void
+    {
+        foreach ($this->methods as $method) {
+            if ($method->isInternal()) {
+                continue;
+            }
+
+            $name       = $method->getName();
+            $overridden = [$this->ancestorMethodAccess($name)];
+            foreach ($this->implementedInterfaceDefinitions as $interface) {
+                $overridden[] = self::interfaceMethodAccess($interface, $name);
+            }
+
+            foreach (array_filter($overridden) as [$visibility, $declaringClass]) {
+                if (self::VISIBILITY_RANK[self::methodVisibility($method)] <= self::VISIBILITY_RANK[$visibility]) {
+                    continue;
+                }
+
+                throw new CompilerException(
+                    sprintf(
+                        'Access level to %s::%s() must be %s (as in class %s)%s',
+                        $this->accessLevelScopeName($method),
+                        $name,
+                        $visibility,
+                        $declaringClass,
+                        'public' === $visibility ? '' : ' or weaker'
+                    ),
+                    $method->getExpression()
+                );
+            }
+        }
+    }
+
+    /**
+     * The visibility and declaring class of the ancestor method PHP checks a
+     * method against, or null when it checks none. A method an ancestor
+     * declares wins over one an ancestor's interface declares, as in PHP's
+     * function table.
+     *
+     * @return array{0: string, 1: string}|null
+     *
+     * @throws ReflectionException
+     */
+    private function ancestorMethodAccess(string $name): ?array
+    {
+        $isConstructor = '__construct' === strtolower($name);
+        $ancestors     = [];
+
+        $ancestor = $this->getExtendsClassDefinition();
+        while ($ancestor instanceof self) {
+            if ($ancestor->isBundled()) {
+                return self::bundledMethodAccess($ancestor->getCompleteName(), $name, $isConstructor);
+            }
+
+            $ancestors[] = $ancestor;
+            $method      = $ancestor->getMethod($name, false);
+
+            // A concrete constructor has no prototype unless it implements an
+            // abstract one further up, which is then the one checked.
+            if ($method !== null && !$method->isInternal() && (!$isConstructor || $method->isAbstract())) {
+                if ($method->isPrivate() && !$method->isAbstract()) {
+                    return null;
+                }
+
+                return [self::methodVisibility($method), $ancestor->getCompleteName()];
+            }
+
+            $ancestor = $ancestor->getExtendsClassDefinition();
+        }
+
+        foreach ($ancestors as $ancestor) {
+            foreach ($ancestor->getImplementedInterfaceDefinitions() as $interface) {
+                $access = self::interfaceMethodAccess($interface, $name);
+                if ($access !== null) {
+                    return $access;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * `['public', <interface>]` when the interface or one of its parents
+     * declares the method, else null.
+     *
+     * @return array{0: string, 1: string}|null
+     *
+     * @throws ReflectionException
+     */
+    private static function interfaceMethodAccess(AbstractDefinition $interface, string $name): ?array
+    {
+        if (!$interface instanceof self) {
+            return null;
+        }
+
+        if ($interface->isBundled()) {
+            $class = new ReflectionClass(ltrim($interface->getCompleteName(), '\\'));
+
+            return $class->hasMethod($name)
+                ? ['public', $class->getMethod($name)->getDeclaringClass()->getName()]
+                : null;
+        }
+
+        if ($interface->getMethod($name, false) !== null) {
+            return ['public', $interface->getCompleteName()];
+        }
+
+        foreach ($interface->getImplementedInterfaceDefinitions() as $parentInterface) {
+            $access = self::interfaceMethodAccess($parentInterface, $name);
+            if ($access !== null) {
+                return $access;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The same as {@see ancestorMethodAccess()} for a class PHP itself
+     * provides, read through Reflection: its methods carry no visibility here.
+     *
+     * @return array{0: string, 1: string}|null
+     *
+     * @throws ReflectionException
+     */
+    private static function bundledMethodAccess(string $className, string $name, bool $isConstructor): ?array
+    {
+        $class = new ReflectionClass(ltrim($className, '\\'));
+        if (!$class->hasMethod($name)) {
+            return null;
+        }
+
+        $method = $class->getMethod($name);
+        if ($isConstructor && !$method->isAbstract()) {
+            try {
+                $method = $method->getPrototype();
+            } catch (ReflectionException) {
+                return null;
+            }
+
+            if (!$method->isAbstract()) {
+                return null;
+            }
+        }
+
+        if ($method->isPrivate() && !$method->isAbstract()) {
+            return null;
+        }
+
+        $visibility = $method->isPrivate() ? 'private' : ($method->isProtected() ? 'protected' : 'public');
+
+        return [$visibility, $method->getDeclaringClass()->getName()];
+    }
+
+    /**
+     * The class PHP names for a method in an "Access level" error. Before 8.5
+     * it checks the parent before binding traits, so a trait method is still
+     * the trait's; 8.5 binds traits first (php-src 011795bcbeb).
+     */
+    private function accessLevelScopeName(Method $method): string
+    {
+        if (PHP_VERSION_ID < 80500 && null !== $method->getDeclaringTrait()) {
+            return $method->getDeclaringTrait();
+        }
+
+        return $this->getCompleteName();
+    }
+
+    private static function methodVisibility(Method $method): string
+    {
+        if ($method->isPrivate()) {
+            return 'private';
+        }
+
+        return $method->isProtected() ? 'protected' : 'public';
+    }
+
+    /**
      * Compiles a class/interface.
      *
      * @throws Exception
@@ -732,6 +935,10 @@ final class Definition extends AbstractDefinition
             }
 
             $this->checkAbstractMethodsImplemented();
+        }
+
+        if (!$this->isInterface() && !$this->isTrait()) {
+            $this->checkMethodAccessLevels();
         }
 
         $calledInternalMethods = $this->getCalledInternalMethods();

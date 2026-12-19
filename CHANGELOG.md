@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- Added a visibility to property shortcuts, such as `protected get` or `private set` [#2872](https://github.com/zephir-lang/zephir/issues/2872)
+
 ### Changed
 - Changed `return x` of a local and the result of a method or function call to share an array like PHP instead of copying it [#2890](https://github.com/zephir-lang/zephir/issues/2890)
 - Changed `preg_match()` and `preg_match_all()` with a literal pattern to make the pattern once for the process instead of a new string on each call [#2804](https://github.com/zephir-lang/zephir/issues/2804)
@@ -25,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed a method narrowing the visibility of the parent or interface method it overrides stopping PHP at startup instead of failing to compile [#2872](https://github.com/zephir-lang/zephir/issues/2872)
+- Fixed the type of a shortcut in a trait resolving in the namespace of the using class instead of the trait's [#2872](https://github.com/zephir-lang/zephir/issues/2872)
 - Fixed `preg_match()` and `preg_match_all()` taking a pattern, subject, flags or offset of another type without PHP's coercion, deprecation or TypeError, such as an array subject or `"abc"` flags [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Fixed an exception thrown by `preg_match()` or `preg_match_all()`, such as the ValueError of invalid flags, not stopping the method or reaching the `catch` of an enclosing `try` [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Fixed `json_encode()` and `json_decode()` ignoring their depth and flags, `json_encode()` returning a string instead of false on failure, and `json_decode()` not clearing `json_last_error()` [#2804](https://github.com/zephir-lang/zephir/issues/2804)
