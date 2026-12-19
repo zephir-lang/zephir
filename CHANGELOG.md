@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Changed
+- Changed `return x` of a local and the result of a method or function call to share an array like PHP instead of copying it [#2890](https://github.com/zephir-lang/zephir/issues/2890)
 - Changed `preg_match()` and `preg_match_all()` with a literal pattern to make the pattern once for the process instead of a new string on each call [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Changed `substr()` with a literal offset or length, and `sqrt()`, `sin()`, `cos()`, `tan()`, `acos()` and `asin()` of a native value, to skip converting an argument they never use [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Changed `json_encode()` and `json_decode()` to call PHP's functions instead of Zephir's own [#2804](https://github.com/zephir-lang/zephir/issues/2804)

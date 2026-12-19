@@ -254,19 +254,23 @@ static zend_always_inline bool zephir_parse_arg_bool_weak(zval *arg, bool *dest,
 		return;                 \
 	} while (0)
 
-/** Return zval checking if it's needed to ctor */
-#define RETURN_CCTOR(v)            \
-	do {                           \
-		ZVAL_DUP(return_value, v); \
-		ZEPHIR_MM_RESTORE();       \
-		return;                    \
+/**
+ * Return a local's value. Shared, as PHP's ZEND_RETURN shares it: an array
+ * is separated by the first write through any of its holders, so copying it
+ * here only doubled it (#2890).
+ */
+#define RETURN_CCTOR(v)                   \
+	do {                                  \
+		ZVAL_COPY_DEREF(return_value, v); \
+		ZEPHIR_MM_RESTORE();              \
+		return;                           \
 	} while (0)
 
-/** Return zval checking if it's needed to ctor, without restoring the memory stack  */
-#define RETURN_CCTORW(v)           \
-	do {                           \
-		ZVAL_DUP(return_value, v); \
-		return;                    \
+/** Return a local's value, shared, without restoring the memory stack */
+#define RETURN_CCTORW(v)                  \
+	do {                                  \
+		ZVAL_COPY_DEREF(return_value, v); \
+		return;                           \
 	} while (0)
 
 /** Return zval with always ctor, without restoring the memory stack */

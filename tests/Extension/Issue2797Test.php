@@ -203,7 +203,9 @@ final class Issue2797Test extends TestCase
     /**
      * `self::s .= x` extends the string the property owns. One byte more
      * stays within the same run of 4 KiB pages, so the engine reallocates it
-     * where it is; reading it out first made the append copy it whole.
+     * where it is; reading it out first made the append copy it whole. The
+     * first call, with nothing to append, fills the method's run-time cache
+     * outside the measure: a full arena page makes that a new page.
      *
      * @dataProvider staticConcats
      *
@@ -215,6 +217,7 @@ final class Issue2797Test extends TestCase
         $field  = 'concat' === $method ? 'value' : 'text';
 
         $class::$$field = str_repeat('x', $length);
+        $class::$method('');
         $peak           = $this->peakOf(static function () use ($class, $method): void {
             $class::$method('y');
         });
@@ -236,7 +239,8 @@ final class Issue2797Test extends TestCase
 
     /**
      * `self::a += b` adds to the array the property owns, which has room for
-     * the new key, instead of building a copy.
+     * the new key, instead of building a copy. The first call, with nothing
+     * to add, fills the method's run-time cache outside the measure.
      *
      * @dataProvider classes
      *
@@ -245,6 +249,7 @@ final class Issue2797Test extends TestCase
     public function testAStaticArrayAddAddsInPlace(string $class): void
     {
         $class::$value = self::sharedArray();
+        $class::add([]);
         $peak          = $this->peakOf(static function () use ($class): void {
             $class::add(['new' => 1]);
         });

@@ -1295,7 +1295,10 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 
 /**
  * Leaves the return value of a call the way every Zephir call leaves it:
- * NULL after a failure or an exception, and an array separated.
+ * NULL after a failure or an exception.
+ *
+ * An array stays shared with whatever the callee returned, as a PHP call
+ * result does: every write separates it first (#2890).
  */
 static void zephir_finish_call(zval *retval_ptr, zval *local_retval_ptr, int status)
 {
@@ -1303,8 +1306,6 @@ static void zephir_finish_call(zval *retval_ptr, zval *local_retval_ptr, int sta
 		zval_ptr_dtor(local_retval_ptr);
 	} else if (FAILURE == status || EG(exception)) {
 		ZVAL_NULL(retval_ptr);
-	} else if (Z_TYPE_P(retval_ptr) == IS_ARRAY) {
-		SEPARATE_ARRAY(retval_ptr);
 	}
 }
 
