@@ -168,20 +168,25 @@ final class Issue2808Test extends TestCase
             },
         ];
 
+        // Syntax older PHP cannot parse is declared through eval, once: each
+        // eval declares another anonymous class, and since 8.6.1 PHP names
+        // the whole class in its errors, so both sides need the same one.
         if (PHP_VERSION_ID >= 80100) {
-            $objects['readonly'] = static fn () => eval(
+            $readonly            = get_class(eval(
                 'return new class () { public function __construct(public readonly int $x = 5) {} };'
-            );
+            ));
+            $objects['readonly'] = static fn () => new $readonly();
         }
 
         if (PHP_VERSION_ID >= 80400) {
-            $objects['hooked'] = static fn () => eval(
+            $hooked            = get_class(eval(
                 'return new class () {'
                 . ' public array $log = []; private $v = 5;'
                 . ' public $x { get { $this->log[] = "get"; return $this->v; }'
                 . ' set { $this->log[] = "set=" . var_export($value, true); $this->v = $value; } }'
                 . ' };'
-            );
+            ));
+            $objects['hooked'] = static fn () => new $hooked();
         }
 
         return $objects;
