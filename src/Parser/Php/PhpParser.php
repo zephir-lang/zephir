@@ -114,6 +114,16 @@ final class PhpParser
     ];
 
     /**
+     * The one visibility a property shortcut may take (`protected get`), like
+     * the `xx_shortcut_visibility` rules in the C grammar. See zephir#2872.
+     */
+    private const SHORTCUT_VISIBILITY = [
+        TokenType::T_PUBLIC    => 'public',
+        TokenType::T_PROTECTED => 'protected',
+        TokenType::T_PRIVATE   => 'private',
+    ];
+
+    /**
      * Keyword tokens accepted as an attribute name, mapped to the canonical
      * spelling the node records. Zephir matches its keywords
      * case-insensitively, so `#[Deprecated]` arrives as T_DEPRECATED and
@@ -1055,11 +1065,18 @@ final class PhpParser
         if ($this->check(TokenType::T_COMMENT)) {
             $doc = $this->advance();
         }
+        $visibility = null;
+        if (isset(self::SHORTCUT_VISIBILITY[$this->peekType()])) {
+            $visibility = [self::SHORTCUT_VISIBILITY[$this->advance()->opcode]];
+        }
         $name = $this->expect(TokenType::T_IDENTIFIER);
 
         $node = ['type' => 'shortcut'];
         if ($doc !== null) {
             $node['docblock'] = $this->remap((string) $doc->value);
+        }
+        if ($visibility !== null) {
+            $node['visibility'] = $visibility;
         }
         $node['name'] = $this->remap((string) $name->value);
         $node['file'] = $this->file;
