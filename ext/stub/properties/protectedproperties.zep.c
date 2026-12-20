@@ -82,7 +82,7 @@ PHP_METHOD(Stub_Properties_ProtectedProperties, setSomeVar)
 		Z_PARAM_ZVAL(someVar)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &someVar);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someVar"), 155, someVar);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someVar"), 157, someVar);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -118,7 +118,7 @@ PHP_METHOD(Stub_Properties_ProtectedProperties, setSomeArrayVar)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &someArrayVar_param);
 	zephir_get_arrval(&someArrayVar, someArrayVar_param);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someArrayVar"), 156, &someArrayVar);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someArrayVar"), 158, &someArrayVar);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -158,7 +158,7 @@ PHP_METHOD(Stub_Properties_ProtectedProperties, setSomeNull)
 		Z_PARAM_ZVAL(param)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &param);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someNull"), 157, param);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "someNull"), 159, param);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

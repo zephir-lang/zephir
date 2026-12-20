@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed a protected property declared in a grandparent class outside the extension, such as `this->image` in a class extending `Phalcon\Image\Adapter\Imagick`, failing to compile [#2892](https://github.com/zephir-lang/zephir/issues/2892)
 - Fixed a method narrowing the visibility of the parent or interface method it overrides stopping PHP at startup instead of failing to compile [#2872](https://github.com/zephir-lang/zephir/issues/2872)
 - Fixed the type of a shortcut in a trait resolving in the namespace of the using class instead of the trait's [#2872](https://github.com/zephir-lang/zephir/issues/2872)
 - Fixed `preg_match()` and `preg_match_all()` taking a pattern, subject, flags or offset of another type without PHP's coercion, deprecation or TypeError, such as an array subject or `"abc"` flags [#2804](https://github.com/zephir-lang/zephir/issues/2804)
