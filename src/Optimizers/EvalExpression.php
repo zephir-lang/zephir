@@ -132,6 +132,14 @@ class EvalExpression
                     } else {
                         $this->unreachable = true;
                     }
+                } elseif ('double' === $compiledExpression->getType()) {
+                    /**
+                     * A double computed at run time may be NAN, which PHP 8.5
+                     * and later warn about when it is coerced to bool.
+                     */
+                    $compilationContext->headersManager->add('kernel/operators');
+
+                    return 'zephir_is_true_double(' . $code . ')';
                 }
 
                 return $code;
@@ -220,9 +228,13 @@ class EvalExpression
                     case 'uchar':
                     case 'long':
                     case 'bool':
-                    case 'double':
                     case 'ulong':
                         return $variableRight->getName();
+
+                    case 'double':
+                        $compilationContext->headersManager->add('kernel/operators');
+
+                        return 'zephir_is_true_double(' . $variableRight->getName() . ')';
 
                     case 'string':
                         /**
@@ -249,6 +261,7 @@ class EvalExpression
                             . ')';
 
                     case 'variable':
+                    case 'array':
                         $compilationContext->headersManager->add('kernel/operators');
                         $variableRightCode = $compilationContext->backend->getVariableCode($variableRight);
 

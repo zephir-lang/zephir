@@ -336,7 +336,7 @@ PHP_METHOD(Stub_Bitwise, complex10And)
 {
 	zend_long b = 0, c = 0;
 	zend_bool a = 0;
-	a = ((1.0 != 0.0) ? 1 : 0);
+	a = 1;
 	b = 2;
 	c = (b & (zend_long) a);
 	RETURN_LONG(c);
@@ -367,7 +367,7 @@ PHP_METHOD(Stub_Bitwise, complex13And)
 	zend_long c = 0;
 	zend_bool a = 0, b = 0;
 	a = ((1) ? 1 : 0);
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b & (zend_long) a);
 	RETURN_LONG(c);
 }
@@ -377,7 +377,7 @@ PHP_METHOD(Stub_Bitwise, complex14And)
 	zend_bool b = 0;
 	zend_long a = 0, c = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b & a);
 	RETURN_LONG(c);
 }
@@ -419,7 +419,7 @@ PHP_METHOD(Stub_Bitwise, complex17And)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = (double) ((a & (zend_long) b));
 	RETURN_DOUBLE(c);
 }
@@ -430,7 +430,7 @@ PHP_METHOD(Stub_Bitwise, complex18And)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a & (zend_long) b);
 	c = (double) ((a & ((zend_long) b & d)));
 	RETURN_DOUBLE(c);
@@ -442,7 +442,7 @@ PHP_METHOD(Stub_Bitwise, complex19And)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a & (zend_long) b);
 	c = (double) ((a & (d & (zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -454,7 +454,7 @@ PHP_METHOD(Stub_Bitwise, complex20And)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a & (zend_long) b);
 	c = (double) ((d & (d & (d & d))));
 	RETURN_DOUBLE(c);
@@ -466,7 +466,7 @@ PHP_METHOD(Stub_Bitwise, complex21And)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a & (zend_long) b);
 	c = (double) (((zend_long) b & (d & ((zend_long) b & (d & (d & ((zend_long) b & (d & (zend_long) b))))))));
 	RETURN_DOUBLE(c);
@@ -489,7 +489,7 @@ PHP_METHOD(Stub_Bitwise, complex23And)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a & (zend_long) b));
 	RETURN_DOUBLE(d);
 }
@@ -499,7 +499,7 @@ PHP_METHOD(Stub_Bitwise, complex24And)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = ((a & ((zend_long) b & (zend_long) 0)) & 1);
 	RETURN_LONG(d);
 }
@@ -819,7 +819,7 @@ PHP_METHOD(Stub_Bitwise, complex10Or)
 {
 	zend_long b = 0, c = 0;
 	zend_bool a = 0;
-	a = ((1.0 != 0.0) ? 1 : 0);
+	a = 1;
 	b = 2;
 	c = (b | (zend_long) a);
 	RETURN_LONG(c);
@@ -850,7 +850,7 @@ PHP_METHOD(Stub_Bitwise, complex13Or)
 	zend_long c = 0;
 	zend_bool a = 0, b = 0;
 	a = ((1) ? 1 : 0);
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b | (zend_long) a);
 	RETURN_LONG(c);
 }
@@ -860,7 +860,7 @@ PHP_METHOD(Stub_Bitwise, complex14Or)
 	zend_bool b = 0;
 	zend_long a = 0, c = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b | a);
 	RETURN_LONG(c);
 }
@@ -902,7 +902,7 @@ PHP_METHOD(Stub_Bitwise, complex17Or)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = (double) ((a | (zend_long) b));
 	RETURN_DOUBLE(c);
 }
@@ -913,7 +913,7 @@ PHP_METHOD(Stub_Bitwise, complex18Or)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a | (zend_long) b);
 	c = (double) ((d | (a | (zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -925,7 +925,7 @@ PHP_METHOD(Stub_Bitwise, complex19Or)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a | (zend_long) b);
 	c = (double) (((zend_long) b | (a | d)));
 	RETURN_DOUBLE(c);
@@ -937,7 +937,7 @@ PHP_METHOD(Stub_Bitwise, complex20Or)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a | (zend_long) b);
 	c = (double) ((d | (d | (d | d))));
 	RETURN_DOUBLE(c);
@@ -949,7 +949,7 @@ PHP_METHOD(Stub_Bitwise, complex21Or)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (a | (zend_long) b);
 	c = (double) (((zend_long) b | (d | ((zend_long) b | (d | (d | ((zend_long) b | ((zend_long) b | d))))))));
 	RETURN_DOUBLE(c);
@@ -972,7 +972,7 @@ PHP_METHOD(Stub_Bitwise, complex23Or)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a | (zend_long) b));
 	RETURN_DOUBLE(d);
 }
@@ -982,7 +982,7 @@ PHP_METHOD(Stub_Bitwise, complex24Or)
 	zend_bool b = 0;
 	zend_long a = 0, d = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = ((zend_long) b | ((a | 1) | (zend_long) 0));
 	RETURN_LONG(d);
 }

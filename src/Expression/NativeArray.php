@@ -53,6 +53,13 @@ class NativeArray
     public function compile(array $expression, CompilationContext $compilationContext)
     {
         /**
+         * A `boolean` receives the truthiness of a temporary array instead.
+         */
+        if ($this->expectingVariable && 'bool' === $this->expectingVariable->getType()) {
+            $this->expectingVariable = null;
+        }
+
+        /**
          * Resolves the symbol that expects the value
          */
         if ($this->expecting) {

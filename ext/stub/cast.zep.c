@@ -1756,10 +1756,10 @@ PHP_METHOD(Stub_Cast, issue1841ToBool)
 	ZVAL_BOOL(&_0, (zend_bool) 0);
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_BOOL(&_0, (zend_bool) (0 != (0.4)));
+	ZVAL_BOOL(&_0, 1);
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_BOOL(&_0, (zend_bool) (0 != (0.0)));
+	ZVAL_BOOL(&_0, 0);
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_BOOL(&_0, 1);
@@ -1811,7 +1811,7 @@ PHP_METHOD(Stub_Cast, issue1841ToBool)
 	ZVAL_BOOL(&_0, (zend_bool) l);
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZVAL_BOOL(&_0, (zend_bool) (0 != (d)));
+	ZVAL_BOOL(&_0, zephir_is_true_double(d));
 	zephir_array_fast_append(return_value, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_BOOL(&_0, b);

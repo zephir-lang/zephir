@@ -394,7 +394,7 @@ PHP_METHOD(Stub_Arithmetic, complex10Sum)
 	double c = 0;
 	zend_long b = 0;
 	zend_bool a = 0;
-	a = ((1.0 != 0.0) ? 1 : 0);
+	a = 1;
 	b = 2;
 	c = (double) ((b + (zend_long) a));
 	RETURN_DOUBLE(c);
@@ -426,7 +426,7 @@ PHP_METHOD(Stub_Arithmetic, complex13Sum)
 	zend_long c = 0;
 	zend_bool a = 0, b = 0;
 	a = ((1) ? 1 : 0);
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b + (zend_long) a);
 	RETURN_LONG(c);
 }
@@ -436,7 +436,7 @@ PHP_METHOD(Stub_Arithmetic, complex14Sum)
 	zend_bool b = 0;
 	zend_long a = 0, c = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b + a);
 	RETURN_LONG(c);
 }
@@ -448,7 +448,7 @@ PHP_METHOD(Stub_Arithmetic, complex15Sum)
 	zend_long a = 0;
 	a = 1;
 	b =  (2.0);
-	c = (((b + (double) (a)) != 0.0) ? 1 : 0);
+	c = zephir_is_true_double((b + (double) (a)));
 	RETURN_BOOL(c);
 }
 
@@ -468,7 +468,7 @@ PHP_METHOD(Stub_Arithmetic, complex17Sum)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = (double) ((a + (zend_long) b));
 	RETURN_DOUBLE(c);
 }
@@ -479,7 +479,7 @@ PHP_METHOD(Stub_Arithmetic, complex18Sum)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a + (zend_long) b));
 	c =  (((double) ((a + (zend_long) b)) + d));
 	RETURN_DOUBLE(c);
@@ -491,7 +491,7 @@ PHP_METHOD(Stub_Arithmetic, complex19Sum)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a + (zend_long) b));
 	c =  ((((double) (a) + d) + (double) ((zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -503,7 +503,7 @@ PHP_METHOD(Stub_Arithmetic, complex20Sum)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a + (zend_long) b));
 	c =  ((((d + d) + d) + d));
 	RETURN_DOUBLE(c);
@@ -515,7 +515,7 @@ PHP_METHOD(Stub_Arithmetic, complex21Sum)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a + (zend_long) b));
 	c =  (((((((((double) ((zend_long) b) + d) + (double) ((zend_long) b)) + d) + d) + (double) ((zend_long) b)) + d) + (double) ((zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -538,7 +538,7 @@ PHP_METHOD(Stub_Arithmetic, complex23Sum)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a + (zend_long) b));
 	RETURN_DOUBLE(d);
 }
@@ -549,7 +549,7 @@ PHP_METHOD(Stub_Arithmetic, complex24Sum)
 	double d = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((((1 + a) + (zend_long) 0) + (zend_long) b));
 	RETURN_DOUBLE(d);
 }
@@ -1110,7 +1110,7 @@ PHP_METHOD(Stub_Arithmetic, complex10Sub)
 	double c = 0;
 	zend_long b = 0;
 	zend_bool a = 0;
-	a = ((1.0 != 0.0) ? 1 : 0);
+	a = 1;
 	b = 2;
 	c = (double) ((b - (zend_long) a));
 	RETURN_DOUBLE(c);
@@ -1142,7 +1142,7 @@ PHP_METHOD(Stub_Arithmetic, complex13Sub)
 	zend_long c = 0;
 	zend_bool a = 0, b = 0;
 	a = ((1) ? 1 : 0);
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b - (zend_long) a);
 	RETURN_LONG(c);
 }
@@ -1152,7 +1152,7 @@ PHP_METHOD(Stub_Arithmetic, complex14Sub)
 	zend_bool b = 0;
 	zend_long a = 0, c = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = ((zend_long) b - a);
 	RETURN_LONG(c);
 }
@@ -1164,7 +1164,7 @@ PHP_METHOD(Stub_Arithmetic, complex15Sub)
 	zend_long a = 0;
 	a = 1;
 	b =  (2.0);
-	c = (((b - (double) (a)) != 0.0) ? 1 : 0);
+	c = zephir_is_true_double((b - (double) (a)));
 	RETURN_BOOL(c);
 }
 
@@ -1184,7 +1184,7 @@ PHP_METHOD(Stub_Arithmetic, complex17Sub)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	c = (double) ((a - (zend_long) b));
 	RETURN_DOUBLE(c);
 }
@@ -1195,7 +1195,7 @@ PHP_METHOD(Stub_Arithmetic, complex18Sub)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a - (zend_long) b));
 	c =  (((double) ((a - (zend_long) b)) - d));
 	RETURN_DOUBLE(c);
@@ -1207,7 +1207,7 @@ PHP_METHOD(Stub_Arithmetic, complex19Sub)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a - (zend_long) b));
 	c =  ((((double) (a) - d) - (double) ((zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -1219,7 +1219,7 @@ PHP_METHOD(Stub_Arithmetic, complex20Sub)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a - (zend_long) b));
 	c =  ((((d - d) - d) - d));
 	RETURN_DOUBLE(c);
@@ -1231,7 +1231,7 @@ PHP_METHOD(Stub_Arithmetic, complex21Sub)
 	double d = 0, c = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a - (zend_long) b));
 	c =  (((((((((double) ((zend_long) b) - d) - (double) ((zend_long) b)) - d) - d) - (double) ((zend_long) b)) - d) - (double) ((zend_long) b)));
 	RETURN_DOUBLE(c);
@@ -1254,7 +1254,7 @@ PHP_METHOD(Stub_Arithmetic, complex23Sub)
 	zend_bool b = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((a - (zend_long) b));
 	RETURN_DOUBLE(d);
 }
@@ -1265,7 +1265,7 @@ PHP_METHOD(Stub_Arithmetic, complex24Sub)
 	double d = 0;
 	zend_long a = 0;
 	a = 1;
-	b = ((2.0 != 0.0) ? 1 : 0);
+	b = 1;
 	d = (double) ((((1 - a) - (zend_long) 0) - (zend_long) b));
 	RETURN_DOUBLE(d);
 }

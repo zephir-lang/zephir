@@ -327,7 +327,14 @@ class Variable
             case 'double':
                 switch ($statement['operator']) {
                     case 'assign':
-                        $codePrinter->output($variable . ' = ((' . $resolvedExpr->getCode() . ' != 0.0) ? 1 : 0);');
+                        $code = $resolvedExpr->getCode();
+                        if (is_numeric($code)) {
+                            $codePrinter->output($variable . ' = ' . ((float) $code ? '1' : '0') . ';');
+                            break;
+                        }
+
+                        $compilationContext->headersManager->add('kernel/operators');
+                        $codePrinter->output($variable . ' = zephir_is_true_double(' . $code . ');');
                         break;
                     default:
                         throw new IllegalOperationException($statement, $resolvedExpr);
@@ -355,6 +362,19 @@ class Variable
                 }
                 break;
 
+            case 'string':
+            case 'istring':
+                switch ($statement['operator']) {
+                    case 'assign':
+                        $value = Name::decodeSource((string) $resolvedExpr->getCode());
+                        $codePrinter->output($variable . ' = ' . ($value ? '1' : '0') . ';');
+                        break;
+                    default:
+                        throw new IllegalOperationException($statement, $resolvedExpr);
+                }
+                break;
+
+            case 'array':
             case 'variable':
                 $itemVariable = $compilationContext->symbolTable->getVariableForRead(
                     $resolvedExpr->getCode(),
@@ -381,8 +401,9 @@ class Variable
                     case 'double':
                         switch ($statement['operator']) {
                             case 'assign':
+                                $compilationContext->headersManager->add('kernel/operators');
                                 $codePrinter->output(
-                                    $variable . ' = ((' . $itemVariable->getName() . ' != 0.0) ? 1 : 0);'
+                                    $variable . ' = zephir_is_true_double(' . $itemVariable->getName() . ');'
                                 );
                                 break;
                             default:

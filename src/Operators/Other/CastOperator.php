@@ -27,6 +27,7 @@ use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
 use function in_array;
+use function is_numeric;
 use function sprintf;
 
 /**
@@ -206,11 +207,19 @@ class CastOperator extends AbstractOperator
             case Types::T_DOUBLE:
                 /**
                  * A C cast truncates, which would make `(bool) 0.4` false. PHP's
-                 * rule is "any non-zero double is true", hence the comparison.
+                 * rule is "any non-zero double is true", and PHP 8.5 and later
+                 * warn about a NAN.
                  */
+                $code = $resolved->getCode();
+                if (is_numeric($code)) {
+                    return new CompiledExpression(Types::T_BOOL, (float) $code ? '1' : '0', $expression);
+                }
+
+                $compilationContext->headersManager->add('kernel/operators');
+
                 return new CompiledExpression(
                     Types::T_BOOL,
-                    sprintf('(zend_bool) (0 != (%s))', $resolved->getCode()),
+                    sprintf('zephir_is_true_double(%s)', $code),
                     $expression
                 );
         }

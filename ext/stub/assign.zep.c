@@ -14,8 +14,8 @@
 #include "kernel/main.h"
 #include "kernel/object.h"
 #include "kernel/memory.h"
-#include "kernel/array.h"
 #include "kernel/operators.h"
+#include "kernel/array.h"
 #include "kernel/main.h"
 #include "kernel/iterator.h"
 
@@ -90,7 +90,7 @@ PHP_METHOD(Stub_Assign, testAssign6)
 PHP_METHOD(Stub_Assign, testAssign7)
 {
 	zend_bool a = 0;
-	a = ((1.0 != 0.0) ? 1 : 0);
+	a = 1;
 	RETURN_BOOL(a);
 }
 
@@ -268,7 +268,7 @@ PHP_METHOD(Stub_Assign, testAssign29)
 	zend_bool a = 0;
 	double b = 0;
 	b =  (1.0);
-	a = ((b != 0.0) ? 1 : 0);
+	a = zephir_is_true_double(b);
 	RETURN_BOOL(a);
 }
 
@@ -320,7 +320,7 @@ PHP_METHOD(Stub_Assign, testAssign35)
 	zend_bool a = 0;
 	double b = 0;
 	b = 0;
-	a = ((b != 0.0) ? 1 : 0);
+	a = zephir_is_true_double(b);
 	RETURN_BOOL(a);
 }
 

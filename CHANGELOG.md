@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed `!` of a `string`, `array`, `double`, `char`, `uchar` or `ulong` variable, or of a string, double, char, null or array literal, failing to compile with "Unknown type" [#1634](https://github.com/zephir-lang/zephir/issues/1634)
+- Fixed `if` of an `array` variable, and assigning a string or array literal to a `boolean`, failing to compile [#1634](https://github.com/zephir-lang/zephir/issues/1634)
+- Fixed a NAN `double` in a condition, `!`, cast or `boolean` assignment not warning "unexpected NAN value was coerced to bool" like PHP 8.5 and later [#1634](https://github.com/zephir-lang/zephir/issues/1634)
 - Fixed two extensions sharing a root namespace, such as `Acme\One` and `Acme\Two`, registering the same class for `yield` and `kernel-classes.buffer` and crashing, by naming it after the whole namespace, such as `Acme\One\Generator` [#2895](https://github.com/zephir-lang/zephir/issues/2895)
 - Fixed a protected property declared in a grandparent class outside the extension, such as `this->image` in a class extending `Phalcon\Image\Adapter\Imagick`, failing to compile [#2892](https://github.com/zephir-lang/zephir/issues/2892)
 - Fixed a method narrowing the visibility of the parent or interface method it overrides stopping PHP at startup instead of failing to compile [#2872](https://github.com/zephir-lang/zephir/issues/2872)

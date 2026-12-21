@@ -46,6 +46,20 @@
 #define ZEPHIR_IS_EMPTY(var)       (Z_TYPE_P(var) == IS_NULL || ZEPHIR_IS_FALSE(var) || (Z_TYPE_P(var) == IS_STRING && !Z_STRLEN_P(var)) || !zend_is_true(var))
 #define ZEPHIR_IS_NOT_EMPTY(var)   (!ZEPHIR_IS_EMPTY(var))
 
+/**
+ * Truthiness of a native double, as PHP's zend_is_true() gives it: PHP 8.5
+ * and later warn when a NAN is coerced to bool.
+ */
+static zend_always_inline zend_bool zephir_is_true_double(double value)
+{
+#if PHP_VERSION_ID >= 80500
+	if (UNEXPECTED(zend_isnan(value))) {
+		zend_nan_coerced_to_type_warning(_IS_BOOL);
+	}
+#endif
+	return value != 0.0;
+}
+
 /** Is scalar */
 #define ZEPHIR_IS_SCALAR(var)      (!ZEPHIR_IS_NOT_SCALAR(var))
 #define ZEPHIR_IS_NOT_SCALAR(var)  (Z_TYPE_P(var) == IS_NULL || Z_TYPE_P(var) == IS_ARRAY || Z_TYPE_P(var) == IS_OBJECT || Z_TYPE_P(var) == IS_RESOURCE)
