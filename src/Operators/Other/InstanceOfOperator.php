@@ -20,157 +20,245 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\LiteralCompiledExpression;
+use Zephir\Name;
 use Zephir\Operators\AbstractOperator;
 
+use function implode;
+use function in_array;
+use function ltrim;
+use function preg_match;
+use function sprintf;
+use function strtolower;
+use function substr;
+
 /**
- * Checks if a variable is an instance of a class
+ * `x instanceof C`, as PHP evaluates it: first the class (ZEND_FETCH_CLASS),
+ * which only throws when C is a value that cannot name a class, then the
+ * check (ZEND_INSTANCEOF), which is false for a value that is not an object
+ * and for a class that is not loaded.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/822
  */
 class InstanceOfOperator extends AbstractOperator
 {
+    private const KEYWORDS = ['self', 'static', 'parent'];
+
+    private const NATIVE_TYPES = ['bool', 'int', 'uint', 'long', 'ulong', 'double', 'char', 'uchar'];
+
     /**
      * @throws Exception
      * @throws ReflectionException
      */
     public function compile($expression, CompilationContext $context): CompiledExpression
     {
-        $left     = new Expression($expression['left']);
-        $resolved = $left->compile($context);
+        $left = (new Expression($expression['left']))->compile($context);
 
-        if ('variable' != $resolved->getType()) {
-            throw new CompilerException("InstanceOf requires a 'dynamic variable' in the left operand", $expression);
+        /**
+         * PHP leaves the right operand of a literal out.
+         */
+        if ($left instanceof LiteralCompiledExpression) {
+            return new CompiledExpression('bool', 'false', $expression);
         }
 
-        $symbolVariable = $context->symbolTable->getVariableForRead($resolved->getCode(), $context, $expression);
-        if (!$symbolVariable->isVariable()) {
-            throw new CompilerException("InstanceOf requires a 'dynamic variable' in the left operand", $expression);
+        $context->headersManager->add('kernel/object');
+
+        $object = $this->resolveObject($left, $expression, $context);
+        [$function, $class] = $this->resolveClass($expression, $context);
+
+        if (null !== $object) {
+            return new CompiledExpression(
+                'bool',
+                $function . '(' . implode(', ', [$object, ...$class]) . ')',
+                $expression
+            );
         }
 
+        /**
+         * A native value is never an object, but computing it can still warn
+         * or throw.
+         */
+        if (in_array($left->getType(), self::NATIVE_TYPES, true)) {
+            return new CompiledExpression('bool', '((void) (' . $left->getBooleanCode() . '), 0)', $expression);
+        }
+
+        return new CompiledExpression('bool', 'false', $expression);
+    }
+
+    /**
+     * The C code of the left operand, or null when its type can never hold an
+     * object.
+     */
+    private function resolveObject(
+        CompiledExpression $left,
+        array $expression,
+        CompilationContext $context
+    ): ?string {
+        if ('variable' !== $left->getType()) {
+            return null;
+        }
+
+        $variable = $context->symbolTable->getVariableForRead($left->getCode(), $context, $expression);
+        $code     = $context->backend->getVariableCode($variable);
+
+        return $variable->isVariable() || $variable->isMixed() ? $code : null;
+    }
+
+    /**
+     * The kernel function that checks the class of the right operand, and the
+     * arguments that name the class.
+     *
+     * @return array{string, list<string>}
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    private function resolveClass(array $expression, CompilationContext $context): array
+    {
         /**
          * PHP reads a name on the right of `instanceof` as a class name, never
          * as a constant, and an all-caps one such as `PDO` lexes as a constant.
          *
          * @see https://github.com/zephir-lang/zephir/issues/2824
          */
-        $rightNode = $expression['right'];
-        if ('constant' === $rightNode['type']) {
-            $rightNode['type'] = 'variable';
+        $right = $expression['right'];
+        if ('constant' === $right['type']) {
+            $right['type'] = 'variable';
         }
 
-        $right            = new Expression($rightNode);
-        $resolved         = $right->compile($context);
-        $resolvedVariable = $resolved->getCode();
+        $resolved = (new Expression($right))->compile($context);
 
         switch ($resolved->getType()) {
             case 'string':
-                $classEntry = (new Entry($resolvedVariable, $context));
-                break;
-            default:
-                switch ($resolved->getType()) {
-                    case 'variable':
-                        if (
-                            in_array($resolvedVariable, ['self', 'static', 'parent'], true)
-                            && null === $context->classScope($resolvedVariable, $expression)
-                        ) {
-                            return new CompiledExpression('bool', 'false', $expression);
-                        }
+            case 'istring':
+                return $this->resolveStringClass((string) $resolved->getCode(), $expression, $context);
 
-                        if ('this' === $resolvedVariable) {
-                            /**
-                             * TODO: It's an optimization variant, but maybe we need to get entry in runtime?
-                             */
-                            $classEntry = $context->classDefinition->getClassEntry($context);
-                        } elseif ('static' === $resolvedVariable) {
-                            $classEntry = $context->lateStaticClassEntry();
-                        } elseif (!$context->symbolTable->hasVariable($resolvedVariable)) {
-                            $className = match ($resolvedVariable) {
-                                'self'   => $context->lexicalClassDefinition()->getCompleteName(),
-                                'parent' => $context->parentClassName($expression),
-                                default  => $context->getFullName($resolvedVariable),
-                            };
-
-                            if ('Traversable' === $className) {
-                                $symbol = $context->backend->getVariableCode($symbolVariable);
-
-                                return new CompiledExpression(
-                                    'bool',
-                                    'zephir_zval_is_traversable(' . $symbol . ')',
-                                    $expression
-                                );
-                            }
-
-                            if ($context->compiler->isClass($className)) {
-                                $classDefinition = $context->compiler->getClassDefinition($className);
-                                $classEntry      = $classDefinition->getClassEntry($context);
-                            } else {
-                                if ($context->compiler->isInterface($className)) {
-                                    $classDefinition = $context->compiler->getClassDefinition($className);
-                                    $classEntry      = $classDefinition->getClassEntry($context);
-                                } else {
-                                    if (!class_exists($className, false)) {
-                                        $code = 'SL("' . trim(Entry::escape($className), '\\') . '")';
-                                    } else {
-                                        // A resolved `self`/`parent` name is qualified, so Entry does not resolve it again.
-                                        $entryName  = in_array($resolvedVariable, ['self', 'parent'], true)
-                                            ? '\\' . ltrim($className, '\\')
-                                            : $resolvedVariable;
-                                        $entry      = (new Entry($entryName, $context));
-                                        $classEntry = $entry->get();
-
-                                        if (!$entry->isInternal()) {
-                                            $code = 'SL("' . trim(Entry::escape($className), '\\') . '")';
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            $resolvedVar = $context->symbolTable->getVariableForRead(
-                                $resolvedVariable,
-                                $context,
-                                $expression
-                            );
-                            $varCode = $context->backend->getVariableCode($resolvedVar);
-                            $code = $this->prepareBackendSpecificCode($varCode);
-                        }
-                        break;
-
-                    case 'property-access':
-                    case 'array-access':
-                        $context->headersManager->add('kernel/operators');
-                        $tempVariable = $context->symbolTable->getTempVariableForWrite('string', $context);
-                        $tempVariable->setMustInitNull(true);
-                        $tempVariableName = $tempVariable->getName();
-                        $context->codePrinter->output(
-                            'zephir_get_strval(' . $tempVariableName . ', ' . $resolvedVariable . ');'
-                        );
-                        $code = $this->prepareBackendSpecificCode(
-                            $context->backend->getVariableCode($tempVariable)
-                        );
-                        break;
-
-                    default:
-                        throw new CompilerException(
-                            "InstanceOf requires a 'variable' or a 'string' in the right operand",
-                            $expression
-                        );
+            case 'variable':
+                $name = $resolved->getCode();
+                if ($context->symbolTable->hasVariable($name)) {
+                    return $this->resolveRunTimeClass($name, $expression, $context);
                 }
-        }
 
-        /* TODO:, Possible optimization is use zephir_is_instance when the const class name is an internal class or interface */
-        $context->headersManager->add('kernel/object');
-        $symbol = $context->backend->getVariableCode($symbolVariable);
-        if (isset($code)) {
-            return new CompiledExpression('bool', 'zephir_is_instance_of(' . $symbol . ', ' . $code . ')', $expression);
-        }
+                if (in_array($name, self::KEYWORDS, true)) {
+                    return $this->resolveKeyword($name, $expression, $context);
+                }
 
-        return new CompiledExpression(
-            'bool',
-            'zephir_instance_of_ev(' . $symbol . ', ' . $classEntry . ')',
-            $expression
-        );
+                return $this->resolveNamedClass($context->getFullName($name), $context);
+
+            default:
+                throw $this->notAClass($expression);
+        }
     }
 
-    private function prepareBackendSpecificCode($variableCode): string
+    /**
+     * A string known at compile time is a full name, as in PHP's
+     * `x instanceof ("Foo\Bar")`.
+     *
+     * @return array{string, list<string>}
+     */
+    private function resolveStringClass(string $source, array $expression, CompilationContext $context): array
     {
-        return sprintf('Z_STRVAL_P(%s), Z_STRLEN_P(%s)', $variableCode, $variableCode);
+        $name = Name::decodeSource($source);
+        if ('' !== $name && '\\' === $name[0]) {
+            $name = substr($name, 1);
+        }
+
+        if (in_array(strtolower($name), self::KEYWORDS, true)) {
+            throw new CompilerException(sprintf("'\\%s' is an invalid class name", $name), $expression);
+        }
+
+        /**
+         * Text that cannot be the name of a class names none that is loaded.
+         */
+        if (1 !== preg_match('/^[a-zA-Z0-9_\x80-\xff\\\\]+$/D', $name)) {
+            return ['zephir_instance_of_ev', ['NULL']];
+        }
+
+        return $this->resolveNamedClass($name, $context);
+    }
+
+    /**
+     * A variable holds the class as an object or as a string. `this` and a
+     * `string` always do; any other value throws, which has to stop the code
+     * that follows.
+     *
+     * @return array{string, list<string>}
+     */
+    private function resolveRunTimeClass(string $name, array $expression, CompilationContext $context): array
+    {
+        $variable = $context->symbolTable->getVariableForRead($name, $context, $expression);
+        if ($variable->isNotVariableAndMixedAndString()) {
+            throw $this->notAClass($expression);
+        }
+
+        $fetch = 'zephir_fetch_class_no_autoload(' . $context->backend->getVariableCode($variable) . ')';
+        if ('this' === $name || $variable->isString()) {
+            return ['zephir_instance_of_ev', [$fetch]];
+        }
+
+        $classEntry = $context->symbolTable->addTemp('zend_class_entry', $context)->getName();
+        $context->codePrinter->output($classEntry . ' = ' . $fetch . ';');
+        $context->emitExceptionCheck();
+
+        return ['zephir_instance_of_ev', [$classEntry]];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     *
+     * @throws Exception
+     */
+    private function resolveKeyword(string $keyword, array $expression, CompilationContext $context): array
+    {
+        if (null === $context->classScope($keyword, $expression)) {
+            return ['zephir_instance_of_ev', ['NULL']];
+        }
+
+        if ('static' === $keyword) {
+            return ['zephir_instance_of_ev', [$context->lateStaticClassEntry()]];
+        }
+
+        if ('parent' === $keyword) {
+            return $this->resolveNamedClass(ltrim($context->parentClassName($expression), '\\'), $context);
+        }
+
+        /**
+         * In a trait it is the class that uses the trait.
+         */
+        if ($context->selfIsResolvedAtRunTime()) {
+            $context->headersManager->add('kernel/fcall');
+
+            return ['zephir_instance_of_ev', ['zephir_get_calling_scope()']];
+        }
+
+        return $this->resolveNamedClass($context->lexicalClassDefinition()->getCompleteName(), $context);
+    }
+
+    /**
+     * A class of the extension has its class entry in C. Any other class is
+     * looked up by its name when the code runs.
+     *
+     * @return array{string, list<string>}
+     *
+     * @throws Exception
+     */
+    private function resolveNamedClass(string $className, CompilationContext $context): array
+    {
+        if ('Traversable' === $className) {
+            return ['zephir_zval_is_traversable', []];
+        }
+
+        if ($context->compiler->isClass($className) || $context->compiler->isInterface($className)) {
+            $classEntry = $context->compiler->getClassDefinition($className)->getClassEntry($context);
+
+            return ['zephir_instance_of_ev', [$classEntry]];
+        }
+
+        return ['zephir_is_instance_of', ['SL("' . Entry::escape($className) . '")']];
+    }
+
+    private function notAClass(array $expression): CompilerException
+    {
+        return new CompilerException('Class name must be a valid object or a string', $expression);
     }
 }

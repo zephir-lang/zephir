@@ -245,6 +245,8 @@
 #include "stub/issue760.zep.h"
 #include "stub/issue808.zep.h"
 #include "stub/issue820.zep.h"
+#include "stub/issue822.zep.h"
+#include "stub/issue822trait.zep.h"
 #include "stub/issue882.zep.h"
 #include "stub/issue887.zep.h"
 #include "stub/issue893.zep.h"
@@ -461,5 +463,8 @@
 #include "stub/80__closure.zep.h"
 #include "stub/81__closure.zep.h"
 #include "stub/82__closure.zep.h"
+#include "stub/83__closure.zep.h"
+#include "stub/84__closure.zep.h"
+#include "stub/85__closure.zep.h"
 
 #endif

@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed `instanceof` to follow PHP: `false` for a left operand that is not an object and for a class that is not loaded, without a warning, compile error or autoload, and an object, `this` or a string as the class [#822](https://github.com/zephir-lang/zephir/issues/822)
 - Fixed `!` of a `string`, `array`, `double`, `char`, `uchar` or `ulong` variable, or of a string, double, char, null or array literal, failing to compile with "Unknown type" [#1634](https://github.com/zephir-lang/zephir/issues/1634)
 - Fixed `if` of an `array` variable, and assigning a string or array literal to a `boolean`, failing to compile [#1634](https://github.com/zephir-lang/zephir/issues/1634)
 - Fixed a NAN `double` in a condition, `!`, cast or `boolean` assignment not warning "unexpected NAN value was coerced to bool" like PHP 8.5 and later [#1634](https://github.com/zephir-lang/zephir/issues/1634)
