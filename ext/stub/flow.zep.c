@@ -56,7 +56,7 @@ PHP_METHOD(Stub_Flow, testIf3)
 {
 	double a = 0;
 	a = (double) (1);
-	if (a) {
+	if (zephir_is_true_double(a)) {
 		RETURN_LONG(1);
 	}
 	RETURN_LONG(0);
@@ -66,7 +66,7 @@ PHP_METHOD(Stub_Flow, testIf4)
 {
 	double a = 0;
 	a = (double) (0);
-	if (a) {
+	if (zephir_is_true_double(a)) {
 		RETURN_LONG(1);
 	}
 	RETURN_LONG(0);
@@ -122,7 +122,7 @@ PHP_METHOD(Stub_Flow, testIf9)
 	a = 1;
 	if (a) {
 		b = (double) (1);
-		if (b) {
+		if (zephir_is_true_double(b)) {
 			c = ((1) ? 1 : 0);
 			if (c) {
 				RETURN_LONG(1);
@@ -140,7 +140,7 @@ PHP_METHOD(Stub_Flow, testIf10)
 	a = 1;
 	if (a) {
 		b = (double) (1);
-		if (b) {
+		if (zephir_is_true_double(b)) {
 			c = ((1) ? 1 : 0);
 			if (c) {
 				RETURN_LONG(654);
@@ -163,7 +163,7 @@ PHP_METHOD(Stub_Flow, testIf12)
 	a = 1;
 	if (a) {
 		b = (double) (1);
-		if (b) {
+		if (zephir_is_true_double(b)) {
 			c = ((1) ? 1 : 0);
 			if (c) {
 				RETURN_LONG(987);
@@ -404,7 +404,7 @@ PHP_METHOD(Stub_Flow, testWhile7)
 	double a = 0;
 	a = (double) (5);
 	while (1) {
-		if (!(a)) {
+		if (!(zephir_is_true_double(a))) {
 			break;
 		}
 		a--;
@@ -417,7 +417,7 @@ PHP_METHOD(Stub_Flow, testWhile8)
 	double a = 0;
 	a = (double) (5);
 	while (1) {
-		if (!(a)) {
+		if (!(zephir_is_true_double(a))) {
 			break;
 		}
 		a--;
@@ -2203,7 +2203,7 @@ PHP_METHOD(Stub_Flow, testUnrechable1)
 	if (a) {
 		php_printf("%s", "hello true");
 	}
-	if (b) {
+	if (zephir_is_true_double(b)) {
 		php_printf("%s", "hello true");
 	}
 	if (c) {
@@ -2244,7 +2244,7 @@ PHP_METHOD(Stub_Flow, testUnrechable2)
 	} else {
 		php_printf("%s", "hello false");
 	}
-	if (b) {
+	if (zephir_is_true_double(b)) {
 		php_printf("%s", "hello true");
 	} else {
 		php_printf("%s", "hello false");

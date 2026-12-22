@@ -44,7 +44,7 @@ PHP_METHOD(Stub_Logical, testAnd2)
 	zend_bool _0;
 	_0 = ((0) ? 1 : 0);
 	if (_0) {
-		_0 = ((1.5 != 0.0) ? 1 : 0);
+		_0 = 1;
 	}
 	RETURN_BOOL(_0);
 }
@@ -54,7 +54,7 @@ PHP_METHOD(Stub_Logical, testAnd3)
 	zend_bool _0, _1;
 	_0 = ((0) ? 1 : 0);
 	if (_0) {
-		_0 = ((1.5 != 0.0) ? 1 : 0);
+		_0 = 1;
 	}
 	_1 = _0;
 	if (_1) {

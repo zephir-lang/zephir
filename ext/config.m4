@@ -139,6 +139,7 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue1521.zep.c
 	stub/issue1628.zep.c
 	stub/issue1629.zep.c
+	stub/issue1634.zep.c
 	stub/issue1704.zep.c
 	stub/issue1706.zep.c
 	stub/issue1790.zep.c
