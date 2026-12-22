@@ -30,15 +30,30 @@
 #include "kernel/array.h"
 #include "kernel/operators.h"
 
+/**
+ * The class PHP's `instanceof` and `catch` look for: one that is already
+ * loaded, or NULL. Nothing is autoloaded, and a class that is not loaded has
+ * no instances, so it is no error.
+ *
+ * zend_fetch_class() is no substitute: from PHP 8.1 it reports a missing class
+ * with ZEND_FETCH_CLASS_NO_AUTOLOAD too.
+ */
+static zend_class_entry *zephir_lookup_loaded_class(zend_string *class_name)
+{
+	return zend_lookup_class_ex(class_name, NULL, ZEND_FETCH_CLASS_NO_AUTOLOAD);
+}
+
+/**
+ * `object instanceof ce`: false for a value that is not an object, and for a
+ * class that is not loaded (NULL).
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/822
+ */
 int zephir_instance_of_ev(zval *object, const zend_class_entry *ce)
 {
 	zval *z = Z_ISREF_P(object) ? Z_REFVAL_P(object) : object;
-	if (Z_TYPE_P(z) != IS_OBJECT) {
-		php_error_docref(NULL, E_WARNING, "instanceof expects an object instance");
-		return 0;
-	}
 
-	return instanceof_function(Z_OBJCE_P(z), ce);
+	return Z_TYPE_P(z) == IS_OBJECT && ce && instanceof_function(Z_OBJCE_P(z), ce);
 }
 
 /**
@@ -47,6 +62,7 @@ int zephir_instance_of_ev(zval *object, const zend_class_entry *ce)
 int zephir_is_instance_of(zval *object, const char *class_name, unsigned int class_length)
 {
 	zend_class_entry *ce, *temp_ce;
+	zend_string *name;
 	zval *z = Z_ISREF_P(object) ? Z_REFVAL_P(object) : object;
 
 	if (Z_TYPE_P(z) == IS_OBJECT) {
@@ -58,10 +74,11 @@ int zephir_is_instance_of(zval *object, const char *class_name, unsigned int cla
 			}
 		}
 
-		temp_ce = zephir_fetch_class_str_ex(class_name, class_length, ZEND_FETCH_CLASS_DEFAULT);
-		if (temp_ce) {
-			return instanceof_function(ce, temp_ce);
-		}
+		name = zend_string_init(class_name, class_length, 0);
+		temp_ce = zephir_lookup_loaded_class(name);
+		zend_string_release(name);
+
+		return temp_ce && instanceof_function(ce, temp_ce);
 	}
 
 	return 0;
@@ -213,6 +230,30 @@ zend_class_entry *zephir_fetch_class(zval *class_name)
 
 	if (Z_TYPE_P(z) == IS_STRING) {
 		return zend_fetch_class(Z_STR_P(z), ZEND_FETCH_CLASS_DEFAULT | ZEND_FETCH_CLASS_EXCEPTION);
+	}
+
+	zend_throw_error(NULL, "Class name must be a valid object or a string");
+
+	return NULL;
+}
+
+/**
+ * The class on the right of `instanceof` when it is only known at run time:
+ * an object stands for its class, a string is looked up as written, and any
+ * other value throws. NULL for a class that is not loaded, or after a throw.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/822
+ */
+zend_class_entry *zephir_fetch_class_no_autoload(zval *class_name)
+{
+	zval *z = Z_ISREF_P(class_name) ? Z_REFVAL_P(class_name) : class_name;
+
+	if (Z_TYPE_P(z) == IS_OBJECT) {
+		return Z_OBJCE_P(z);
+	}
+
+	if (Z_TYPE_P(z) == IS_STRING) {
+		return zephir_lookup_loaded_class(Z_STR_P(z));
 	}
 
 	zend_throw_error(NULL, "Class name must be a valid object or a string");

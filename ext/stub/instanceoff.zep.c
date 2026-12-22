@@ -118,7 +118,7 @@ PHP_METHOD(Stub_Instanceoff, testInstanceOf5)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	if (zephir_instance_of_ev(a, stub_instanceoff_ce)) {
+	if (zephir_instance_of_ev(a, zephir_fetch_class_no_autoload(this_ptr))) {
 		RETURN_BOOL(1);
 	}
 	RETURN_BOOL(0);
@@ -199,7 +199,7 @@ PHP_METHOD(Stub_Instanceoff, testInstanceOf8)
 
 	ZEPHIR_CPY_WRT(&a, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	RETURN_MM_BOOL(zephir_is_instance_of(&a, Z_STRVAL_P(&test_zv), Z_STRLEN_P(&test_zv)));
+	RETURN_MM_BOOL(zephir_instance_of_ev(&a, zephir_fetch_class_no_autoload(&test_zv)));
 }
 
 PHP_METHOD(Stub_Instanceoff, testInstanceOf9)
@@ -215,6 +215,6 @@ PHP_METHOD(Stub_Instanceoff, testInstanceOf9)
 	ZEND_PARSE_PARAMETERS_END();
 	a = ZEND_CALL_ARG(execute_data, 1);
 	ZVAL_STR(&test_zv, test);
-	RETURN_BOOL(zephir_is_instance_of(a, Z_STRVAL_P(&test_zv), Z_STRLEN_P(&test_zv)));
+	RETURN_BOOL(zephir_instance_of_ev(a, zephir_fetch_class_no_autoload(&test_zv)));
 }
 

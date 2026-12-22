@@ -14,7 +14,6 @@
 #include "kernel/main.h"
 #include "kernel/object.h"
 #include "kernel/memory.h"
-#include "Zend/zend_closures.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Issue2522)

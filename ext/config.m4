@@ -250,6 +250,8 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue760.zep.c
 	stub/issue808.zep.c
 	stub/issue820.zep.c
+	stub/issue822.zep.c
+	stub/issue822trait.zep.c
 	stub/issue882.zep.c
 	stub/issue887.zep.c
 	stub/issue893.zep.c
@@ -465,7 +467,10 @@ if test "$PHP_STUB" = "yes"; then
 	stub/79__closure.zep.c
 	stub/80__closure.zep.c
 	stub/81__closure.zep.c
-	stub/82__closure.zep.c "
+	stub/82__closure.zep.c
+	stub/83__closure.zep.c
+	stub/84__closure.zep.c
+	stub/85__closure.zep.c "
 	PHP_NEW_EXTENSION(stub, $stub_sources, $ext_shared,, )
 	PHP_ADD_BUILD_DIR([$ext_builddir/kernel/])
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do
