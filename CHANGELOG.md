@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-23
+
 ### Added
 - Added static variables, such as `static n = 0;`, in functions, methods and closures [#941](https://github.com/zephir-lang/zephir/issues/941)
 - Added a visibility to property shortcuts, such as `protected get` or `private set` [#2872](https://github.com/zephir-lang/zephir/issues/2872)
