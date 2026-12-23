@@ -12,42 +12,40 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/fcall.h"
 #include "kernel/operators.h"
-#include "kernel/object.h"
 #include "kernel/memory.h"
+#include "kernel/object.h"
 
 
 ZEPHIR_INIT_CLASS(stub_32__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 32__closure, stub, 32__closure, stub_32__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_32__closure_ce, SL("tag"), ZEND_ACC_PUBLIC);
-	zend_declare_property_null(stub_32__closure_ce, SL("__$zephir_this"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_32__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[2];
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval tag, __$zephir_this;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zval *matches_param = NULL;
+	zval matches;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&tag);
-	ZVAL_UNDEF(&__$zephir_this);
-	ZEND_TLS zend_string *_zephir_interned[2];
+	ZVAL_UNDEF(&matches);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		ZEPHIR_Z_PARAM_ARRAY(matches, matches_param)
+	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
-	zephir_read_property_fast(&__$zephir_this, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "__$zephir_this"), PH_NOISY_CC | PH_READONLY);
-	zephir_memory_observe(&tag);
-	zephir_read_property_fast(&tag, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "tag"), PH_NOISY_CC);
-	this_ptr = &__$zephir_this;
-
-	if (ZEPHIR_IS_STRING_IDENTICAL(&tag, "self")) {
-		RETURN_THIS_ZVAL(this_ptr);
-	}
-	RETVAL_ZVAL(&tag, 1, 0);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_fetch_params(1, 1, 0, &matches_param);
+	zephir_get_arrval(&matches, matches_param);
+	ZEPHIR_RETURN_CALL_METHOD_CACHED(this_ptr, "issue2321doUrlEncode", &_zephir_call_cache[0], &matches);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 

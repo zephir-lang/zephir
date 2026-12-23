@@ -12,34 +12,26 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
+#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_75__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 75__closure, stub, 75__closure, stub_75__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_75__closure_ce, SL("i"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_75__closure, __invoke)
 {
-	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[1];
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval i;
-	zval *this_ptr = getThis();
+	zval *n, n_sub;
 
-	ZVAL_UNDEF(&i);
-	ZEND_TLS zend_string *_zephir_interned[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
-	zephir_read_property_fast(&i, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "i"), PH_NOISY_CC | PH_READONLY);
-
-	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&i));
-	ZVAL_LONG(Z_REFVAL_P(&i), 5);
-	RETURN_MM_STRING("v");
+	ZVAL_UNDEF(&n_sub);
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(n)
+	ZEND_PARSE_PARAMETERS_END();
+	zephir_fetch_params_without_memory_grow(1, 0, &n);
+	RETURN_BOOL(zephir_instance_of_ev(n, stub_constants_ce));
 }
 

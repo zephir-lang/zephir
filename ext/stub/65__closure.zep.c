@@ -20,18 +20,26 @@ ZEPHIR_INIT_CLASS(stub_65__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 65__closure, stub, 65__closure, stub_65__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_65__closure_ce, SL("seed"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_65__closure, __invoke)
 {
-	zval *n, n_sub;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zval seed;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&n_sub);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(n)
-	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(1, 0, &n);
-	RETURN_STRING("Stub\\Constants");
+	ZVAL_UNDEF(&seed);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_read_property_fast(&seed, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "seed"), PH_NOISY_CC | PH_READONLY);
+
+	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&seed));
+	ZVAL_LONG(Z_REFVAL_P(&seed), 999);
+	ZEPHIR_MM_RESTORE();
 }
 

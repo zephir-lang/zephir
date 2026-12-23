@@ -1477,6 +1477,14 @@ final class PhpParser
             return $this->parseDeclare();
         }
 
+        // `static name`; anything else after STATIC is a `static::method()` call.
+        if (
+            $type === TokenType::T_STATIC
+            && in_array($this->laType(1), [TokenType::T_IDENTIFIER, TokenType::T_CONSTANT], true)
+        ) {
+            return $this->parseStaticVariables();
+        }
+
         switch ($type) {
             case TokenType::T_COMMENT:
                 return $this->parseComment();
@@ -1968,13 +1976,8 @@ final class PhpParser
 
     private function parseDeclare(): array
     {
-        $dataType = self::TYPE_NAMES[$this->advance()->opcode];
-
-        $variables = [$this->parseDeclareVariable()];
-        while ($this->accept(TokenType::T_COMMA)) {
-            $variables[] = $this->parseDeclareVariable();
-        }
-        $this->expect(TokenType::T_DOTCOMMA);
+        $dataType  = self::TYPE_NAMES[$this->advance()->opcode];
+        $variables = $this->parseDeclareVariableList();
 
         return [
             'type'      => 'declare',
@@ -1984,6 +1987,33 @@ final class PhpParser
             'line'      => $this->line(),
             'char'      => $this->char(),
         ];
+    }
+
+    /** `static a, b = expr;` (#941). */
+    private function parseStaticVariables(): array
+    {
+        $this->expect(TokenType::T_STATIC);
+        $variables = $this->parseDeclareVariableList();
+
+        return [
+            'type'      => 'static',
+            'variables' => $variables,
+            'file'      => $this->file,
+            'line'      => $this->line(),
+            'char'      => $this->char(),
+        ];
+    }
+
+    /** @return list<array> the variables up to and including the `;` */
+    private function parseDeclareVariableList(): array
+    {
+        $variables = [$this->parseDeclareVariable()];
+        while ($this->accept(TokenType::T_COMMA)) {
+            $variables[] = $this->parseDeclareVariable();
+        }
+        $this->expect(TokenType::T_DOTCOMMA);
+
+        return $variables;
     }
 
     private function parseDeclareVariable(): array

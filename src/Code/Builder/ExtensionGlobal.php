@@ -123,6 +123,7 @@ final class ExtensionGlobal
         'cache_enabled',
         'request_number',
         'recursive_lock',
+        'static_variables',
     ];
 
     /**

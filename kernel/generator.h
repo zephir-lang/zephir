@@ -95,6 +95,7 @@ void zephir_generator_create(zval *return_value, zval *bound_this, zend_class_en
 zend_long zephir_generator_get_state(zval *gen);
 void zephir_generator_slots_ensure(zval *gen, uint32_t n);
 void zephir_generator_slot_set(zval *gen, uint32_t i, zval *value);
+void zephir_generator_restore_reference(zval *gen, uint32_t i, zval *local);
 void zephir_generator_slot_set_long(zval *gen, uint32_t i, zend_long value);
 void zephir_generator_slot_set_double(zval *gen, uint32_t i, double value);
 void zephir_generator_slot_set_bool(zval *gen, uint32_t i, int value);

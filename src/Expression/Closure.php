@@ -20,12 +20,14 @@ use Zephir\Class\Property;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\CompilerFileAnonymous;
+use Zephir\Detectors\StaticVariableDetector;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\FunctionDefinition;
 use Zephir\StatementsBlock;
 use Zephir\Variable\Variable;
 
+use function array_keys;
 use function in_array;
 use function is_array;
 use function sprintf;
@@ -292,6 +294,16 @@ class Closure
             }
         }
 
+        $ownVariables = (new StaticVariableDetector())->detect($block);
+        foreach ($ownVariables as $name => $declaration) {
+            if (isset($staticVariables[$name])) {
+                throw StaticVariableDetector::duplicate($name, $declaration);
+            }
+        }
+
+        /** Each closure object has captures and static variables of its own. */
+        $hasCarrier = [] !== $staticVariables || [] !== $ownVariables;
+
         /**
          * Detect if the closure body references `this`.
          * If so, we need to bind the enclosing object to the closure.
@@ -318,7 +330,7 @@ class Closure
          *
          * @see https://github.com/zephir-lang/zephir/issues/2652
          */
-        if ([] !== $staticVariables && $bindThis) {
+        if ($hasCarrier && $bindThis) {
             $boundThis = new Variable(
                 'variable',
                 Method::CLOSURE_BOUND_THIS,
@@ -348,6 +360,19 @@ class Closure
                     null,
                     null
                 )
+            );
+        }
+
+        /**
+         * The static variables follow the captures. Being private tells the
+         * kernel that a slot is one, and Method::staticVariableSlot() reads it
+         * by its position.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/941
+         */
+        foreach (array_keys($ownVariables) as $name) {
+            $classDefinition->addProperty(
+                new Property($classDefinition, ['private'], $name, null, null, null)
             );
         }
 
@@ -382,7 +407,7 @@ class Closure
          * internal-function closure, so there is nowhere else to put them.
          */
         $carrier = null;
-        if ([] !== $staticVariables) {
+        if ($hasCarrier) {
             $carrier = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
             $compilationContext->backend->initObject(
                 $carrier,

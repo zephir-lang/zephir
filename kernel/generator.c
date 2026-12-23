@@ -313,6 +313,23 @@ void zephir_generator_slot_set(zval *gen, uint32_t i, zval *value)
 	}
 }
 
+/**
+ * Restores a local that is a PHP reference: a static variable, or one a
+ * closure captured with `use (&x)`. Unlike ZEPHIR_GEN_RESTORE_ZVAL() it
+ * replaces the value the prologue gave the local, which is registered with the
+ * memory frame already.
+ */
+void zephir_generator_restore_reference(zval *gen, uint32_t i, zval *local)
+{
+	zval *slot = zephir_generator_slot(gen, i);
+
+	if (Z_TYPE_P(slot) != IS_UNDEF) {
+		zval_ptr_dtor(local);
+		ZVAL_COPY_VALUE(local, slot);
+		ZVAL_UNDEF(slot);
+	}
+}
+
 void zephir_generator_slot_set_long(zval *gen, uint32_t i, zend_long value)
 {
 	zval tmp;

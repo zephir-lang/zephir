@@ -206,6 +206,7 @@ final class DefiniteAssignmentPass
         foreach ($statements as $statement) {
             $assigned = match ($statement['type'] ?? '') {
                 'declare'    => $this->walkDeclare($statement, $assigned),
+                'static'     => $this->walkStatic($statement, $assigned),
                 'let'        => $this->walkLet($statement, $assigned),
                 'if'         => $this->walkIf($statement, $assigned),
                 'switch'     => $this->walkSwitch($statement, $assigned),
@@ -242,6 +243,26 @@ final class DefiniteAssignmentPass
 
             $this->candidates[$name] = true;
             unset($assigned[$name]);
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * A static variable has a value from its declaration on, null included.
+     *
+     * @param array<string, true> $assigned
+     *
+     * @return array<string, true>
+     */
+    private function walkStatic(array $statement, array $assigned): array
+    {
+        foreach ($statement['variables'] as $variable) {
+            if (isset($variable['expr'])) {
+                $this->readExpression($variable['expr'], $assigned);
+            }
+
+            $this->assign($variable['variable'], $assigned);
         }
 
         return $assigned;

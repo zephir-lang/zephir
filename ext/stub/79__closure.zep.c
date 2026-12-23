@@ -13,7 +13,6 @@
 
 #include "kernel/main.h"
 #include "kernel/object.h"
-#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_79__closure)
@@ -25,14 +24,7 @@ ZEPHIR_INIT_CLASS(stub_79__closure)
 
 PHP_METHOD(stub_79__closure, __invoke)
 {
-	zval *value, value_sub;
-	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&value_sub);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(value)
-	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(1, 0, &value);
-	RETURN_BOOL(zephir_instance_of_ev(value, zephir_fetch_class_no_autoload(this_ptr)));
+	RETURN_LONG(42);
 }
 

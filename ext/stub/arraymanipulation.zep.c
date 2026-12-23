@@ -55,7 +55,7 @@ PHP_METHOD(Stub_ArrayManipulation, arrayFillMany)
 	ZVAL_LONG(&_1, 1000000);
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, "message");
-	ZEPHIR_CALL_FUNCTION(&_3, "array_fill", NULL, 5, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "array_fill", NULL, 7, &_0, &_1, &_2);
 	zephir_check_call_status();
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "arrayFillQueue"), 25, &_3);
 	if (UNEXPECTED(EG(exception))) {

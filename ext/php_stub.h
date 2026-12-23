@@ -71,6 +71,9 @@ ZEND_BEGIN_MODULE_GLOBALS(stub)
 	/* Max recursion control */
 	unsigned int recursive_lock;
 
+	/* Static variables of methods and functions, made by the first one a request runs (#941) */
+	HashTable *static_variables;
+
 	
 	zephir_struct_db db;
 	zephir_struct_orm orm;

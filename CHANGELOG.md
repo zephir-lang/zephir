@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Added static variables, such as `static n = 0;`, in functions, methods and closures [#941](https://github.com/zephir-lang/zephir/issues/941)
 - Added a visibility to property shortcuts, such as `protected get` or `private set` [#2872](https://github.com/zephir-lang/zephir/issues/2872)
 
 ### Changed
+- Raised the minimum `ext-zephir_parser` to 2.13.0 for static variables and a visibility on property shortcuts [#941](https://github.com/zephir-lang/zephir/issues/941)
 - Changed `return x` of a local and the result of a method or function call to share an array like PHP instead of copying it [#2890](https://github.com/zephir-lang/zephir/issues/2890)
 - Changed `preg_match()` and `preg_match_all()` with a literal pattern to make the pattern once for the process instead of a new string on each call [#2804](https://github.com/zephir-lang/zephir/issues/2804)
 - Changed `substr()` with a literal offset or length, and `sqrt()`, `sin()`, `cos()`, `tan()`, `acos()` and `asin()` of a native value, to skip converting an argument they never use [#2804](https://github.com/zephir-lang/zephir/issues/2804)
@@ -28,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed calling a value that is not callable, such as `{f}()` with an int, null or an object, to throw PHP's "Value of type int is not callable" or "Object of type X is not callable" instead of "Call to undefined function undefined()" [#2788](https://github.com/zephir-lang/zephir/issues/2788)
 
 ### Fixed
+- Fixed what a closure writes to a `use (&x)` capture being lost by `Closure::call()` and shared with its clones [#941](https://github.com/zephir-lang/zephir/issues/941)
+- Fixed a generator and a closure with `use (&x)` no longer sharing `x` after a `yield` [#941](https://github.com/zephir-lang/zephir/issues/941)
 - Fixed `instanceof` to follow PHP: `false` for a left operand that is not an object and for a class that is not loaded, without a warning, compile error or autoload, and an object, `this` or a string as the class [#822](https://github.com/zephir-lang/zephir/issues/822)
 - Fixed `!` of a `string`, `array`, `double`, `char`, `uchar` or `ulong` variable, or of a string, double, char, null or array literal, failing to compile with "Unknown type" [#1634](https://github.com/zephir-lang/zephir/issues/1634)
 - Fixed `if` of an `array` variable, and assigning a string or array literal to a `boolean`, failing to compile [#1634](https://github.com/zephir-lang/zephir/issues/1634)

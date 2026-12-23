@@ -24,6 +24,7 @@ use Zephir\Class\Entry as ClassEntry;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
+use Zephir\Detectors\StaticVariableDetector;
 use Zephir\Detectors\WriteDetector;
 use Zephir\Detectors\YieldDetector;
 use Zephir\Documentation\Docblock;
@@ -47,6 +48,7 @@ use Zephir\Variable\Variable;
 use function array_diff;
 use function array_key_exists;
 use function array_keys;
+use function array_search;
 use function array_values;
 use function count;
 use function implode;
@@ -217,6 +219,13 @@ class Method
      * Closure `use (...)` captures, keyed by name.
      */
     protected array  $staticVariables = [];
+    /**
+     * The static variables the body declares, `static n = 0;`, by name and in
+     * order. Null until they are asked for.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/941
+     */
+    private ?array   $ownStaticVariables = null;
     /**
      * Parameters a closure in this method's body captures by reference, keyed
      * by name. Those are the ones that get a shadow.
@@ -960,6 +969,9 @@ class Method
         $this->byRefParameters = array_fill_keys($this->byRefCapturedParameterNames(), true);
         $this->assertByRefCapturedParametersAreWritable();
         $symbolTable->setClosureReferences($byRefCaptures);
+
+        /** Refuses a name PHP does not accept, before the body is compiled. */
+        $this->ownStaticVariables();
 
         $this->capturesToRelease = [];
         $this->scalarCaptures    = [];
@@ -1863,8 +1875,10 @@ class Method
          */
         foreach ($symbolTable->getVariables() as $variable) {
             if ($variable->isClosureReference() && !$variable->isClosureCapture()) {
+                /** The `static` statement makes the reference. */
                 $codePrinter->preOutput(
-                    "\t" . 'zephir_make_local_reference(&' . $variable->getName() . ');'
+                    "\t" . ($variable->isStaticVariable() ? 'ZVAL_NULL(&' : 'zephir_make_local_reference(&')
+                    . $variable->getName() . ');'
                 );
                 $codePrinter->preOutput(
                     "\t" . 'zephir_memory_observe(&' . $variable->getName() . ');'
@@ -3475,6 +3489,12 @@ class Method
         /** @var Variable $variable */
         $variable = $slot['var'];
         $index    = $slot['index'];
+
+        /** A reference is suspended as it is, so whatever shares it goes on sharing it. */
+        if ($variable->isClosureReference()) {
+            return sprintf('zephir_generator_restore_reference(%s, %d, &%s);', $gen, $index, $variable->getName());
+        }
+
         $slotExpr = 'zephir_generator_slot(' . $gen . ', ' . $index . ')';
 
         switch ($slot['class']) {
@@ -3524,6 +3544,11 @@ class Method
             /** @var Variable $variable */
             $variable = $slot['var'];
             $index    = $slot['index'];
+
+            if ($variable->isClosureReference()) {
+                $lines[] = sprintf('zephir_generator_slot_set(%s, %d, &%s);', $gen, $index, $variable->getName());
+                continue;
+            }
 
             $lines[] = match ($slot['class']) {
                 'zval'   => 'zephir_generator_slot_set(' . $gen . ', ' . $index . ', '
@@ -4165,13 +4190,44 @@ class Method
 
     /**
      * Whether this method is a closure `__invoke` whose `$this` is a capture
-     * carrier rather than the enclosing object.
+     * carrier rather than the enclosing object. The carrier also holds the
+     * static variables of the closure.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2652
      */
     public function hasCaptures(): bool
     {
-        return [] !== $this->staticVariables;
+        return [] !== $this->staticVariables
+            || (true === $this->classDefinition?->isClosure() && [] !== $this->ownStaticVariables());
+    }
+
+    /**
+     * The C expression of the slot of a static variable of a closure, a
+     * property of its carrier. Null in any other method, whose static
+     * variables the kernel keeps for the request.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/941
+     */
+    public function staticVariableSlot(string $name): ?string
+    {
+        if (true !== $this->classDefinition?->isClosure()) {
+            return null;
+        }
+
+        return sprintf(
+            'ZEPHIR_CLOSURE_STATIC_SLOT(%d)',
+            count($this->staticVariables) + array_search($name, array_keys($this->ownStaticVariables()), true)
+        );
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function ownStaticVariables(): array
+    {
+        return $this->ownStaticVariables ??= (new StaticVariableDetector())->detect(
+            $this->statements?->getStatements() ?? []
+        );
     }
 
     /**
@@ -4428,7 +4484,9 @@ class Method
      *  - a deprecated method, which PHP reports in zend_call_function();
      *  - a method calling func_get_args(), func_num_args() or func_get_arg(),
      *    which read the arguments in the call frame;
-     *  - a trait's method, which runs with the scope of the class using it.
+     *  - a trait's method, which runs with the scope of the class using it;
+     *  - a method with static variables, which the call frame tells whose they
+     *    are, and which a second copy of the body would have twice.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2791
      */
@@ -4439,6 +4497,10 @@ class Method
         }
 
         if ($this->isVariadic() || $this->isDeprecated() || $this->getClassDefinition()->isTrait()) {
+            return false;
+        }
+
+        if ([] !== $this->ownStaticVariables()) {
             return false;
         }
 

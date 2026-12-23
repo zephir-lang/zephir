@@ -729,7 +729,7 @@ PHP_METHOD(Stub_Issue822, whileClassOf)
 	zephir_get_arrval(&values, values_param);
 	count = 0;
 	while (1) {
-		ZEPHIR_CALL_FUNCTION(&_0, "current", &_1, 40, &values);
+		ZEPHIR_CALL_FUNCTION(&_0, "current", &_1, 41, &values);
 		zephir_check_call_status();
 		_2 = zephir_fetch_class_no_autoload(type);
 		if (UNEXPECTED(EG(exception))) {
@@ -887,7 +887,7 @@ PHP_METHOD(Stub_Issue822, caughtClassOf)
 PHP_METHOD(Stub_Issue822, closureIsThis)
 {
 	zval *this_ptr = getThis();
-	zephir_create_closure_ex(return_value, this_ptr, stub_79__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(return_value, this_ptr, stub_90__closure_ce, SL("__invoke"));
 	return;
 }
 
@@ -908,9 +908,9 @@ PHP_METHOD(Stub_Issue822, closureIsClassOf)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &type);
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_80__closure_ce);
+	object_init_ex(&_0, stub_91__closure_ce);
 	zephir_update_property_zval_cached(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "type"), 0, type);
-	zephir_create_closure_bound(return_value, &_0, NULL, stub_80__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(return_value, &_0, NULL, stub_91__closure_ce, SL("__invoke"));
 	RETURN_MM();
 }
 

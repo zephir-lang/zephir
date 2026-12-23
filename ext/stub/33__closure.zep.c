@@ -12,15 +12,16 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/object.h"
+#include "kernel/fcall.h"
+#include "kernel/operators.h"
 #include "kernel/memory.h"
+#include "kernel/object.h"
 
 
 ZEPHIR_INIT_CLASS(stub_33__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 33__closure, stub, 33__closure, stub_33__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_33__closure_ce, SL("i"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
@@ -29,17 +30,22 @@ PHP_METHOD(stub_33__closure, __invoke)
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval i;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zval *matches_param = NULL;
+	zval matches;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&i);
-	ZEND_TLS zend_string *_zephir_interned[1];
+	ZVAL_UNDEF(&matches);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		ZEPHIR_Z_PARAM_ARRAY(matches, matches_param)
+	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
-	zephir_memory_observe(&i);
-	zephir_read_property_fast(&i, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "i"), PH_NOISY_CC);
-
-	RETVAL_ZVAL(&i, 1, 0);
+	zephir_fetch_params(1, 1, 0, &matches_param);
+	zephir_get_arrval(&matches, matches_param);
+	ZEPHIR_RETURN_CALL_METHOD_CACHED(this_ptr, "issue2321ProtectedUpper", &_zephir_call_cache[0], &matches);
+	zephir_check_call_status();
 	RETURN_MM();
 }
 

@@ -12,6 +12,7 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -24,7 +25,12 @@ ZEPHIR_INIT_CLASS(stub_15__closure)
 
 PHP_METHOD(stub_15__closure, __invoke)
 {
+	zval *param1, param1_sub;
 
-	RETURN_MEMBER(getThis(), "property1873");
+	ZVAL_UNDEF(&param1_sub);
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(param1)
+	ZEND_PARSE_PARAMETERS_END();
+	zephir_fetch_params_without_memory_grow(1, 0, &param1);
 }
 

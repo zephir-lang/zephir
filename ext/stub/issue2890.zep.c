@@ -237,7 +237,7 @@ PHP_METHOD(Stub_Issue2890, returnFunctionCall)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
-	ZEPHIR_RETURN_CALL_FUNCTION("Stub\\issue2890_items", NULL, 66, this_ptr);
+	ZEPHIR_RETURN_CALL_FUNCTION("Stub\\issue2890_items", NULL, 67, this_ptr);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -283,11 +283,11 @@ PHP_METHOD(Stub_Issue2890, holdCallResult)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
-	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	ZEPHIR_CALL_METHOD_CACHED(&items, this_ptr, "getItems", &_zephir_call_cache[0]);
 	zephir_check_call_status();
-	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	ZEPHIR_INIT_VAR(&_1);
@@ -601,7 +601,7 @@ PHP_METHOD(Stub_Issue2890, sortCall)
 	zephir_check_call_status();
 	ZEPHIR_OBSERVE_IF_UNDEF(&x);
 	ZEPHIR_MAKE_REF(&x);
-	ZEPHIR_CALL_FUNCTION(NULL, "sort", NULL, 67, &x);
+	ZEPHIR_CALL_FUNCTION(NULL, "sort", NULL, 4, &x);
 	ZEPHIR_UNREF(&x);
 	zephir_check_call_status();
 	RETURN_CCTOR(&x);
@@ -652,7 +652,7 @@ PHP_METHOD(Stub_Issue2890, pushToCall)
 	ZVAL_STRING(&_0, "pushed");
 	ZEPHIR_OBSERVE_IF_UNDEF(&x);
 	ZEPHIR_MAKE_REF(&x);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 46, &x, &_0);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 47, &x, &_0);
 	ZEPHIR_UNREF(&x);
 	zephir_check_call_status();
 	RETURN_CCTOR(&x);
@@ -777,7 +777,7 @@ PHP_METHOD(Stub_Issue2890, pushMethodOnCall)
 	ZVAL_STRING(&_2, "pushed");
 	ZEPHIR_OBSERVE_IF_UNDEF(&x);
 	ZEPHIR_MAKE_REF(&x);
-	ZEPHIR_CALL_FUNCTION(&_3, "array_push", NULL, 46, &x, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "array_push", NULL, 47, &x, &_2);
 	ZEPHIR_UNREF(&x);
 	zephir_check_call_status();
 	RETURN_CTOR(&x);
@@ -872,7 +872,7 @@ PHP_METHOD(Stub_Issue2890, appendToFunctionCall)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 
-	ZEPHIR_CALL_FUNCTION(&x, "Stub\\issue2890_items", NULL, 66, this_ptr);
+	ZEPHIR_CALL_FUNCTION(&x, "Stub\\issue2890_items", NULL, 67, this_ptr);
 	zephir_check_call_status();
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "new");

@@ -12,7 +12,7 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/concat.h"
+#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -25,24 +25,13 @@ ZEPHIR_INIT_CLASS(stub_17__closure)
 
 PHP_METHOD(stub_17__closure, __invoke)
 {
-	zval _0, _1;
-	zval *this_ptr = getThis();
+	zval *param1, param1_sub;
 
-	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
-	ZEND_TLS zend_string *_zephir_interned[2];
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 208, PH_NOISY_CC | PH_READONLY);
-	if (UNEXPECTED(EG(exception))) {
-		return;
-	}
-	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "property1873"), 209, PH_NOISY_CC | PH_READONLY);
-	if (UNEXPECTED(EG(exception))) {
-		return;
-	}
-	ZEPHIR_CONCAT_VSV(return_value, &_0, ":", &_1);
-	if (UNEXPECTED(EG(exception))) {
-		return;
-	}
-	return;
+	ZVAL_UNDEF(&param1_sub);
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(param1)
+	ZEND_PARSE_PARAMETERS_END();
+	zephir_fetch_params_without_memory_grow(1, 0, &param1);
+	RETURN_NULL();
 }
 

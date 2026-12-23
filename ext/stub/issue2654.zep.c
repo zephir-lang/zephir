@@ -103,10 +103,10 @@ PHP_METHOD(Stub_Issue2654, captureInClosure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_72__closure_ce);
+	object_init_ex(&_0, stub_83__closure_ce);
 	zephir_update_property_zval_cached(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "x"), 0, &x);
 	ZEPHIR_INIT_VAR(&capture);
-	zephir_create_closure_bound(&capture, &_0, NULL, stub_72__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&capture, &_0, NULL, stub_83__closure_ce, SL("__invoke"));
 	ZEPHIR_CALL_USER_FUNC(return_value, &capture);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -244,7 +244,7 @@ PHP_METHOD(Stub_Issue2654, leakProbe)
 	zephir_fetch_params(1, 1, 0, &iterations_param);
 	ZEPHIR_INIT_VAR(&sink);
 	ZVAL_NULL(&sink);
-	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	i = 0;
 	while (1) {
@@ -267,7 +267,7 @@ PHP_METHOD(Stub_Issue2654, leakProbe)
 		zephir_check_call_status();
 		i++;
 	}
-	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	zephir_sub_function(return_value, &after, &before);
 	if (UNEXPECTED(EG(exception))) {
@@ -304,7 +304,7 @@ PHP_METHOD(Stub_Issue2654, leakProbeControl)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &iterations_param);
-	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&before, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	i = 0;
 	while (1) {
@@ -326,7 +326,7 @@ PHP_METHOD(Stub_Issue2654, leakProbeControl)
 		}
 		i++;
 	}
-	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 37);
+	ZEPHIR_CALL_FUNCTION(&after, "memory_get_usage", &_0, 38);
 	zephir_check_call_status();
 	zephir_sub_function(return_value, &after, &before);
 	if (UNEXPECTED(EG(exception))) {

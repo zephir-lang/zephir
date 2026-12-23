@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 use function escapeshellarg;
 use function file_put_contents;
 use function preg_match;
-use function putenv;
 use function shell_exec;
 use function strtolower;
 use function sys_get_temp_dir;
@@ -85,15 +84,11 @@ final class Issue2872AccessLevelTest extends TestCase
     protected function setUp(): void
     {
         $this->setUpZephirRunner();
-        // The shortcut syntax needs the pure-PHP parser until an
-        // ext-zephir_parser release parses it.
-        putenv('ZEPHIR_FORCE_PHP_PARSER=1');
     }
 
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     public function testShortcutNarrowingAPublicMethodIsACompileError(): void

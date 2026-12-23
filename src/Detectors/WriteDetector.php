@@ -310,6 +310,15 @@ class WriteDetector
                     $this->declareVariables($statement);
                     break;
 
+                case 'static':
+                    foreach ($statement['variables'] as $variable) {
+                        $this->increaseMutations($variable['variable']);
+                        if (isset($variable['expr'])) {
+                            $this->passExpression($variable['expr']);
+                        }
+                    }
+                    break;
+
                 case 'if':
                     if (isset($statement['expr'])) {
                         $this->passExpression($statement['expr']);

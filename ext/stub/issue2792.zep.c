@@ -50,7 +50,7 @@ PHP_METHOD(Stub_Issue2792, map)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &callback, &items_param);
 	zephir_get_arrval(&items, items_param);
-	ZEPHIR_RETURN_CALL_FUNCTION("array_map", NULL, 9, callback, &items);
+	ZEPHIR_RETURN_CALL_FUNCTION("array_map", NULL, 5, callback, &items);
 	zephir_check_call_status();
 	RETURN_MM();
 }

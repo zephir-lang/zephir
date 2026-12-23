@@ -1851,10 +1851,10 @@ PHP_METHOD(Stub_Issue2747, orderVariableIndex)
 	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&i));
 	ZVAL_LONG(Z_REFVAL_P(&i), 0);
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_74__closure_ce);
+	object_init_ex(&_0, stub_85__closure_ce);
 	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
 	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_bound(&f, &_0, NULL, stub_74__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&f, &_0, NULL, stub_85__closure_ce, SL("__invoke"));
 	ZEPHIR_CALL_ZVAL_FUNCTION(&_1, &f, NULL, 0);
 	zephir_check_call_status();
 	zephir_array_update_zval(&b, Z_REFVAL_P(&i), &_1, PH_COPY | PH_SEPARATE);
@@ -1890,10 +1890,10 @@ PHP_METHOD(Stub_Issue2747, orderVariableExpressionIndex)
 	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&i));
 	ZVAL_LONG(Z_REFVAL_P(&i), 0);
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_75__closure_ce);
+	object_init_ex(&_0, stub_86__closure_ce);
 	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
 	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_bound(&f, &_0, NULL, stub_75__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&f, &_0, NULL, stub_86__closure_ce, SL("__invoke"));
 	ZEPHIR_INIT_VAR(&_1);
 	zephir_add_zval_long(&_1, Z_REFVAL_P(&i), 1);
 	if (UNEXPECTED(EG(exception))) {

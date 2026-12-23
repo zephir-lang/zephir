@@ -19,20 +19,20 @@ ZEPHIR_INIT_CLASS(stub_51__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 51__closure, stub, 51__closure, stub_51__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_51__closure_ce, SL("seed"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_51__closure_ce, SL("n"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_51__closure, __invoke)
 {
-	zval seed;
+	zval n;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&seed);
+	ZVAL_UNDEF(&n);
 	ZEND_TLS zend_string *_zephir_interned[1];
-	zephir_read_property_fast(&seed, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "seed"), PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_fast(&n, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "n"), PH_NOISY_CC | PH_READONLY);
 
-	RETVAL_ZVAL(Z_REFVAL_P(&seed), 1, 0);
+	RETVAL_ZVAL(&n, 1, 0);
 	return;
 }
 

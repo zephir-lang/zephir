@@ -29,6 +29,7 @@
 #include "kernel/fcall.h"
 #include "kernel/array.h"
 #include "kernel/operators.h"
+#include "kernel/static.h"
 
 /**
  * The class PHP's `instanceof` and `catch` look for: one that is already
@@ -2580,6 +2581,9 @@ static int zephir_closure_handlers_ready = 0;
 
 static zend_object *(*zephir_closure_std_clone)(zend_object *object) = NULL;
 
+static zend_object *zephir_closure_copy_carrier(zend_object *carrier);
+static void zephir_closure_attach_carrier(zval *closure, zend_object *carrier);
+
 static zend_function *zephir_closure_bind_to_fn = NULL;
 
 static zif_handler zephir_closure_std_bind_to = NULL;
@@ -2630,18 +2634,37 @@ static void zephir_closure_delegate_plain(zval *rebound)
 
 /**
  * A clone keeps whichever tag its source carried, so `clone $closure` followed
- * by a rebind still finds the carrier.
+ * by a rebind still finds the carrier. It gets a carrier of its own: PHP
+ * copies the captures and the static variables of a closure it clones.
  */
 static zend_object *zephir_closure_clone_obj(zend_object *object)
 {
 	const zend_object_handlers *handlers = object->handlers;
 	zend_object *clone = zephir_closure_std_clone(object);
+	zend_object *carrier;
+	zval closure;
 
-	if (clone != NULL) {
-		clone->handlers = handlers;
+	if (clone == NULL) {
+		return NULL;
 	}
 
-	return clone;
+	clone->handlers = handlers;
+
+	if (handlers != &zephir_closure_carrier_handlers) {
+		return clone;
+	}
+
+	ZVAL_OBJ(&closure, object);
+	carrier = zephir_closure_bound_object(&closure);
+
+	if (carrier == NULL) {
+		return clone;
+	}
+
+	ZVAL_OBJ(&closure, clone);
+	zephir_closure_attach_carrier(&closure, zephir_closure_copy_carrier(carrier));
+
+	return Z_OBJ(closure);
 }
 
 /**
@@ -2694,6 +2717,11 @@ static HashTable *zephir_closure_get_debug_info(zend_object *object, int *is_tem
 			continue;
 		}
 
+		/* A static variable the body has not reached yet. */
+		if ((info->flags & ZEND_ACC_PRIVATE) && !zephir_static_has_value(slot)) {
+			continue;
+		}
+
 		if (zend_string_equals_literal(name, ZEPHIR_CLOSURE_BOUND_THIS)) {
 			if (Z_TYPE_P(slot) == IS_OBJECT) {
 				ZVAL_COPY(&value, slot);
@@ -2717,12 +2745,11 @@ static HashTable *zephir_closure_get_debug_info(zend_object *object, int *is_tem
 }
 
 /**
- * Copies a capture carrier for a closure that is about to be rebound, and
- * points the copy's enclosing `$this` at the new object.
+ * Copies a capture carrier for a closure that is cloned or rebound.
  */
-static zend_object *zephir_closure_copy_carrier(zend_object *carrier, zval *new_this)
+static zend_object *zephir_closure_copy_carrier(zend_object *carrier)
 {
-	zval carrier_zv, bound;
+	zval carrier_zv;
 	zend_object *copy;
 	uint32_t i;
 
@@ -2761,37 +2788,50 @@ static zend_object *zephir_closure_copy_carrier(zend_object *carrier, zval *new_
 		}
 	}
 
-	if (zend_hash_str_exists(&carrier->ce->properties_info, ZEND_STRL(ZEPHIR_CLOSURE_BOUND_THIS))) {
-		if (new_this != NULL && Z_TYPE_P(new_this) == IS_OBJECT) {
-			ZVAL_COPY_VALUE(&bound, new_this);
-		} else {
-			ZVAL_NULL(&bound);
-		}
-
-		zephir_update_property_zval(&carrier_zv, ZEND_STRL(ZEPHIR_CLOSURE_BOUND_THIS), &bound);
-	}
-
 	return copy;
 }
 
 /**
- * Re-points a closure the engine has just built at a copy of `source`'s
- * carrier, so it keeps the captures the rebind would otherwise have dropped.
+ * Closure::call() runs the closure itself on another `$this`, so what the body
+ * writes to a capture by reference or a static variable stays in the closure:
+ * the copy it runs on refers to the same values. A static variable without a
+ * value is shared as well, for the copy to give it one.
  */
-static void zephir_closure_adopt_carrier(zval *rebound, zval *source, zval *new_this)
+static void zephir_closure_share_references(zend_object *carrier, zend_object *copy)
 {
-	zend_object *carrier = zephir_closure_bound_object(source);
+	uint32_t i;
+
+	for (i = 0; i < (uint32_t) carrier->ce->default_properties_count; i++) {
+		zval *source = &carrier->properties_table[i];
+		zval *target = &copy->properties_table[i];
+
+		/* The compiler declares a static variable, and nothing else, private. */
+		if (!Z_ISREF_P(source) && (carrier->ce->properties_info_table[i]->flags & ZEND_ACC_PRIVATE)) {
+			zval no_value;
+
+			ZVAL_UNDEF(&no_value);
+			ZVAL_NEW_REF(source, &no_value);
+		}
+
+		if (Z_ISREF_P(source)) {
+			zval_ptr_dtor(target);
+			ZVAL_COPY(target, source);
+		}
+	}
+}
+
+/**
+ * Re-points a closure the engine has just built at `carrier`, whose reference
+ * it takes over.
+ */
+static void zephir_closure_attach_carrier(zval *closure, zend_object *carrier)
+{
 #if PHP_VERSION_ID >= 80600
 	zend_class_entry *called_scope;
-	zend_function *rebound_func;
+	zend_function *bound_func;
 	zend_function *invoke;
-	zend_object *rebound_this;
-	zend_object *copy;
+	zend_object *bound_this;
 	zval fresh;
-
-	if (carrier == NULL) {
-		return;
-	}
 
 	/**
 	 * PHP 8.6 no longer hands out the `$this` slot, so the closure is built
@@ -2804,35 +2844,59 @@ static void zephir_closure_adopt_carrier(zval *rebound, zval *source, zval *new_
 	invoke = zend_hash_str_find_ptr(&carrier->ce->function_table, ZEND_STRL(ZEND_INVOKE_FUNC_NAME));
 
 	if (invoke == NULL
-		|| Z_OBJ_HT_P(rebound)->get_closure(Z_OBJ_P(rebound), &called_scope, &rebound_func, &rebound_this, 1) == FAILURE) {
+		|| Z_OBJ_HT_P(closure)->get_closure(Z_OBJ_P(closure), &called_scope, &bound_func, &bound_this, 1) == FAILURE) {
+		OBJ_RELEASE(carrier);
 		return;
 	}
 
-	copy = zephir_closure_copy_carrier(carrier, new_this);
-	zend_create_closure(&fresh, invoke, rebound_func->common.scope, called_scope, copy);
-	OBJ_RELEASE(copy);
+	zend_create_closure(&fresh, invoke, bound_func->common.scope, called_scope, carrier);
+	OBJ_RELEASE(carrier);
 
-	zval_ptr_dtor(rebound);
-	ZVAL_COPY_VALUE(rebound, &fresh);
+	zval_ptr_dtor(closure);
+	ZVAL_COPY_VALUE(closure, &fresh);
 #else
-	zval *slot;
-
-	if (carrier == NULL) {
-		return;
-	}
-
-	slot = zend_get_closure_this_ptr(rebound);
+	zval *slot = zend_get_closure_this_ptr(closure);
 
 	if (slot == NULL) {
+		OBJ_RELEASE(carrier);
 		return;
 	}
 
 	/* Releases the `$this` the engine bound; safe on the IS_UNDEF an unbind leaves. */
 	zval_ptr_dtor(slot);
-	ZVAL_OBJ(slot, zephir_closure_copy_carrier(carrier, new_this));
+	ZVAL_OBJ(slot, carrier);
 #endif
 
-	Z_OBJ_P(rebound)->handlers = &zephir_closure_carrier_handlers;
+	Z_OBJ_P(closure)->handlers = &zephir_closure_carrier_handlers;
+}
+
+/**
+ * Gives a closure the engine has just rebound a copy of `source`'s carrier,
+ * so it keeps the captures the rebind would otherwise have dropped, and
+ * points the copy's enclosing `$this` at the new object.
+ */
+static void zephir_closure_adopt_carrier(zval *rebound, zval *source, zval *new_this)
+{
+	zend_object *carrier = zephir_closure_bound_object(source);
+	zval copy, bound;
+
+	if (carrier == NULL) {
+		return;
+	}
+
+	ZVAL_OBJ(&copy, zephir_closure_copy_carrier(carrier));
+
+	if (zend_hash_str_exists(&carrier->ce->properties_info, ZEND_STRL(ZEPHIR_CLOSURE_BOUND_THIS))) {
+		if (new_this != NULL && Z_TYPE_P(new_this) == IS_OBJECT) {
+			ZVAL_COPY_VALUE(&bound, new_this);
+		} else {
+			ZVAL_NULL(&bound);
+		}
+
+		zephir_update_property_zval(&copy, ZEND_STRL(ZEPHIR_CLOSURE_BOUND_THIS), &bound);
+	}
+
+	zephir_closure_attach_carrier(rebound, Z_OBJ(copy));
 }
 
 /**
@@ -2975,6 +3039,8 @@ static ZEND_NAMED_FUNCTION(zephir_closure_call)
 		zval_ptr_dtor(&rebound);
 		RETURN_NULL();
 	}
+
+	zephir_closure_share_references(zephir_closure_bound_object(closure), zephir_closure_bound_object(&rebound));
 
 	ZVAL_UNDEF(&retval);
 

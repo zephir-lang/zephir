@@ -12,8 +12,10 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/operators.h"
+#include "kernel/static.h"
 #include "kernel/memory.h"
+#include "kernel/operators.h"
+#include "kernel/array.h"
 #include "kernel/object.h"
 
 
@@ -21,6 +23,7 @@ ZEPHIR_INIT_CLASS(stub_8__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 8__closure, stub, 8__closure, stub_8__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_8__closure_ce, SL("outer"), ZEND_ACC_PRIVATE);
 	return SUCCESS;
 }
 
@@ -28,35 +31,39 @@ PHP_METHOD(stub_8__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[3];
+	zval outer, _0, _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *x, x_sub, _0, _1;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&x_sub);
+	ZVAL_UNDEF(&outer);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(x)
-	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
-	zephir_fetch_params(1, 1, 0, &x);
+	zephir_memory_observe(&outer);
+	ZVAL_NULL(&outer);
+
+	{
+		if (!zephir_static_bind(&outer, ZEPHIR_CLOSURE_STATIC_SLOT(0))) {
+			ZEPHIR_INIT_NVAR(Z_REFVAL_P(&outer));
+			ZVAL_LONG(Z_REFVAL_P(&outer), 0);
+			zephir_static_init(&outer, ZEPHIR_CLOSURE_STATIC_SLOT(0));
+		}
+	}
+	SEPARATE_ZVAL(Z_REFVAL_P(&outer));
+	zephir_increment(Z_REFVAL_P(&outer));
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_create_array(return_value, 2, 0);
+	zephir_array_fast_append(return_value, Z_REFVAL_P(&outer));
 	ZEPHIR_INIT_VAR(&_0);
-	zephir_add_zval_long(&_0, x, 100);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
+	object_init_ex(&_0, stub_100__closure_ce);
 	ZEPHIR_INIT_VAR(&_1);
-	zephir_mul_zval_long(&_1, x, 150);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	zephir_add_function(return_value, &_0, &_1);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
+	ZEPHIR_INIT_NVAR(&_1);
+	zephir_create_closure_bound(&_1, &_0, NULL, stub_100__closure_ce, SL("__invoke"));
+	zephir_array_fast_append(return_value, &_1);
 	RETURN_MM();
 }
 
