@@ -73,7 +73,7 @@ PHP_METHOD(Stub_Issue2793Functions, inLoop)
 
 		/* try_start_1: */
 
-			ZEPHIR_CALL_FUNCTION(&_0$$4, "strrev", &_1, 29, &s_zv);
+			ZEPHIR_CALL_FUNCTION(&_0$$4, "strrev", &_1, 30, &s_zv);
 			zephir_check_call_status_or_jump(try_end_1);
 			zephir_array_append(&out, &_0$$4, PH_SEPARATE, "stub/issue2793functions.zep", 19);
 			if (UNEXPECTED(EG(exception))) {
@@ -131,7 +131,7 @@ PHP_METHOD(Stub_Issue2793Functions, once)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_memory_observe(&s_zv);
 	ZVAL_STR_COPY(&s_zv, s);
-	ZEPHIR_RETURN_CALL_FUNCTION("strrev", NULL, 29, &s_zv);
+	ZEPHIR_RETURN_CALL_FUNCTION("strrev", NULL, 30, &s_zv);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -153,7 +153,7 @@ PHP_METHOD(Stub_Issue2793Functions, onceMore)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_memory_observe(&s_zv);
 	ZVAL_STR_COPY(&s_zv, s);
-	ZEPHIR_RETURN_CALL_FUNCTION("strrev", NULL, 29, &s_zv);
+	ZEPHIR_RETURN_CALL_FUNCTION("strrev", NULL, 30, &s_zv);
 	zephir_check_call_status();
 	RETURN_MM();
 }

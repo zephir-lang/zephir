@@ -270,7 +270,7 @@ PHP_METHOD(Stub_Statements, test544Issue)
 			return;
 		}
 		ZVAL_LONG(&_7$$3, filledWidth);
-		ZEPHIR_CALL_FUNCTION(&_8$$3, "str_repeat", &_9, 24, &_2$$3, &_7$$3);
+		ZEPHIR_CALL_FUNCTION(&_8$$3, "str_repeat", &_9, 25, &_2$$3, &_7$$3);
 		zephir_check_call_status();
 		zephir_read_property_cached(&_7$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "arrow"), 203, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
@@ -283,7 +283,7 @@ PHP_METHOD(Stub_Statements, test544Issue)
 			return;
 		}
 		ZVAL_LONG(&_11$$3, unfilledWidth);
-		ZEPHIR_CALL_FUNCTION(&_12$$3, "str_repeat", &_9, 24, &_10$$3, &_11$$3);
+		ZEPHIR_CALL_FUNCTION(&_12$$3, "str_repeat", &_9, 25, &_10$$3, &_11$$3);
 		zephir_check_call_status();
 		ZEPHIR_CONCAT_VVV(return_value, &_8$$3, &_7$$3, &_12$$3);
 		if (UNEXPECTED(EG(exception))) {
@@ -308,7 +308,7 @@ PHP_METHOD(Stub_Statements, test544Issue)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 24, &_13$$4, &_14$$4);
+			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 25, &_13$$4, &_14$$4);
 			zephir_check_call_status();
 			RETURN_MM();
 		} else {
@@ -322,7 +322,7 @@ PHP_METHOD(Stub_Statements, test544Issue)
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 24, &_15$$5, &_16$$5);
+			ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_9, 25, &_15$$5, &_16$$5);
 			zephir_check_call_status();
 			RETURN_MM();
 		}
@@ -421,7 +421,7 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 			return;
 		}
 		ZVAL_LONG(&_6$$3, filledWidth);
-		ZEPHIR_CALL_FUNCTION(&_7$$3, "str_repeat", &_8, 24, &_1$$3, &_6$$3);
+		ZEPHIR_CALL_FUNCTION(&_7$$3, "str_repeat", &_8, 25, &_1$$3, &_6$$3);
 		zephir_check_call_status();
 		zephir_read_property_cached(&_6$$3, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "arrow"), 203, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
@@ -434,7 +434,7 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 			return;
 		}
 		ZVAL_LONG(&_10$$3, unfilledWidth);
-		ZEPHIR_CALL_FUNCTION(&_11$$3, "str_repeat", &_8, 24, &_9$$3, &_10$$3);
+		ZEPHIR_CALL_FUNCTION(&_11$$3, "str_repeat", &_8, 25, &_9$$3, &_10$$3);
 		zephir_check_call_status();
 		ZEPHIR_CONCAT_VVV(return_value, &_7$$3, &_6$$3, &_11$$3);
 		if (UNEXPECTED(EG(exception))) {
@@ -453,7 +453,7 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 24, &_12$$4, &_13$$4);
+		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 25, &_12$$4, &_13$$4);
 		zephir_check_call_status();
 		RETURN_MM();
 	} else {
@@ -467,7 +467,7 @@ PHP_METHOD(Stub_Statements, test544IssueWithVariable)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 24, &_14$$5, &_15$$5);
+		ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", &_8, 25, &_14$$5, &_15$$5);
 		zephir_check_call_status();
 		RETURN_MM();
 	}

@@ -12,7 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/concat.h"
 #include "kernel/object.h"
 #include "kernel/memory.h"
 
@@ -21,40 +20,26 @@ ZEPHIR_INIT_CLASS(stub_44__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 44__closure, stub, 44__closure, stub_44__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_44__closure_ce, SL("tag"), ZEND_ACC_PUBLIC);
-	zend_declare_property_null(stub_44__closure_ce, SL("__$zephir_this"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_44__closure_ce, SL("i"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_44__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[3];
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval tag, __$zephir_this, _0;
+	zval i;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&tag);
-	ZVAL_UNDEF(&__$zephir_this);
-	ZVAL_UNDEF(&_0);
-	ZEND_TLS zend_string *_zephir_interned[3];
+	ZVAL_UNDEF(&i);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
-	zephir_read_property_fast(&__$zephir_this, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "__$zephir_this"), PH_NOISY_CC | PH_READONLY);
-	zephir_memory_observe(&tag);
-	zephir_read_property_fast(&tag, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "tag"), PH_NOISY_CC);
-	this_ptr = &__$zephir_this;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_memory_observe(&i);
+	zephir_read_property_fast(&i, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "i"), PH_NOISY_CC);
 
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 213, PH_NOISY_CC | PH_READONLY);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	ZEPHIR_CONCAT_VSV(return_value, &tag, ":", &_0);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
+	RETVAL_ZVAL(&i, 1, 0);
 	RETURN_MM();
 }
 

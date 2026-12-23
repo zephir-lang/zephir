@@ -18,6 +18,7 @@
 
 #include "kernel/fcall.h"
 #include "kernel/backtrace.h"
+#include "kernel/static.h"
 
 /*
  * Memory Frames/Virtual Symbol Scopes
@@ -215,6 +216,8 @@ void zephir_deinitialize_memory()
 	zephir_globals_ptr->fcache = NULL;
 
 	zephir_globals_ptr->initialized = 0;
+
+	zephir_static_release();
 }
 
 /**

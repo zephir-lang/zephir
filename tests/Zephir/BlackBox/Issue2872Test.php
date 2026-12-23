@@ -33,9 +33,6 @@ use function zephir_parse_file;
  * accessor it makes has that visibility, exactly as a hand-written method.
  * Without one, the accessor stays public.
  *
- * The pure-PHP parser is forced until an ext-zephir_parser release parses
- * the syntax; testExtensionParserAgrees covers the extension once it does.
- *
  * @see https://github.com/zephir-lang/zephir/issues/2872
  */
 final class Issue2872Test extends TestCase
@@ -163,7 +160,7 @@ final class Issue2872Test extends TestCase
             {
                 use HoldsThing;
             }
-            ZEP, true, [
+            ZEP, false, [
             'traits/collaborator.zep' => "namespace Probe\\Traits;\n\nclass Collaborator\n{\n}",
             'traits/holdsthing.zep'   => <<<'ZEP'
                 namespace Probe\Traits;
@@ -195,10 +192,10 @@ final class Issue2872Test extends TestCase
         );
 
         $fromExtension = (string) file_get_contents(
-            $this->generateProject('Holder', self::HOLDER, false) . '/ext/probe/holder.zep.h'
+            $this->generateProject('Holder', self::HOLDER) . '/ext/probe/holder.zep.h'
         );
         $fromPurePhp   = (string) file_get_contents(
-            $this->generateProject('Holder', self::HOLDER) . '/ext/probe/holder.zep.h'
+            $this->generateProject('Holder', self::HOLDER, true) . '/ext/probe/holder.zep.h'
         );
 
         $this->assertSame($fromPurePhp, $fromExtension);
@@ -226,7 +223,7 @@ final class Issue2872Test extends TestCase
     private function generateProject(
         string $className,
         string $source,
-        bool $forcePhpParser = true,
+        bool $forcePhpParser = false,
         array $otherFiles = []
     ): string {
         $result = $this->generate($className, $source, $forcePhpParser, $otherFiles);
@@ -240,7 +237,7 @@ final class Issue2872Test extends TestCase
      */
     private function generateFailing(string $className, string $source): array
     {
-        $result = $this->generate($className, $source, true);
+        $result = $this->generate($className, $source, false);
         $this->assertNotSame(0, $result['exitCode'], $result['stdout'] . $result['stderr']);
 
         return $result;
@@ -251,7 +248,9 @@ final class Issue2872Test extends TestCase
      */
     private function generate(string $className, string $source, bool $forcePhpParser, array $otherFiles = []): array
     {
-        putenv($forcePhpParser ? 'ZEPHIR_FORCE_PHP_PARSER=1' : 'ZEPHIR_FORCE_PHP_PARSER');
+        if ($forcePhpParser) {
+            putenv('ZEPHIR_FORCE_PHP_PARSER=1');
+        }
 
         $projectDir = $this->outputDir() . '/probe';
         $this->removePath($projectDir);

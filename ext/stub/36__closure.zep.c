@@ -12,42 +12,34 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/operators.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
+#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_36__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 36__closure, stub, 36__closure, stub_36__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_36__closure_ce, SL("counter"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_36__closure_ce, SL("name"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_36__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[2];
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval counter, _0;
+	zval name;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&counter);
-	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&name);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
-	zephir_read_property_fast(&counter, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), PH_NOISY_CC | PH_READONLY);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_memory_observe(&name);
+	zephir_read_property_fast(&name, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "name"), PH_NOISY_CC);
 
-	ZEPHIR_INIT_VAR(&_0);
-	zephir_add_zval_long(&_0, Z_REFVAL_P(&counter), 1);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	ZEPHIR_CPY_WRT(Z_REFVAL_P(&counter), &_0);
-	RETVAL_ZVAL(Z_REFVAL_P(&counter), 1, 0);
+	RETVAL_ZVAL(&name, 1, 0);
 	RETURN_MM();
 }
 

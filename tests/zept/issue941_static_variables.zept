@@ -1,0 +1,90 @@
+--TEST--
+Static variables of functions, and at the end of a request (issue #941)
+--FILE--
+namespace Stub;
+
+function next_id()
+{
+    static id = 0;
+
+    let id++;
+
+    return id;
+}
+
+function remember(var value)
+{
+    static values = [];
+
+    let values[] = value;
+
+    return count(values);
+}
+
+function counter()
+{
+    return function () {
+        static n = 0;
+
+        let n++;
+
+        return n;
+    };
+}
+
+class Holder
+{
+    public name;
+
+    public function __construct(string name)
+    {
+        let this->name = name;
+    }
+
+    public function count()
+    {
+        static n = 0;
+
+        let n++;
+
+        return n;
+    }
+
+    public function __destruct()
+    {
+        echo "destroyed ", this->name, " ", this->count(), "\n";
+    }
+
+    public static function keep(var value)
+    {
+        static kept;
+
+        let kept = value;
+    }
+}
+--USAGE--
+echo \Stub\next_id(), \Stub\next_id(), \Stub\next_id(), "\n";
+echo \Stub\remember('a'), \Stub\remember([1]), "\n";
+
+$first  = \Stub\counter();
+$second = \Stub\counter();
+echo $first(), $first(), $second(), "\n";
+
+echo implode(',', array_map('\Stub\next_id', [])), \Stub\next_id(), "\n";
+
+$holder = new \Stub\Holder('kept');
+echo $holder->count(), "\n";
+
+// The variable holds the last reference: the object lives until the request ends.
+\Stub\Holder::keep($holder);
+unset($holder);
+echo "end\n";
+exit(0);
+--EXPECT--
+123
+12
+121
+4
+1
+end
+destroyed kept 2

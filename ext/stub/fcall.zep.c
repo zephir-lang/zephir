@@ -74,7 +74,7 @@ PHP_METHOD(Stub_Fcall, testCall2)
 	while (1) {
 		ZVAL_LONG(&_0$$3, 0);
 		ZVAL_LONG(&_1$$3, 100);
-		ZEPHIR_RETURN_CALL_FUNCTION("mt_rand", &_2, 33, &_0$$3, &_1$$3);
+		ZEPHIR_RETURN_CALL_FUNCTION("mt_rand", &_2, 34, &_0$$3, &_1$$3);
 		zephir_check_call_status();
 		RETURN_MM();
 	}
@@ -102,18 +102,18 @@ PHP_METHOD(Stub_Fcall, testCall3)
 	ZVAL_STRING(&_0, "inputfile.txt");
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_STRING(&_1, "r");
-	ZEPHIR_CALL_FUNCTION(&handle, "fopen", &_2, 34, &_0, &_1);
+	ZEPHIR_CALL_FUNCTION(&handle, "fopen", &_2, 35, &_0, &_1);
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "outputfile.txt");
 	ZEPHIR_INIT_NVAR(&_1);
 	ZVAL_STRING(&_1, "w");
-	ZEPHIR_CALL_FUNCTION(&handle2, "fopen", &_2, 34, &_0, &_1);
+	ZEPHIR_CALL_FUNCTION(&handle2, "fopen", &_2, 35, &_0, &_1);
 	zephir_check_call_status();
 	if (zephir_is_true(&handle)) {
 		while (1) {
 			ZVAL_LONG(&_3$$4, 4096);
-			ZEPHIR_CALL_FUNCTION(&buffer, "fgets", &_4, 35, &handle, &_3$$4);
+			ZEPHIR_CALL_FUNCTION(&buffer, "fgets", &_4, 36, &handle, &_3$$4);
 			zephir_check_call_status();
 			if (ZEPHIR_IS_FALSE_IDENTICAL(&buffer)) {
 				break;
@@ -171,7 +171,7 @@ PHP_METHOD(Stub_Fcall, testCall4)
 	if (zephir_is_true(&handle)) {
 		while (1) {
 			ZVAL_LONG(&_4$$4, 4096);
-			ZEPHIR_CALL_FUNCTION(&buffer, "fgets", &_5, 35, &handle, &_4$$4);
+			ZEPHIR_CALL_FUNCTION(&buffer, "fgets", &_5, 36, &handle, &_4$$4);
 			zephir_check_call_status();
 			if (ZEPHIR_IS_FALSE_IDENTICAL(&buffer)) {
 				break;
@@ -201,7 +201,7 @@ PHP_METHOD(Stub_Fcall, testCall5)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &b);
-	ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", NULL, 24, a, b);
+	ZEPHIR_RETURN_CALL_FUNCTION("str_repeat", NULL, 25, a, b);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -214,7 +214,7 @@ PHP_METHOD(Stub_Fcall, testCall6)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
-	ZEPHIR_RETURN_CALL_FUNCTION("rand", NULL, 36);
+	ZEPHIR_RETURN_CALL_FUNCTION("rand", NULL, 37);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -227,7 +227,7 @@ PHP_METHOD(Stub_Fcall, testCall7)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
 
-	ZEPHIR_CALL_FUNCTION(NULL, "memory_get_usage", NULL, 37);
+	ZEPHIR_CALL_FUNCTION(NULL, "memory_get_usage", NULL, 38);
 	zephir_check_call_status();
 	ZEPHIR_MM_RESTORE();
 }
@@ -279,7 +279,7 @@ PHP_METHOD(Stub_Fcall, testCall8)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &b);
-	ZEPHIR_CALL_FUNCTION(&x, "str_repeat", NULL, 24, a, b);
+	ZEPHIR_CALL_FUNCTION(&x, "str_repeat", NULL, 25, a, b);
 	zephir_check_call_status();
 	RETURN_CCTOR(&x);
 }
@@ -333,7 +333,7 @@ PHP_METHOD(Stub_Fcall, testStrtokVarBySlash)
 	zephir_fetch_params(1, 1, 0, &value);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "/");
-	ZEPHIR_RETURN_CALL_FUNCTION("strtok", NULL, 38, value, &_0);
+	ZEPHIR_RETURN_CALL_FUNCTION("strtok", NULL, 39, value, &_0);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -469,13 +469,13 @@ PHP_METHOD(Stub_Fcall, testArrayFill)
 	ZVAL_LONG(&_1, 5);
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, "?");
-	ZEPHIR_CALL_FUNCTION(&v1, "array_fill", &_3, 5, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&v1, "array_fill", &_3, 7, &_0, &_1, &_2);
 	zephir_check_call_status();
 	ZVAL_LONG(&_0, 0);
 	ZVAL_LONG(&_1, 6);
 	ZEPHIR_INIT_NVAR(&_2);
 	ZVAL_STRING(&_2, "?");
-	ZEPHIR_CALL_FUNCTION(&v2, "array_fill", &_3, 5, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&v2, "array_fill", &_3, 7, &_0, &_1, &_2);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, &v1);

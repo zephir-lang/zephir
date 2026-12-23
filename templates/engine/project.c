@@ -73,6 +73,9 @@ static void php_zephir_init_globals(zend_%PROJECT_LOWER%_globals *%PROJECT_LOWER
 	/* Recursive Lock */
 	%PROJECT_LOWER%_globals->recursive_lock = 0;
 
+	/* Static variables */
+	%PROJECT_LOWER%_globals->static_variables = NULL;
+
 	/* Static cache */
 	memset(%PROJECT_LOWER%_globals->scache, '\0', sizeof(zephir_fcall_cache_entry*) * ZEPHIR_MAX_CACHE_SLOTS);
 

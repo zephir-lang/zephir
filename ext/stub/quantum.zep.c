@@ -135,7 +135,7 @@ PHP_METHOD(Stub_Quantum, harmos)
 	ZVAL_STRING(&_0, "harmos.txt");
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_STRING(&_1, "w");
-	ZEPHIR_CALL_FUNCTION(&fp, "fopen", NULL, 34, &_0, &_1);
+	ZEPHIR_CALL_FUNCTION(&fp, "fopen", NULL, 35, &_0, &_1);
 	zephir_check_call_status();
 	if (!(zephir_is_true(&fp))) {
 		RETURN_MM_LONG(1);
@@ -145,7 +145,7 @@ PHP_METHOD(Stub_Quantum, harmos)
 			break;
 		}
 		ZVAL_DOUBLE(&_2$$4, ((x * x) * 2.0));
-		ZEPHIR_CALL_FUNCTION(&_3$$4, "exp", &_4, 4, &_2$$4);
+		ZEPHIR_CALL_FUNCTION(&_3$$4, "exp", &_4, 6, &_2$$4);
 		zephir_check_call_status();
 		ZEPHIR_INIT_NVAR(&_5$$4);
 		zephir_div_double_zval(&_5$$4, sin((k0 * x)), &_3$$4);
@@ -155,7 +155,7 @@ PHP_METHOD(Stub_Quantum, harmos)
 		}
 		item_psi = zephir_get_numberval(&_5$$4);
 		ZVAL_DOUBLE(&_2$$4, ((x * x) * 2.0));
-		ZEPHIR_CALL_FUNCTION(&_3$$4, "exp", &_4, 4, &_2$$4);
+		ZEPHIR_CALL_FUNCTION(&_3$$4, "exp", &_4, 6, &_2$$4);
 		zephir_check_call_status();
 		ZEPHIR_INIT_NVAR(&_6$$4);
 		zephir_div_double_zval(&_6$$4, cos((k0 * x)), &_3$$4);

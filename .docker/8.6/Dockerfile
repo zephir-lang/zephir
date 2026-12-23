@@ -15,7 +15,7 @@ RUN apt update -y && apt install -y \
     libzip-dev
 
 # The PHP 8.6 images ship neither PEAR (so no `pecl`) nor mbstring.
-RUN for pkg in psr-1.2.0 zephir_parser-2.12.0; do \
+RUN for pkg in psr-1.2.0 zephir_parser-2.13.0; do \
         curl -fsSL "https://pecl.php.net/get/${pkg}.tgz" | tar xz -C /tmp && \
         (cd "/tmp/${pkg}" && phpize && ./configure && make && make install) && \
         rm -rf "/tmp/${pkg}" || exit 1; \

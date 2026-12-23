@@ -43,7 +43,7 @@ PHP_METHOD(Stub_Json, testEncodeObject)
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("hello"));
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "b"), SL("world"));
 	zephir_array_add_key_long(&obj, ZEPHIR_INTERNED(_zephir_interned[2], "c"), 128);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &obj);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &obj);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -72,7 +72,7 @@ PHP_METHOD(Stub_Json, testEncodeArray)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_LONG(&_0, 3);
 	zephir_array_fast_append(&arr, &_0);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &arr);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &arr);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -106,7 +106,7 @@ PHP_METHOD(Stub_Json, testEncodeOptions)
 	ZVAL_STRING(&_0, "\xc3\xa9");
 	zephir_array_fast_append(&arr, &_0);
 	ZVAL_LONG(&_1, 1);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 54, &arr, &_1);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &arr, &_1);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -125,7 +125,7 @@ PHP_METHOD(Stub_Json, testDecodeObject)
 
 	ZEPHIR_INIT_VAR(&obj);
 	ZVAL_STRING(&obj, "{\"a\":\"hello\",\"b\":\"world\",\"c\":128}");
-	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &obj);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 24, &obj);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -145,7 +145,7 @@ PHP_METHOD(Stub_Json, testDecodeObject2)
 
 	ZEPHIR_INIT_VAR(&obj);
 	ZVAL_STRING(&obj, "{\"a\":\"hello\",\"b\":\"world\",\"c\":128}");
-	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &obj, &__$true);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 24, &obj, &__$true);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -164,7 +164,7 @@ PHP_METHOD(Stub_Json, testDecodeArray)
 
 	ZEPHIR_INIT_VAR(&arr);
 	ZVAL_STRING(&arr, "[1,2,3]");
-	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 23, &arr);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_decode", NULL, 24, &arr);
 	zephir_check_call_status();
 	RETURN_MM();
 }

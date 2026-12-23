@@ -114,6 +114,14 @@ class Variable implements TypeAwareInterface
      */
     protected bool $closureReference = false;
     /**
+     * Whether this local is a static variable. It is a reference as well, and
+     * holds what any call left in it, so what this body assigns says nothing
+     * certain about its class.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/941
+     */
+    protected bool $staticVariable = false;
+    /**
      * Whether this is a closure `use (...)` capture inside the closure body.
      *
      * A flag of its own: captures used to be recognised as `external` plus
@@ -666,6 +674,18 @@ class Variable implements TypeAwareInterface
         $this->closureReference = $closureReference;
     }
 
+    public function isStaticVariable(): bool
+    {
+        return $this->staticVariable;
+    }
+
+    public function setIsStaticVariable(): void
+    {
+        $this->staticVariable   = true;
+        $this->closureReference = true;
+        $this->setDynamicTypes('undefined');
+    }
+
     /**
      * Whether the kernel already made this temp a PHP reference, fetching a
      * subscript in write context.
@@ -1006,6 +1026,10 @@ class Variable implements TypeAwareInterface
      */
     public function setClassTypes(array | string $classTypes): void
     {
+        if ($this->staticVariable) {
+            return;
+        }
+
         if (is_string($classTypes)) {
             if (!in_array($classTypes, $this->classTypes)) {
                 $this->classTypes[] = $classTypes;

@@ -2354,7 +2354,7 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 46, &_5, &baseDir_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 47, &_5, &baseDir_zv);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER(getThis(), "prefixes");
 }

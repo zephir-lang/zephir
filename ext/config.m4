@@ -9,7 +9,7 @@ if test "$PHP_STUB" = "yes"; then
 	fi
 
 	AC_DEFINE(HAVE_STUB, 1, [Whether you have Stub])
-	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c stub/invokes/abstractprotected.zep.c
+	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c kernel/static.c stub/invokes/abstractprotected.zep.c
 	stub/testinterface.zep.c
 	stub/issue2635/inner.zep.c
 	stub/oo/extend/exception.zep.c
@@ -36,6 +36,7 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2785.zep.c
 	stub/issue2799.zep.c
 	stub/issue2831base.zep.c
+	stub/issue941.zep.c
 	stub/methodinterface.zep.c
 	stub/oo/abstractstatic.zep.c
 	stub/oo/extend/db/query/exception.zep.c
@@ -256,6 +257,10 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue887.zep.c
 	stub/issue893.zep.c
 	stub/issue914.zep.c
+	stub/issue941child.zep.c
+	stub/issue941seconduser.zep.c
+	stub/issue941trait.zep.c
+	stub/issue941user.zep.c
 	stub/issues.zep.c
 	stub/json.zep.c
 	stub/logical.zep.c
@@ -470,7 +475,22 @@ if test "$PHP_STUB" = "yes"; then
 	stub/82__closure.zep.c
 	stub/83__closure.zep.c
 	stub/84__closure.zep.c
-	stub/85__closure.zep.c "
+	stub/85__closure.zep.c
+	stub/86__closure.zep.c
+	stub/87__closure.zep.c
+	stub/88__closure.zep.c
+	stub/89__closure.zep.c
+	stub/90__closure.zep.c
+	stub/91__closure.zep.c
+	stub/92__closure.zep.c
+	stub/93__closure.zep.c
+	stub/94__closure.zep.c
+	stub/95__closure.zep.c
+	stub/96__closure.zep.c
+	stub/97__closure.zep.c
+	stub/98__closure.zep.c
+	stub/99__closure.zep.c
+	stub/100__closure.zep.c "
 	PHP_NEW_EXTENSION(stub, $stub_sources, $ext_shared,, )
 	PHP_ADD_BUILD_DIR([$ext_builddir/kernel/])
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do
