@@ -85,11 +85,15 @@ final class Issue941RequestTest extends TestCase
         unset($keeper);
         PHP;
 
+    /**
+     * The fatal error is not the memory limit: the PHP 8.0 and 8.1 builds of
+     * setup-php end the whole server process on that one.
+     */
     private const SCRIPTS = [
         'end'       => '',
         'exit'      => 'exit(" exit");',
         'exception' => 'throw new Exception("uncaught");',
-        'fatal'     => 'ini_set("memory_limit", "8M"); $a = str_repeat("a", 64 << 20);',
+        'fatal'     => 'eval("class Twice {} class Twice {}");',
     ];
 
     private string $dir;
