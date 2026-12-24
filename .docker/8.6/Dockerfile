@@ -15,7 +15,7 @@ RUN apt update -y && apt install -y \
     libzip-dev
 
 # The PHP 8.6 images ship neither PEAR (so no `pecl`) nor mbstring.
-RUN curl -fsSL "https://pecl.php.net/get/psr-1.2.0.tgz" | tar xz -C /tmp && \
+RUN curl --proto "=https" -fsSL "https://pecl.php.net/get/psr-1.2.0.tgz" | tar xz -C /tmp && \
     (cd /tmp/psr-1.2.0 && phpize && ./configure && make && make install) && \
     rm -rf /tmp/psr-1.2.0
 
