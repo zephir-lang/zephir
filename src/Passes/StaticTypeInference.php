@@ -449,15 +449,23 @@ class StaticTypeInference
             case 'constant':
                 return null;
 
+            case 'coalesce':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+
+                return 'undefined';
+
             case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+
+                return 'undefined';
+
             case 'short-ternary':
-                // $right = $this->passExpression($expression['right']);
-                // $extra = $this->passExpression($expression['extra']);
-                /*if ($right == $extra) {
-                    if ($right != 'string' && $right != 'array') {
-                        return $right;
-                    }
-                }*/
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
+
                 return 'undefined';
 
             default:
@@ -476,10 +484,12 @@ class StaticTypeInference
                      * `x /= n` can turn an int into a float and `x %= n` keeps
                      * what `x` held, not the type of `n`, so `x` must stay a zval.
                      *
+                     * So does `x ??= n`, which keeps any `x` but null.
+                     *
                      * @see https://github.com/zephir-lang/zephir/issues/2675
                      * @see https://github.com/zephir-lang/zephir/issues/2676
                      */
-                    if (in_array($assignment['operator'] ?? null, ['div-assign', 'mod-assign'], true)) {
+                    if (in_array($assignment['operator'] ?? null, ['div-assign', 'mod-assign', 'coalesce-assign'], true)) {
                         $type = 'variable';
                     }
                     /**

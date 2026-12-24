@@ -27,6 +27,8 @@ if test "$PHP_STUB" = "yes"; then
 	stub/invokes/abstractinvoker.zep.c
 	stub/invokes/abstractinvokercomplex.zep.c
 	stub/issue1628abstract.zep.c
+	stub/issue1824base.zep.c
+	stub/issue1824interface.zep.c
 	stub/issue2165/issueinterface.zep.c
 	stub/issue2324.zep.c
 	stub/issue2505.zep.c
@@ -144,6 +146,11 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue1704.zep.c
 	stub/issue1706.zep.c
 	stub/issue1790.zep.c
+	stub/issue1824.zep.c
+	stub/issue1824assign.zep.c
+	stub/issue1824defaults.zep.c
+	stub/issue1824related.zep.c
+	stub/issue1824trait.zep.c
 	stub/issue2030.zep.c
 	stub/issue2061.zep.c
 	stub/issue2063.zep.c
@@ -490,7 +497,11 @@ if test "$PHP_STUB" = "yes"; then
 	stub/97__closure.zep.c
 	stub/98__closure.zep.c
 	stub/99__closure.zep.c
-	stub/100__closure.zep.c "
+	stub/100__closure.zep.c
+	stub/101__closure.zep.c
+	stub/102__closure.zep.c
+	stub/103__closure.zep.c
+	stub/104__closure.zep.c "
 	PHP_NEW_EXTENSION(stub, $stub_sources, $ext_shared,, )
 	PHP_ADD_BUILD_DIR([$ext_builddir/kernel/])
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do

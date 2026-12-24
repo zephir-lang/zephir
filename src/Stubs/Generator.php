@@ -22,6 +22,7 @@ use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\CompilerFile;
 use Zephir\Exception;
+use Zephir\Expression\ConstantExpressionSource;
 use Zephir\Name;
 
 use function addcslashes;
@@ -604,6 +605,11 @@ class Generator
          * source spelling: the number is only right for the PHP that ran
          * Zephir, which 8.5 renumbered [#2738].
          */
+        if (isset($parameter['default-source'])) {
+            return (new ConstantExpressionSource(static fn (string $name): string => $name))
+                ->write($parameter['default-source']);
+        }
+
         if (isset($parameter['default']['native'])) {
             return $parameter['default']['native']['source'];
         }

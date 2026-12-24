@@ -220,6 +220,40 @@ class Constants
     }
 
     /**
+     * Whether PHP has a literal for it once the source is compiled: a magic
+     * constant, or one of the C sources in `constants-sources`.
+     *
+     * @throws CompilerException for a magic constant Zephir does not support
+     */
+    public function isLiteral(array $expression, CompilationContext $compilationContext): bool
+    {
+        $name = $expression['value'];
+
+        if (in_array($name, $this->magicConstants, true)) {
+            if (null === $this->magicConstantValue($name, $compilationContext)) {
+                throw new CompilerException("Magic constant '" . $name . "' is not supported", $expression);
+            }
+
+            return true;
+        }
+
+        return !defined($name) && $compilationContext->compiler->isConstant($name);
+    }
+
+    /**
+     * Whether compile() leaves reading a PHP constant to the generated code:
+     * one of the environment, or one that does not exist yet.
+     */
+    public function isReadAtRunTime(string $name, CompilationContext $compilationContext): bool
+    {
+        if (!defined($name)) {
+            return !$compilationContext->compiler->isConstant($name);
+        }
+
+        return in_array($name, [...$this->envConstants, ...$this->resources], true) || str_contains($name, 'VERSION');
+    }
+
+    /**
      * The variable a constant only known at run time is read into.
      *
      * @throws CompilerException
@@ -264,7 +298,9 @@ class Constants
      */
     private function magicConstantValue(string $name, CompilationContext $compilationContext): ?string
     {
-        $method = null === $compilationContext->symbolTable ? null : $compilationContext->currentMethod;
+        $method = null === $compilationContext->symbolTable && !$compilationContext->inParameterDefault
+            ? null
+            : $compilationContext->currentMethod;
         $class  = $compilationContext->lexicalClassDefinition();
 
         return match ($name) {

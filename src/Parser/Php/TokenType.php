@@ -189,6 +189,8 @@ final class TokenType
     public const T_ASSIGN_BITWISE_SHIFTLEFT    = 457;
     public const T_ASSIGN_BITWISE_SHIFTRIGHT   = 458;
     public const T_ATTRIBUTE_OPEN              = 463;
+    public const T_COALESCE                    = 464;
+    public const T_ASSIGN_COALESCE             = 465;
 
     private function __construct()
     {

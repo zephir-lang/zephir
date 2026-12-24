@@ -48,6 +48,7 @@ use Zephir\Operators\Logical\AndOperator;
 use Zephir\Operators\Logical\OrOperator;
 use Zephir\Operators\Other\CastOperator;
 use Zephir\Operators\Other\CloneOperator;
+use Zephir\Operators\Other\CoalesceOperator;
 use Zephir\Operators\Other\ConcatOperator;
 use Zephir\Operators\Other\EmptyOperator;
 use Zephir\Operators\Other\FetchOperator;
@@ -357,6 +358,7 @@ class Expression
                 }
                 $numberPrints = $compilationContext->codePrinter->getNumberPrints();
                 $expr         = new self($expression['left']);
+                $expr->setNoisy($this->isNoisy());
                 $expr->setExpectReturn($this->expecting, $this->expectingVariable);
                 $resolved = $expr->compile($compilationContext);
                 /**
@@ -411,6 +413,10 @@ class Expression
                 $expr->setExpectReturn($this->expecting, $this->expectingVariable);
 
                 return $expr->compile($expression, $compilationContext);
+
+            case 'coalesce':
+                $compilableExpression = new CoalesceOperator();
+                break;
 
             case 'likely':
                 if (!$this->evalMode) {

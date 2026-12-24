@@ -122,7 +122,7 @@ PHP_METHOD(Stub_Issue2786, invokeOwnClosure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &x);
 	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_ex(&f, NULL, stub_87__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&f, NULL, stub_91__closure_ce, SL("__invoke"));
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(&f, "__invoke", &_zephir_call_cache[0], x);
 	zephir_check_call_status();
 	RETURN_MM();

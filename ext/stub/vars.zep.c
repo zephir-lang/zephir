@@ -78,7 +78,7 @@ PHP_METHOD(Stub_Vars, testParam)
 		ZVAL_COPY_DEREF(&v, _3);
 		ZEPHIR_INIT_NVAR(&k);
 		ZVAL_COPY_VALUE(&k, &_4);
-			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 75, &v);
+			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 76, &v);
 			zephir_check_call_status();
 			zephir_array_update_multi(&config, &_6$$3, SL("kz"), 2, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), &k);
 			if (UNEXPECTED(EG(exception))) {

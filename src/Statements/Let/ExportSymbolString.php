@@ -49,6 +49,19 @@ class ExportSymbolString extends ExportSymbol
         string $suffix = '',
     ): string {
         return 'zephir_set_symbol_key' . $suffix . '('
-            . $compilationContext->backend->internedString((string) $statement['variable'], $compilationContext);
+            . $this->symbolName($compilationContext, $symbolVariable, $statement);
+    }
+
+    protected function readFunction(): string
+    {
+        return 'zephir_read_symbol_key';
+    }
+
+    protected function symbolName(
+        CompilationContext $compilationContext,
+        ?ZephirVariable $symbolVariable,
+        array $statement
+    ): string {
+        return $compilationContext->backend->internedString((string) $statement['variable'], $compilationContext);
     }
 }

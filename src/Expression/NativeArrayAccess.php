@@ -70,6 +70,7 @@ class NativeArrayAccess
          */
         switch ($exprVariable->getType()) {
             case 'variable':
+            case 'array':
                 $variableVariable = $compilationContext->symbolTable->getVariableForRead(
                     $exprVariable->getCode(),
                     $compilationContext,

@@ -10,12 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Added `zephir lint` to check the syntax of the project's `.zep` files, or of the given files and directories, without writing any file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Added a namespace in any case, such as `AmaTeam`, a source directory in another case than the namespace, and hyphens in `extension-name`, such as `main-first` for `extension=main-first` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
 - Added a sub namespace to `zephir init`, such as `zephir init 'Main\First'` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Added PHP's null coalescing operators, `a ?? b` and `let a ??= b`, also in constants and parameter defaults [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Added constant expressions as the default of a parameter, such as `int flags = self::A | self::B` or `string path = "a" . "b"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 
 ### Changed
 - Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Changed parsing to always use the built-in parser, whether or not `ext-zephir_parser` is loaded and whatever its version [#2912](https://github.com/zephir-lang/zephir/issues/2912)
 - Changed the build to use the compiler in `CC`, then `cc`, then `gcc`, like `phpize`, and `sudo` only for a user other than root and where there is one, as on FreeBSD [#1323](https://github.com/zephir-lang/zephir/issues/1323)
 - Changed the folder of the generated stubs and the classes behind `yield` and `kernel-classes.buffer` to be spelled like the namespace in the sources, such as `AmaTeam` instead of `Amateam` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Changed the default of a parameter that reads a constant to name it in Reflection like PHP, and to read a constant of a class outside the extension when the method runs instead of when it is built [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 
 ### Fixed
 - Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
@@ -24,6 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed two `--dev` builds loaded together on PHP 8.5 and later sharing one kernel, such as `Main\Second` returning a `Main\First\Generator`, by linking with `-Wl,-Bsymbolic` on Linux [#1883](https://github.com/zephir-lang/zephir/issues/1883)
 - Fixed a sub namespace in `external-dependencies`, such as `Main\First`, failing with a regular expression error [#1883](https://github.com/zephir-lang/zephir/issues/1883)
 - Fixed classes in a namespace such as `Main\Domain` of an extension `main` failing to compile, and their stubs landing in `Main\Do` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed `a ?: b` and `a ? b : c` used twice in one expression, such as `max(a ?: 1, b ?: 2)`, or as the list of a `for`, giving a wrong value [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset`, `empty` and `fetch` of a nested offset of an `ArrayAccess` object not calling `offsetExists()` first, and ignoring an offset of an illegal type instead of throwing a TypeError like PHP [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset (a["x"])["y"]` warning about a missing `x` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset` of a static property that does not exist or is declared in a subclass, and of an offset of it, failing to compile or being false [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed an offset of an array constant, such as `self::ARR[k]`, failing to compile [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed a variable that every branch of an `if` assigns being reset before a branch reads it, such as `let x = x . "a"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed a variable assigned in only some branches being 0, 0.0 or false instead of null when read after them, and `isset` of its offset warning about it [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

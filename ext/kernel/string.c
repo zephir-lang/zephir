@@ -1583,12 +1583,8 @@ void zephir_string_to_hex(zval *return_value, zval *var)
  * `flags` carries `PH_NOISY`: with it set the helpers behave like PHP's
  * `BP_VAR_R` (warn, yield ""), without it like `BP_VAR_IS` (silent, yield
  * NULL). That is the same distinction Zephir already draws between a plain
- * read and one guarded by `isset`/`fetch`.
- *
- * One deliberate departure: PHP raises the illegal-offset `TypeError` even
- * under `BP_VAR_IS`, because there `BP_VAR_IS` still means `??`. In Zephir a
- * silent read only ever comes from `isset`/`fetch`, which PHP answers with its
- * silent handler, so the `TypeError` is raised only when PH_NOISY is set.
+ * read and one guarded by `isset`/`fetch`/`??`. An offset that is no scalar
+ * throws PHP's `TypeError` either way.
  * ------------------------------------------------------------------------ */
 
 /**
@@ -1681,9 +1677,7 @@ try_string_offset:
 			goto try_string_offset;
 
 		default:
-			if ((flags & PH_NOISY) == PH_NOISY) {
-				zend_type_error("Cannot access offset of type %s on string", zend_zval_type_name(dim));
-			}
+			zend_type_error("Cannot access offset of type %s on string", zend_zval_type_name(dim));
 
 			return FAILURE;
 	}

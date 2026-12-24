@@ -37,6 +37,7 @@ final class PhpParser
 {
     /** Binary infix operator token => [binding power, expr type, right-assoc?]. */
     private const INFIX = [
+        TokenType::T_COALESCE            => [65,  'coalesce',          true],
         TokenType::T_OR                  => [70,  'or',                false],
         TokenType::T_AND                 => [80,  'and',               false],
         TokenType::T_BITWISE_OR          => [90,  'bitwise_or',        false],
@@ -79,6 +80,7 @@ final class PhpParser
         TokenType::T_ASSIGN_BITWISE_XOR        => 'bitwise-xor-assign',
         TokenType::T_ASSIGN_BITWISE_SHIFTLEFT  => 'bitwise-shiftleft-assign',
         TokenType::T_ASSIGN_BITWISE_SHIFTRIGHT => 'bitwise-shiftright-assign',
+        TokenType::T_ASSIGN_COALESCE           => 'coalesce-assign',
     ];
 
     /** Type keyword token => type string (xx_ret_type). */
@@ -1260,7 +1262,7 @@ final class PhpParser
         $name = $this->expectNameToken();
 
         if ($this->accept(TokenType::T_ASSIGN)) {
-            $default = $this->parseLiteralExpr();
+            $default = $this->parseParameterDefault();
         }
 
         $node = [
@@ -3161,6 +3163,29 @@ final class PhpParser
     }
 
     /* ----- literal-expr (parameter defaults, literal array values) ------- */
+
+    /**
+     * A literal keeps the node literal-expr gives it. Anything that goes on
+     * after one, or starts with something else, is a constant expression as in
+     * `const A = expr;`, which the compiler checks (#1824).
+     */
+    private function parseParameterDefault(): array
+    {
+        $start = $this->pos;
+
+        try {
+            $default = $this->parseLiteralExpr();
+            if ($this->check(TokenType::T_COMMA) || $this->check(TokenType::T_PARENTHESES_CLOSE)) {
+                return $default;
+            }
+        } catch (SyntaxError) {
+            // Not a literal
+        }
+
+        $this->pos = $start;
+
+        return $this->parseExpr(0);
+    }
 
     private function parseLiteralExpr(): array
     {

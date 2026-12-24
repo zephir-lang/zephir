@@ -151,6 +151,7 @@ final class Lexer
         '!==' => [TokenType::T_NOTIDENTICAL, 3],
         '<<=' => [TokenType::T_ASSIGN_BITWISE_SHIFTLEFT, 1],
         '>>=' => [TokenType::T_ASSIGN_BITWISE_SHIFTRIGHT, 1],
+        '??=' => [TokenType::T_ASSIGN_COALESCE, 1],
         '===' => [TokenType::T_IDENTICAL, 3],
         '...' => [TokenType::T_EXCLUSIVE_RANGE, 3],
         // 2-character
@@ -179,6 +180,7 @@ final class Lexer
         '.='  => [TokenType::T_ASSIGN_CONCAT, 1],
         '::'  => [TokenType::T_DOUBLECOLON, 2],
         '#['  => [TokenType::T_ATTRIBUTE_OPEN, 2],
+        '??'  => [TokenType::T_COALESCE, 2],
         // 1-character
         '('   => [TokenType::T_PARENTHESES_OPEN, 1],
         ')'   => [TokenType::T_PARENTHESES_CLOSE, 1],

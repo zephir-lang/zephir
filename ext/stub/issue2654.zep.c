@@ -103,10 +103,10 @@ PHP_METHOD(Stub_Issue2654, captureInClosure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_83__closure_ce);
+	object_init_ex(&_0, stub_87__closure_ce);
 	zephir_update_property_zval_cached(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "x"), 0, &x);
 	ZEPHIR_INIT_VAR(&capture);
-	zephir_create_closure_bound(&capture, &_0, NULL, stub_83__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&capture, &_0, NULL, stub_87__closure_ce, SL("__invoke"));
 	ZEPHIR_CALL_USER_FUNC(return_value, &capture);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -319,7 +319,7 @@ PHP_METHOD(Stub_Issue2654, leakProbeControl)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 74, &_2$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 79, &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

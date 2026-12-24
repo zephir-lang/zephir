@@ -1646,3 +1646,90 @@ void zephir_globals_release_hash(HashTable **member)
 		zend_array_release(previous);
 	}
 }
+
+/**
+ * What the engine makes of the source of a default in arg_info: a value, or a
+ * constant expression to evaluate in the scope of the class.
+ */
+static zend_result zephir_parse_default_value(zval *value, const char *code)
+{
+	zend_result status;
+#if PHP_VERSION_ID >= 80600
+	zend_arg_info arg_info;
+
+	memset(&arg_info, 0, sizeof(zend_arg_info));
+	arg_info.default_value = zend_string_init(code, strlen(code), 0);
+	status = zend_get_default_from_internal_arg_info(value, &arg_info);
+	zend_string_release(arg_info.default_value);
+#else
+	zend_internal_arg_info arg_info;
+# if PHP_VERSION_ID < 80100
+	/* PHP 8.0 asks the function being compiled whether the class `self` names
+	 * is known, and there is none. In a closure it is not known. */
+	zend_op_array *active_op_array = CG(active_op_array);
+	zend_op_array closure;
+
+	memset(&closure, 0, sizeof(zend_op_array));
+	closure.fn_flags    = ZEND_ACC_CLOSURE;
+	CG(active_op_array) = &closure;
+# endif
+
+	memset(&arg_info, 0, sizeof(zend_internal_arg_info));
+	arg_info.default_value = code;
+	status = zend_get_default_from_internal_arg_info(value, &arg_info);
+
+# if PHP_VERSION_ID < 80100
+	CG(active_op_array) = active_op_array;
+# endif
+#endif
+
+	return status;
+}
+
+/**
+ * Evaluates the default of a parameter whose value only the running PHP
+ * knows, such as a constant of a class outside the extension.
+ *
+ * `code` is the PHP source arg_info has for it and `scope` the class `self`
+ * names there: a call with named arguments that skips the parameter gets its
+ * value from the engine the same way. `type` is a mask of the types the
+ * parameter takes, and the value is converted to one as an argument is.
+ * FAILURE leaves an exception, and `result` as it was.
+ */
+zend_result zephir_default_value(zval *result, const char *code, zend_class_entry *scope, uint32_t type, uint32_t arg_num)
+{
+	zval value;
+
+	if (UNEXPECTED(zephir_parse_default_value(&value, code) == FAILURE)) {
+		return FAILURE;
+	}
+
+	if (Z_TYPE(value) == IS_CONSTANT_AST && UNEXPECTED(zval_update_constant_ex(&value, scope) == FAILURE)) {
+		zval_ptr_dtor(&value);
+		return FAILURE;
+	}
+
+	if (UNEXPECTED(!(type & (1u << Z_TYPE(value))))
+		&& !zend_verify_scalar_type_hint(type, &value, ZEND_ARG_USES_STRICT_TYPES(), 0)) {
+		if (!EG(exception)) {
+			zend_string *expected = zend_type_to_string((zend_type) ZEND_TYPE_INIT_MASK(type));
+
+			zend_argument_type_error(arg_num, "must be of type %s, %s given",
+				ZSTR_VAL(expected),
+#if PHP_VERSION_ID >= 80300
+				zend_zval_value_name(&value)
+#else
+				zend_zval_type_name(&value)
+#endif
+			);
+			zend_string_release(expected);
+		}
+
+		zval_ptr_dtor(&value);
+		return FAILURE;
+	}
+
+	ZVAL_COPY_VALUE(result, &value);
+
+	return SUCCESS;
+}

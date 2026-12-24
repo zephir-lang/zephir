@@ -19,16 +19,24 @@ use Zephir\CompiledExpression;
 use Zephir\Exception\CompilerException;
 use Zephir\Operators\AbstractOperator;
 
+use function array_key_exists;
+use function array_keys;
 use function array_unique;
 use function array_values;
+use function count;
+use function get_debug_type;
 use function in_array;
+use function is_array;
 use function is_bool;
 use function is_finite;
 use function is_float;
 use function is_int;
+use function is_numeric;
 use function is_string;
 use function ord;
+use function range;
 use function sprintf;
+use function str_contains;
 use function strlen;
 use function var_export;
 
@@ -351,15 +359,75 @@ final class ConstantExpressionEvaluator
                 ];
         }
 
-        if ($this->hasNativeLeaf($node, $compilationContext)) {
-            throw new CompilerException(
-                'A PHP-version-dependent constant such as Attribute::TARGET_ALL can only be combined '
-                . 'with |, &, ^ and ~ in a constant expression',
-                $node
+        if ('array' === $node['type'] || !$this->hasNativeLeaf($node, $compilationContext)) {
+            return null;
+        }
+
+        // These only pick one of their operands, which may be such a constant.
+        if ('coalesce' === $node['type']) {
+            $left = $this->nativeSpelling($node['left'], $compilationContext);
+
+            return $left ?? (
+                null === $this->evaluateSilently($node['left'], $compilationContext)
+                    ? $this->nativeSpelling($node['right'], $compilationContext)
+                    : null
             );
         }
 
-        return null;
+        if ('ternary' === $node['type'] && !$this->hasNativeLeaf($node['left'], $compilationContext)) {
+            return $this->nativeSpelling(
+                $this->evaluate($node['left'], $compilationContext) ? $node['right'] : $node['extra'],
+                $compilationContext
+            );
+        }
+
+        throw $this->versionDependent($node);
+    }
+
+    /**
+     * Whether fold() has a C spelling for every version-dependent constant
+     * below $node: each is used as it is, or only combined with bitwise
+     * operators.
+     *
+     * @throws CompilerException
+     */
+    public function foldsNativeConstants(array $node, CompilationContext $compilationContext): bool
+    {
+        if (!$this->hasNativeLeaf($node, $compilationContext)) {
+            return true;
+        }
+
+        if ('array' === $node['type']) {
+            foreach ($node['left'] as $item) {
+                if (
+                    !$this->foldsNativeConstants($item['value'], $compilationContext)
+                    || (isset($item['key']) && !$this->foldsNativeConstants($item['key'], $compilationContext))
+                ) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return match ($node['type']) {
+            'static-constant-access' => true,
+            'list', 'bitwise_not'    => $this->foldsNativeConstants($node['left'], $compilationContext),
+            'bitwise_or',
+            'bitwise_and',
+            'bitwise_xor'            => $this->foldsNativeConstants($node['left'], $compilationContext)
+                && $this->foldsNativeConstants($node['right'], $compilationContext),
+            default                  => false,
+        };
+    }
+
+    private function versionDependent(array $node): CompilerException
+    {
+        return new CompilerException(
+            'A PHP-version-dependent constant such as Attribute::TARGET_ALL can only be combined '
+            . 'with |, &, ^ and ~ in a constant expression',
+            $node
+        );
     }
 
     /**
@@ -400,6 +468,19 @@ final class ConstantExpressionEvaluator
     {
         if ('static-constant-access' === $node['type']) {
             return null !== (new StaticConstantAccess())->resolveNative($node, $compilationContext);
+        }
+
+        if ('array' === $node['type']) {
+            foreach ($node['left'] as $item) {
+                if (
+                    $this->hasNativeLeaf($item['value'], $compilationContext)
+                    || (isset($item['key']) && $this->hasNativeLeaf($item['key'], $compilationContext))
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         foreach (['left', 'right', 'extra'] as $operand) {
@@ -470,6 +551,13 @@ final class ConstantExpressionEvaluator
 
                 return $condition ?: $this->evaluate($node['extra'], $compilationContext);
 
+            case 'coalesce':
+                return $this->evaluateSilently($node['left'], $compilationContext)
+                    ?? $this->evaluate($node['right'], $compilationContext);
+
+            case 'array-access':
+                return $this->offsetValue($node, false, $compilationContext);
+
             case 'concat':
                 // A char is a byte value everywhere else in Zephir, so
                 // concatenating one would silently produce "9798".
@@ -490,6 +578,13 @@ final class ConstantExpressionEvaluator
             ? $this->evaluate($node['right'], $compilationContext)
             : null;
 
+        if ((is_array($left) || is_array($right)) && !$this->takesArrays($type, $left, $right)) {
+            throw new CompilerException(
+                'An array cannot be used as an operand in a constant expression',
+                $node
+            );
+        }
+
         try {
             return $this->apply($type, $left, $right);
         } catch (Throwable $e) {
@@ -502,6 +597,99 @@ final class ConstantExpressionEvaluator
                 $e
             );
         }
+    }
+
+    /**
+     * Whether PHP's operator takes an array where one of the operands is one.
+     */
+    private function takesArrays(string $operator, mixed $left, mixed $right): bool
+    {
+        return match ($operator) {
+            'not',
+            'equals',
+            'not-equals',
+            'identical',
+            'not-identical',
+            'less',
+            'greater',
+            'less-equal',
+            'greater-equal' => true,
+            'add'           => is_array($left) && is_array($right),
+            default         => false,
+        };
+    }
+
+    /**
+     * The left side of `??`: an offset that is missing, at any depth, is null.
+     *
+     * @throws CompilerException
+     */
+    private function evaluateSilently(array $node, CompilationContext $compilationContext): mixed
+    {
+        while ('list' === $node['type']) {
+            $node = $node['left'];
+        }
+
+        return 'array-access' === $node['type']
+            ? $this->offsetValue($node, true, $compilationContext)
+            : $this->evaluate($node, $compilationContext);
+    }
+
+    /**
+     * `array[offset]` or `string[offset]`. PHP warns about a missing offset
+     * and yields null; a declaration reports it as a compile error unless the
+     * read is silent.
+     *
+     * @throws CompilerException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1824
+     */
+    private function offsetValue(array $node, bool $silent, CompilationContext $compilationContext): mixed
+    {
+        $container = $silent
+            ? $this->evaluateSilently($node['left'], $compilationContext)
+            : $this->evaluate($node['left'], $compilationContext);
+        $offset    = $this->evaluate($node['right'], $compilationContext);
+
+        if (is_array($offset)) {
+            throw new CompilerException('An array cannot be used as an offset in a constant expression', $node);
+        }
+
+        if (is_array($container)) {
+            $offset = match (true) {
+                null === $offset                    => '',
+                is_float($offset), is_bool($offset) => (int) $offset,
+                default                             => $offset,
+            };
+
+            if (array_key_exists($offset, $container)) {
+                return $container[$offset];
+            }
+
+            $missing = is_int($offset)
+                ? 'Undefined array key ' . $offset
+                : 'Undefined array key "' . $offset . '"';
+        } elseif (is_string($container)) {
+            // A string still carries the escapes of its literal here
+            if (str_contains($container, '\\') || !is_numeric($offset) || (int) $offset != $offset) {
+                throw new CompilerException('Cannot read this string offset in a constant expression', $node);
+            }
+
+            $offset = (int) $offset;
+            if ($offset >= -strlen($container) && $offset < strlen($container)) {
+                return $container[$offset];
+            }
+
+            $missing = 'Uninitialized string offset ' . $offset;
+        } else {
+            $missing = 'Trying to access array offset on ' . get_debug_type($container);
+        }
+
+        if ($silent) {
+            return null;
+        }
+
+        throw new CompilerException('Cannot evaluate constant expression: ' . $missing, $node);
     }
 
     private function apply(string $operator, mixed $left, mixed $right): mixed
@@ -540,6 +728,10 @@ final class ConstantExpressionEvaluator
      */
     private function leafValue(array $node, CompilationContext $compilationContext): mixed
     {
+        if (isset($node['native'])) {
+            throw $this->versionDependent($node);
+        }
+
         switch ($node['type']) {
             case 'int':
             case 'uint':
@@ -565,12 +757,11 @@ final class ConstantExpressionEvaluator
             case 'null':
                 return null;
 
-            case 'array':
             case 'empty-array':
-                throw new CompilerException(
-                    'An array cannot be used as an operand in a constant expression',
-                    $node
-                );
+                return [];
+
+            case 'array':
+                return $this->arrayValue($node, $compilationContext);
 
             case 'constant':
                 return $this->compiledValue(
@@ -579,11 +770,20 @@ final class ConstantExpressionEvaluator
                 );
 
             case 'static-constant-access':
+                $access = new StaticConstantAccess();
+                if (null !== $access->resolveNative($node, $compilationContext)) {
+                    throw $this->versionDependent($node);
+                }
+
+                $array = $access->arrayConstantValue($node, $compilationContext);
+                if (null !== $array) {
+                    return $this->evaluate($array, $compilationContext);
+                }
+
                 /**
                  * A constant expression needs the literal even with
                  * `static-constant-class-folding` off. See #2711.
                  */
-                $access = new StaticConstantAccess();
                 $access->setAlwaysFold(true);
 
                 return $this->compiledValue($access->compile($node, $compilationContext), $node);
@@ -593,6 +793,30 @@ final class ConstantExpressionEvaluator
             sprintf('Expression of type "%s" is not a compile-time constant expression', $node['type']),
             $node
         );
+    }
+
+    /**
+     * @throws CompilerException
+     */
+    private function arrayValue(array $node, CompilationContext $compilationContext): array
+    {
+        $array = [];
+        foreach ($node['left'] as $item) {
+            $value = $this->evaluate($item['value'], $compilationContext);
+            if (!isset($item['key'])) {
+                $array[] = $value;
+                continue;
+            }
+
+            $key = $this->evaluate($item['key'], $compilationContext);
+            if (is_array($key)) {
+                throw new CompilerException('An array cannot be used as an array key', $item['key']);
+            }
+
+            $array[is_float($key) ? (int) $key : $key ?? ''] = $value;
+        }
+
+        return $array;
     }
 
     /**
@@ -688,9 +912,36 @@ final class ConstantExpressionEvaluator
             return ['type' => 'null'];
         }
 
+        if (is_array($value)) {
+            return $this->arrayNode($value, $node);
+        }
+
         throw new CompilerException(
             'Constant expression does not evaluate to a scalar value',
             $node
         );
+    }
+
+    /**
+     * @throws CompilerException
+     */
+    private function arrayNode(array $array, array $node): array
+    {
+        if ([] === $array) {
+            return ['type' => 'empty-array'];
+        }
+
+        $items  = [];
+        $isList = array_keys($array) === range(0, count($array) - 1);
+        foreach ($array as $key => $value) {
+            $item = ['value' => $this->toNode($value, $node)];
+            if (!$isList) {
+                $item = ['key' => $this->toNode($key, $node)] + $item;
+            }
+
+            $items[] = $item;
+        }
+
+        return ['type' => 'array', 'left' => $items];
     }
 }

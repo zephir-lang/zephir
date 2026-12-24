@@ -23,7 +23,6 @@ use Zephir\Class\Definition\GeneratorTransformer;
 use Zephir\Class\Entry as ClassEntry;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
-use Zephir\CompiledExpression;
 use Zephir\Detectors\StaticVariableDetector;
 use Zephir\Detectors\WriteDetector;
 use Zephir\Detectors\YieldDetector;
@@ -33,8 +32,7 @@ use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Expression\Closure;
-use Zephir\Expression\ConstantExpressionEvaluator;
-use Zephir\Expression\StaticConstantAccess;
+use Zephir\Expression\EngineConstants;
 use Zephir\Name;
 use Zephir\Passes\CallGathererPass;
 use Zephir\Passes\DefiniteAssignmentPass;
@@ -416,11 +414,20 @@ class Method
             }
         }
 
+        EngineConstants::addNodeHeaders($parameter['default'], $compilationContext);
+
         $oldCodePrinter = $compilationContext->codePrinter;
         $codePrinter    = new Printer();
         $codePrinter->increaseLevel();
         $codePrinter->increaseLevel();
         $compilationContext->codePrinter = $codePrinter;
+
+        if (ParameterDefaults::RUN_TIME === $parameter['default']['type']) {
+            $this->evaluateDefault($parameter, $compilationContext);
+            $compilationContext->codePrinter = $oldCodePrinter;
+
+            return $codePrinter->getOutput();
+        }
 
         $paramVariable = $compilationContext->symbolTable->getVariableForWrite($parameter['name'], $compilationContext);
 
@@ -433,7 +440,7 @@ class Method
             case 'double':
             case 'bool':
                 $codePrinter->output(
-                    $parameter['name'] . ' = ' . $this->scalarDefaultValue($parameter, $compilationContext) . ';'
+                    $parameter['name'] . ' = ' . $this->scalarDefaultValue($parameter) . ';'
                 );
                 break;
 
@@ -490,14 +497,6 @@ class Method
                 $compilationContext->headersManager->add('kernel/memory');
 
                 switch ($parameter['default']['type']) {
-                    case 'static-constant-access':
-                        return $this->processStaticConstantAccess(
-                            $compilationContext,
-                            $parameter,
-                            $oldCodePrinter,
-                            'string'
-                        );
-
                     case 'null':
                         $compilationContext->backend->initVar($paramVariable, $compilationContext);
                         $compilationContext->backend->assignString($paramVariable, null, $compilationContext);
@@ -557,21 +556,6 @@ class Method
                     $parameter['default']
                 );
                 switch ($parameter['default']['type']) {
-                    case 'static-constant-access':
-                        /**
-                         * Now I can write code for easy use on Expression because code in this method don't write with codePrinter ;(.
-                         *
-                         * TODO: Rewrite all to codePrinter
-                         */
-                        $compiledExpression = $this->foldDefaultConstant($parameter['default'], $symbolVariable, $compilationContext);
-
-                        $parameter['default']['type']  = $compiledExpression->getType();
-                        $parameter['default']['value'] = $compiledExpression->getCode();
-
-                        $compilationContext->codePrinter = $oldCodePrinter;
-
-                        return $this->assignDefaultValue($parameter, $compilationContext);
-
                     case 'int':
                     case 'uint':
                     case 'long':
@@ -1663,6 +1647,8 @@ class Method
                 $parameter = $this->shadowParameter($parameter);
                 $mandatory = $parameter['mandatory'] ?? 0;
                 $dataType  = $this->getParamDataType($parameter);
+                $isParsed  = $this->parsesParameters()
+                    && in_array($dataType, ['bool', 'int', 'uint', 'long', 'ulong', 'double'], true);
 
                 /**
                  * ZEND_PARSE_PARAMETERS writes a `bool`, `int` or `double`
@@ -1674,16 +1660,17 @@ class Method
                  *
                  * @see https://github.com/zephir-lang/zephir/issues/2857
                  */
-                if (
-                    $this->parsesParameters()
-                    && in_array($dataType, ['bool', 'int', 'uint', 'long', 'ulong', 'double'], true)
-                ) {
+                if ($isParsed) {
+                    $isRunTime = ParameterDefaults::RUN_TIME === $parameter['default']['type'];
                     $compilationContext->symbolTable
                         ->getVariableForWrite($parameter['name'], $compilationContext)
-                        ->setDefaultInitValue($this->scalarDefaultValue($parameter, $compilationContext));
+                        ->setDefaultInitValue($isRunTime ? '0' : $this->scalarDefaultValue($parameter));
 
-                    /* The strict type check of a `!` parameter still needs its block. */
-                    if (!$mandatory) {
+                    /**
+                     * The strict type check of a `!` parameter still needs its
+                     * block, and so does a default evaluated in it.
+                     */
+                    if (!$mandatory && !$isRunTime) {
                         continue;
                     }
                 }
@@ -1735,7 +1722,8 @@ class Method
                 }
                 $initCode .= $this->assignDefaultValue($parameter, $compilationContext);
 
-                if (isset($parametersToSeparate[$name]) || 'variable' !== $dataType) {
+                // The value of a passed argument is in a parsed local already.
+                if ((!$isParsed || $mandatory) && (isset($parametersToSeparate[$name]) || 'variable' !== $dataType)) {
                     $initCode .= "\t" . '} else {' . PHP_EOL;
 
                     if (isset($parametersToSeparate[$name])) {
@@ -2109,10 +2097,16 @@ class Method
              * leaves a variant init behind, which is what isNeverAssigned()
              * rules out.
              *
+             * `??`, `isset` and `empty` take an unset variable silently in PHP.
+             * A native local is still reported: it reads as 0, not as null.
+             *
              * @see Variable::isReadBeforeAssignment()
              * @see https://github.com/zephir-lang/zephir/issues/2679
              */
-            if ($variable->isReadBeforeAssignment()) {
+            if (
+                $variable->isReadBeforeAssignment()
+                && !($variable->isComplexZval() && $symbolTable->isOnlyReadSilently($variable->getName()))
+            ) {
                 $compilationContext->logger->warning(
                     'Variable "'
                     . $variable->getName()
@@ -3854,6 +3848,15 @@ class Method
              */
             if (!$this->isGeneratorStep() && $compilationContext->config->get('static-type-inference', 'optimizations')) {
                 $typeInference = new StaticTypeInference();
+
+                /**
+                 * A native type cannot hold the null such a local starts with:
+                 * `x ?? 2` found the 0 of an `int`. See #1824.
+                 */
+                foreach ($definiteAssignment->nullInitialized() as $name) {
+                    $typeInference->markVariable($name, 'undefined');
+                }
+
                 $typeInference->pass($this->statements);
                 if ($compilationContext->config->get('static-type-inference-second-pass', 'optimizations')) {
                     $typeInference->reduce();
@@ -4543,9 +4546,8 @@ class Method
     }
 
     /**
-     * Builds an array literal default when the argument is left out, with the
-     * class constants, `::class` names and constants in it resolved as PHP
-     * resolves a constant expression. It used to be an empty array. #2825.
+     * Builds an array literal default when the argument is left out. It used
+     * to be an empty array. #2825.
      *
      * @throws Exception
      * @throws ReflectionException
@@ -4555,14 +4557,10 @@ class Method
         Variable $variable,
         CompilationContext $compilationContext
     ): void {
-        $declarationContext              = clone $compilationContext;
-        $declarationContext->symbolTable = null;
-        $literal = (new ConstantExpressionEvaluator())->reduce($default, $declarationContext);
-
         $compilationContext->symbolTable->mustGrownStack(true);
         $compilationContext->headersManager->add('kernel/memory');
 
-        $expression = new Expression($literal);
+        $expression = new Expression($default);
         $expression->setExpectReturn(true, $variable);
         $compiled = $expression->compile($compilationContext);
 
@@ -4578,39 +4576,15 @@ class Method
 
     /**
      * The C value of the default of a `bool`, `int` or `double` parameter:
-     * `1`, `1337`, `(double) 2`, or the literal a class constant folds to.
+     * `1`, `1337` or `(double) 2`.
      *
-     * @throws Exception
-     * @throws ReflectionException
+     * @throws CompilerException
      */
-    private function scalarDefaultValue(array $parameter, CompilationContext $compilationContext): string
+    private function scalarDefaultValue(array $parameter): string
     {
         $dataType     = $this->getParamDataType($parameter);
         $variableType = in_array($dataType, ['int', 'uint', 'long', 'ulong'], true) ? 'int' : $dataType;
         $default      = $parameter['default'];
-
-        if ('static-constant-access' === $default['type']) {
-            $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
-                $parameter['name'],
-                $compilationContext,
-                $default
-            );
-            $compiledExpression = $this->foldDefaultConstant($default, $symbolVariable, $compilationContext);
-
-            if ($variableType !== $compiledExpression->getType()) {
-                throw new CompilerException(
-                    'Default parameter value type: '
-                    . $compiledExpression->getType()
-                    . ' cannot be assigned to variable(' . $variableType . ')',
-                    $parameter
-                );
-            }
-
-            $parameter['default']['type']  = $compiledExpression->getType();
-            $parameter['default']['value'] = $compiledExpression->getCode();
-
-            return $this->scalarDefaultValue($parameter, $compilationContext);
-        }
 
         $value = match ($variableType . ':' . $default['type']) {
             'int:null', 'double:null', 'bool:null' => '0',
@@ -4634,68 +4608,70 @@ class Method
     }
 
     /**
-     * A parameter default is a constant expression in PHP, so a class constant
-     * in it is folded whatever `static-constant-class-folding` says: the C
-     * emitted here needs the literal. See #2711.
+     * Emits a default only the PHP that runs the extension can evaluate. The
+     * engine does it, from the source arg_info has, as it does for a call with
+     * named arguments that skips the parameter.
      *
      * @throws Exception
-     * @throws ReflectionException
-     */
-    private function foldDefaultConstant(
-        array $default,
-        Variable $symbolVariable,
-        CompilationContext $compilationContext
-    ): CompiledExpression {
-        $access = new StaticConstantAccess();
-        $access->setExpectReturn(true, $symbolVariable);
-        $access->setAlwaysFold(true);
-
-        return $access->compile($default, $compilationContext);
-    }
-
-    /**
-     * @param CompilationContext $compilationContext
-     * @param array              $parameter
-     * @param Printer            $oldCodePrinter
-     * @param string             $type
      *
-     * @return string
-     * @throws Exception
-     * @throws ReflectionException
+     * @see https://github.com/zephir-lang/zephir/issues/1824
      */
-    private function processStaticConstantAccess(
-        CompilationContext $compilationContext,
-        array $parameter,
-        Printer $oldCodePrinter,
-        string $type
-    ): string {
-        /**
-         * Now I can write code for easy use on Expression because
-         * code in this method don't write with codePrinter ;(.
-         *
-         * TODO: Rewrite all to codePrinter
-         */
-        $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
-            $parameter['name'],
-            $compilationContext,
-            $parameter['default']
-        );
-        $compiledExpression = $this->foldDefaultConstant($parameter['default'], $symbolVariable, $compilationContext);
+    private function evaluateDefault(array $parameter, CompilationContext $compilationContext): void
+    {
+        $symbolTable = $compilationContext->symbolTable;
+        $backend     = $compilationContext->backend;
+        $codePrinter = $compilationContext->codePrinter;
+        $dataType    = $this->getParamDataType($parameter);
+        $variable    = $symbolTable->getVariableForWrite($parameter['name'], $compilationContext);
 
-        if ($type !== $compiledExpression->getType()) {
-            throw new CompilerException(
-                'Default parameter value type: '
-                . $compiledExpression->getType()
-                . ' cannot be assigned to variable(' . $type . ')',
-                $parameter
-            );
+        $symbolTable->mustGrownStack(true);
+        $compilationContext->headersManager->add('kernel/memory');
+
+        [$type, $native] = match ($dataType) {
+            'int', 'uint', 'long', 'ulong' => ['MAY_BE_LONG', 'Z_LVAL_P(%s)'],
+            'double'                       => ['MAY_BE_DOUBLE', 'Z_DVAL_P(%s)'],
+            'bool'                         => ['MAY_BE_BOOL', '(Z_TYPE_P(%s) == IS_TRUE)'],
+            'string'                       => ['MAY_BE_STRING', null],
+            'array'                        => ['MAY_BE_ARRAY', null],
+            'variable'                     => ['MAY_BE_ANY', null],
+            default                        => throw new CompilerException('Default parameter type: ' . $dataType, $parameter),
+        };
+
+        if (null === $native) {
+            $value = $variable;
+            $backend->initVar($value, $compilationContext);
+        } else {
+            $value = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
         }
 
-        $parameter['default']['type']  = $compiledExpression->getType();
-        $parameter['default']['value'] = $compiledExpression->getCode();
+        if ($compilationContext->selfIsResolvedAtRunTime()) {
+            $compilationContext->headersManager->add('kernel/fcall');
+            $scope = 'zephir_get_calling_scope()';
+        } else {
+            $scope = $compilationContext->lexicalClassDefinition()?->getClassEntry($compilationContext) ?? 'NULL';
+        }
 
-        $compilationContext->codePrinter = $oldCodePrinter;
+        $names = [];
+        foreach ($this->parameters->getParameters() as $declared) {
+            $names[] = $this->shadowName($declared['name']);
+        }
 
-        return $this->assignDefaultValue($parameter, $compilationContext);
+        $valueCode = $backend->getVariableCode($value);
+        $codePrinter->output(sprintf(
+            'if (UNEXPECTED(zephir_default_value(%s, "%s", %s, %s, %d) == FAILURE)) {',
+            $valueCode,
+            $parameter['default']['value'],
+            $scope,
+            $type,
+            (int) array_search($parameter['name'], $names, true) + 1
+        ));
+        $codePrinter->increaseLevel();
+        $compilationContext->emitExceptionExit();
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
+
+        if (null !== $native) {
+            $codePrinter->output($parameter['name'] . ' = ' . sprintf($native, $valueCode) . ';');
+        }
     }
 }

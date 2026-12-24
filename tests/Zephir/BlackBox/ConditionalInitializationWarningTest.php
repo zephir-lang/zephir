@@ -107,6 +107,47 @@ final class ConditionalInitializationWarningTest extends TestCase
 
         return x;
 '],
+            'native local with ??' => ['
+        int x;
+
+        if a {
+            let x = 1;
+        }
+
+        return x ?? 2;
+'],
+            'on the right of ??' => ['
+        var x, y;
+
+        if a {
+            let x = 1;
+        }
+
+        let y = a ?? x;
+
+        return y;
+'],
+            'on the right of ??=' => ['
+        var x, y;
+
+        if a {
+            let x = 1;
+        }
+
+        let y = data["k"];
+        let y ??= x;
+
+        return y;
+'],
+            'index of an isset' => ['
+        var x;
+
+        if a {
+            let x = 1;
+        }
+
+        return isset data[x];
+'],
         ];
     }
 
@@ -170,6 +211,44 @@ final class ConditionalInitializationWarningTest extends TestCase
 
         return x;
 '],
+            'left of ??' => ['
+        var x;
+
+        if a {
+            let x = 1;
+        }
+
+        return x ?? 2;
+'],
+            'offset and property left of ??' => ['
+        var x;
+
+        if a {
+            let x = data;
+        }
+
+        return x["k"]->p ?? 2;
+'],
+            'target of ??=' => ['
+        var x;
+
+        if a {
+            let x = 1;
+        }
+
+        let x ??= 2;
+
+        return x;
+'],
+            'offset in isset' => ['
+        var x;
+
+        if a {
+            let x = data;
+        }
+
+        return isset x["k"];
+'],
         ];
     }
 
@@ -188,7 +267,7 @@ final class ConditionalInitializationWarningTest extends TestCase
     /**
      * @dataProvider silentProvider
      */
-    public function testDefinitelyAssignedLocalIsNotReported(string $body): void
+    public function testLocalPhpSaysNothingAboutIsNotReported(string $body): void
     {
         $this->assertStringNotContainsString(
             'conditional-initialization',

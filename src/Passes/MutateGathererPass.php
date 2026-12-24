@@ -158,6 +158,7 @@ class MutateGathererPass
             case 'bitwise_shiftright':
             case 'irange':
             case 'erange':
+            case 'coalesce':
                 $this->passExpression($expression['left']);
                 $this->passExpression($expression['right']);
                 break;
@@ -196,9 +197,18 @@ class MutateGathererPass
             case 'clone':
             case 'likely':
             case 'unlikely':
-            case 'ternary':
-                /* do special pass later */
                 $this->passExpression($expression['left']);
+                break;
+
+            case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+                break;
+
+            case 'short-ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
                 break;
 
             case 'fetch':
@@ -259,6 +269,14 @@ class MutateGathererPass
             }
 
             $this->increaseMutations($assignment['variable']);
+
+            /**
+             * `let x ??= v;` also keeps the value `x` had, so it is never the
+             * only write, which may borrow what it assigns.
+             */
+            if ('coalesce-assign' === ($assignment['operator'] ?? null)) {
+                $this->increaseMutations($assignment['variable']);
+            }
         }
     }
 

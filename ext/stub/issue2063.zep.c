@@ -40,7 +40,7 @@ PHP_METHOD(Stub_Issue2063, add)
 		Z_PARAM_STR(value)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&value_zv, value);
-	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 60, &value_zv, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 65, &value_zv, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -66,7 +66,7 @@ PHP_METHOD(Stub_Issue2063, add2)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_memory_observe(&value_zv);
 	ZVAL_STR_COPY(&value_zv, value);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 60, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 65, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -77,7 +77,7 @@ PHP_METHOD(Stub_Issue2063, add2)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 60, &_1);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 65, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -100,14 +100,14 @@ PHP_METHOD(Stub_Issue2063, addLiteral)
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "ab");
-	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 60, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 65, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_STRING(&_0, "cd");
-	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 60, &_0, concat_function);
+	zephir_property_assign_op(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "store"), 65, &_0, concat_function);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

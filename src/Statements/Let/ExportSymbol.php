@@ -87,6 +87,43 @@ class ExportSymbol
     }
 
     /**
+     * Reads the variable into `$target`, null and silent when there is none,
+     * for `let {name} ??= e`.
+     */
+    public function read(
+        ZephirVariable $target,
+        ?ZephirVariable $symbolVariable,
+        CompilationContext $compilationContext,
+        array $statement
+    ): void {
+        $compilationContext->codePrinter->output(
+            sprintf(
+                '%s(%s, %s);',
+                $this->readFunction(),
+                $compilationContext->backend->getVariableCode($target),
+                $this->symbolName($compilationContext, $symbolVariable, $statement)
+            )
+        );
+        $compilationContext->emitExceptionCheck();
+    }
+
+    protected function readFunction(): string
+    {
+        return 'zephir_read_symbol';
+    }
+
+    /**
+     * The name of the variable, as the kernel functions take it.
+     */
+    protected function symbolName(
+        CompilationContext $compilationContext,
+        ?ZephirVariable $symbolVariable,
+        array $statement
+    ): string {
+        return $compilationContext->backend->getVariableCode($symbolVariable);
+    }
+
+    /**
      * The kernel call up to its value argument, `zephir_set_symbol<suffix>(name`.
      */
     protected function setSymbolCall(
@@ -95,6 +132,7 @@ class ExportSymbol
         array $statement,
         string $suffix = '',
     ): string {
-        return 'zephir_set_symbol' . $suffix . '(' . $compilationContext->backend->getVariableCode($symbolVariable);
+        return 'zephir_set_symbol' . $suffix . '('
+            . $this->symbolName($compilationContext, $symbolVariable, $statement);
     }
 }

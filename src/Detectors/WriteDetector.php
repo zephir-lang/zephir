@@ -165,6 +165,7 @@ class WriteDetector
             case 'bitwise_xor':
             case 'bitwise_shiftleft':
             case 'bitwise_shiftright':
+            case 'coalesce':
                 $this->passExpression($expression['left']);
                 $this->passExpression($expression['right']);
                 break;
@@ -177,7 +178,6 @@ class WriteDetector
             case 'property-string-access':
             case 'property-dynamic-access':
             case 'property-access':
-            case 'ternary':
             case 'unlikely':
             case 'likely':
             case 'clone':
@@ -188,6 +188,17 @@ class WriteDetector
             case 'isset':
             case 'not':
                 $this->passExpression($expression['left']);
+                break;
+
+            case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+                break;
+
+            case 'short-ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
                 break;
 
             case 'mcall':

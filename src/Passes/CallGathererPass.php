@@ -103,7 +103,6 @@ class CallGathererPass
             case 'closure':
             case 'closure-arrow':
             case 'reference':
-            case 'short-ternary':
                 break;
 
             case 'sub':
@@ -129,6 +128,7 @@ class CallGathererPass
             case 'bitwise_shiftright':
             case 'irange':
             case 'erange':
+            case 'coalesce':
                 $this->passExpression($expression['left']);
                 $this->passExpression($expression['right']);
                 break;
@@ -183,10 +183,19 @@ class CallGathererPass
                 $this->passNewType($expression);
                 break;
 
+            case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+                break;
+
+            case 'short-ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
+                break;
+
             case 'cast':
             case 'type-hint':
-            case 'short-ternary':
-            case 'ternary':
             case 'fetch':
                 $this->passExpression($expression['right']);
                 break;

@@ -208,6 +208,18 @@ class Parameters implements Countable, Iterator, ArrayAccess
         unset($this->parameters[$offset]);
     }
 
+    /**
+     * Resolves the defaults, once the constants they read are known.
+     *
+     * @throws CompilerException
+     */
+    public function resolveDefaults(ParameterDefaults $defaults): void
+    {
+        foreach ($this->parameters as $index => $parameter) {
+            $this->parameters[$index] = $defaults->resolve($parameter);
+        }
+    }
+
     public function rewind(): void
     {
         $this->position = 0;

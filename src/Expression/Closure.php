@@ -15,6 +15,7 @@ namespace Zephir\Expression;
 
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
+use Zephir\Class\Method\ParameterDefaults;
 use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\CompilationContext;
@@ -230,6 +231,7 @@ class Closure
         $parameters = null;
         if (isset($expression['left'])) {
             $parameters = new Parameters($expression['left']);
+            $parameters->resolveDefaults(new ParameterDefaults($compilationContext, true));
         }
 
         $block = $expression['right'] ?? [];

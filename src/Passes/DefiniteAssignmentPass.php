@@ -61,6 +61,15 @@ final class DefiniteAssignmentPass
     private array $required = [];
 
     /**
+     * The required ones PHP warns about at run time, by name: at least one of
+     * the reads is not the left side of `??` or the operand of `isset` or
+     * `empty`, which take an unset variable without a word.
+     *
+     * @var array<string, true>
+     */
+    private array $reported = [];
+
+    /**
      * Candidates something writes to somewhere, by name.
      *
      * @var array<string, true>
@@ -88,6 +97,25 @@ final class DefiniteAssignmentPass
     }
 
     /**
+     * The locals requiresNullInitialization() is true for.
+     *
+     * @return list<string>
+     */
+    public function nullInitialized(): array
+    {
+        return array_keys(array_intersect_key($this->required, $this->written));
+    }
+
+    /**
+     * Whether PHP would say nothing about any of the reads that found this
+     * local unassigned.
+     */
+    public function isOnlyReadSilently(string $name): bool
+    {
+        return isset($this->required[$name]) && !isset($this->reported[$name]);
+    }
+
+    /**
      * Records a write of `$name`.
      *
      * @param array<string, true> $assigned
@@ -103,10 +131,45 @@ final class DefiniteAssignmentPass
      *
      * @param array<string, true> $assigned
      */
-    private function read(string $name, array $assigned): void
+    private function read(string $name, array $assigned, bool $silent = false): void
     {
         if (isset($this->candidates[$name]) && !isset($assigned[$name])) {
             $this->required[$name] = true;
+            if (!$silent) {
+                $this->reported[$name] = true;
+            }
+        }
+    }
+
+    /**
+     * Walks what `??`, `isset` or `empty` checks: PHP reads the variable the
+     * chain starts from silently, and an index like any other expression.
+     *
+     * @param array<string, true> $assigned
+     */
+    private function readSilently(array $node, array &$assigned): void
+    {
+        switch ($node['type'] ?? null) {
+            case 'variable':
+                $this->read($node['value'], $assigned, true);
+                break;
+
+            case 'list':
+                $this->readSilently($node['left'], $assigned);
+                break;
+
+            case 'array-access':
+            case 'property-access':
+            case 'property-dynamic-access':
+            case 'property-string-access':
+                $this->readSilently($node['left'], $assigned);
+                if ('property-access' !== $node['type']) {
+                    $this->readExpression($node['right'], $assigned);
+                }
+                break;
+
+            default:
+                $this->readExpression($node, $assigned);
         }
     }
 
@@ -183,6 +246,24 @@ final class DefiniteAssignmentPass
             if (isset($node['left']['value']) && is_string($node['left']['value'])) {
                 $this->assign($node['left']['value'], $assigned);
             }
+
+            return;
+        }
+
+        /**
+         * The right side of `??` may not run, so what it writes is not
+         * assigned after it.
+         */
+        if ('coalesce' === $type) {
+            $this->readSilently($node['left'], $assigned);
+            $onlyIfNull = $assigned;
+            $this->readExpression($node['right'], $onlyIfNull);
+
+            return;
+        }
+
+        if ('isset' === $type || 'empty' === $type) {
+            $this->readSilently($node['left'], $assigned);
 
             return;
         }
@@ -340,10 +421,15 @@ final class DefiniteAssignmentPass
              * Everything an assignment carries is a value being read, except
              * the destructuring slots, which are targets: the assigned
              * expression, an array index (`let x[k] = v;`) and the nested
-             * target of `let a->b->c = v;`.
+             * target of `let a->b->c = v;`. The value of `??=` may not run,
+             * so what it writes is not assigned after it.
              */
+            $isLazy = 'coalesce-assign' === ($assignment['operator'] ?? null);
             foreach ($assignment as $key => $value) {
-                if ('variables' !== $key && is_array($value)) {
+                if ('expr' === $key && $isLazy) {
+                    $onlyIfNull = $assigned;
+                    $this->readExpression($value, $onlyIfNull);
+                } elseif ('variables' !== $key && is_array($value)) {
                     $this->readExpression($value, $assigned);
                 }
             }
@@ -376,7 +462,7 @@ final class DefiniteAssignmentPass
                 continue;
             }
 
-            $this->read($name, $assigned);
+            $this->read($name, $assigned, $isLazy);
             $this->assign($name, $assigned);
         }
 
