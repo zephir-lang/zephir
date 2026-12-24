@@ -30,30 +30,36 @@ final class AttributeTest extends TestCase
         return (new PhpParser())->parse($code, '(eval code)');
     }
 
-    /** @return list<array{0: string, 1: int, 2: int}> */
+    /** @return list<array{0: string, 1: string, 2: int, 3: int}> */
     public static function rejectedProvider(): array
     {
         return [
-            'empty group'     => ["#[]\nclass A {}", 1, 4],
-            'lone comma'      => ["#[,]\nclass A {}", 1, 4],
-            'unclosed parens' => ["#[A(\nclass A {}", 2, 5],
-            'unclosed group'  => ["#[A\nclass A {}", 2, 5],
+            'empty group'     => ["#[]\nclass A {}", 'token "]"', 1, 4],
+            'lone comma'      => ["#[,]\nclass A {}", 'token ","', 1, 4],
+            'unclosed parens' => ["#[A(\nclass A {}", 'token "class"', 2, 5],
+            'unclosed group'  => ["#[A\nclass A {}", 'token "class"', 2, 5],
             // A docblock is its own top-level statement, so it cannot sit
             // between the attributes and the declaration they belong to.
-            'docblock after'  => ["#[A]\n/**\n * d\n */\nclass A {}", 4, 2],
-            'inside a body'   => ['class A { public function m() { #[X] let y = 1; } }', 1, 35],
+            'docblock after'  => ["#[A]\n/**\n * d\n */\nclass A {}", 'doc comment "/**"', 4, 2],
+            'inside a body'   => ['class A { public function m() { #[X] let y = 1; } }', 'token "#["', 1, 35],
         ];
     }
 
     /**
      * @dataProvider rejectedProvider
      */
-    public function testMalformedAttributeIsASyntaxError(string $code, int $line, int $char): void
+    public function testMalformedAttributeIsASyntaxError(string $code, string $unexpected, int $line, int $char): void
     {
         $ir = $this->parse($code);
 
         $this->assertSame(
-            ['type' => 'error', 'message' => 'Syntax error', 'file' => '(eval code)', 'line' => $line, 'char' => $char],
+            [
+                'type'    => 'error',
+                'message' => 'Syntax error, unexpected ' . $unexpected,
+                'file'    => '(eval code)',
+                'line'    => $line,
+                'char'    => $char,
+            ],
             $ir
         );
     }
@@ -67,7 +73,7 @@ final class AttributeTest extends TestCase
         $ir = $this->parse('class A {} #');
 
         $this->assertSame('error', $ir['type']);
-        $this->assertStringStartsWith('Scanner error: -2', $ir['message']);
+        $this->assertSame('Syntax error, unexpected character "#"', $ir['message']);
     }
 
     /** @return list<array{0: string, 1: list<string>}> */

@@ -1665,17 +1665,17 @@
                                 "type": "string",
                                 "value": "\n            Hello world\n        ",
                                 "file": "stub__strings.zep",
-                                "line": 118,
-                                "char": 43
+                                "line": 120,
+                                "char": 10
                             },
                             "file": "stub__strings.zep",
-                            "line": 119,
+                            "line": 121,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
                     "line": 116,
-                    "last-line": 121,
+                    "last-line": 123,
                     "char": 16
                 },
                 {
@@ -1692,18 +1692,18 @@
                                     "type": "string",
                                     "value": "\n            Hello world\n        ",
                                     "file": "stub__strings.zep",
-                                    "line": 123,
-                                    "char": 41
+                                    "line": 127,
+                                    "char": 10
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 124,
+                            "line": 128,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 121,
-                    "last-line": 126,
+                    "line": 123,
+                    "last-line": 130,
                     "char": 16
                 },
                 {
@@ -1725,26 +1725,26 @@
                                             "type": "string",
                                             "value": "\n            Hello world\n        ",
                                             "file": "stub__strings.zep",
-                                            "line": 128,
-                                            "char": 48
+                                            "line": 134,
+                                            "char": 10
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 128,
-                                        "char": 48
+                                        "line": 134,
+                                        "char": 10
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 128,
-                                "char": 49
+                                "line": 134,
+                                "char": 11
                             },
                             "file": "stub__strings.zep",
-                            "line": 129,
+                            "line": 135,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 126,
-                    "last-line": 131,
+                    "line": 130,
+                    "last-line": 137,
                     "char": 16
                 },
                 {
@@ -1766,26 +1766,26 @@
                                             "type": "string",
                                             "value": "\n            \\\\\\\"\\}\\$hello\\$\\\\\\\"\\'\n        ",
                                             "file": "stub__strings.zep",
-                                            "line": 133,
-                                            "char": 58
+                                            "line": 141,
+                                            "char": 10
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 133,
-                                        "char": 58
+                                        "line": 141,
+                                        "char": 10
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 133,
-                                "char": 59
+                                "line": 141,
+                                "char": 11
                             },
                             "file": "stub__strings.zep",
-                            "line": 134,
+                            "line": 142,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 131,
-                    "last-line": 136,
+                    "line": 137,
+                    "last-line": 144,
                     "char": 16
                 },
                 {
@@ -1801,17 +1801,17 @@
                                 "type": "istring",
                                 "value": "hello",
                                 "file": "stub__strings.zep",
-                                "line": 138,
+                                "line": 146,
                                 "char": 16
                             },
                             "file": "stub__strings.zep",
-                            "line": 139,
+                            "line": 147,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 136,
-                    "last-line": 141,
+                    "line": 144,
+                    "last-line": 149,
                     "char": 16
                 },
                 {
@@ -1829,23 +1829,23 @@
                                     "type": "istring",
                                     "value": " hello ",
                                     "file": "stub__strings.zep",
-                                    "line": 143,
+                                    "line": 151,
                                     "char": 19
                                 },
                                 "name": "trim",
                                 "call-type": 1,
                                 "file": "stub__strings.zep",
-                                "line": 143,
+                                "line": 151,
                                 "char": 26
                             },
                             "file": "stub__strings.zep",
-                            "line": 144,
+                            "line": 152,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 141,
-                    "last-line": 146,
+                    "line": 149,
+                    "last-line": 154,
                     "char": 16
                 },
                 {
@@ -1863,7 +1863,7 @@
                             "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 146,
+                            "line": 154,
                             "char": 39
                         }
                     ],
@@ -1878,16 +1878,16 @@
                                         "type": "int",
                                         "value": "0",
                                         "file": "stub__strings.zep",
-                                        "line": 148,
+                                        "line": 156,
                                         "char": 12
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 148,
+                                    "line": 156,
                                     "char": 12
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 149,
+                            "line": 157,
                             "char": 8
                         },
                         {
@@ -1900,16 +1900,16 @@
                                         "type": "string",
                                         "value": "",
                                         "file": "stub__strings.zep",
-                                        "line": 149,
+                                        "line": 157,
                                         "char": 16
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 149,
+                                    "line": 157,
                                     "char": 16
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 150,
+                            "line": 158,
                             "char": 7
                         },
                         {
@@ -1922,7 +1922,7 @@
                                         "type": "variable",
                                         "value": "i",
                                         "file": "stub__strings.zep",
-                                        "line": 150,
+                                        "line": 158,
                                         "char": 12
                                     },
                                     "right": {
@@ -1931,21 +1931,21 @@
                                             "type": "variable",
                                             "value": "value",
                                             "file": "stub__strings.zep",
-                                            "line": 150,
+                                            "line": 158,
                                             "char": 20
                                         },
                                         "name": "length",
                                         "call-type": 1,
                                         "file": "stub__strings.zep",
-                                        "line": 150,
+                                        "line": 158,
                                         "char": 29
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 150,
+                                    "line": 158,
                                     "char": 29
                                 },
                                 "file": "stub__strings.zep",
-                                "line": 150,
+                                "line": 158,
                                 "char": 31
                             },
                             "statements": [
@@ -1974,45 +1974,45 @@
                                                                             "type": "variable",
                                                                             "value": "value",
                                                                             "file": "stub__strings.zep",
-                                                                            "line": 151,
+                                                                            "line": 159,
                                                                             "char": 30
                                                                         },
                                                                         "right": {
                                                                             "type": "variable",
                                                                             "value": "i",
                                                                             "file": "stub__strings.zep",
-                                                                            "line": 151,
+                                                                            "line": 159,
                                                                             "char": 32
                                                                         },
                                                                         "file": "stub__strings.zep",
-                                                                        "line": 151,
+                                                                        "line": 159,
                                                                         "char": 33
                                                                     },
                                                                     "file": "stub__strings.zep",
-                                                                    "line": 151,
+                                                                    "line": 159,
                                                                     "char": 33
                                                                 }
                                                             ],
                                                             "file": "stub__strings.zep",
-                                                            "line": 151,
+                                                            "line": 159,
                                                             "char": 34
                                                         },
                                                         "file": "stub__strings.zep",
-                                                        "line": 151,
+                                                        "line": 159,
                                                         "char": 34
                                                     }
                                                 ],
                                                 "file": "stub__strings.zep",
-                                                "line": 151,
+                                                "line": 159,
                                                 "char": 35
                                             },
                                             "file": "stub__strings.zep",
-                                            "line": 151,
+                                            "line": 159,
                                             "char": 35
                                         }
                                     ],
                                     "file": "stub__strings.zep",
-                                    "line": 152,
+                                    "line": 160,
                                     "char": 6
                                 },
                                 {
@@ -2022,17 +2022,17 @@
                                             "assign-type": "incr",
                                             "variable": "i",
                                             "file": "stub__strings.zep",
-                                            "line": 152,
+                                            "line": 160,
                                             "char": 11
                                         }
                                     ],
                                     "file": "stub__strings.zep",
-                                    "line": 153,
+                                    "line": 161,
                                     "char": 3
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 154,
+                            "line": 162,
                             "char": 8
                         },
                         {
@@ -2041,11 +2041,11 @@
                                 "type": "variable",
                                 "value": "ret",
                                 "file": "stub__strings.zep",
-                                "line": 154,
+                                "line": 162,
                                 "char": 13
                             },
                             "file": "stub__strings.zep",
-                            "line": 155,
+                            "line": 163,
                             "char": 2
                         }
                     ],
@@ -2057,18 +2057,18 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 147,
+                                "line": 155,
                                 "char": 2
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 147,
+                        "line": 155,
                         "char": 2
                     },
                     "file": "stub__strings.zep",
-                    "line": 146,
-                    "last-line": 157,
+                    "line": 154,
+                    "last-line": 165,
                     "char": 16
                 },
                 {
@@ -2086,7 +2086,7 @@
                             "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 157,
+                            "line": 165,
                             "char": 33
                         }
                     ],
@@ -2098,12 +2098,12 @@
                                 {
                                     "variable": "x",
                                     "file": "stub__strings.zep",
-                                    "line": 159,
+                                    "line": 167,
                                     "char": 8
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 160,
+                            "line": 168,
                             "char": 5
                         },
                         {
@@ -2127,11 +2127,11 @@
                                                                 "type": "string",
                                                                 "value": "\\\\",
                                                                 "file": "stub__strings.zep",
-                                                                "line": 160,
+                                                                "line": 168,
                                                                 "char": 30
                                                             },
                                                             "file": "stub__strings.zep",
-                                                            "line": 160,
+                                                            "line": 168,
                                                             "char": 30
                                                         },
                                                         {
@@ -2139,11 +2139,11 @@
                                                                 "type": "string",
                                                                 "value": "\\\"",
                                                                 "file": "stub__strings.zep",
-                                                                "line": 160,
+                                                                "line": 168,
                                                                 "char": 34
                                                             },
                                                             "file": "stub__strings.zep",
-                                                            "line": 160,
+                                                            "line": 168,
                                                             "char": 34
                                                         },
                                                         {
@@ -2151,20 +2151,20 @@
                                                                 "type": "string",
                                                                 "value": "'",
                                                                 "file": "stub__strings.zep",
-                                                                "line": 160,
+                                                                "line": 168,
                                                                 "char": 37
                                                             },
                                                             "file": "stub__strings.zep",
-                                                            "line": 160,
+                                                            "line": 168,
                                                             "char": 37
                                                         }
                                                     ],
                                                     "file": "stub__strings.zep",
-                                                    "line": 160,
+                                                    "line": 168,
                                                     "char": 38
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 160,
+                                                "line": 168,
                                                 "char": 38
                                             },
                                             {
@@ -2172,11 +2172,11 @@
                                                     "type": "string",
                                                     "value": "",
                                                     "file": "stub__strings.zep",
-                                                    "line": 160,
+                                                    "line": 168,
                                                     "char": 40
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 160,
+                                                "line": 168,
                                                 "char": 40
                                             },
                                             {
@@ -2184,25 +2184,25 @@
                                                     "type": "variable",
                                                     "value": "value",
                                                     "file": "stub__strings.zep",
-                                                    "line": 160,
+                                                    "line": 168,
                                                     "char": 47
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 160,
+                                                "line": 168,
                                                 "char": 47
                                             }
                                         ],
                                         "file": "stub__strings.zep",
-                                        "line": 160,
+                                        "line": 168,
                                         "char": 48
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 160,
+                                    "line": 168,
                                     "char": 48
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 161,
+                            "line": 169,
                             "char": 5
                         },
                         {
@@ -2222,11 +2222,11 @@
                                                     "type": "variable",
                                                     "value": "value",
                                                     "file": "stub__strings.zep",
-                                                    "line": 161,
+                                                    "line": 169,
                                                     "char": 31
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 161,
+                                                "line": 169,
                                                 "char": 31
                                             },
                                             {
@@ -2234,25 +2234,25 @@
                                                     "type": "constant",
                                                     "value": "FILTER_UNSAFE_RAW",
                                                     "file": "stub__strings.zep",
-                                                    "line": 161,
+                                                    "line": 169,
                                                     "char": 50
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 161,
+                                                "line": 169,
                                                 "char": 50
                                             }
                                         ],
                                         "file": "stub__strings.zep",
-                                        "line": 161,
+                                        "line": 169,
                                         "char": 51
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 161,
+                                    "line": 169,
                                     "char": 51
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 162,
+                            "line": 170,
                             "char": 5
                         },
                         {
@@ -2284,43 +2284,43 @@
                                                                             "type": "variable",
                                                                             "value": "value",
                                                                             "file": "stub__strings.zep",
-                                                                            "line": 162,
+                                                                            "line": 170,
                                                                             "char": 45
                                                                         },
                                                                         "file": "stub__strings.zep",
-                                                                        "line": 162,
+                                                                        "line": 170,
                                                                         "char": 45
                                                                     }
                                                                 ],
                                                                 "file": "stub__strings.zep",
-                                                                "line": 162,
+                                                                "line": 170,
                                                                 "char": 46
                                                             },
                                                             "file": "stub__strings.zep",
-                                                            "line": 162,
+                                                            "line": 170,
                                                             "char": 46
                                                         }
                                                     ],
                                                     "file": "stub__strings.zep",
-                                                    "line": 162,
+                                                    "line": 170,
                                                     "char": 47
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 162,
+                                                "line": 170,
                                                 "char": 47
                                             }
                                         ],
                                         "file": "stub__strings.zep",
-                                        "line": 162,
+                                        "line": 170,
                                         "char": 48
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 162,
+                                    "line": 170,
                                     "char": 48
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 163,
+                            "line": 171,
                             "char": 8
                         },
                         {
@@ -2347,44 +2347,44 @@
                                                                     "type": "variable",
                                                                     "value": "value",
                                                                     "file": "stub__strings.zep",
-                                                                    "line": 163,
+                                                                    "line": 171,
                                                                     "char": 45
                                                                 },
                                                                 "file": "stub__strings.zep",
-                                                                "line": 163,
+                                                                "line": 171,
                                                                 "char": 45
                                                             }
                                                         ],
                                                         "file": "stub__strings.zep",
-                                                        "line": 163,
+                                                        "line": 171,
                                                         "char": 46
                                                     },
                                                     "file": "stub__strings.zep",
-                                                    "line": 163,
+                                                    "line": 171,
                                                     "char": 46
                                                 }
                                             ],
                                             "file": "stub__strings.zep",
-                                            "line": 163,
+                                            "line": 171,
                                             "char": 47
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 163,
+                                        "line": 171,
                                         "char": 47
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 163,
+                                "line": 171,
                                 "char": 48
                             },
                             "file": "stub__strings.zep",
-                            "line": 164,
+                            "line": 172,
                             "char": 2
                         }
                     ],
                     "file": "stub__strings.zep",
-                    "line": 157,
-                    "last-line": 166,
+                    "line": 165,
+                    "last-line": 174,
                     "char": 16
                 },
                 {
@@ -2403,12 +2403,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 166,
+                                "line": 174,
                                 "char": 45
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 166,
+                            "line": 174,
                             "char": 45
                         }
                     ],
@@ -2421,21 +2421,21 @@
                                     "type": "variable",
                                     "value": "val",
                                     "file": "stub__strings.zep",
-                                    "line": 168,
+                                    "line": 176,
                                     "char": 19
                                 },
                                 "right": {
                                     "type": "null",
                                     "file": "stub__strings.zep",
-                                    "line": 168,
+                                    "line": 176,
                                     "char": 25
                                 },
                                 "file": "stub__strings.zep",
-                                "line": 168,
+                                "line": 176,
                                 "char": 25
                             },
                             "file": "stub__strings.zep",
-                            "line": 169,
+                            "line": 177,
                             "char": 2
                         }
                     ],
@@ -2447,18 +2447,18 @@
                                 "data-type": "bool",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 167,
+                                "line": 175,
                                 "char": 2
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 167,
+                        "line": 175,
                         "char": 2
                     },
                     "file": "stub__strings.zep",
-                    "line": 166,
-                    "last-line": 171,
+                    "line": 174,
+                    "last-line": 179,
                     "char": 16
                 },
                 {
@@ -2477,12 +2477,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 171,
+                                "line": 179,
                                 "char": 53
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 171,
+                            "line": 179,
                             "char": 53
                         }
                     ],
@@ -2493,7 +2493,7 @@
                                 "type": "variable",
                                 "value": "val",
                                 "file": "stub__strings.zep",
-                                "line": 173,
+                                "line": 181,
                                 "char": 13
                             },
                             "statements": [
@@ -2503,16 +2503,16 @@
                                         "type": "bool",
                                         "value": "true",
                                         "file": "stub__strings.zep",
-                                        "line": 174,
+                                        "line": 182,
                                         "char": 21
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 175,
+                                    "line": 183,
                                     "char": 6
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 177,
+                            "line": 185,
                             "char": 11
                         },
                         {
@@ -2521,11 +2521,11 @@
                                 "type": "bool",
                                 "value": "false",
                                 "file": "stub__strings.zep",
-                                "line": 177,
+                                "line": 185,
                                 "char": 18
                             },
                             "file": "stub__strings.zep",
-                            "line": 178,
+                            "line": 186,
                             "char": 2
                         }
                     ],
@@ -2537,18 +2537,18 @@
                                 "data-type": "bool",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 172,
+                                "line": 180,
                                 "char": 2
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 172,
+                        "line": 180,
                         "char": 2
                     },
                     "file": "stub__strings.zep",
-                    "line": 171,
-                    "last-line": 180,
+                    "line": 179,
+                    "last-line": 188,
                     "char": 16
                 },
                 {
@@ -2567,12 +2567,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 180,
+                                "line": 188,
                                 "char": 57
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 180,
+                            "line": 188,
                             "char": 57
                         }
                     ],
@@ -2585,7 +2585,7 @@
                                     "type": "variable",
                                     "value": "this",
                                     "file": "stub__strings.zep",
-                                    "line": 182,
+                                    "line": 190,
                                     "char": 18
                                 },
                                 "name": "issue2186Child1",
@@ -2596,20 +2596,20 @@
                                             "type": "variable",
                                             "value": "val",
                                             "file": "stub__strings.zep",
-                                            "line": 182,
+                                            "line": 190,
                                             "char": 38
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 182,
+                                        "line": 190,
                                         "char": 38
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 182,
+                                "line": 190,
                                 "char": 39
                             },
                             "file": "stub__strings.zep",
-                            "line": 183,
+                            "line": 191,
                             "char": 2
                         }
                     ],
@@ -2621,18 +2621,18 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 181,
+                                "line": 189,
                                 "char": 2
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 181,
+                        "line": 189,
                         "char": 2
                     },
                     "file": "stub__strings.zep",
-                    "line": 180,
-                    "last-line": 185,
+                    "line": 188,
+                    "last-line": 193,
                     "char": 16
                 },
                 {
@@ -2651,12 +2651,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 185,
+                                "line": 193,
                                 "char": 54
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 185,
+                            "line": 193,
                             "char": 54
                         }
                     ],
@@ -2669,7 +2669,7 @@
                                     "type": "variable",
                                     "value": "this",
                                     "file": "stub__strings.zep",
-                                    "line": 187,
+                                    "line": 195,
                                     "char": 18
                                 },
                                 "name": "issue2186Child2",
@@ -2680,20 +2680,20 @@
                                             "type": "variable",
                                             "value": "val",
                                             "file": "stub__strings.zep",
-                                            "line": 187,
+                                            "line": 195,
                                             "char": 38
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 187,
+                                        "line": 195,
                                         "char": 38
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 187,
+                                "line": 195,
                                 "char": 39
                             },
                             "file": "stub__strings.zep",
-                            "line": 188,
+                            "line": 196,
                             "char": 2
                         }
                     ],
@@ -2705,18 +2705,18 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 186,
+                                "line": 194,
                                 "char": 2
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 186,
+                        "line": 194,
                         "char": 2
                     },
                     "file": "stub__strings.zep",
-                    "line": 185,
-                    "last-line": 190,
+                    "line": 193,
+                    "last-line": 198,
                     "char": 19
                 },
                 {
@@ -2735,12 +2735,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 190,
+                                "line": 198,
                                 "char": 57
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 190,
+                            "line": 198,
                             "char": 57
                         }
                     ],
@@ -2755,16 +2755,16 @@
                                         "type": "string",
                                         "value": "",
                                         "file": "stub__strings.zep",
-                                        "line": 192,
+                                        "line": 200,
                                         "char": 22
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 192,
+                                    "line": 200,
                                     "char": 22
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 194,
+                            "line": 202,
                             "char": 10
                         },
                         {
@@ -2773,7 +2773,7 @@
                                 "type": "variable",
                                 "value": "val",
                                 "file": "stub__strings.zep",
-                                "line": 194,
+                                "line": 202,
                                 "char": 16
                             },
                             "statements": [
@@ -2790,32 +2790,32 @@
                                                     "type": "variable",
                                                     "value": "val",
                                                     "file": "stub__strings.zep",
-                                                    "line": 195,
+                                                    "line": 203,
                                                     "char": 30
                                                 },
                                                 "right": {
                                                     "type": "string",
                                                     "value": " all ok",
                                                     "file": "stub__strings.zep",
-                                                    "line": 195,
+                                                    "line": 203,
                                                     "char": 39
                                                 },
                                                 "file": "stub__strings.zep",
-                                                "line": 195,
+                                                "line": 203,
                                                 "char": 39
                                             },
                                             "file": "stub__strings.zep",
-                                            "line": 195,
+                                            "line": 203,
                                             "char": 39
                                         }
                                     ],
                                     "file": "stub__strings.zep",
-                                    "line": 196,
+                                    "line": 204,
                                     "char": 9
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 198,
+                            "line": 206,
                             "char": 14
                         },
                         {
@@ -2824,11 +2824,11 @@
                                 "type": "variable",
                                 "value": "output",
                                 "file": "stub__strings.zep",
-                                "line": 198,
+                                "line": 206,
                                 "char": 22
                             },
                             "file": "stub__strings.zep",
-                            "line": 199,
+                            "line": 207,
                             "char": 5
                         }
                     ],
@@ -2840,18 +2840,18 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 191,
+                                "line": 199,
                                 "char": 5
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 191,
+                        "line": 199,
                         "char": 5
                     },
                     "file": "stub__strings.zep",
-                    "line": 190,
-                    "last-line": 203,
+                    "line": 198,
+                    "last-line": 211,
                     "char": 22
                 },
                 {
@@ -2870,12 +2870,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 204,
+                                "line": 212,
                                 "char": 55
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 204,
+                            "line": 212,
                             "char": 55
                         }
                     ],
@@ -2888,21 +2888,21 @@
                                     "type": "variable",
                                     "value": "val",
                                     "file": "stub__strings.zep",
-                                    "line": 206,
+                                    "line": 214,
                                     "char": 22
                                 },
                                 "right": {
                                     "type": "null",
                                     "file": "stub__strings.zep",
-                                    "line": 206,
+                                    "line": 214,
                                     "char": 28
                                 },
                                 "file": "stub__strings.zep",
-                                "line": 206,
+                                "line": 214,
                                 "char": 28
                             },
                             "file": "stub__strings.zep",
-                            "line": 207,
+                            "line": 215,
                             "char": 5
                         }
                     ],
@@ -2915,18 +2915,18 @@
                                 "data-type": "bool",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 205,
+                                "line": 213,
                                 "char": 5
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 205,
+                        "line": 213,
                         "char": 5
                     },
                     "file": "stub__strings.zep",
-                    "line": 204,
-                    "last-line": 211,
+                    "line": 212,
+                    "last-line": 219,
                     "char": 19
                 },
                 {
@@ -2945,12 +2945,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 212,
+                                "line": 220,
                                 "char": 61
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 212,
+                            "line": 220,
                             "char": 61
                         }
                     ],
@@ -2963,7 +2963,7 @@
                                     "type": "variable",
                                     "value": "this",
                                     "file": "stub__strings.zep",
-                                    "line": 214,
+                                    "line": 222,
                                     "char": 21
                                 },
                                 "name": "issue2234StrictChild",
@@ -2974,27 +2974,27 @@
                                             "type": "variable",
                                             "value": "val",
                                             "file": "stub__strings.zep",
-                                            "line": 214,
+                                            "line": 222,
                                             "char": 46
                                         },
                                         "file": "stub__strings.zep",
-                                        "line": 214,
+                                        "line": 222,
                                         "char": 46
                                     }
                                 ],
                                 "file": "stub__strings.zep",
-                                "line": 214,
+                                "line": 222,
                                 "char": 47
                             },
                             "file": "stub__strings.zep",
-                            "line": 215,
+                            "line": 223,
                             "char": 5
                         }
                     ],
                     "docblock": "**\n     * @issue https:\/\/github.com\/zephir-lang\/zephir\/issues\/2234\n     *",
                     "file": "stub__strings.zep",
-                    "line": 212,
-                    "last-line": 219,
+                    "line": 220,
+                    "last-line": 227,
                     "char": 19
                 },
                 {
@@ -3013,12 +3013,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 220,
+                                "line": 228,
                                 "char": 63
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 220,
+                            "line": 228,
                             "char": 63
                         }
                     ],
@@ -3029,18 +3029,18 @@
                                 "type": "variable",
                                 "value": "val",
                                 "file": "stub__strings.zep",
-                                "line": 222,
+                                "line": 230,
                                 "char": 19
                             },
                             "file": "stub__strings.zep",
-                            "line": 223,
+                            "line": 231,
                             "char": 5
                         }
                     ],
                     "docblock": "**\n     * @issue https:\/\/github.com\/zephir-lang\/zephir\/issues\/2234\n     *",
                     "file": "stub__strings.zep",
-                    "line": 220,
-                    "last-line": 227,
+                    "line": 228,
+                    "last-line": 235,
                     "char": 22
                 },
                 {
@@ -3059,12 +3059,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 228,
+                                "line": 236,
                                 "char": 64
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 228,
+                            "line": 236,
                             "char": 64
                         }
                     ],
@@ -3079,21 +3079,21 @@
                                         "type": "variable",
                                         "value": "val",
                                         "file": "stub__strings.zep",
-                                        "line": 230,
+                                        "line": 238,
                                         "char": 19
                                     },
                                     "right": {
                                         "type": "null",
                                         "file": "stub__strings.zep",
-                                        "line": 230,
+                                        "line": 238,
                                         "char": 25
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 230,
+                                    "line": 238,
                                     "char": 25
                                 },
                                 "file": "stub__strings.zep",
-                                "line": 230,
+                                "line": 238,
                                 "char": 27
                             },
                             "statements": [
@@ -3103,16 +3103,16 @@
                                         "type": "variable",
                                         "value": "val",
                                         "file": "stub__strings.zep",
-                                        "line": 231,
+                                        "line": 239,
                                         "char": 23
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 232,
+                                    "line": 240,
                                     "char": 9
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 234,
+                            "line": 242,
                             "char": 14
                         },
                         {
@@ -3120,11 +3120,11 @@
                             "expr": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 234,
+                                "line": 242,
                                 "char": 20
                             },
                             "file": "stub__strings.zep",
-                            "line": 235,
+                            "line": 243,
                             "char": 5
                         }
                     ],
@@ -3137,7 +3137,7 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 228,
+                                "line": 236,
                                 "char": 76
                             },
                             {
@@ -3145,18 +3145,18 @@
                                 "data-type": "null",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 229,
+                                "line": 237,
                                 "char": 5
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 229,
+                        "line": 237,
                         "char": 5
                     },
                     "file": "stub__strings.zep",
-                    "line": 228,
-                    "last-line": 239,
+                    "line": 236,
+                    "last-line": 247,
                     "char": 19
                 },
                 {
@@ -3175,12 +3175,12 @@
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 240,
+                                "line": 248,
                                 "char": 76
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
-                            "line": 240,
+                            "line": 248,
                             "char": 76
                         }
                     ],
@@ -3192,18 +3192,18 @@
                                 "left": {
                                     "type": "null",
                                     "file": "stub__strings.zep",
-                                    "line": 242,
+                                    "line": 250,
                                     "char": 19
                                 },
                                 "right": {
                                     "type": "variable",
                                     "value": "roleName",
                                     "file": "stub__strings.zep",
-                                    "line": 242,
+                                    "line": 250,
                                     "char": 30
                                 },
                                 "file": "stub__strings.zep",
-                                "line": 242,
+                                "line": 250,
                                 "char": 30
                             },
                             "statements": [
@@ -3213,16 +3213,16 @@
                                         "type": "variable",
                                         "value": "roleName",
                                         "file": "stub__strings.zep",
-                                        "line": 243,
+                                        "line": 251,
                                         "char": 28
                                     },
                                     "file": "stub__strings.zep",
-                                    "line": 244,
+                                    "line": 252,
                                     "char": 9
                                 }
                             ],
                             "file": "stub__strings.zep",
-                            "line": 246,
+                            "line": 254,
                             "char": 14
                         },
                         {
@@ -3230,11 +3230,11 @@
                             "expr": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
-                                "line": 246,
+                                "line": 254,
                                 "char": 20
                             },
                             "file": "stub__strings.zep",
-                            "line": 247,
+                            "line": 255,
                             "char": 5
                         }
                     ],
@@ -3247,7 +3247,7 @@
                                 "data-type": "string",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 240,
+                                "line": 248,
                                 "char": 88
                             },
                             {
@@ -3255,18 +3255,18 @@
                                 "data-type": "null",
                                 "mandatory": 0,
                                 "file": "stub__strings.zep",
-                                "line": 241,
+                                "line": 249,
                                 "char": 5
                             }
                         ],
                         "void": 0,
                         "file": "stub__strings.zep",
-                        "line": 241,
+                        "line": 249,
                         "char": 5
                     },
                     "file": "stub__strings.zep",
-                    "line": 240,
-                    "last-line": 248,
+                    "line": 248,
+                    "last-line": 256,
                     "char": 19
                 }
             ],
