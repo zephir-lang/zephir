@@ -121,7 +121,7 @@ final class InstallFailureTest extends TestCase
 
         $sudo = $prefix . '/sudo';
         file_put_contents($sudo, "#!/bin/sh\necho 'sudo: a password is required' >&2\nexit 1\n");
-        chmod($sudo, 0755);
+        chmod($sudo, 0700);
 
         $make     = $prefix . '/make';
         $realMake = trim((string)shell_exec('command -v make'));
@@ -130,7 +130,7 @@ final class InstallFailureTest extends TestCase
             "#!/bin/sh\ncase \" \$* \" in *\" install \"*) echo 'Permission denied' >&2; exit 1 ;; esac\n"
             . "exec {$realMake} \"\$@\"\n"
         );
-        chmod($make, 0755);
+        chmod($make, 0700);
 
         return $prefix;
     }

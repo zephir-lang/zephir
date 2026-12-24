@@ -209,7 +209,7 @@ final class Issue1323Test extends TestCase
         $extDir = $this->cwd . '/ext';
         @unlink($extDir . '/configured');
         file_put_contents($extDir . '/configure', "#!/bin/sh\necho \"CC=\$CC \$*\" > configured\n");
-        chmod($extDir . '/configure', 0755);
+        chmod($extDir . '/configure', 0700);
 
         $this->createTool('id', 'echo ' . $uid);
         $this->createTool('sudo', 'exit 0');
@@ -242,7 +242,7 @@ final class Issue1323Test extends TestCase
             $path,
             "#!/bin/sh\necho \"\$*\" >> " . escapeshellarg($path . '.log') . "\n" . $script . "\n"
         );
-        chmod($path, 0755);
+        chmod($path, 0700);
     }
 
     private function useTools(): void

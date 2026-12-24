@@ -279,7 +279,7 @@ final class NeedsConfigureTest extends TestCase
             'esac',
             '',
         ]));
-        chmod($path, 0755);
+        chmod($path, 0700);
 
         return $path;
     }

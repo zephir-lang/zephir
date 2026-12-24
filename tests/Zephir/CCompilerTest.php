@@ -129,7 +129,7 @@ final class CCompilerTest extends TestCase
     {
         $wrapper = $this->binDir . '/wrapper';
         file_put_contents($wrapper, "#!/bin/sh\nexec \"\$@\"\n");
-        chmod($wrapper, 0755);
+        chmod($wrapper, 0700);
         $compiler = $this->createCompiler('mycc', '5.4.0');
         putenv(sprintf('CC=%s %s -m64', $wrapper, $compiler));
 
@@ -179,7 +179,7 @@ final class CCompilerTest extends TestCase
             'esac',
             '',
         ]));
-        chmod($path, 0755);
+        chmod($path, 0700);
 
         return $path;
     }
