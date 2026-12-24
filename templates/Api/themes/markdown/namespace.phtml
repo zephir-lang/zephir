@@ -1,0 +1,40 @@
+<?php
+/**
+ * @var \Zephir\Documentation\NamespaceHelper $namespaceHelper
+ * @var list<\Zephir\Documentation\Model\ClassModel> $models
+ */
+
+$parent = $namespaceHelper->getParentName();
+$kinds  = ['class' => 'Classes', 'interface' => 'Interfaces', 'trait' => 'Traits'];
+?>
+# <?= $this->escape($namespaceHelper->getFullNamespace()) ?>
+
+
+<?= '' === $parent
+    ? $this->link('Index', $this->url('/index.html'))
+    : $this->link($parent, $this->url(Zephir\Documentation::namespaceUrl($parent))) ?>
+
+
+<?php if ([] !== $namespaceHelper->getNamespaces()): ?>
+## Namespaces
+
+<?php foreach ($namespaceHelper->getNamespaces() as $name => $namespace): ?>
+- <?= $this->link($name, $this->url(Zephir\Documentation::namespaceUrl($name))) ?>
+
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php foreach ($kinds as $kind => $title): ?>
+<?php $classes = array_filter($models, static fn ($class): bool => $kind === $class->kind); ?>
+<?php if ([] !== $classes): ?>
+## <?= $title ?>
+
+
+| Name | Description |
+| --- | --- |
+<?php foreach ($classes as $class): ?>
+| <?= $this->link($class->shortName, $this->url(Zephir\Documentation::classUrl($class->name))) ?> | <?= $this->cell($this->docText($class->docblock->getSummary())) ?> |
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php endforeach; ?>

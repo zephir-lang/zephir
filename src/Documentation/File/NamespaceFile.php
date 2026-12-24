@@ -15,17 +15,27 @@ namespace Zephir\Documentation\File;
 
 use Zephir\Documentation;
 use Zephir\Documentation\FileInterface;
+use Zephir\Documentation\Model\ClassModel;
 use Zephir\Documentation\NamespaceHelper;
 
 class NamespaceFile implements FileInterface
 {
-    public function __construct(protected NamespaceHelper $namespaceHelper)
+    /**
+     * @param array<string, ClassModel> $models every documented class, by name
+     */
+    public function __construct(protected NamespaceHelper $namespaceHelper, protected array $models)
     {
     }
 
     public function getData(): array
     {
+        $models = [];
+        foreach ($this->namespaceHelper->getClasses() as $file) {
+            $models[] = $this->models[$file->getClassDefinition()->getCompleteName()];
+        }
+
         return [
+            'models'          => $models,
             'namespaceHelper' => $this->namespaceHelper,
             'subNamespaces'   => $this->namespaceHelper->getNamespaces(),
             'subClasses'      => $this->namespaceHelper->getClasses(),

@@ -15,6 +15,8 @@ namespace Zephir\Documentation\Model;
 
 use Zephir\Documentation\Docblock;
 
+use function implode;
+
 /**
  * What the documentation knows about a class, interface or trait: the data
  * every output format is made from.
@@ -57,5 +59,17 @@ final class ClassModel
         public array $methods,
         public array $attributes,
     ) {
+    }
+
+    /**
+     * The first line of the declaration in PHP, without the attributes.
+     */
+    public function getSignature(): string
+    {
+        return ($this->isAbstract && 'class' === $this->kind ? 'abstract ' : '')
+            . ($this->isFinal ? 'final ' : '')
+            . $this->kind . ' ' . $this->shortName
+            . ([] === $this->extends ? '' : ' extends ' . implode(', ', $this->extends))
+            . ([] === $this->implements ? '' : ' implements ' . implode(', ', $this->implements));
     }
 }

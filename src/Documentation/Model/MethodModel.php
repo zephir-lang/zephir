@@ -15,6 +15,13 @@ namespace Zephir\Documentation\Model;
 
 use Zephir\Documentation\Docblock;
 
+use function array_filter;
+use function array_map;
+use function array_values;
+use function implode;
+use function in_array;
+use function strlen;
+
 final class MethodModel
 {
     /**
@@ -24,6 +31,7 @@ final class MethodModel
      * @param TypeModel|null                $returnType        the declared type, `void` included
      * @param TypeModel|null                $docReturnType     the type its `@return` gives
      * @param string                        $returnDescription the text of its `@return`
+     * @param list<array{type: TypeModel, description: string}> $throws its `@throws` tags
      * @param bool                          $isShortcut        whether a property shortcut declares it
      * @param string|null                   $trait             the trait it comes from
      * @param list<string>                  $attributes        PHP source of each `#[...]`
@@ -37,10 +45,37 @@ final class MethodModel
         public ?TypeModel $returnType,
         public ?TypeModel $docReturnType,
         public string $returnDescription,
+        public array $throws,
         public Docblock $docblock,
         public bool $isShortcut,
         public ?string $trait,
         public array $attributes,
     ) {
+    }
+
+    /**
+     * The declaration in PHP, without the attributes: the modifiers PHP knows,
+     * the parameters, each on its own line when they are long, and the type.
+     */
+    public function getSignature(): string
+    {
+        $parameters = array_map(
+            static fn (ParameterModel $parameter): string => $parameter->getSignature(),
+            array_values($this->parameters)
+        );
+
+        $list = implode(', ', $parameters);
+        if (strlen($list) > 80) {
+            $list = "\n    " . implode(",\n    ", $parameters) . "\n";
+        }
+
+        return implode(' ', array_filter([
+            in_array('abstract', $this->modifiers, true) ? 'abstract' : null,
+            in_array('final', $this->modifiers, true) ? 'final' : null,
+            $this->visibility,
+            in_array('static', $this->modifiers, true) ? 'static' : null,
+            'function',
+            $this->name . '(' . $list . ')' . (null === $this->returnType ? '' : ': ' . $this->returnType),
+        ]));
     }
 }

@@ -180,7 +180,7 @@ class Template
     {
         $newLevel = $this->nestedLevel + 1;
 
-        $template = new self($this->theme, array_merge($this->data, $data), $fileName, $newLevel);
+        $template = new static($this->theme, array_merge($this->data, $data), $fileName, $newLevel);
         $template->setPathToRoot($this->getPathToRoot());
         $template->setThemeOptions($this->themeOptions);
         $template->setProjectConfig($this->projectConfig);
@@ -246,7 +246,7 @@ class Template
         }
 
         if (is_string($url) && '' !== $url && '/' === $url[0]) {
-            return $this->getPathToRoot() . ltrim($url, '/');
+            return $this->getPathToRoot() . ltrim($this->theme->getPagePath($url), '/');
         }
 
         return $url;

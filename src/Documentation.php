@@ -59,7 +59,12 @@ class Documentation
     /**
      * What `zephir api --format` writes.
      */
-    public const FORMATS = ['html', 'json'];
+    public const FORMATS = ['html', 'json', 'markdown'];
+
+    /**
+     * The built-in theme of each format that has themes.
+     */
+    private const THEMES = ['html' => 'zephir', 'markdown' => 'markdown'];
 
     protected $baseUrl;
     /** @var CompilerFile[] */
@@ -141,21 +146,22 @@ class Documentation
             return;
         }
 
+        $isHtml = 'html' === $this->format;
+        $models = [];
         foreach ($this->classes as $class) {
-            $model = $this->modelBuilder->build($class);
+            $model                = $this->modelBuilder->build($class);
+            $models[$model->name] = $model;
 
             // class files (class/ns1/n2/class.html)
             $cfile = new File\ClassFile($class, $model);
             $this->theme->drawFile($cfile);
 
-            // class source file (source/ns1/n2/class.html)
-            $sfile = new File\SourceFile($class, $model);
-            $this->theme->drawFile($sfile);
+            if ($isHtml) {
+                // class source file (source/ns1/n2/class.html)
+                $sfile = new File\SourceFile($class, $model);
+                $this->theme->drawFile($sfile);
+            }
         }
-
-        // classes file (classes.html)
-        $file = new File\ClassesFile($this->classes);
-        $this->theme->drawFile($file);
 
         $namespaceAccessor = new NamespaceAccessor($this->classes);
         $namespaceAccessor->build();
@@ -164,9 +170,21 @@ class Documentation
 
         foreach ($byNamespace as $namespaceName => $nh) {
             // namespace files (namespace/ns1/n2/namespace.html)
-            $nfile = new File\NamespaceFile($nh);
+            $nfile = new File\NamespaceFile($nh, $models);
             $this->theme->drawFile($nfile);
         }
+
+        // index (index.html)
+        $indexfile = new File\IndexFile($namespaceAccessor, $models);
+        $this->theme->drawFile($indexfile);
+
+        if (!$isHtml) {
+            return;
+        }
+
+        // classes file (classes.html)
+        $file = new File\ClassesFile($this->classes);
+        $this->theme->drawFile($file);
 
         $sitemapFile = new File\Sitemap(
             $this->templatesPath,
@@ -180,10 +198,6 @@ class Documentation
         // namespaces files (namespaces.html)
         $nsfile = new File\NamespacesFile($namespaceAccessor);
         $this->theme->drawFile($nsfile);
-
-        // index (index.html)
-        $indexfile = new File\IndexFile($namespaceAccessor);
-        $this->theme->drawFile($indexfile);
 
         $this->theme->buildStaticDirectory();
 
@@ -219,23 +233,20 @@ class Documentation
      *
      * @return string|null
      */
-    public function findThemePathByName($name)
+    public function findThemePathByName($name): ?string
     {
-        // check the theme from the config
-        $path = null;
-
         foreach ($this->themesDirectories as $themeDir) {
             $path = rtrim($themeDir, '\\/') . DIRECTORY_SEPARATOR . $name;
             if (!str_starts_with($path, 'phar://')) {
                 $path = realpath($path);
             }
 
-            if (is_dir($path)) {
-                break;
+            if (false !== $path && is_dir($path)) {
+                return $path;
             }
         }
 
-        return $path;
+        return null;
     }
 
     /**
@@ -267,34 +278,32 @@ class Documentation
      */
     protected function initialize(): void
     {
-        $this->format = $this->options['format'] ?? $this->config->get('format', 'api') ?? 'html';
-        if (!in_array($this->format, self::FORMATS, true)) {
+        $format = $this->options['format'] ?? $this->config->get('format', 'api');
+        if (null !== $format && !in_array($format, self::FORMATS, true)) {
             throw new ConfigException(
-                sprintf('Unknown API format "%s", use one of: %s', $this->format, implode(', ', self::FORMATS))
+                sprintf('Unknown API format "%s", use one of: %s', $format, implode(', ', self::FORMATS))
             );
         }
 
         $themeConfig = $this->config->get('theme', 'api');
-        $isThemed    = 'json' !== $this->format;
-
-        if ($isThemed) {
-            if (!$themeConfig) {
-                throw new ConfigException('Theme configuration is not present');
-            }
-
-            $themeDir = $this->findThemeDirectory($themeConfig, $this->options['path']);
-
-            if (!file_exists($themeDir)) {
-                throw new ConfigException('There is no theme named ' . $themeConfig['name']);
-            }
+        if (!$themeConfig && 'json' !== $format) {
+            throw new ConfigException('Theme configuration is not present');
         }
 
         $outputDir = $this->findOutputDirectory($this->options['output']);
-
         if (!$outputDir) {
             throw new ConfigException('Api path (output directory) is not configured');
         }
 
+        $this->themeOptions = $this->prepareThemeOptions($themeConfig ?: [], $this->options['options']);
+
+        if ('json' !== $format) {
+            $themeConfig['options'] = $this->themeOptions;
+
+            $this->theme = $this->findTheme($themeConfig, $format, $outputDir);
+        }
+
+        $this->format          = $format ?? $this->theme->getFormat();
         $this->outputDirectory = $outputDir;
 
         if (!file_exists($outputDir)) {
@@ -307,15 +316,38 @@ class Documentation
             throw new Exception("Can't write output directory $outputDir");
         }
 
-        $this->themeOptions = $this->prepareThemeOptions($themeConfig ?: [], $this->options['options']);
+        $this->baseUrl = $this->options['url'];
+    }
 
-        if ($isThemed) {
-            $themeConfig['options'] = $this->themeOptions;
-
-            $this->theme = new Theme($themeDir, $outputDir, $themeConfig, $this->config, $this);
+    /**
+     * The theme to use: the one given with `--path` or named in config.json,
+     * or the built-in one when the latter is not for the format asked for.
+     * Without a format the theme decides.
+     *
+     * @throws ConfigException
+     */
+    private function findTheme(array $themeConfig, ?string $format, string $outputDir): Theme
+    {
+        $path     = $this->options['path'];
+        $themeDir = $this->findThemeDirectory($themeConfig, $path);
+        if (null === $themeDir) {
+            throw new ConfigException('There is no theme named ' . $themeConfig['name']);
         }
 
-        $this->baseUrl = $this->options['url'];
+        $theme = new Theme($themeDir, $outputDir, $themeConfig, $this->config, $this);
+        if (null === $format || $format === $theme->getFormat()) {
+            return $theme;
+        }
+
+        if (!empty($path)) {
+            throw new ConfigException(
+                sprintf('The theme "%s" writes %s, not %s', $path, $theme->getFormat(), $format)
+            );
+        }
+
+        $themeDir = $this->findThemePathByName(self::THEMES[$format]);
+
+        return new Theme($themeDir, $outputDir, $themeConfig, $this->config, $this);
     }
 
     /**

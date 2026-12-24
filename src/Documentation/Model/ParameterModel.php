@@ -30,4 +30,13 @@ final class ParameterModel
         public string $description,
     ) {
     }
+
+    /**
+     * The parameter in PHP, such as `int $size = 10`.
+     */
+    public function getSignature(): string
+    {
+        return $this->type . ' ' . ($this->isVariadic ? '...' : '') . '$' . $this->name
+            . (null === $this->default ? '' : ' = ' . $this->default);
+    }
 }
