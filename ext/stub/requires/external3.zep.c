@@ -31,6 +31,8 @@ ZEPHIR_INIT_CLASS(Stub_Requires_External3)
 
 PHP_METHOD(Stub_Requires_External3, req)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *path, path_sub, *requires, requires_sub, _0;
@@ -43,15 +45,17 @@ PHP_METHOD(Stub_Requires_External3, req)
 		Z_PARAM_ZVAL(path)
 		Z_PARAM_ZVAL(requires)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &path, &requires);
-	ZEPHIR_CALL_FUNCTION(NULL, "ob_clean", NULL, 72);
+	ZEPHIR_CALL_FUNCTION(NULL, "ob_clean", NULL, 86);
 	zephir_check_call_status();
 	if (zephir_require_zval(path) == FAILURE) {
 		RETURN_MM_NULL();
 	}
-	ZEPHIR_CALL_FUNCTION(&_0, "ob_get_contents", NULL, 73);
+	ZEPHIR_RESOLVE_METHOD_CACHED(requires, "setContent", &_zephir_call_cache[0]);
+	zephir_check_call_status();
+	ZEPHIR_CALL_FUNCTION(&_0, "ob_get_contents", NULL, 87);
 	zephir_check_call_status();
 	ZEPHIR_CALL_METHOD_CACHED(NULL, requires, "setContent", &_zephir_call_cache[0], &_0);
 	zephir_check_call_status();

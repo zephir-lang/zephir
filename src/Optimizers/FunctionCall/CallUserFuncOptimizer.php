@@ -18,8 +18,11 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Optimizers\OptimizerAbstract;
 
+use function array_fill;
+use function array_merge;
 use function array_slice;
 use function count;
+use function str_starts_with;
 
 /**
  * Optimizer for 'call_user_func'.
@@ -60,7 +63,13 @@ class CallUserFuncOptimizer extends OptimizerAbstract
          */
         $call->addCallStatusFlag($context);
 
-        $resolvedParams = $call->getReadOnlyResolvedParams($parameters, $context, $expression);
+        if ($this->checksCallbackFirst($expression, $parameters)) {
+            $resolvedParams = $this->resolveCallbackFirst($call, $parameters, $expression, $context);
+            $names          = array_fill(0, count($resolvedParams), null);
+        } else {
+            $resolvedParams = $call->getReadOnlyResolvedParams($parameters, $context, $expression);
+            $names          = $call->getArgumentNames();
+        }
 
         $context->headersManager->add('kernel/fcall');
 
@@ -68,7 +77,7 @@ class CallUserFuncOptimizer extends OptimizerAbstract
 
         $symbol = $context->backend->getVariableCode($symbolVariable);
         $context->codePrinter->output(
-            $this->getOutput($symbol, $resolvedParams, $call->getArgumentNames(), $context)
+            $this->getOutput($symbol, $resolvedParams, $names, $context)
         );
         $call->addCallStatusOrJump($context);
 
@@ -76,11 +85,80 @@ class CallUserFuncOptimizer extends OptimizerAbstract
     }
 
     /**
-     * The callback comes first, by position or as `callback:`.
+     * The callback comes first, by position or as `callback:`. A `callback:`
+     * after it names the parameter already passed, which the engine refuses
+     * when it binds the call, so that call is left to it (#2847).
      */
     protected function acceptsArguments(array $parameters): bool
     {
-        return [] !== $parameters && 'callback' === ($parameters[0]['name'] ?? 'callback');
+        if ([] === $parameters || 'callback' !== ($parameters[0]['name'] ?? 'callback')) {
+            return false;
+        }
+
+        foreach (array_slice($parameters, 1) as $parameter) {
+            if ('callback' === ($parameter['name'] ?? null)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The name PHP gives the function in its TypeError.
+     */
+    protected function functionName(): string
+    {
+        return 'call_user_func';
+    }
+
+    /**
+     * Whether PHP checks the callback before it evaluates the other arguments:
+     * written fully qualified, with every argument by position, PHP compiles
+     * the call to ZEND_INIT_USER_CALL. Unqualified in a namespace, where
+     * Zephir code always is, it is a plain call, whose arguments come first.
+     * Only other arguments whose evaluation can be observed show it.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2788
+     */
+    protected function checksCallbackFirst(array $expression, array $parameters): bool
+    {
+        if (!str_starts_with($expression['name'], '\\')) {
+            return false;
+        }
+
+        foreach ($parameters as $parameter) {
+            if (isset($parameter['name'])) {
+                return false;
+            }
+        }
+
+        return [] !== Call::argumentsWithEffects(array_slice($parameters, 1));
+    }
+
+    /**
+     * Evaluates the callback, holds it, checks it, and only then evaluates the
+     * other arguments, as ZEND_INIT_USER_CALL does.
+     *
+     * @return string[]
+     */
+    private function resolveCallbackFirst(
+        Call $call,
+        array $parameters,
+        array $expression,
+        CompilationContext $context
+    ): array {
+        [$callback] = (new Call())->getResolvedParams([$parameters[0]], $context, $expression);
+
+        $held = $context->symbolTable->getTempVariableForWrite('variable', $context);
+        $context->backend->copyOnWrite($held, $callback, $context);
+        $callback = $context->backend->getVariableCode($held);
+
+        $call->resolveBeforeArguments('USER_FUNC', '"' . $this->functionName() . '", ' . $callback, $context);
+
+        $arguments = (new Call())->getReadOnlyResolvedParams(array_slice($parameters, 1), $context, $expression);
+
+        return array_merge([$callback], $arguments);
     }
 
     /**
@@ -110,7 +188,8 @@ class CallUserFuncOptimizer extends OptimizerAbstract
             $context->codePrinter->output(
                 null === $names[$position]
                     ? 'zephir_array_fast_append(' . $code . ', ' . $param . ');'
-                    : 'zephir_array_update_string(' . $code . ', SL("' . $names[$position] . '"), ' . $param . ', PH_COPY);'
+                    : 'zephir_array_update_key(' . $code . ', '
+                        . $context->backend->internedString((string) $names[$position], $context) . ', ' . $param . ', PH_COPY);'
             );
         }
 

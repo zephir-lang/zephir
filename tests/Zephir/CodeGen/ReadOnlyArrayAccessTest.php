@@ -65,9 +65,9 @@ final class ReadOnlyArrayAccessTest extends TestCase
     }
 ZEP);
 
-        $this->assertStringContainsString('zephir_array_isset_string_fetch(', $body);
+        $this->assertStringContainsString('zephir_array_isset_key_fetch(', $body);
         $this->assertMatchesRegularExpression(
-            '/zephir_array_isset_string_fetch\([^;]*,\s*0\)/',
+            '/zephir_array_isset_key_fetch\([^;]*,\s*0\)/',
             $body,
             "The fetch must ask for an owned value from a container that may be an object.\n$body"
         );
@@ -75,7 +75,7 @@ ZEP);
 
     /**
      * `let x = c["k"]` on an untyped container, kernel/array.c
-     * zephir_array_fetch_string().
+     * zephir_array_fetch_key().
      */
     public function testReadFromAnUntypedContainerIsNotReadOnly(): void
     {
@@ -94,7 +94,7 @@ ZEP);
     }
 ZEP);
 
-        $this->assertStringContainsString('zephir_array_fetch_string(', $body);
+        $this->assertStringContainsString('zephir_array_fetch_key(', $body);
         $this->assertStringNotContainsString(
             'PH_READONLY',
             $body,

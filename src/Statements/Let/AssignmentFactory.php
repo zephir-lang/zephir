@@ -134,7 +134,7 @@ final class AssignmentFactory
     }
 
     /**
-     * Process static property assignments with operator support
+     * Process static property assignments, plain or compound
      */
     private static function processStaticProperty(
         array $assignment,
@@ -145,21 +145,12 @@ final class AssignmentFactory
         $variable = $assignment['variable'];
         $property = $assignment['property'];
 
-        // Determine the handler class based on operator
-        if ($assignType === 'static-property' && isset($assignment['operator'])) {
-            $handler = match ($assignment['operator']) {
-                'add-assign' => new StaticPropertyAdd(),
-                'sub-assign' => new StaticPropertySub(),
-                default => new StaticProperty(),
-            };
-        } else {
-            $handler = match ($assignType) {
-                'static-property' => new StaticProperty(),
-                'static-property-append' => new StaticPropertyAppend(),
-                'static-property-array-index' => new StaticPropertyArrayIndex(),
-                'static-property-array-index-append' => new StaticPropertyArrayIndexAppend(),
-            };
-        }
+        $handler = match ($assignType) {
+            'static-property' => new StaticProperty(),
+            'static-property-append' => new StaticPropertyAppend(),
+            'static-property-array-index' => new StaticPropertyArrayIndex(),
+            'static-property-array-index-append' => new StaticPropertyArrayIndexAppend(),
+        };
 
         $handler->assignStatic($variable, $property, $resolvedExpr, $compilationContext, $assignment);
     }

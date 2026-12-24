@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Zephir;
 
 use ReflectionException;
-use ReflectionMethod;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Visibility;
@@ -58,6 +57,17 @@ class MethodCall extends Call
     public const CALL_NORMAL = 1;
 
     /**
+     * Receiver expressions a read-only read borrows from their container.
+     */
+    private const BORROWED_RECEIVER_TYPES = [
+        'array-access',
+        'property-access',
+        'property-dynamic-access',
+        'property-string-access',
+        'static-property-access',
+    ];
+
+    /**
      * Built-in array-method names that are dispatched via ArrayType when the
      * caller is a generic `variable` (i.e. `var`) that may hold an array.
      * A receiver that holds an object calls its method, as PHP does: a class
@@ -93,8 +103,20 @@ class MethodCall extends Call
     {
         $expression = $expr->getExpression();
 
+        /**
+         * A read-only read of a property or an element borrows it from its
+         * container, which an argument may drop before the call is made. PHP
+         * holds the object from before the arguments, so such a receiver is
+         * read into a variable of its own, released once the call has run.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2788
+         */
+        $argumentsHaveEffects = [] !== self::argumentsWithEffects($expression['parameters'] ?? []);
+        $ownsReceiver         = $argumentsHaveEffects
+            && in_array($expression['variable']['type'], self::BORROWED_RECEIVER_TYPES, true);
+
         $exprVariable = new Expression($expression['variable']);
-        $exprVariable->setReadOnly(true);
+        $exprVariable->setReadOnly(!$ownsReceiver);
         $exprCompiledVariable = $exprVariable->compile($compilationContext);
 
         $builtInType = false;
@@ -105,6 +127,10 @@ class MethodCall extends Call
                     $compilationContext,
                     $expression
                 );
+                if ($ownsReceiver && $variableVariable->isTemporal()) {
+                    $this->heldVariables[] = $variableVariable;
+                }
+
                 switch ($variableVariable->getType()) {
                     case 'variable':
                         $caller = $variableVariable;
@@ -119,7 +145,14 @@ class MethodCall extends Call
                             $builtInType = new ArrayType();
                             $caller      = $exprCompiledVariable;
                         } elseif ('either' === $receiverType) {
-                            return $this->compileArrayOrObjectCall($expr, $exprCompiledVariable, $compilationContext);
+                            $compiled = $this->compileArrayOrObjectCall(
+                                $expr,
+                                $exprCompiledVariable,
+                                $compilationContext
+                            );
+                            $this->releaseHeldVariables($compilationContext);
+
+                            return $compiled;
                         }
                         break;
                     default:
@@ -225,6 +258,7 @@ class MethodCall extends Call
                 $symbolVariable->setDynamicTypes('undefined');
             }
         } else {
+            /* The result of a built-in may still read the receiver, which is released with the frame */
             return $builtInType->invokeMethod($methodName, $caller, $compilationContext, $this, $expression);
         }
 
@@ -283,6 +317,12 @@ class MethodCall extends Call
                             }
                         }
 
+                        if (!$found && $classDefinition->hasInternalLineage()) {
+                            $this->warnMethodLeftToRunTime($classDefinition->getCompleteName(), $expression, $compilationContext);
+                            $found = true;
+                            $check = false;
+                        }
+
                         if (!$found) {
                             $possibleMethod = $classDefinition->getPossibleMethodName($expression['name']);
                             if ($possibleMethod && $expression['name'] != $possibleMethod) {
@@ -335,7 +375,7 @@ class MethodCall extends Call
                                     'the method has: %d, passed: %d',
                                     $classDefinition->getCompleteName(),
                                     $expression['name'],
-                                    $expectedNumberParameters,
+                                    $numberParameters,
                                     $callNumberParameters
                                 ),
                                 $expression
@@ -369,6 +409,7 @@ class MethodCall extends Call
 
                     if (count($classTypes)) {
                         $numberImplemented = 0;
+                        $leftToRunTime     = null;
                         $compiler          = $compilationContext->compiler;
                         foreach ($classTypes as $classType) {
                             if (
@@ -392,7 +433,11 @@ class MethodCall extends Call
 
                                 if (!$classDefinition->hasMethod($methodName)) {
                                     if (!$classDefinition->isInterface()) {
-                                        if (1 == count($classTypes)) {
+                                        if (null === $leftToRunTime && $classDefinition->hasInternalLineage()) {
+                                            $leftToRunTime = $classType;
+                                        }
+
+                                        if (1 == count($classTypes) && null === $leftToRunTime) {
                                             throw new CompilerException(
                                                 sprintf(
                                                     "Class '%s' does not implement method: '%s'",
@@ -432,10 +477,10 @@ class MethodCall extends Call
                                             throw new CompilerException(
                                                 sprintf(
                                                     "Method '%s::%s' called with a wrong number of parameters, " .
-                                                    'the method has: %d, passed: %s',
+                                                    'the method has: %d, passed: %d',
                                                     $className,
                                                     $expression['name'],
-                                                    $expectedNumberParameters,
+                                                    $numberParameters,
                                                     $callNumberParameters
                                                 ),
                                                 $expression
@@ -475,7 +520,9 @@ class MethodCall extends Call
 
                         if (0 == $numberImplemented) {
                             if (!$classDefinition->isInterface()) {
-                                if (count($classTypes) > 1) {
+                                if (null !== $leftToRunTime) {
+                                    $this->warnMethodLeftToRunTime($leftToRunTime, $expression, $compilationContext);
+                                } elseif (count($classTypes) > 1) {
                                     throw new CompilerException(
                                         sprintf(
                                             "None of classes: '%s' implement method: '%s'",
@@ -552,26 +599,6 @@ class MethodCall extends Call
         }
 
         /**
-         * Some parameters in internal methods receive parameters as references
-         */
-        if (isset($expression['parameters'])) {
-            $references = [];
-            if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
-                if (isset($method)) {
-                    if ($method instanceof ReflectionMethod) {
-                        $position = 0;
-                        foreach ($method->getParameters() as $parameter) {
-                            if ($parameter->isPassedByReference()) {
-                                $references[$position] = true;
-                            }
-                            ++$position;
-                        }
-                    }
-                }
-            }
-        }
-
-        /**
          * Include fcall header
          */
         $compilationContext->headersManager->add('kernel/fcall');
@@ -581,8 +608,90 @@ class MethodCall extends Call
          */
         $compilationContext->symbolTable->mustGrownStack(true);
 
+        $isInternal = false;
+        if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
+            [$numberPoly, $resolvedMethod, $receiverDefinition] = $this->getRealCalledMethod(
+                $compilationContext,
+                $variableVariable,
+                $methodName
+            );
+
+            $isInternal = is_object($resolvedMethod) && $resolvedMethod->isInternal();
+        }
+
         /**
-         * Mark references
+         * PHP looks the method up, and holds the object it is called on and the
+         * name, before it evaluates the arguments (ZEND_INIT_METHOD_CALL): a
+         * call it cannot make throws before any of them runs, and an argument
+         * that assigns the variable holding the object changes nothing for the
+         * call. Only arguments whose evaluation can be observed show either. A
+         * method declared `internal` is called directly, with nothing to look up.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2788
+         */
+        $receiver     = $variableVariable;
+        $cachePointer = null;
+        $namedBinding = null;
+        if ($argumentsHaveEffects && !$isInternal) {
+            $receiver     = $this->holdAcrossArguments($variableVariable, $expression['parameters'], $compilationContext);
+            $receiverCode = $compilationContext->backend->getVariableCode($receiver);
+
+            if (self::CALL_DYNAMIC == $type) {
+                $variableMethod = $this->holdAcrossArguments($variableMethod, $expression['parameters'], $compilationContext);
+                $methodCode     = $compilationContext->backend->getVariableCode($variableMethod);
+                if (FunctionCall::hasNamedArgument($expression)) {
+                    $this->resolveBeforeArguments(
+                        'CLASS_METHOD_ZVAL',
+                        'zephir_fcall_method, NULL, ' . $receiverCode . ', ' . $methodCode,
+                        $compilationContext
+                    );
+                } else {
+                    $this->resolveBeforeArguments(
+                        'METHOD_ZVAL',
+                        $receiverCode . ', ' . $methodCode . ', NULL, 0',
+                        $compilationContext
+                    );
+                }
+            } elseif (!$this->isResolvedAtCompileTime($variableVariable, $method ?? null, $expression, $compilationContext)) {
+                if (FunctionCall::hasNamedArgument($expression)) {
+                    $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+                    $this->resolveBeforeArguments(
+                        'CLASS_METHOD_CACHED',
+                        'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '", ' . $cachePointer,
+                        $compilationContext
+                    );
+                } else {
+                    $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+                    $this->resolveBeforeArguments(
+                        'METHOD_CACHED',
+                        $receiverCode . ', "' . $expression['name'] . '", ' . $cachePointer,
+                        $compilationContext
+                    );
+                }
+            }
+
+            /**
+             * A named argument binds to the method the object has, which a
+             * method known at compile time may not be, so it is checked
+             * against the call itself even where the method is not looked up
+             * before the arguments (#2847). A name known at compile time
+             * shares the call site's cache with the call (#2793).
+             */
+            if (FunctionCall::hasNamedArgument($expression)) {
+                if (self::CALL_DYNAMIC == $type) {
+                    $namedBinding = ['CLASS_METHOD_ZVAL', 'zephir_fcall_method, NULL, ' . $receiverCode . ', ' . $methodCode];
+                } else {
+                    $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+                    $namedBinding = [
+                        'CLASS_METHOD_CACHED',
+                        'zephir_fcall_method, NULL, ' . $receiverCode . ', "' . $expression['name'] . '", ' . $cachePointer,
+                    ];
+                }
+            }
+        }
+
+        /**
+         * Resolve the arguments
          */
         $params = [];
         $named  = null;
@@ -591,17 +700,10 @@ class MethodCall extends Call
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
+                $namedBinding,
             );
 
             [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
-
-            if (count($references)) {
-                foreach ($params as $position => $param) {
-                    if (isset($references[$position])) {
-                        $compilationContext->codePrinter->output('Z_SET_ISREF_P(' . $param . ');');
-                    }
-                }
-            }
 
             // We check here if a correct parameter type is passed to the called method
             if (self::CALL_NORMAL == $type) {
@@ -755,14 +857,7 @@ class MethodCall extends Call
 
         // Generate the code according to the call type
         if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
-            [$numberPoly, $resolvedMethod, $receiverDefinition] = $this->getRealCalledMethod(
-                $compilationContext,
-                $variableVariable,
-                $methodName
-            );
-
-            $isInternal = false;
-            $twin       = null;
+            $twin = null;
             if (is_object($resolvedMethod)) {
                 $method = $resolvedMethod;
 
@@ -781,7 +876,6 @@ class MethodCall extends Call
                     );
                 }
 
-                $isInternal = $method->isInternal();
                 if ($isInternal && $numberPoly > 1) {
                     throw new CompilerException(
                         "Cannot resolve method: '" . $expression['name'] . "' in polymorphic variable",
@@ -809,7 +903,7 @@ class MethodCall extends Call
                  *
                  * @see https://github.com/zephir-lang/zephir/issues/2790
                  */
-                $cachePointer = $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
+                $cachePointer ??= $compilationContext->cacheManager->getMethodCache()->get($compilationContext);
 
                 /**
                  * The call carries the name as it was written, not the lowered
@@ -820,7 +914,7 @@ class MethodCall extends Call
                  */
                 $call = fn () => $compilationContext->backend->callMethod(
                     $isExpecting ? $symbolVariable : null,
-                    $variableVariable,
+                    $receiver,
                     $expression['name'],
                     $cachePointer,
                     count($params) ? $params : null,
@@ -832,7 +926,7 @@ class MethodCall extends Call
                 if (null !== $twin) {
                     $conditions = $this->twinConditions(
                         $method,
-                        $variableVariable,
+                        $receiver,
                         $receiverDefinition,
                         $cachePointer,
                         $params,
@@ -848,7 +942,7 @@ class MethodCall extends Call
                         fn () => $this->emitInternalMethodCall(
                             $twin,
                             false,
-                            $compilationContext->backend->getVariableCode($variableVariable)
+                            $compilationContext->backend->getVariableCode($receiver)
                                 . ', ' . $method->getClassDefinition()->getClassEntry($compilationContext),
                             $params,
                             $symbolVariable,
@@ -890,7 +984,7 @@ class MethodCall extends Call
 
                 $compilationContext->backend->callMethod(
                     $isExpecting ? $symbolVariable : null,
-                    $variableVariable,
+                    $receiver,
                     $variableMethod,
                     $cachePointer,
                     count($params) ? $params : null,
@@ -901,6 +995,7 @@ class MethodCall extends Call
         }
 
         $this->releaseNamedArguments($compilationContext);
+        $this->releaseHeldVariables($compilationContext);
 
         // Temporary variables must be copied if they have more than one reference
         foreach ($this->getMustCheckForCopyVariables() as $checkVariable) {
@@ -912,17 +1007,6 @@ class MethodCall extends Call
             $tempVariable->setIdle(true);
         }
 
-        // Release parameters marked as references
-        if (isset($expression['parameters'])) {
-            if (count($references)) {
-                foreach ($params as $position => $param) {
-                    if (isset($references[$position])) {
-                        $compilationContext->codePrinter->output('Z_UNSET_ISREF_P(' . $param . ');');
-                    }
-                }
-            }
-        }
-
         $this->addCallStatusOrJump($compilationContext);
 
         if ($isExpecting) {
@@ -930,6 +1014,37 @@ class MethodCall extends Call
         }
 
         return new CompiledExpression('null', null, $expression);
+    }
+
+    /**
+     * Whether the call is known at compile time to reach a method, so that
+     * nothing can stop it before its arguments: the constructor `new` calls,
+     * which ZEND_NEW has settled, or `this->m()` for a method the class has,
+     * which no get_method handler of an internal ancestor can refuse, outside
+     * a closure, which may be bound to any object, and a trait, whose class
+     * is only known at run time.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2788
+     */
+    private function isResolvedAtCompileTime(
+        Variable $receiver,
+        mixed $method,
+        array $expression,
+        CompilationContext $compilationContext
+    ): bool {
+        if (!empty($expression['new-constructor'])) {
+            return true;
+        }
+
+        if ('this' !== $receiver->getRealName() || !$method instanceof Method) {
+            return false;
+        }
+
+        $classDefinition = $compilationContext->classDefinition;
+
+        return !$classDefinition->isClosure()
+            && !$classDefinition->isTrait()
+            && !$classDefinition->hasInternalLineage();
     }
 
     /**
@@ -1069,6 +1184,27 @@ class MethodCall extends Call
     }
 
     /**
+     * A method an internal class, or a class extending one, does not declare
+     * may still be provided by the object's get_method handler at run time,
+     * such as Closure::__invoke(), a PDO driver method or a method an SPL
+     * iterator forwards to its inner iterator. PHP decides when the call is
+     * made, and so does the compiled call.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2786
+     */
+    private function warnMethodLeftToRunTime(string $className, array $expression, CompilationContext $compilationContext): void
+    {
+        $compilationContext->logger->warning(
+            sprintf(
+                "Class '%s' does not declare method '%s', the call is left to run time",
+                $className,
+                $expression['name']
+            ),
+            ['nonexistent-method', $expression]
+        );
+    }
+
+    /**
      * The run-time conditions under which this call runs the C copy of
      * $method, or null when it cannot take the call.
      *
@@ -1098,6 +1234,23 @@ class MethodCall extends Call
         }
 
         if ('this' === $caller->getRealName() && $this->isStaticallyDispatched($method, $receiver, $compilationContext)) {
+            /**
+             * An internal ancestor may give the object a get_method handler of
+             * its own, which PHP asks before the call and which can refuse it,
+             * such as for an SplFileObject whose parent constructor has not
+             * run yet (#2786). The method's class covers a closure, the class
+             * being compiled a method a trait brought in.
+             */
+            if (
+                $method->getClassDefinition()->hasInternalLineage()
+                || $compilationContext->classDefinition->hasInternalLineage()
+            ) {
+                $checks[] = sprintf(
+                    'zephir_has_std_get_method(%s)',
+                    $compilationContext->backend->getVariableCode($caller)
+                );
+            }
+
             $checks[] = 'zephir_has_stack_for_direct_call()';
 
             return $checks;

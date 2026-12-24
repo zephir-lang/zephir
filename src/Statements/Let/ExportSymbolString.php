@@ -48,6 +48,7 @@ class ExportSymbolString extends ExportSymbol
         array $statement,
         string $suffix = '',
     ): string {
-        return 'zephir_set_symbol_str' . $suffix . '(SL("' . $statement['variable'] . '")';
+        return 'zephir_set_symbol_key' . $suffix . '('
+            . $compilationContext->backend->internedString((string) $statement['variable'], $compilationContext);
     }
 }

@@ -12,26 +12,49 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/concat.h"
 #include "kernel/object.h"
+#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_55__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 55__closure, stub, 55__closure, stub_55__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_55__closure_ce, SL("seed"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_55__closure_ce, SL("tag"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_55__closure_ce, SL("__$zephir_this"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_55__closure, __invoke)
 {
-	zval seed;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zval tag, __$zephir_this, _0;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&seed);
-	zephir_read_property(&seed, this_ptr, SL("seed"), PH_NOISY_CC | PH_READONLY);
+	ZVAL_UNDEF(&tag);
+	ZVAL_UNDEF(&__$zephir_this);
+	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[3];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
+	zephir_read_property_fast(&__$zephir_this, this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "__$zephir_this"), PH_NOISY_CC | PH_READONLY);
+	zephir_memory_observe(&tag);
+	zephir_read_property_fast(&tag, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "tag"), PH_NOISY_CC);
+	this_ptr = &__$zephir_this;
 
-	RETVAL_ZVAL(Z_REFVAL_P(&seed), 1, 0);
-	return;
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 214, PH_NOISY_CC | PH_READONLY);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_CONCAT_VSV(return_value, &tag, ":", &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	RETURN_MM();
 }
 

@@ -225,10 +225,32 @@ class FunctionCall extends Call
         }
 
         /**
+         * PHP takes hold of the callable and checks it (ZEND_INIT_DYNAMIC_CALL)
+         * before it evaluates the arguments: a value it cannot call throws
+         * before any of them runs, and an argument that assigns the variable
+         * changes nothing for the call.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2788
+         */
+        if ([] !== self::argumentsWithEffects($expression['parameters'] ?? [])) {
+            $variable = $this->holdAcrossArguments($variable, $expression['parameters'], $compilationContext);
+            $this->resolveBeforeArguments(
+                'ZVAL_FUNCTION',
+                $compilationContext->backend->getVariableCode($variable) . ', NULL, 0',
+                $compilationContext
+            );
+        }
+
+        /**
          * Resolve parameters
          */
         if (isset($expression['parameters'])) {
-            $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+            $params = $this->getResolvedParams(
+                $expression['parameters'],
+                $compilationContext,
+                $expression,
+                ['ZVAL_FUNCTION', $compilationContext->backend->getVariableCode($variable)]
+            );
         } else {
             $params = [];
         }
@@ -286,6 +308,7 @@ class FunctionCall extends Call
             $named
         );
         $this->releaseNamedArguments($compilationContext);
+        $this->releaseHeldVariables($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -371,13 +394,30 @@ class FunctionCall extends Call
         $this->byReferenceParameters = $this->byReferenceParameterPositions($funcName);
 
         /**
+         * PHP looks a function up before it evaluates the arguments
+         * (ZEND_INIT_FCALL_BY_NAME): one that does not exist throws before any
+         * of them runs. A function known at compile time is taken to exist,
+         * as the extension is built against it.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2788
+         */
+        if (!$exists && [] !== self::argumentsWithEffects($expression['parameters'] ?? [])) {
+            $this->resolveBeforeArguments(
+                'FUNCTION',
+                '"' . str_replace('\\', '\\\\', $resolvedName) . '", NULL, 0',
+                $compilationContext
+            );
+        }
+
+        /**
          * Resolve parameters
          */
         if (isset($expression['parameters'])) {
+            $namedBinding = ['FUNCTION', '"' . str_replace('\\', '\\\\', $resolvedName) . '"'];
             if ($readOnly) {
-                $params = $this->getReadOnlyResolvedParams($expression['parameters'], $compilationContext, $expression);
+                $params = $this->getReadOnlyResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
             } else {
-                $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression);
+                $params = $this->getResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
             }
         } else {
             $params = [];
@@ -514,6 +554,7 @@ class FunctionCall extends Call
         }
 
         $this->releaseNamedArguments($compilationContext);
+        $this->releaseHeldVariables($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference

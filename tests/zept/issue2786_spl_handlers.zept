@@ -1,0 +1,352 @@
+--TEST--
+Issue #2786: SPL objects whose class answers method lookups itself, by forwarding to an inner iterator or checking its state, behave as in PHP
+--FILE--
+namespace Stub;
+
+function callSecret(var o)
+{
+	return o->secret();
+}
+
+class SplCaller
+{
+	public function count(var it)
+	{
+		return it->count();
+	}
+
+	public function arrayCopy(var it)
+	{
+		return it->getArrayCopy();
+	}
+
+	public function missing(var it)
+	{
+		return it->missingMethod();
+	}
+
+	public function typedArrayCopy(<\IteratorIterator> it)
+	{
+		return it->getArrayCopy();
+	}
+
+	public function dynamic(var it, string name)
+	{
+		return it->{name}();
+	}
+
+	public function hasThenClass(var it)
+	{
+		var has;
+
+		let has = method_exists(it, "getArrayCopy");
+
+		return [has, get_class(it)];
+	}
+
+	public function hasDynamicThenClass(var it, string name)
+	{
+		var has;
+
+		let has = method_exists(it, name);
+
+		return [has, get_class(it)];
+	}
+
+	public function newFile(string path)
+	{
+		var f;
+
+		let f = new \SplFileObject(path);
+
+		return f->getFilename();
+	}
+
+	public function newTemp()
+	{
+		var f;
+
+		let f = new \SplTempFileObject();
+
+		return f->getFilename();
+	}
+
+	public function newGlob(string pattern)
+	{
+		var g;
+
+		let g = new \GlobIterator(pattern);
+
+		return g->count();
+	}
+
+	public function newRecursive(array data)
+	{
+		var it;
+
+		let it = new \RecursiveIteratorIterator(new \RecursiveArrayIterator(data));
+
+		return iterator_to_array(it, false);
+	}
+
+	public function countAll(array its)
+	{
+		var it, out;
+
+		let out = [];
+		for it in its {
+			let out[] = it->count();
+		}
+
+		return out;
+	}
+
+	public function innerClasses(array its)
+	{
+		var it, out;
+
+		let out = [];
+		for it in its {
+			let out[] = get_class(it->getInnerIterator());
+		}
+
+		return out;
+	}
+
+	public function flags(var f)
+	{
+		return f->getFlags();
+	}
+
+	public function iterate(var it)
+	{
+		var k, v, out;
+
+		let out = [];
+		for k, v in it {
+			let out[] = k . "=" . v;
+		}
+
+		return out;
+	}
+}
+
+--FILE--
+namespace Stub;
+
+class EarlyFile extends \SplFileObject
+{
+	public function __construct(string path)
+	{
+		var p;
+
+		let p = this->normalize(path);
+		parent::__construct(p);
+	}
+
+	public function normalize(string path) -> string
+	{
+		return path;
+	}
+}
+
+--FILE--
+namespace Stub;
+
+class DeferredFile extends \SplFileObject
+{
+	public function __construct(string path, var before = null)
+	{
+		if before !== null {
+			{before}(this);
+		}
+
+		parent::__construct(path);
+	}
+}
+--FILE--
+namespace Stub;
+
+class EarlyRecursive extends \RecursiveIteratorIterator
+{
+	public function __construct(var it)
+	{
+		this->prepare();
+		parent::__construct(it);
+	}
+
+	public function prepare() -> string
+	{
+		return "prepared";
+	}
+}
+
+--FILE--
+namespace Stub;
+
+class SecretIterator extends \IteratorIterator
+{
+	protected function secret() -> string
+	{
+		return "secret";
+	}
+
+	public function viaFunction()
+	{
+		return \Stub\callSecret(this);
+	}
+
+	public function viaMethod()
+	{
+		return this->secret();
+	}
+
+	public function ownCopy()
+	{
+		return this->getArrayCopy();
+	}
+}
+
+--FILE--
+namespace Stub;
+
+class EvenFilter extends \FilterIterator
+{
+	public function accept() -> bool
+	{
+		return this->current() % 2 == 0;
+	}
+}
+--USAGE--
+namespace Mirror;
+
+function callSecret($o) { return $o->secret(); }
+
+class SplCaller
+{
+    public function count($it) { return $it->count(); }
+    public function arrayCopy($it) { return $it->getArrayCopy(); }
+    public function missing($it) { return $it->missingMethod(); }
+    public function typedArrayCopy(\IteratorIterator $it) { return $it->getArrayCopy(); }
+    public function dynamic($it, string $name) { return $it->{$name}(); }
+    public function hasThenClass($it) { $has = method_exists($it, "getArrayCopy"); return [$has, get_class($it)]; }
+    public function hasDynamicThenClass($it, string $name) { $has = method_exists($it, $name); return [$has, get_class($it)]; }
+    public function newFile(string $path) { $f = new \SplFileObject($path); return $f->getFilename(); }
+    public function newTemp() { $f = new \SplTempFileObject(); return $f->getFilename(); }
+    public function newGlob(string $pattern) { $g = new \GlobIterator($pattern); return $g->count(); }
+    public function newRecursive(array $data) { $it = new \RecursiveIteratorIterator(new \RecursiveArrayIterator($data)); return iterator_to_array($it, false); }
+    public function countAll(array $its) { $out = []; foreach ($its as $it) { $out[] = $it->count(); } return $out; }
+    public function innerClasses(array $its) { $out = []; foreach ($its as $it) { $out[] = get_class($it->getInnerIterator()); } return $out; }
+    public function flags($f) { return $f->getFlags(); }
+    public function iterate($it) { $out = []; foreach ($it as $k => $v) { $out[] = $k . "=" . $v; } return $out; }
+}
+
+class EarlyFile extends \SplFileObject
+{
+    public function __construct(string $path) { $p = $this->normalize($path); parent::__construct($p); }
+    public function normalize(string $path): string { return $path; }
+}
+
+class DeferredFile extends \SplFileObject
+{
+    public function __construct(string $path, $before = null) { if ($before !== null) { $before($this); } parent::__construct($path); }
+}
+
+class EarlyRecursive extends \RecursiveIteratorIterator
+{
+    public function __construct($it) { $this->prepare(); parent::__construct($it); }
+    public function prepare(): string { return "prepared"; }
+}
+
+class SecretIterator extends \IteratorIterator
+{
+    protected function secret(): string { return "secret"; }
+    public function viaFunction() { return callSecret($this); }
+    public function viaMethod() { return $this->secret(); }
+    public function ownCopy() { return $this->getArrayCopy(); }
+}
+
+class EvenFilter extends \FilterIterator
+{
+    public function accept(): bool { return $this->current() % 2 == 0; }
+}
+
+set_error_handler(function (int $no, string $message): bool {
+    throw new \ErrorException($message);
+});
+
+function run(callable $fn): string
+{
+    try {
+        return json_encode($fn());
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . str_replace(["Stub\\", "Mirror\\"], "", $e->getMessage());
+    }
+}
+
+$numbers = fn () => new \ArrayIterator([1, 2, 3]);
+$checks = [
+    "IteratorIterator count" => fn ($c, $ns) => $c->count(new \IteratorIterator($numbers())),
+    "LimitIterator count" => fn ($c, $ns) => $c->count(new \LimitIterator($numbers(), 0, 2)),
+    "CachingIterator count" => fn ($c, $ns) => $c->count(new \CachingIterator($numbers())),
+    "IteratorIterator getArrayCopy" => fn ($c, $ns) => $c->arrayCopy(new \IteratorIterator($numbers())),
+    "IteratorIterator over generator getArrayCopy" => fn ($c, $ns) => $c->arrayCopy(new \IteratorIterator((function () { yield 1; })())),
+    "IteratorIterator missing" => fn ($c, $ns) => $c->missing(new \IteratorIterator($numbers())),
+    "IteratorIterator dynamic count" => fn ($c, $ns) => $c->dynamic(new \IteratorIterator($numbers()), "count"),
+    "IteratorIterator dynamic COUNT" => fn ($c, $ns) => $c->dynamic(new \IteratorIterator($numbers()), "COUNT"),
+    "RecursiveIteratorIterator getArrayCopy" => fn ($c, $ns) => $c->arrayCopy(new \RecursiveIteratorIterator(new \RecursiveArrayIterator([1, [2, 3]]))),
+    "RecursiveIteratorIterator missing" => fn ($c, $ns) => $c->missing(new \RecursiveIteratorIterator(new \RecursiveArrayIterator([1]))),
+    "typed receiver forwarding" => fn ($c, $ns) => $c->typedArrayCopy(new \IteratorIterator($numbers())),
+    "this forwarding" => fn ($c, $ns) => (new ($ns . "SecretIterator")($numbers()))->ownCopy(),
+    "subclass forwarding" => fn ($c, $ns) => $c->arrayCopy(new ($ns . "SecretIterator")($numbers())),
+    "method_exists forwarded" => fn ($c, $ns) => $c->hasThenClass(new \IteratorIterator($numbers())),
+    "method_exists dynamic forwarded" => fn ($c, $ns) => $c->hasDynamicThenClass(new \IteratorIterator($numbers()), "getArrayCopy"),
+    "method_exists recursive" => fn ($c, $ns) => $c->hasThenClass(new \RecursiveIteratorIterator(new \RecursiveArrayIterator([1]))),
+    "new SplFileObject" => fn ($c, $ns) => $c->newFile(__FILE__),
+    "new SplTempFileObject" => fn ($c, $ns) => $c->newTemp(),
+    "new GlobIterator" => fn ($c, $ns) => $c->newGlob(__FILE__),
+    "new RecursiveIteratorIterator" => fn ($c, $ns) => $c->newRecursive([1, [2, 3]]),
+    "early SplFileObject" => fn ($c, $ns) => (new ($ns . "EarlyFile")(__FILE__))->getFilename(),
+    "early RecursiveIteratorIterator" => fn ($c, $ns) => iterator_to_array(new ($ns . "EarlyRecursive")(new \RecursiveArrayIterator([1])), false),
+    "protected via function" => fn ($c, $ns) => (new ($ns . "SecretIterator")($numbers()))->viaFunction(),
+    "protected via method" => fn ($c, $ns) => (new ($ns . "SecretIterator")($numbers()))->viaMethod(),
+    "for-in FilterIterator" => fn ($c, $ns) => $c->iterate(new ($ns . "EvenFilter")(new \ArrayIterator([1, 2, 3, 4]))),
+    "for-in IteratorIterator" => fn ($c, $ns) => $c->iterate(new \IteratorIterator(new \ArrayIterator(["a" => 1, "b" => 2]))),
+    "one call site, forwarded and own count" => fn ($c, $ns) => $c->countAll([
+        new \IteratorIterator($numbers()),
+        new \ArrayIterator([1, 2]),
+        new \IteratorIterator(new \ArrayIterator([1])),
+        new \LimitIterator(new \ArrayIterator([1, 2, 3, 4]), 1, 1),
+    ]),
+    "one call site, cached own method" => fn ($c, $ns) => $c->innerClasses([
+        new \IteratorIterator($numbers()),
+        new \IteratorIterator(new \ArrayObject([1])),
+        new \IteratorIterator((function () { yield 1; })()),
+    ]),
+    "state check on a first call" => fn ($c, $ns) => $c->flags(new ($ns . "DeferredFile")(__FILE__, fn ($o) => $c->flags($o))),
+    "cached call skips the state check" => function ($c, $ns) {
+        $first = $c->flags(new ($ns . "DeferredFile")(__FILE__));
+        $seen = null;
+        new ($ns . "DeferredFile")(__FILE__, function ($o) use ($c, &$seen) { $seen = $c->flags($o); });
+
+        return [$first, $seen];
+    },
+    "incomplete class" => fn ($c, $ns) => $c->count(unserialize('O:7:"Missing":0:{}')),
+];
+$sides = [[new \Stub\SplCaller(), "Stub\\"], [new SplCaller(), "Mirror\\"]];
+$results = [];
+foreach ($sides as $side => [$caller, $ns]) {
+    foreach ($checks as $label => $check) {
+        $results[$side][$label] = run(fn () => $check($caller, $ns));
+    }
+}
+$checked = 0;
+foreach ($results[1] as $label => $expected) {
+    $checked++;
+    if ($expected !== $results[0][$label]) {
+        echo "$label: zephir {$results[0][$label]} php $expected\n";
+    }
+}
+echo 31 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

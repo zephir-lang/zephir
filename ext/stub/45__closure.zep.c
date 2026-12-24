@@ -12,8 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
-#include "kernel/operators.h"
 #include "kernel/object.h"
 
 
@@ -21,33 +19,20 @@ ZEPHIR_INIT_CLASS(stub_45__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 45__closure, stub, 45__closure, stub_45__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_45__closure_ce, SL("counter"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_45__closure_ce, SL("value"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_45__closure, __invoke)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval counter, _0, _1;
+	zval value;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&counter);
-	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_read_property(&counter, this_ptr, SL("counter"), PH_NOISY_CC | PH_READONLY);
+	ZVAL_UNDEF(&value);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&value, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "value"), PH_NOISY_CC | PH_READONLY);
 
-	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, 1);
-	ZEPHIR_INIT_VAR(&_1);
-	zephir_add_function(&_1, Z_REFVAL_P(&counter), &_0);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	ZEPHIR_CPY_WRT(Z_REFVAL_P(&counter), &_1);
-	RETVAL_ZVAL(Z_REFVAL_P(&counter), 1, 0);
-	RETURN_MM();
+	RETVAL_ZVAL(&value, 1, 0);
+	return;
 }
 

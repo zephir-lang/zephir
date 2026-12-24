@@ -1,0 +1,163 @@
+--TEST--
+Issue #2793: a method name held in a variable is looked up once per call, in any case, and keeps its spelling
+--FILE--
+namespace Stub;
+
+abstract class Issue2793DynamicBase
+{
+	abstract public static function hollow();
+}
+--FILE--
+namespace Stub;
+
+class Issue2793Dynamic extends Issue2793DynamicBase
+{
+	public function onObject(var o, string name)
+	{
+		return o->{name}();
+	}
+
+	public function onThis(string name)
+	{
+		return this->{name}();
+	}
+
+	public function onSelf(string name)
+	{
+		return self::{name}();
+	}
+
+	public function onClass(string cls, string name)
+	{
+		return {cls}::{name}();
+	}
+
+	public function onParent(string name)
+	{
+		return parent::{name}();
+	}
+
+	public static function hollow()
+	{
+		return "filled";
+	}
+
+	public function getValue() -> string
+	{
+		return "this";
+	}
+
+	public static function staticValue() -> string
+	{
+		return "self";
+	}
+
+	private function secret() -> string
+	{
+		return "secret";
+	}
+}
+--USAGE--
+/**
+ * `obj->{name}()` and `X::{name}()` look the name up in the method table
+ * with one case fold per call and hand `__call()` the name as given.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+class Target
+{
+    public function getValue()
+    {
+        return 'target';
+    }
+
+    public static function make()
+    {
+        return 'made';
+    }
+
+    public function instanceOnly()
+    {
+        return 'instance';
+    }
+
+    private function hidden()
+    {
+        return 'hidden';
+    }
+}
+
+class Magic
+{
+    public function __call($name, $args)
+    {
+        return 'call:' . $name;
+    }
+
+    public static function __callStatic($name, $args)
+    {
+        return 'static:' . $name;
+    }
+}
+
+function run(callable $fn): string
+{
+    try {
+        return var_export($fn(), true);
+    } catch (\Throwable $e) {
+        return get_class($e) . ': ' . $e->getMessage();
+    }
+}
+
+$z = new \Stub\Issue2793Dynamic();
+$target = new Target();
+$magic = new Magic();
+
+for ($i = 0; $i < 2; $i++) {
+    echo 'object: ', run(fn() => $z->onObject($target, 'GETVALUE')), "\n";
+    echo 'object, __call: ', run(fn() => $z->onObject($magic, 'DoThing')), "\n";
+    echo 'object, private: ', run(fn() => $z->onObject($target, 'HIDDEN')), "\n";
+    echo 'object, undefined: ', run(fn() => $z->onObject($target, 'NoSuch')), "\n";
+    echo 'this: ', run(fn() => $z->onThis('GetValue')), "\n";
+    echo 'this, private: ', run(fn() => $z->onThis('SECRET')), "\n";
+    echo 'self: ', run(fn() => $z->onSelf('STATICVALUE')), "\n";
+    echo 'class: ', run(fn() => $z->onClass('Target', 'MAKE')), "\n";
+    echo 'class, __callStatic: ', run(fn() => $z->onClass('Magic', 'DoThing')), "\n";
+    echo 'class, non-static: ', run(fn() => $z->onClass('Target', 'InstanceOnly')), "\n";
+    echo 'class, private: ', run(fn() => $z->onClass('Target', 'Hidden')), "\n";
+    echo 'parent, abstract: ', run(fn() => $z->onParent('HOLLOW')), "\n";
+}
+
+/* A name built at run time is a refcounted string the call only borrows. */
+$built = strtoupper('getValue');
+for ($j = 0; $j < 3; $j++) {
+    $result = $z->onObject($target, $built);
+    $magicResult = $z->onObject($magic, $built);
+}
+echo 'built: ', $result, ' ', $magicResult, ' ', $built, "\n";
+--EXPECT--
+object: 'target'
+object, __call: 'call:DoThing'
+object, private: Error: Call to private method Target::HIDDEN() from scope Stub\Issue2793Dynamic
+object, undefined: Error: Call to undefined method Target::NoSuch()
+this: 'this'
+this, private: 'secret'
+self: 'self'
+class: 'made'
+class, __callStatic: 'static:DoThing'
+class, non-static: Error: Non-static method Target::instanceOnly() cannot be called statically
+class, private: Error: Call to private method Target::Hidden() from scope Stub\Issue2793Dynamic
+parent, abstract: Error: Cannot call abstract method Stub\Issue2793DynamicBase::hollow()
+object: 'target'
+object, __call: 'call:DoThing'
+object, private: Error: Call to private method Target::HIDDEN() from scope Stub\Issue2793Dynamic
+object, undefined: Error: Call to undefined method Target::NoSuch()
+this: 'this'
+this, private: 'secret'
+self: 'self'
+class: 'made'
+class, __callStatic: 'static:DoThing'
+class, non-static: Error: Non-static method Target::instanceOnly() cannot be called statically
+class, private: Error: Call to private method Target::Hidden() from scope Stub\Issue2793Dynamic
+parent, abstract: Error: Cannot call abstract method Stub\Issue2793DynamicBase::hollow()
+built: target call:GETVALUE GETVALUE

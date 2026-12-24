@@ -66,8 +66,21 @@ $abstract = (new \ReflectionClass(\Stub\Issue2789Static::class))->getMethods(\Re
 echo 'abstract methods: ', implode(', ', array_map(static fn(\ReflectionMethod $m): string => $m->name, $abstract)), "\n";
 echo 'abstract trait: ', var_export((new \ReflectionClass(\Stub\Issue2789Trait::class))->isAbstract(), true), "\n";
 
-// The body of PHP's own abstract method is empty too.
-t('closure of sop()', fn() => (new \ReflectionMethod(\Stub\Issue2789Static::class, 'sop'))->getClosure()());
+abstract class PhpStatic
+{
+    abstract public static function sop();
+}
+
+// A closure of it does what one of PHP's own abstract method does: NULL when
+// called, or a ReflectionException since PHP 8.4.29, 8.5.14 and 8.6.1.
+$closure = static function (string $class): string {
+    try {
+        return var_export((new \ReflectionMethod($class, 'sop'))->getClosure()(), true);
+    } catch (\Throwable $e) {
+        return get_class($e) . ': ' . str_replace($class, 'C', $e->getMessage());
+    }
+};
+t('closure of sop() as of PHP', fn() => $closure(\Stub\Issue2789Static::class) === $closure(PhpStatic::class));
 
 class UserStatic extends \Stub\Issue2789Static
 {
@@ -119,7 +132,7 @@ Stub\Issue2789Static::prot(): abstract protected static
 Stub\Issue2789Trait::tsop(): abstract public static
 abstract methods: sop, prot
 abstract trait: true
-closure of sop(): NULL
+closure of sop() as of PHP: true
 static::sop() of the abstract class: Error: Cannot call abstract method Stub\Issue2789Static::sop()
 static::sop() of a PHP subclass: 'user'
 PHP Issue2789Static::sop(): Error: Cannot call abstract method Stub\Issue2789Static::sop()

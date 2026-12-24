@@ -107,7 +107,7 @@ final class OperatorExceptionCheckTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression(
-            '/zephir_property_assign_op\(this_ptr, _zephir_prop_\d+, \d+, v, add_function\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{\s*(?:ZEPHIR_MM_RESTORE\(\);\s*)?return;\s*\}/',
+            '/zephir_property_assign_op\(this_ptr, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), \d+, v, add_function\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{\s*(?:ZEPHIR_MM_RESTORE\(\);\s*)?return;\s*\}/',
             $generated
         );
     }
@@ -125,7 +125,7 @@ final class OperatorExceptionCheckTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression(
-            '/zephir_update_property_zval_cached\(this_ptr, _zephir_prop_\d+, \d+, v\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{\s*(?:ZEPHIR_MM_RESTORE\(\);\s*)?return;\s*\}/',
+            '/zephir_update_property_zval_cached\(this_ptr, ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "\w+"\), \d+, v\);\s*if \(UNEXPECTED\(EG\(exception\)\)\) \{\s*(?:ZEPHIR_MM_RESTORE\(\);\s*)?return;\s*\}/',
             $generated
         );
     }

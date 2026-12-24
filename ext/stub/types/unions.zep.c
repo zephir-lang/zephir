@@ -44,6 +44,8 @@ ZEPHIR_INIT_CLASS(Stub_Types_Unions)
 
 PHP_METHOD(Stub_Types_Unions, kind)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *value, value_sub, _0;
 
@@ -55,8 +57,8 @@ PHP_METHOD(Stub_Types_Unions, kind)
 	if (value && UNEXPECTED(!zephir_verify_union_arg(value, 1))) {
 		RETURN_THROWS();
 	}
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &value);
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_gettype(&_0, value);
@@ -65,6 +67,8 @@ PHP_METHOD(Stub_Types_Unions, kind)
 
 PHP_METHOD(Stub_Types_Unions, pick)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *value, value_sub, _0;
 
@@ -76,8 +80,8 @@ PHP_METHOD(Stub_Types_Unions, pick)
 	if (value && UNEXPECTED(!zephir_verify_union_arg(value, 1))) {
 		RETURN_THROWS();
 	}
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &value);
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_gettype(&_0, value);

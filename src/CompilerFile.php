@@ -1294,6 +1294,22 @@ final class CompilerFile implements FileInterface
             $typeMembers = $this->declaredShortcutTypes($property);
             $declared    = [] !== $typeMembers;
 
+            /**
+             * A shortcut may name its visibility, `protected get`; without
+             * one, the accessor is public.
+             *
+             * @see https://github.com/zephir-lang/zephir/issues/2872
+             */
+            $visibility = $shortcut['visibility'] ?? ['public'];
+
+            /**
+             * An accessor of a trait's property is a method of that trait,
+             * as when written by hand.
+             */
+            if (isset($property['declaring-trait'])) {
+                $shortcut['declaring-trait'] = $property['declaring-trait'];
+            }
+
             if ($docBlock) {
                 $docBlockParser = new DocblockParser('/' . $docBlock . '/');
                 $docBlockParsed = $docBlockParser->parse();
@@ -1313,7 +1329,7 @@ final class CompilerFile implements FileInterface
                     $classDefinition->addMethod(
                         new Method(
                             $classDefinition,
-                            ['public'],
+                            $visibility,
                             'get' . Name::camelize($name),
                             null,
                             new StatementsBlock([
@@ -1344,7 +1360,7 @@ final class CompilerFile implements FileInterface
                     $classDefinition->addMethod(
                         new Method(
                             $classDefinition,
-                            ['public'],
+                            $visibility,
                             'set' . Name::camelize($name),
                             new Parameters([
                                 $this->shortcutSetterParameter($name, $typeMembers, $declared),
@@ -1392,10 +1408,24 @@ final class CompilerFile implements FileInterface
 
                 case 'toString':
                 case '__toString':
+                    /**
+                     * PHP only warns, but in an extension the warning would
+                     * come on every startup, so it stops the build instead.
+                     */
+                    if (['public'] !== $visibility) {
+                        throw new CompilerException(
+                            sprintf(
+                                'The magic method %s::__toString() must have public visibility',
+                                $classDefinition->getCompleteName()
+                            ),
+                            $shortcut
+                        );
+                    }
+
                     $classDefinition->addMethod(
                         new Method(
                             $classDefinition,
-                            ['public'],
+                            $visibility,
                             '__toString',
                             null,
                             new StatementsBlock([

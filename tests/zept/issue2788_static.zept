@@ -1,0 +1,255 @@
+--TEST--
+Issue #2788: a static call that cannot be made throws before its arguments are evaluated, as PHP resolves the method first
+--FILE--
+namespace Stub;
+
+class Issue2788SHidden
+{
+	public function inst(var a)
+	{
+		return "inst";
+	}
+
+	public static function st(var a)
+	{
+		return "st";
+	}
+}
+--FILE--
+namespace Stub;
+
+abstract class Issue2788SAbstract
+{
+	abstract public static function am(var a);
+}
+--FILE--
+namespace Stub;
+
+interface Issue2788SIface
+{
+	public static function im(var a);
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SBase
+{
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SChild extends Issue2788SBase
+{
+	public function parentConstructor()
+	{
+		parent::__construct(\side("parent constructor"));
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SPrivBase
+{
+	private function __construct(var a)
+	{
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SPrivChild extends Issue2788SPrivBase
+{
+	public function __construct()
+	{
+	}
+
+	public function parentConstructor()
+	{
+		parent::__construct(\side("private parent constructor"));
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SOnlyCall
+{
+	public function __call(string name, array args)
+	{
+		return "__call:" . name;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SMagic
+{
+	public static function __callStatic(string name, array args)
+	{
+		return "__callStatic:" . name;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788SLsb
+{
+	private static function m(var a)
+	{
+		return "base";
+	}
+
+	public static function run()
+	{
+		return static::m(\side("static::"));
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Statics
+{
+	public function nonStatic()
+	{
+		return Issue2788SHidden::inst(\side("non-static"));
+	}
+
+	public function ownInstance(var a)
+	{
+		return "own";
+	}
+
+	public static function selfNonStatic()
+	{
+		return self::ownInstance(\side("self non-static"));
+	}
+
+	public function abstractStatic()
+	{
+		return Issue2788SAbstract::am(\side("abstract"));
+	}
+
+	public function interfaceStatic()
+	{
+		return Issue2788SIface::im(\side("interface"));
+	}
+
+	public function dynamicClass(var cls)
+	{
+		return {cls}::missing(\side("dynamic class"));
+	}
+
+	public function dynamicClassMagic(var cls)
+	{
+		return {cls}::foo(\side("dynamic class magic"));
+	}
+
+	public function dynamicMethod(var name)
+	{
+		return Issue2788SHidden::{name}(\side("dynamic method"));
+	}
+
+	public function dynamicBoth(var cls, var name)
+	{
+		return {cls}::{name}(\side("dynamic both"));
+	}
+
+	public function selfDynamic(var name)
+	{
+		return self::{name}(\side("self dynamic"));
+	}
+
+	public function found()
+	{
+		return Issue2788SHidden::st(\side("found"));
+	}
+
+	public function caught()
+	{
+		var e;
+
+		try {
+			return Issue2788SAbstract::am(\side("caught"));
+		} catch \Error, e {
+			return "caught: " . e->getMessage();
+		}
+	}
+}
+--USAGE--
+/**
+ * PHP looks the method up (ZEND_INIT_STATIC_METHOD_CALL) before any argument
+ * is evaluated: a non-static method without an object, an abstract method, a
+ * missing or private constructor and an undefined method all throw without
+ * running them.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 1;
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+/**
+ * A private static method is not inherited for PHP's checks, so a subclass
+ * may declare its own `m()`, here an instance method, which `static::m()` then
+ * cannot reach.
+ */
+class UserLsb extends \Stub\Issue2788SLsb
+{
+    private function m($a)
+    {
+        return 'user';
+    }
+}
+
+$c = new \Stub\Issue2788Statics();
+
+t('non-static', fn() => $c->nonStatic());
+t('self non-static', fn() => \Stub\Issue2788Statics::selfNonStatic());
+t('abstract', fn() => $c->abstractStatic());
+t('interface', fn() => $c->interfaceStatic());
+t('parent constructor', fn() => (new \Stub\Issue2788SChild())->parentConstructor());
+t('private parent constructor', fn() => (new \Stub\Issue2788SPrivChild())->parentConstructor());
+t('dynamic class, not found', fn() => $c->dynamicClass('UndefinedCls2788'));
+t('dynamic class, undefined method', fn() => $c->dynamicClass(\Stub\Issue2788SHidden::class));
+t('dynamic class, __call only', fn() => $c->dynamicClassMagic(\Stub\Issue2788SOnlyCall::class));
+t('dynamic class, __callStatic', fn() => $c->dynamicClassMagic(\Stub\Issue2788SMagic::class));
+t('dynamic method', fn() => $c->dynamicMethod('missing'));
+t('dynamic method, int name', fn() => $c->dynamicMethod(123));
+t('dynamic class and method', fn() => $c->dynamicBoth(\Stub\Issue2788SHidden::class, 'missing'));
+t('self dynamic', fn() => $c->selfDynamic('missing'));
+t('found', fn() => $c->found());
+t('inside try', fn() => $c->caught());
+t('static:: own', fn() => \Stub\Issue2788SLsb::run());
+t('static:: redeclared', fn() => UserLsb::run());
+--EXPECT--
+non-static: Error: Non-static method Stub\Issue2788SHidden::inst() cannot be called statically
+self non-static: Error: Non-static method Stub\Issue2788Statics::ownInstance() cannot be called statically
+abstract: Error: Cannot call abstract method Stub\Issue2788SAbstract::am()
+interface: Error: Cannot call abstract method Stub\Issue2788SIface::im()
+parent constructor: Error: Cannot call constructor
+private parent constructor: Error: Cannot call private Stub\Issue2788SPrivBase::__construct()
+dynamic class, not found: Error: Class "UndefinedCls2788" not found
+dynamic class, undefined method: Error: Call to undefined method Stub\Issue2788SHidden::missing()
+dynamic class, __call only: Error: Call to undefined method Stub\Issue2788SOnlyCall::foo()
+dynamic class, __callStatic:[arg:dynamic class magic] -> '__callStatic:foo'
+dynamic method: Error: Call to undefined method Stub\Issue2788SHidden::missing()
+dynamic method, int name: Error: Method name must be a string
+dynamic class and method: Error: Call to undefined method Stub\Issue2788SHidden::missing()
+self dynamic: Error: Call to undefined method Stub\Issue2788Statics::missing()
+found:[arg:found] -> 'st'
+inside try: -> 'caught: Cannot call abstract method Stub\\Issue2788SAbstract::am()'
+static:: own:[arg:static::] -> 'base'
+static:: redeclared: Error: Call to private method UserLsb::m() from scope Stub\Issue2788SLsb

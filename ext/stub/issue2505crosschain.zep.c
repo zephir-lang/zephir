@@ -45,6 +45,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2505CrossChain)
 
 PHP_METHOD(Stub_Issue2505CrossChain, crossClassChain)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *instance, instance_sub, _0;
@@ -55,8 +57,8 @@ PHP_METHOD(Stub_Issue2505CrossChain, crossClassChain)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_OBJECT_OF_CLASS(instance, stub_issue2505_ce)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &instance);
 	ZEPHIR_CALL_METHOD_CACHED(&_0, instance, "makeStatic", &_zephir_call_cache[0]);
 	zephir_check_call_status();
@@ -67,6 +69,8 @@ PHP_METHOD(Stub_Issue2505CrossChain, crossClassChain)
 
 PHP_METHOD(Stub_Issue2505CrossChain, crossClassChainSelf)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *instance, instance_sub, _0;
@@ -77,8 +81,8 @@ PHP_METHOD(Stub_Issue2505CrossChain, crossClassChainSelf)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_OBJECT_OF_CLASS(instance, stub_issue2505_ce)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &instance);
 	ZEPHIR_CALL_METHOD_CACHED(&_0, instance, "makeSelf", &_zephir_call_cache[0]);
 	zephir_check_call_status();

@@ -51,6 +51,8 @@ PHP_METHOD(Stub_MethodsWithDefaultValues, testNullableBool)
 
 PHP_METHOD(Stub_MethodsWithDefaultValues, testString)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *param_param = NULL;
 	zval param;
@@ -60,8 +62,8 @@ PHP_METHOD(Stub_MethodsWithDefaultValues, testString)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL(param_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 0, 1, &param_param);
 	if (!param_param) {
 		ZEPHIR_INIT_VAR(&param);
@@ -74,6 +76,8 @@ PHP_METHOD(Stub_MethodsWithDefaultValues, testString)
 
 PHP_METHOD(Stub_MethodsWithDefaultValues, testNullableString)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *param_param = NULL;
 	zval param;
@@ -84,8 +88,8 @@ PHP_METHOD(Stub_MethodsWithDefaultValues, testNullableString)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL_OR_NULL(param_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 0, 1, &param_param);
 	if (!param_param || Z_TYPE_P(param_param) == IS_NULL) {
 		ZEPHIR_INIT_VAR(&param);

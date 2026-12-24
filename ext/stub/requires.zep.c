@@ -16,7 +16,7 @@
 #include "kernel/require.h"
 #include "kernel/object.h"
 #include "kernel/fcall.h"
-#include "kernel/string.h"
+#include "kernel/iterator.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Requires)
@@ -29,6 +29,8 @@ ZEPHIR_INIT_CLASS(Stub_Requires)
 
 PHP_METHOD(Stub_Requires, requireExternal1)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *path, path_sub, _0;
 
@@ -37,8 +39,8 @@ PHP_METHOD(Stub_Requires, requireExternal1)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(path)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &path);
 	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_0);
 	if (zephir_require_zval_ret(&_0, path) == FAILURE) {
@@ -64,6 +66,8 @@ PHP_METHOD(Stub_Requires, requireExternal2)
 
 PHP_METHOD(Stub_Requires, requireExternal3)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *path, path_sub, external3, _0, _1;
@@ -77,8 +81,8 @@ PHP_METHOD(Stub_Requires, requireExternal3)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(path)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &path);
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_CREATE_SYMBOL_TABLE();
@@ -105,16 +109,12 @@ PHP_METHOD(Stub_Requires, setContent)
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&content_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("content", 7, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(content)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &content);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 130, content);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "content"), 170, content);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -122,30 +122,29 @@ PHP_METHOD(Stub_Requires, setContent)
 
 PHP_METHOD(Stub_Requires, renderTemplate)
 {
-	zend_bool _8$$3;
-	zend_ulong _4$$3;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
+	zephir_foreach_cursor _5$$3;
+	HashPosition _2$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval templatePath_zv, *params, params_sub, _0, key, value, _10, *_1$$3, _2$$3, *_3$$3, _7$$3, _6$$4, _9$$5;
-	zend_string *templatePath = NULL, *_5$$3;
+	zval templatePath_zv, *params, params_sub, _0, key, value, _7, _1$$3, *_3$$3, _4$$3, _6$$4;
+	zend_string *templatePath = NULL;
 
 	ZVAL_UNDEF(&templatePath_zv);
 	ZVAL_UNDEF(&params_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&key);
 	ZVAL_UNDEF(&value);
-	ZVAL_UNDEF(&_10);
-	ZVAL_UNDEF(&_2$$3);
-	ZVAL_UNDEF(&_7$$3);
+	ZVAL_UNDEF(&_7);
+	ZVAL_UNDEF(&_1$$3);
+	ZVAL_UNDEF(&_4$$3);
 	ZVAL_UNDEF(&_6$$4);
-	ZVAL_UNDEF(&_9$$5);
-	ZEND_TLS zephir_method_cache _zephir_call_cache[5];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_STR(templatePath)
 		Z_PARAM_ZVAL(params)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	params = ZEND_CALL_ARG(execute_data, 2);
 	zephir_memory_observe(&templatePath_zv);
 	ZVAL_STR_COPY(&templatePath_zv, templatePath);
@@ -153,70 +152,46 @@ PHP_METHOD(Stub_Requires, renderTemplate)
 	ZEPHIR_CREATE_SYMBOL_TABLE();
 	
 	if (Z_TYPE_P(params) == IS_ARRAY) {
-		if (Z_TYPE_P(params) == IS_STRING) {
-			ZEPHIR_INIT_VAR(&_2$$3);
-			zephir_string_to_char_array(&_2$$3, params);
-			_1$$3 = &_2$$3;
-		} else {
-			_1$$3 = params;
+		ZEPHIR_INIT_NVAR(&_1$$3);
+		_2$$3 = zephir_foreach_init(&_1$$3, params, 0);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
 		}
-		zephir_is_iterable(_1$$3, 0, "stub/requires.zep", 47);
-		if (Z_TYPE_P(_1$$3) == IS_ARRAY) {
-			ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(_1$$3), _4$$3, _5$$3, _3$$3)
-			{
-				ZEPHIR_INIT_NVAR(&key);
-				if (_5$$3 != NULL) { 
-					ZVAL_STR_COPY(&key, _5$$3);
-				} else {
-					ZVAL_LONG(&key, _4$$3);
-				}
-				ZEPHIR_INIT_NVAR(&value);
-				ZVAL_COPY(&value, _3$$3);
+		_5$$3 = zephir_foreach_cursor_at(&_1$$3, _2$$3, 0);
+		while (1) {
+			_3$$3 = zephir_foreach_next(&_1$$3, &_5$$3, 0, &_4$$3);
+			if (!_3$$3) {
+				break;
+			}
+			ZEPHIR_INIT_NVAR(&value);
+			ZVAL_COPY_DEREF(&value, _3$$3);
+			ZEPHIR_INIT_NVAR(&key);
+			ZVAL_COPY_VALUE(&key, &_4$$3);
 				ZEPHIR_CPY_WRT(&_6$$4, &value);
 				zephir_set_symbol(&key, &_6$$4);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
 				}
-			} ZEND_HASH_FOREACH_END();
-		} else {
-			ZEPHIR_CALL_METHOD_CACHED(NULL, _1$$3, "rewind", &_zephir_call_cache[0]);
-			zephir_check_call_status();
-			_8$$3 = 1;
-			while (1) {
-				if (_8$$3) {
-					_8$$3 = 0;
-				} else {
-					ZEPHIR_CALL_METHOD_CACHED(NULL, _1$$3, "next", &_zephir_call_cache[1]);
-					zephir_check_call_status();
-				}
-				ZEPHIR_CALL_METHOD_CACHED(&_7$$3, _1$$3, "valid", &_zephir_call_cache[2]);
-				zephir_check_call_status();
-				if (!zend_is_true(&_7$$3)) {
-					break;
-				}
-				ZEPHIR_CALL_METHOD_CACHED(&key, _1$$3, "key", &_zephir_call_cache[3]);
-				zephir_check_call_status();
-				ZEPHIR_CALL_METHOD_CACHED(&value, _1$$3, "current", &_zephir_call_cache[4]);
-				zephir_check_call_status();
-					ZEPHIR_CPY_WRT(&_9$$5, &value);
-					zephir_set_symbol(&key, &_9$$5);
-					if (UNEXPECTED(EG(exception))) {
-						ZEPHIR_MM_RESTORE();
-						return;
-					}
-			}
+		}
+		ZEPHIR_INIT_NVAR(&_1$$3);
+		if (UNEXPECTED(EG(exception))) {
+			ZEPHIR_MM_RESTORE();
+			return;
 		}
 	}
-	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_10);
-	if (zephir_require_zval_ret(&_10, &templatePath_zv) == FAILURE) {
+	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_7);
+	if (zephir_require_zval_ret(&_7, &templatePath_zv) == FAILURE) {
 		RETURN_MM_NULL();
 	}
-	RETURN_CCTOR(&_10);
+	RETURN_CCTOR(&_7);
 }
 
 PHP_METHOD(Stub_Requires, requireOnce)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval path_zv, _0;
 	zend_string *path = NULL;
@@ -226,8 +201,8 @@ PHP_METHOD(Stub_Requires, requireOnce)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_STR(path)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&path_zv);
 	ZVAL_STR_COPY(&path_zv, path);
 	ZEPHIR_OBSERVE_OR_NULLIFY_PPZV(&_0);

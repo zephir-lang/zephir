@@ -12,8 +12,8 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/operators.h"
+#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -21,29 +21,34 @@ ZEPHIR_INIT_CLASS(stub_1__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 1__closure, stub, 1__closure, stub_1__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_1__closure_ce, SL("n"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_1__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *x, x_sub, _0;
+	zval n, _0;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&x_sub);
+	ZVAL_UNDEF(&n);
 	ZVAL_UNDEF(&_0);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(x)
-	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_fetch_params(1, 1, 0, &x);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
+	zephir_memory_observe(&n);
+	zephir_read_property_fast(&n, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "n"), PH_NOISY_CC);
+
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, 100);
-	mul_function(return_value, x, &_0);
+	zephir_mul_zval_long(&_0, &n, 10);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
+	ZEPHIR_CPY_WRT(&n, &_0);
+	RETVAL_ZVAL(&n, 1, 0);
 	RETURN_MM();
 }
 

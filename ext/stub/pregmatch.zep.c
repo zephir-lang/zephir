@@ -15,7 +15,6 @@
 #include "kernel/memory.h"
 #include "kernel/string.h"
 #include "kernel/object.h"
-#include "kernel/operators.h"
 #include "kernel/fcall.h"
 #include "kernel/array.h"
 
@@ -29,6 +28,8 @@ ZEPHIR_INIT_CLASS(Stub_Pregmatch)
 
 PHP_METHOD(Stub_Pregmatch, testWithoutReturnAndMatches)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zval pattern, subject, _0, _1, _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
@@ -37,8 +38,8 @@ PHP_METHOD(Stub_Pregmatch, testWithoutReturnAndMatches)
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	ZEPHIR_INIT_VAR(&pattern);
 	ZVAL_STRING(&pattern, "/def$/");
@@ -46,14 +47,24 @@ PHP_METHOD(Stub_Pregmatch, testWithoutReturnAndMatches)
 	ZVAL_STRING(&subject, "abcdef");
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_VAR(&_1);
-	zephir_preg_match(&_1, &pattern, &subject, &_0, 0, 0 , 0 );
+	zephir_preg_match(&_1, &pattern, &subject, &_0, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_INIT_VAR(&_2);
-	zephir_preg_match(return_value, &pattern, &subject, &_2, 0, 0 , 0 );
+	zephir_preg_match(return_value, &pattern, &subject, &_2, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_MM();
 }
 
 PHP_METHOD(Stub_Pregmatch, testWithoutReturns)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval pattern, subject, matches, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
@@ -61,8 +72,8 @@ PHP_METHOD(Stub_Pregmatch, testWithoutReturns)
 	ZVAL_UNDEF(&subject);
 	ZVAL_UNDEF(&matches);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_NULL(&matches);
@@ -71,12 +82,18 @@ PHP_METHOD(Stub_Pregmatch, testWithoutReturns)
 	ZEPHIR_INIT_VAR(&subject);
 	ZVAL_STRING(&subject, "abcdef");
 	ZEPHIR_INIT_VAR(&_0);
-	zephir_preg_match(&_0, &pattern, &subject, &matches, 0, 0 , 0 );
+	zephir_preg_match(&_0, &pattern, &subject, &matches, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&matches);
 }
 
 PHP_METHOD(Stub_Pregmatch, testWithoutMatches)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zval pattern, subject, matched, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
@@ -84,8 +101,8 @@ PHP_METHOD(Stub_Pregmatch, testWithoutMatches)
 	ZVAL_UNDEF(&subject);
 	ZVAL_UNDEF(&matched);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&pattern);
 	ZVAL_STRING(&pattern, "/def$/");
@@ -93,20 +110,26 @@ PHP_METHOD(Stub_Pregmatch, testWithoutMatches)
 	ZVAL_STRING(&subject, "abcdef");
 	ZEPHIR_INIT_VAR(&_0);
 	ZEPHIR_INIT_VAR(&matched);
-	zephir_preg_match(&matched, &pattern, &subject, &_0, 0, 0 , 0 );
+	zephir_preg_match(&matched, &pattern, &subject, &_0, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&matched);
 }
 
 PHP_METHOD(Stub_Pregmatch, testPregMatchAll)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval pattern, subject, results;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&pattern);
 	ZVAL_UNDEF(&subject);
 	ZVAL_UNDEF(&results);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZEPHIR_INIT_VAR(&pattern);
 	ZVAL_STRING(&pattern, "/def$/");
@@ -114,20 +137,28 @@ PHP_METHOD(Stub_Pregmatch, testPregMatchAll)
 	ZVAL_STRING(&subject, "abcdef");
 	ZEPHIR_INIT_VAR(&results);
 	array_init(&results);
-	zephir_preg_match(return_value, &pattern, &subject, &results, 1, 0 , 0 );
+	zephir_preg_match(return_value, &pattern, &subject, &results, 1, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_MM();
 }
 
 PHP_METHOD(Stub_Pregmatch, testPregMatchFallback)
 {
-	zval pattern, subject, matches;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
+	zval pattern, subject, matches, _0, _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 
 	ZVAL_UNDEF(&pattern);
 	ZVAL_UNDEF(&subject);
 	ZVAL_UNDEF(&matches);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_NULL(&matches);
@@ -137,12 +168,20 @@ PHP_METHOD(Stub_Pregmatch, testPregMatchFallback)
 	ZVAL_STRING(&pattern, "/def$/");
 	ZEPHIR_INIT_VAR(&subject);
 	ZVAL_STRING(&subject, "abcdef");
-	zephir_preg_match(return_value, &pattern, &subject, &matches, 0, 0 , 0 );
+	ZVAL_LONG(&_0, 0);
+	ZVAL_LONG(&_1, 0);
+	zephir_preg_match(return_value, &pattern, &subject, &matches, 0, &_0, &_1);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_MM();
 }
 
 PHP_METHOD(Stub_Pregmatch, testPregMatch2Params)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *pattern, pattern_sub, *subject, subject_sub, _0;
 
@@ -153,11 +192,15 @@ PHP_METHOD(Stub_Pregmatch, testPregMatch2Params)
 		Z_PARAM_ZVAL(pattern)
 		Z_PARAM_ZVAL(subject)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &pattern, &subject);
 	ZEPHIR_INIT_VAR(&_0);
-	zephir_preg_match(return_value, pattern, subject, &_0, 0, 0 , 0 );
+	zephir_preg_match(return_value, pattern, subject, &_0, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_MM();
 }
 
@@ -174,7 +217,10 @@ PHP_METHOD(Stub_Pregmatch, testPregMatch3Params)
 		Z_PARAM_ZVAL(matches)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(3, 0, &pattern, &subject, &matches);
-	zephir_preg_match(return_value, pattern, subject, matches, 0, 0 , 0 );
+	zephir_preg_match(return_value, pattern, subject, matches, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
 	return;
 }
 
@@ -193,7 +239,10 @@ PHP_METHOD(Stub_Pregmatch, testPregMatch4Params)
 		Z_PARAM_ZVAL(flags)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(4, 0, &pattern, &subject, &matches, &flags);
-	zephir_preg_match(return_value, pattern, subject, matches, 0, zephir_get_intval(flags) , 0 );
+	zephir_preg_match(return_value, pattern, subject, matches, 0, flags, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
 	return;
 }
 
@@ -214,7 +263,10 @@ PHP_METHOD(Stub_Pregmatch, testPregMatch5Params)
 		Z_PARAM_ZVAL(offset)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(5, 0, &pattern, &subject, &matches, &flags, &offset);
-	zephir_preg_match(return_value, pattern, subject, matches, 0, zephir_get_intval(flags) , zephir_get_intval(offset) );
+	zephir_preg_match(return_value, pattern, subject, matches, 0, flags, offset);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
 	return;
 }
 
@@ -223,6 +275,8 @@ PHP_METHOD(Stub_Pregmatch, testPregMatch5Params)
  */
 PHP_METHOD(Stub_Pregmatch, testPregMatchSaveMatches)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval str_zv, pattern_zv, matches, _0;
 	zend_string *str = NULL, *pattern = NULL;
@@ -235,8 +289,8 @@ PHP_METHOD(Stub_Pregmatch, testPregMatchSaveMatches)
 		Z_PARAM_STR(str)
 		Z_PARAM_STR(pattern)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_memory_observe(&str_zv);
 	ZVAL_STR_COPY(&str_zv, str);
 	zephir_memory_observe(&pattern_zv);
@@ -244,42 +298,52 @@ PHP_METHOD(Stub_Pregmatch, testPregMatchSaveMatches)
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_NULL(&matches);
 	ZEPHIR_INIT_VAR(&_0);
-	zephir_preg_match(&_0, &pattern_zv, &str_zv, &matches, 0, 0 , 0 );
+	zephir_preg_match(&_0, &pattern_zv, &str_zv, &matches, 0, NULL, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&matches);
 }
 
 PHP_METHOD(Stub_Pregmatch, testMatchAll)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *flags, flags_sub, text, matches, _0, _1, _2;
+	zval *flags, flags_sub, text, matches, _0, _1;
 
 	ZVAL_UNDEF(&flags_sub);
 	ZVAL_UNDEF(&text);
 	ZVAL_UNDEF(&matches);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
-	ZVAL_UNDEF(&_2);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(flags)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_fetch_params(1, 1, 0, &flags);
 	ZEPHIR_INIT_VAR(&matches);
 	array_init(&matches);
 	ZEPHIR_INIT_VAR(&text);
 	ZVAL_STRING(&text, "test1,test2");
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_STRING(&_0, "/(test[0-9]+)/");
 	ZEPHIR_INIT_VAR(&_1);
-	ZEPHIR_INIT_VAR(&_2);
-	ZVAL_STRING(&_2, "/(test[0-9]+)/");
-	zephir_preg_match(&_1, &_2, &text, &matches, 1, zephir_get_intval(flags) , 0 );
+	ZVAL_INTERNED_STR(&_1, ZEPHIR_INTERNED(_zephir_interned[0], "/(test[0-9]+)/"));
+	zephir_preg_match(&_0, &_1, &text, &matches, 1, flags, NULL);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_CCTOR(&matches);
 }
 
 PHP_METHOD(Stub_Pregmatch, testMatchAllInZep)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval m1, m2, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -289,8 +353,8 @@ PHP_METHOD(Stub_Pregmatch, testMatchAllInZep)
 	ZVAL_UNDEF(&m2);
 	ZVAL_UNDEF(&_0);
 	ZEND_TLS zephir_method_cache _zephir_call_cache[2];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	ZVAL_LONG(&_0, 1);
 	ZEPHIR_CALL_METHOD_CACHED(&m1, this_ptr, "testMatchAll", &_zephir_call_cache[0], &_0);

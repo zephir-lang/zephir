@@ -130,6 +130,8 @@ PHP_METHOD(Stub_Types_MixedType, paramMixedTwo)
 
 PHP_METHOD(Stub_Types_MixedType, paramMixedWithMulti)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_string *stringVal = NULL;
 	zval *intVal_param = NULL, stringVal_zv, *mixedVal, mixedVal_sub, _0;
@@ -143,8 +145,8 @@ PHP_METHOD(Stub_Types_MixedType, paramMixedWithMulti)
 		Z_PARAM_STR(stringVal)
 		Z_PARAM_ZVAL(mixedVal)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	intVal_param = ZEND_CALL_ARG(execute_data, 1);
 	mixedVal = ZEND_CALL_ARG(execute_data, 3);
 	zephir_memory_observe(&stringVal_zv);
@@ -176,6 +178,8 @@ PHP_METHOD(Stub_Types_MixedType, paramAndReturnMixed)
 
 PHP_METHOD(Stub_Types_MixedType, castToStringMixedAndReturnMixed)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *val, val_sub;
@@ -185,8 +189,8 @@ PHP_METHOD(Stub_Types_MixedType, castToStringMixedAndReturnMixed)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(val)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &val);
 	zephir_cast_to_string(&_0, val);
 	if (UNEXPECTED(EG(exception))) {
@@ -198,6 +202,8 @@ PHP_METHOD(Stub_Types_MixedType, castToStringMixedAndReturnMixed)
 
 PHP_METHOD(Stub_Types_MixedType, castToStringInternallyMixedAndReturnMixed)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *val = NULL, val_sub;
@@ -207,8 +213,8 @@ PHP_METHOD(Stub_Types_MixedType, castToStringInternallyMixedAndReturnMixed)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(val)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &val);
 	zephir_cast_to_string(&_0, val);
 	if (UNEXPECTED(EG(exception))) {
@@ -234,6 +240,8 @@ PHP_METHOD(Stub_Types_MixedType, castToIntMixedAndReturnMixed)
 
 PHP_METHOD(Stub_Types_MixedType, castToIntInternallyMixedAndReturnMixed)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zend_long _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *val = NULL, val_sub;
@@ -242,8 +250,8 @@ PHP_METHOD(Stub_Types_MixedType, castToIntInternallyMixedAndReturnMixed)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(val)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &val);
 	_0 = zephir_get_intval(val);
 	ZEPHIR_INIT_NVAR(val);
@@ -266,6 +274,8 @@ PHP_METHOD(Stub_Types_MixedType, castToBoolMixedAndReturnMixed)
 
 PHP_METHOD(Stub_Types_MixedType, castToBoolInternallyMixedAndReturnMixed)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	double _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *val = NULL, val_sub;
@@ -274,8 +284,8 @@ PHP_METHOD(Stub_Types_MixedType, castToBoolInternallyMixedAndReturnMixed)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(val)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &val);
 	_0 = zephir_get_boolval(val);
 	ZEPHIR_INIT_NVAR(val);
@@ -298,6 +308,8 @@ PHP_METHOD(Stub_Types_MixedType, castToFloatMixedAndReturnMixed)
 
 PHP_METHOD(Stub_Types_MixedType, castToFloatInternallyMixedAndReturnMixed)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	double _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *val = NULL, val_sub;
@@ -306,8 +318,8 @@ PHP_METHOD(Stub_Types_MixedType, castToFloatInternallyMixedAndReturnMixed)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(val)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &val);
 	_0 = zephir_get_doubleval(val);
 	ZEPHIR_INIT_NVAR(val);

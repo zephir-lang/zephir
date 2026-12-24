@@ -13,30 +13,26 @@
 
 #include "kernel/main.h"
 #include "kernel/object.h"
-#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_72__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 72__closure, stub, 72__closure, stub_72__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_72__closure_ce, SL("x"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_72__closure_ce, SL("s"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_72__closure, __invoke)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval x;
+	zval s;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&x);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_memory_observe(&x);
-	zephir_read_property(&x, this_ptr, SL("x"), PH_NOISY_CC);
+	ZVAL_UNDEF(&s);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&s, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "s"), PH_NOISY_CC | PH_READONLY);
 
-	RETVAL_ZVAL(&x, 1, 0);
-	RETURN_MM();
+	RETVAL_ZVAL(Z_REFVAL_P(&s), 1, 0);
+	return;
 }
 

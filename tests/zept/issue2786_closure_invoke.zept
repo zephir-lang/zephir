@@ -1,0 +1,184 @@
+--TEST--
+Issue #2786: a method the object's get_method handler provides, such as closure->__invoke(), can be called
+--FILE--
+namespace Stub;
+
+class Invoker
+{
+	public function invoke(var f, var x)
+	{
+		return f->__invoke(x);
+	}
+
+	public function statement(var f, var x)
+	{
+		f->__invoke(x);
+
+		return "done";
+	}
+
+	public function upper(var f, var x)
+	{
+		return f->__INVOKE(x);
+	}
+
+	public function dynamic(var f, string name, var x)
+	{
+		return f->{name}(x);
+	}
+
+	public function named(var f, var x)
+	{
+		return f->__invoke(x: x);
+	}
+
+	public function namedInternal(var f, var x)
+	{
+		return f->__invoke(x: x);
+	}
+
+	public function none(var f)
+	{
+		return f->__invoke();
+	}
+
+	public function bindNull(var f, var x)
+	{
+		var bound;
+
+		let bound = f->bindTo(null);
+
+		return bound->__invoke(x);
+	}
+
+	public function callOn(var f, var o)
+	{
+		return f->call(o);
+	}
+
+	public function missing(var f)
+	{
+		return f->missing();
+	}
+
+	public function invokeAll(array fs, var x)
+	{
+		var f, out;
+
+		let out = [];
+		for f in fs {
+			let out[] = f->__invoke(x);
+		}
+
+		return out;
+	}
+
+	public function own()
+	{
+		return function (var x) {
+			return x * 3;
+		};
+	}
+
+	public function invokeOwn(var x)
+	{
+		var f;
+
+		let f = function (var y) {
+			return y * 4;
+		};
+
+		return f->__invoke(x);
+	}
+}
+--USAGE--
+namespace Mirror;
+
+class Invoker
+{
+    public function invoke($f, $x) { return $f->__invoke($x); }
+    public function statement($f, $x) { $f->__invoke($x); return "done"; }
+    public function upper($f, $x) { return $f->__INVOKE($x); }
+    public function dynamic($f, string $name, $x) { return $f->{$name}($x); }
+    public function named($f, $x) { return $f->__invoke(x: $x); }
+    public function namedInternal($f, $x) { return $f->__invoke(x: $x); }
+    public function none($f) { return $f->__invoke(); }
+    public function bindNull($f, $x) { $bound = $f->bindTo(null); return $bound->__invoke($x); }
+    public function callOn($f, $o) { return $f->call($o); }
+    public function missing($f) { return $f->missing(); }
+    public function invokeAll(array $fs, $x) { $out = []; foreach ($fs as $f) { $out[] = $f->__invoke($x); } return $out; }
+    public function own() { return fn ($x) => $x * 3; }
+    public function invokeOwn($x) { $f = function ($y) { return $y * 4; }; return $f->__invoke($x); }
+}
+
+set_error_handler(function (int $no, string $message): bool {
+    throw new \ErrorException($message);
+});
+
+function run(callable $fn): string
+{
+    try {
+        $result = $fn();
+
+        return $result instanceof \Closure ? "Closure" : json_encode($result);
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . str_replace(["Stub\\", "Mirror\\"], "", $e->getMessage());
+    }
+}
+
+$all = ["invoke", "statement", "upper", "dynamic", "dynamicMixed", "named", "none", "bindNull", "callOn", "missing"];
+$plain = ["invoke", "statement", "upper", "dynamic", "dynamicMixed", "named", "missing"];
+// PHP < 8.3 caches a named argument's offset per call site by the address of the per-call __invoke
+// function (GH-19653), so a user closure seen first poisons the slot: internal closures get their own site.
+$internal = ["invoke", "statement", "upper", "dynamic", "dynamicMixed", "namedInternal", "none", "bindNull", "callOn", "missing"];
+$targets = [
+    "arrow fn" => [fn ($x) => $x + 1, $all],
+    "function closure" => [function ($x) { return $x * 2; }, $all],
+    "default arg closure" => [function ($x = 7) { return $x; }, $all],
+    "static closure" => [static fn ($x) => $x - 1, $all],
+    "fromCallable strlen" => [\Closure::fromCallable("strlen"), $internal],
+    "fromCallable method" => [\Closure::fromCallable([new \ArrayObject([1, 2]), "count"]), $internal],
+    "zephir closure" => ["own", $plain],
+];
+$checks = [
+    "invoke" => fn ($i, $f) => $i->invoke($f, 20),
+    "statement" => fn ($i, $f) => $i->statement($f, 20),
+    "upper" => fn ($i, $f) => $i->upper($f, 20),
+    "dynamic" => fn ($i, $f) => $i->dynamic($f, "__invoke", 20),
+    "dynamicMixed" => fn ($i, $f) => $i->dynamic($f, "__Invoke", 20),
+    "named" => fn ($i, $f) => $i->named($f, 20),
+    "namedInternal" => fn ($i, $f) => $i->namedInternal($f, 20),
+    "none" => fn ($i, $f) => $i->none($f),
+    "bindNull" => fn ($i, $f) => $i->bindNull($f, 20),
+    "callOn" => fn ($i, $f) => $i->callOn($f, new \stdClass()),
+    "missing" => fn ($i, $f) => $i->missing($f),
+];
+$sides = [new \Stub\Invoker(), new Invoker()];
+$results = [];
+foreach ($sides as $side => $invoker) {
+    foreach ($targets as $target => [$callable, $names]) {
+        $f = "own" === $callable ? $invoker->own() : $callable;
+        foreach ($names as $name) {
+            $results[$side]["$target $name"] = run(fn () => $checks[$name]($invoker, $f));
+        }
+    }
+    $results[$side]["invoke own closure"] = run(fn () => $invoker->invokeOwn(5));
+    $results[$side]["one call site, many callables"] = run(fn () => $invoker->invokeAll([
+        new class { public function __invoke($x) { return "object:$x"; } },
+        fn ($x) => $x + 1,
+        new class { public function __invoke($x) { return "other:$x"; } },
+        function ($x) { return $x * 2; },
+        \Closure::fromCallable("strlen"),
+        $invoker->own(),
+    ], 20));
+}
+$checked = 0;
+foreach ($results[1] as $label => $expected) {
+    $checked++;
+    if ($expected !== $results[0][$label]) {
+        echo "$label: zephir {$results[0][$label]} php $expected\n";
+    }
+}
+echo 69 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

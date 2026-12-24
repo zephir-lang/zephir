@@ -19,6 +19,7 @@ use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\CompilationContext;
 
+use function array_key_exists;
 use function array_key_first;
 use function array_keys;
 use function array_search;
@@ -137,6 +138,11 @@ final class Visibility
      * zend_check_protected(): the scope is the root or one of its ancestors,
      * or the root is one of the scope's ancestors.
      *
+     * A lineage maps an ancestor known only through the running PHP to null,
+     * so membership is a key lookup, never isset().
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2892
+     *
      * @param array<string, Definition|null> $line Lineage of the declaring class.
      */
     private static function isProtectedCompatible(string $root, array $line, Definition $scope): bool
@@ -149,7 +155,7 @@ final class Visibility
             return true;
         }
 
-        return isset(self::lineage($scope)[$root]);
+        return array_key_exists($root, self::lineage($scope));
     }
 
     /**

@@ -64,6 +64,8 @@ PHP_METHOD(Stub_Fibonnaci, fibDouble)
 
 PHP_METHOD(Stub_Fibonnaci, fibArray)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zend_long i = 0, n = 0, k = 0, j = 0;
 	zval fib, a, b, c, _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -73,8 +75,8 @@ PHP_METHOD(Stub_Fibonnaci, fibArray)
 	ZVAL_UNDEF(&b);
 	ZVAL_UNDEF(&c);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	ZEPHIR_INIT_VAR(&fib);
 	zephir_create_array(&fib, 2, 0);
@@ -122,6 +124,8 @@ PHP_METHOD(Stub_Fibonnaci, fibArray)
 
 PHP_METHOD(Stub_Fibonnaci, fibArray2)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zend_long i = 0, n = 0;
 	zval fib, _0, _1$$3, _2$$3, _3$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -131,8 +135,8 @@ PHP_METHOD(Stub_Fibonnaci, fibArray2)
 	ZVAL_UNDEF(&_1$$3);
 	ZVAL_UNDEF(&_2$$3);
 	ZVAL_UNDEF(&_3$$3);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 
 	ZEPHIR_INIT_VAR(&fib);
 	zephir_create_array(&fib, 2, 0);
@@ -176,6 +180,8 @@ PHP_METHOD(Stub_Fibonnaci, fibArray2)
 
 PHP_METHOD(Stub_Fibonnaci, fibonacciRecursive)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, _0$$6, _1$$6, _2$$6;
 	zend_long n, ZEPHIR_LAST_CALL_STATUS;
@@ -188,8 +194,8 @@ PHP_METHOD(Stub_Fibonnaci, fibonacciRecursive)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &n_param);
 	if (n == 0) {
 		RETURN_MM_LONG(0);
@@ -215,6 +221,8 @@ PHP_METHOD(Stub_Fibonnaci, fibonacciRecursive)
 
 PHP_METHOD(Stub_Fibonnaci, fibonacciFinalRecursive)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, _0$$6, _1$$6, _2$$6;
 	zend_long n, ZEPHIR_LAST_CALL_STATUS;
@@ -227,8 +235,8 @@ PHP_METHOD(Stub_Fibonnaci, fibonacciFinalRecursive)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &n_param);
 	if (n == 0) {
 		RETURN_MM_LONG(0);

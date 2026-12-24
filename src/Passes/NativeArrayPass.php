@@ -335,6 +335,16 @@ final class NativeArrayPass
 
                 return;
 
+            case 'static':
+                foreach ($node['variables'] as $variable) {
+                    $this->taint($variable['variable']);
+                    if (isset($variable['expr'])) {
+                        $this->walkNode($variable['expr']);
+                    }
+                }
+
+                return;
+
             case 'let':
                 $this->walkLet($node);
 

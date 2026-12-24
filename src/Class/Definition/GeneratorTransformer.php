@@ -135,9 +135,7 @@ final class GeneratorTransformer
 
         $definition->addMethod($step, $original);
 
-        $compilationContext->compiler->markGeneratorsInUse(
-            explode('\\', $definition->getCompleteName())[0]
-        );
+        $compilationContext->compiler->markGeneratorsInUse();
     }
 
     /**

@@ -20,8 +20,8 @@ class Bench
     }
 
     /**
-     * For-over-array baseline. The compiler skips the IS_ARRAY branch wrapper
-     * since `arr` is known to be array (see issue #1878).
+     * For-over-array baseline: each element is fetched inline, without a call
+     * (issue #2803).
      */
     public function forOverArray(array! arr) -> long
     {
@@ -34,8 +34,8 @@ class Bench
     }
 
     /**
-     * For-over-Iterator. The compiler skips the IS_ARRAY branch wrapper
-     * since the iterand is known to be an object (issue #1878).
+     * For-over-Iterator: the loop drives the object's engine iterator, as
+     * PHP's foreach does (issue #2803).
      */
     public function forOverIterator() -> long
     {
@@ -49,10 +49,10 @@ class Bench
     }
 
     /**
-     * For-over-Iterator with `continue`, the exact path fixed in issue #2546.
-     * The first-iteration guard (zend_bool flag) introduced by the fix adds one
-     * extra conditional per iteration; this subject quantifies that overhead
-     * against the plain-iterator path and against pure-PHP foreach+continue.
+     * For-over-Iterator with `continue`, the exact path fixed in issue #2546:
+     * `continue` goes back to the fetch, which advances the iterator. This
+     * subject compares it with the plain-iterator path and with pure-PHP
+     * foreach+continue.
      * Skips every even element (5 of 10 trigger continue).
      */
     public function forOverIteratorWithContinue() -> long
@@ -660,6 +660,62 @@ class Bench
 
         for v in it {
             let sum += v;
+        }
+
+        return sum;
+    }
+
+    /**
+     * One call site reaching objects of two classes in turn: every call misses
+     * the site's inline cache and resolves the method by its name (#2793).
+     */
+    public function polymorphicSiteLoop(var first, var second, long n) -> long
+    {
+        long i = 0, sum = 0;
+        var o;
+
+        while i < n {
+            if i % 2 == 0 {
+                let o = first;
+            } else {
+                let o = second;
+            }
+
+            let sum += o->returnConst();
+            let i++;
+        }
+
+        return sum;
+    }
+
+    /**
+     * A method name held in a variable, in another case than declared (#2793).
+     */
+    public function dynamicNameLoop(string name, long n) -> long
+    {
+        long i = 0, sum = 0;
+
+        while i < n {
+            let sum += this->{name}();
+            let i++;
+        }
+
+        return sum;
+    }
+
+    /**
+     * Reads an ArrayAccess object, which the kernel does by calling its
+     * offsetGet() (#2793).
+     */
+    public function arrayAccessObjectLoop(var o, long n) -> long
+    {
+        long i = 0, sum = 0;
+        var v;
+
+        while i < n {
+            let v = o["k"];
+            let sum += v;
+            let i++;
         }
 
         return sum;

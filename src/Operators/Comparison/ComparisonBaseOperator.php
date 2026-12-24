@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Name;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Types\Types;
 
@@ -109,7 +110,6 @@ class ComparisonBaseOperator extends AbstractOperator
                 // Only null against null is left: comparesWithNull() took the rest.
                 return new CompiledExpression('bool', '(0 ' . $this->operator . ' 0)', $expression);
 
-
             case 'char':
             case 'uchar':
                 // Quote the bare character, then compare it as a number.
@@ -121,130 +121,19 @@ class ComparisonBaseOperator extends AbstractOperator
             case 'long':
             case 'double':
             case 'ulong':
-                switch ($right->getType()) {
-                    case 'int':
-                    case 'uint':
-                    case 'long':
-                    case 'ulong':
-                    case 'double':
-                        return new CompiledExpression(
-                            'bool',
-                            $left->getCode() . ' ' . $this->operator . ' ' . $right->getCode(),
-                            $expression
-                        );
-
-                    case 'char':
-                    case 'uchar':
-                        return new CompiledExpression(
-                            'bool',
-                            $left->getCode() . ' ' . $this->operator . ' ' . $right->getCharCode(),
-                            $expression
-                        );
-
-                    case 'variable':
-                        $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                            $right->getCode(),
-                            $compilationContext,
-                            $expression['left']
-                        );
-                        switch ($variableRight->getType()) {
-                            case 'int':
-                            case 'uint':
-                            case 'long':
-                            case 'ulong':
-                            case 'double':
-                                $compilationContext->headersManager->add('kernel/operators');
-
-                                return new CompiledExpression(
-                                    'bool',
-                                    $left->getCode() . ' ' . $this->operator . ' ' . $variableRight->getName(),
-                                    $expression
-                                );
-
-                            case 'variable':
-                            case 'mixed':
-                                $compilationContext->headersManager->add('kernel/operators');
-                                $variableCode = $compilationContext->backend->getVariableCode($variableRight);
-                                $zvalOperator = 'double' === $left->getType()
-                                    ? $this->zvalDoubleNegOperator
-                                    : $this->zvalLongNegOperator;
-
-                                return new CompiledExpression(
-                                    'bool',
-                                    $zvalOperator . '(' . $variableCode . ', ' . $left->getCode() . ')',
-                                    $expression
-                                );
-
-                            default:
-                                throw new CompilerException(
-                                    'Unknown type: ' . $variableRight->getType(),
-                                    $expression['right']
-                                );
-                        }
-
-
-                    default:
-                        throw new CompilerException(
-                            'Cannot compare ' . $left->getType() . ' with ' . $right->getType(),
-                            $expression
-                        );
-                }
-
+                return $this->compileNativeLeft($left, $left->getType(), $right, $expression, $compilationContext);
 
             case 'string':
-                $variableLeft     = $compilationContext->symbolTable->getTempLocalVariableForWrite(
-                    'variable',
+                return $this->compileZvalLeft(
+                    $this->boxedStringLiteral($left->getCode(), $compilationContext),
+                    false,
+                    $right,
+                    $expression,
                     $compilationContext
                 );
-                $variableLeftCode = $compilationContext->backend->getVariableCode($variableLeft);
-                $compilationContext->backend->assignString(
-                    $variableLeft,
-                    $left->getCode(),
-                    $compilationContext,
-                    true
-                );
-                switch ($right->getType()) {
-                    case 'string':
-                        $compilationContext->headersManager->add('kernel/operators');
-
-                        return new CompiledExpression(
-                            'bool',
-                            $this->zvalStringOperator . '(' . $variableLeftCode . ', "' . $right->getCode() . '")',
-                            $expression['left']
-                        );
-
-
-                    case 'variable':
-                        $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                            $right->getCode(),
-                            $compilationContext,
-                            $expression['left']
-                        );
-                        switch ($variableRight->getType()) {
-                            case 'string':
-                            case 'variable':
-                            case 'mixed':
-                                $compilationContext->headersManager->add('kernel/operators');
-                                $variableRight = $compilationContext->backend->getVariableCode($variableRight);
-
-                                return $this->zvalComparison($variableLeftCode, $variableRight, $expression, $compilationContext);
-
-
-                            default:
-                                throw new CompilerException(
-                                    'Unknown type: ' . $variableRight->getType(),
-                                    $expression['right']
-                                );
-                        }
-
-
-                    default:
-                        throw new CompilerException('Unknown type: ' . $right->getType(), $expression['left']);
-                }
-
 
             case 'variable':
-                $variable     = $compilationContext->symbolTable->getVariableForRead(
+                $variable = $compilationContext->symbolTable->getVariableForRead(
                     $left->getCode(),
                     $compilationContext,
                     $expression['left']
@@ -257,146 +146,14 @@ class ComparisonBaseOperator extends AbstractOperator
                     case 'ulong':
                     case 'char':
                     case 'uchar':
-                        switch ($right->getType()) {
-                            case 'int':
-                            case 'uint':
-                            case 'long':
-                            case 'ulong':
-                            case 'double':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCode(),
-                                    $expression
-                                );
-
-                            case 'char':
-                            case 'uchar':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCharCode(),
-                                    $expression
-                                );
-
-                            case 'variable':
-                                $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                                    $right->getCode(),
-                                    $compilationContext,
-                                    $expression['left']
-                                );
-                                switch ($variableRight->getType()) {
-                                    case 'int':
-                                    case 'uint':
-                                    case 'long':
-                                    case 'ulong':
-                                    case 'char':
-                                    case 'uchar':
-                                    case 'double':
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $variable->getName(
-                                            ) . ' ' . $this->operator . ' ' . $variableRight->getName(),
-                                            $expression
-                                        );
-
-                                    case 'variable':
-                                    case 'mixed':
-                                        $compilationContext->headersManager->add('kernel/operators');
-                                        $variableRightCode = $compilationContext->backend->getVariableCode(
-                                            $variableRight
-                                        );
-
-                                        // A native local is read by name; getVariableCode() takes the address of most.
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $this->zvalLongNegOperator . '(' . $variableRightCode . ', ' . $variable->getName() . ')',
-                                            $expression
-                                        );
-
-
-                                    default:
-                                        throw new CompilerException(
-                                            'Unknown type: ' . $variableRight->getType(),
-                                            $expression['right']
-                                        );
-                                }
-
-
-                            default:
-                                throw new CompilerException(
-                                    'Cannot compare variable: ' . $variable->getType() . ' with: ' . $right->getType(),
-                                    $expression
-                                );
-                        }
-
-
                     case 'double':
-                        switch ($right->getType()) {
-                            case 'int':
-                            case 'uint':
-                            case 'long':
-                            case 'ulong':
-                            case 'double':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCode(),
-                                    $expression
-                                );
-
-                            case 'char':
-                            case 'uchar':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCharCode(),
-                                    $expression
-                                );
-
-                            case 'variable':
-                                $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                                    $right->getCode(),
-                                    $compilationContext,
-                                    $expression['left']
-                                );
-                                switch ($variableRight->getType()) {
-                                    case 'int':
-                                    case 'uint':
-                                    case 'long':
-                                    case 'ulong':
-                                    case 'double':
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $variable->getName(
-                                            ) . ' ' . $this->operator . ' ' . $variableRight->getName(),
-                                            $expression
-                                        );
-
-                                    case 'variable':
-                                    case 'mixed':
-                                        $compilationContext->headersManager->add('kernel/operators');
-                                        $variableRightCode = $compilationContext->backend->getVariableCode(
-                                            $variableRight
-                                        );
-
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $this->zvalDoubleNegOperator . '(' . $variableRightCode . ', ' . $variable->getName() . ')',
-                                            $expression
-                                        );
-
-                                    default:
-                                        throw new CompilerException(
-                                            'Unknown type: ' . $variableRight->getType(),
-                                            $expression['right']
-                                        );
-                                }
-
-
-                            default:
-                                throw new CompilerException(
-                                    'Cannot compare variable: ' . $variable->getType() . ' with: ' . $right->getType(),
-                                    $expression
-                                );
-                        }
-
+                        return $this->compileNativeLeft(
+                            $left,
+                            $variable->getType(),
+                            $right,
+                            $expression,
+                            $compilationContext
+                        );
 
                     case 'array':
                         switch ($right->getType()) {
@@ -423,143 +180,268 @@ class ComparisonBaseOperator extends AbstractOperator
                                         );
                                 }
 
-
                             default:
                                 throw new CompilerException('Unknown type: ' . $right->getType(), $expression['left']);
                         }
-
 
                     case 'string':
-                        $compilationContext->headersManager->add('kernel/operators');
-
-                        switch ($right->getType()) {
-                            case 'string':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $this->zvalStringOperator . '(' . $variableCode . ', "' . $right->getCode() . '")',
-                                    $expression['left']
-                                );
-
-                            case 'variable':
-                                $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                                    $right->getCode(),
-                                    $compilationContext,
-                                    $expression['left']
-                                );
-
-                                switch ($variableRight->getType()) {
-                                    case 'string':
-                                    case 'variable':
-                                    case 'mixed':
-                                        $variableRight = $compilationContext->backend->getVariableCode($variableRight);
-
-                                        return $this->zvalComparison($variableCode, $variableRight, $expression, $compilationContext);
-
-                                    default:
-                                        throw new CompilerException(
-                                            'Unknown type: ' . $variableRight->getType(),
-                                            $expression['right']
-                                        );
-                                }
-
-
-                            default:
-                                throw new CompilerException('Unknown type: ' . $right->getType(), $expression['left']);
-                        }
-
-
                     case 'variable':
                     case 'mixed':
-                        $compilationContext->headersManager->add('kernel/operators');
-
-                        switch ($right->getType()) {
-                            case 'int':
-                            case 'uint':
-                            case 'long':
-                            case 'ulong':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $this->zvalLongOperator . '(' . $variableCode . ', ' . $right->getCode() . ')',
-                                    $expression['left']
-                                );
-
-                            case 'double':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $this->zvalDoubleOperator . '(' . $variableCode . ', ' . $right->getCode() . ')',
-                                    $expression['left']
-                                );
-
-                            case 'char':
-                            case 'uchar':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $this->zvalLongOperator . '(' . $variableCode . ', ' . $right->getCharCode() . ')',
-                                    $expression['left']
-                                );
-
-                            case 'string':
-                                return new CompiledExpression(
-                                    'bool',
-                                    $this->zvalStringOperator . '(' . $variableCode . ', "' . $right->getCode() . '")',
-                                    $expression['left']
-                                );
-
-                            case 'variable':
-                                $variableRight = $compilationContext->symbolTable->getVariableForRead(
-                                    $right->getCode(),
-                                    $compilationContext,
-                                    $expression['left']
-                                );
-                                switch ($variableRight->getType()) {
-                                    case 'int':
-                                    case 'uint':
-                                    case 'long':
-                                    case 'ulong':
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $this->zvalLongOperator . '(' . $variableCode . ', ' . $variableRight->getName(
-                                            ) . ')',
-                                            $expression
-                                        );
-
-                                    case 'double':
-                                        return new CompiledExpression(
-                                            'bool',
-                                            $this->zvalDoubleOperator . '(' . $variableCode . ', ' . $variableRight->getName(
-                                            ) . ')',
-                                            $expression
-                                        );
-
-                                    case 'string':
-                                    case 'variable':
-                                    case 'mixed':
-                                    case 'array':
-                                        $variableRight = $compilationContext->backend->getVariableCode($variableRight);
-
-                                        return $this->zvalComparison($variableCode, $variableRight, $expression, $compilationContext);
-
-                                    default:
-                                        throw new CompilerException(
-                                            'Unknown type: ' . $variableRight->getType(),
-                                            $expression['right']
-                                        );
-                                }
-
-
-                            default:
-                                throw new CompilerException('Unknown type: ' . $right->getType(), $expression['left']);
-                        }
-
+                        return $this->compileZvalLeft(
+                            $variableCode,
+                            'string' !== $variable->getType(),
+                            $right,
+                            $expression,
+                            $compilationContext
+                        );
 
                     default:
                         throw new CompilerException('Unknown type: ' . $variable->getType(), $expression);
                 }
 
-
             default:
                 throw new CompilerException('Unknown type: ' . $left->getType(), $expression);
         }
+    }
+
+    /**
+     * A native left operand, a number or char literal or a native variable,
+     * whose C code is $left. Against another native it compares in C, and
+     * against a zval through the macro for its own type, with the zval
+     * first. A `string` variable is a zval too.
+     *
+     * @throws CompilerException
+     */
+    private function compileNativeLeft(
+        CompiledExpression $left,
+        string $leftType,
+        CompiledExpression $right,
+        array $expression,
+        CompilationContext $compilationContext
+    ): CompiledExpression {
+        switch ($right->getType()) {
+            case 'int':
+            case 'uint':
+            case 'long':
+            case 'ulong':
+            case 'double':
+                return new CompiledExpression(
+                    'bool',
+                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCode(),
+                    $expression
+                );
+
+            case 'char':
+            case 'uchar':
+                return new CompiledExpression(
+                    'bool',
+                    $left->getCode() . ' ' . $this->operator . ' ' . $right->getCharCode(),
+                    $expression
+                );
+
+            case 'variable':
+                $variableRight = $compilationContext->symbolTable->getVariableForRead(
+                    $right->getCode(),
+                    $compilationContext,
+                    $expression['left']
+                );
+                switch ($variableRight->getType()) {
+                    case 'int':
+                    case 'uint':
+                    case 'long':
+                    case 'ulong':
+                    case 'char':
+                    case 'uchar':
+                    case 'double':
+                        return new CompiledExpression(
+                            'bool',
+                            $left->getCode() . ' ' . $this->operator . ' ' . $variableRight->getName(),
+                            $expression
+                        );
+
+                    case 'string':
+                    case 'variable':
+                    case 'mixed':
+                        $compilationContext->headersManager->add('kernel/operators');
+                        $variableRightCode = $compilationContext->backend->getVariableCode($variableRight);
+
+                        return new CompiledExpression(
+                            'bool',
+                            $this->zvalNegOperatorFor($leftType) . '(' . $variableRightCode . ', ' . $left->getCode() . ')',
+                            $expression
+                        );
+
+                    default:
+                        throw new CompilerException(
+                            'Unknown type: ' . $variableRight->getType(),
+                            $expression['right']
+                        );
+                }
+
+            default:
+                throw new CompilerException(
+                    'Cannot compare ' . $leftType . ' with ' . $right->getType(),
+                    $expression
+                );
+        }
+    }
+
+    /**
+     * The macro that compares a zval with a native operand on the left of
+     * the operator, so its operands come swapped. A char compares with a
+     * string as the 1-character string (#2773).
+     */
+    private function zvalNegOperatorFor(string $nativeType): string
+    {
+        return match ($nativeType) {
+            Types::T_CHAR, Types::T_UCHAR => $this->zvalCharNegOperator,
+            Types::T_DOUBLE               => $this->zvalDoubleNegOperator,
+            default                       => $this->zvalLongNegOperator,
+        };
+    }
+
+    /**
+     * A zval on the left, whose C code is $variableCode: a `var`, a `mixed`,
+     * a `string` variable or a boxed string literal. Only a zval that can
+     * hold an object can run a __toString() that throws.
+     *
+     * @throws CompilerException
+     */
+    private function compileZvalLeft(
+        string $variableCode,
+        bool $canHoldObject,
+        CompiledExpression $right,
+        array $expression,
+        CompilationContext $compilationContext
+    ): CompiledExpression {
+        $compilationContext->headersManager->add('kernel/operators');
+
+        switch ($right->getType()) {
+            case 'int':
+            case 'uint':
+            case 'long':
+            case 'ulong':
+                return new CompiledExpression(
+                    'bool',
+                    $this->zvalLongOperator . '(' . $variableCode . ', ' . $right->getCode() . ')',
+                    $expression['left']
+                );
+
+            case 'double':
+                return new CompiledExpression(
+                    'bool',
+                    $this->zvalDoubleOperator . '(' . $variableCode . ', ' . $right->getCode() . ')',
+                    $expression['left']
+                );
+
+            case 'char':
+            case 'uchar':
+                return new CompiledExpression(
+                    'bool',
+                    $this->zvalCharOperator . '(' . $variableCode . ', ' . $right->getCharCode() . ')',
+                    $expression['left']
+                );
+
+            case 'string':
+                return $this->compileStringLiteralRight(
+                    $variableCode,
+                    $canHoldObject,
+                    $right->getCode(),
+                    $expression,
+                    $compilationContext
+                );
+
+            case 'variable':
+                $variableRight = $compilationContext->symbolTable->getVariableForRead(
+                    $right->getCode(),
+                    $compilationContext,
+                    $expression['left']
+                );
+                switch ($variableRight->getType()) {
+                    case 'int':
+                    case 'uint':
+                    case 'long':
+                    case 'ulong':
+                        return new CompiledExpression(
+                            'bool',
+                            $this->zvalLongOperator . '(' . $variableCode . ', ' . $variableRight->getName() . ')',
+                            $expression
+                        );
+
+                    case 'double':
+                        return new CompiledExpression(
+                            'bool',
+                            $this->zvalDoubleOperator . '(' . $variableCode . ', ' . $variableRight->getName() . ')',
+                            $expression
+                        );
+
+                    case 'char':
+                    case 'uchar':
+                        return new CompiledExpression(
+                            'bool',
+                            $this->zvalCharOperator . '(' . $variableCode . ', ' . $variableRight->getName() . ')',
+                            $expression
+                        );
+
+                    case 'string':
+                    case 'variable':
+                    case 'mixed':
+                    case 'array':
+                        $variableRight = $compilationContext->backend->getVariableCode($variableRight);
+
+                        return $this->zvalComparison($variableCode, $variableRight, $expression, $compilationContext);
+
+                    default:
+                        throw new CompilerException(
+                            'Unknown type: ' . $variableRight->getType(),
+                            $expression['right']
+                        );
+                }
+
+            default:
+                throw new CompilerException('Unknown type: ' . $right->getType(), $expression['left']);
+        }
+    }
+
+    /**
+     * A zval against a string literal, as PHP compares them (#2773). `==` and
+     * `!=` hand the literal to ZEPHIR_IS_STRING, and `===` and `!==` to
+     * ZEPHIR_IS_STRING_IDENTICAL; the ordering operators box it. A loose
+     * comparison with an object calls its __toString(), which can throw.
+     */
+    private function compileStringLiteralRight(
+        string $variableCode,
+        bool $canHoldObject,
+        string $literal,
+        array $expression,
+        CompilationContext $compilationContext
+    ): CompiledExpression {
+        if (!in_array($this->operator, ['==', '!='], true) && !$this->strict) {
+            return $this->zvalComparison(
+                $variableCode,
+                $this->boxedStringLiteral($literal, $compilationContext),
+                $expression,
+                $compilationContext
+            );
+        }
+
+        $call = $this->zvalStringOperator . '(' . $variableCode . ', "' . Name::addSlashes($literal) . '")';
+        if (!$canHoldObject) {
+            return new CompiledExpression('bool', $call, $expression);
+        }
+
+        return $this->zvalComparisonResult($call, $expression, $compilationContext);
+    }
+
+    /**
+     * A string literal in a temporary zval, as C code.
+     */
+    private function boxedStringLiteral(string $literal, CompilationContext $compilationContext): string
+    {
+        $variable = $compilationContext->symbolTable->getTempLocalVariableForWrite('variable', $compilationContext);
+        $compilationContext->backend->assignString($variable, Name::addSlashes($literal), $compilationContext);
+
+        return $compilationContext->backend->getVariableCode($variable);
     }
 
     /**

@@ -152,19 +152,16 @@ class CompilationContext
      */
     public int $insideTryCatch = 0;
     /**
-     * Per-method map of property name => method-scope interned zend_string
-     * slot variable, for cached object-property read/write. The slot decls
-     * and lazy init are emitted at function scope by Method::compile() (not
-     * inline) so a reference is valid from any nested block. Reset on entry
-     * to each method. See property-access optimization (issue #1884 follow-up).
+     * The literal array keys, property names and superglobal names of the
+     * method being compiled, as C string bodies, each mapped to its slot in
+     * the method's `_zephir_interned` array. Method::compile() declares the
+     * slots at function scope and resets this on entry to each method.
      *
-     * @var array<string, string>
+     * @see https://github.com/zephir-lang/zephir/issues/2794
+     *
+     * @var array<string, int>
      */
-    public array $propertyNameCache = [];
-    /**
-     * Counter feeding unique identifiers for propertyNameCache slots.
-     */
-    public int $propertyNameCacheCounter = 0;
+    public array $internedStrings = [];
     /**
      * Number of method and static call sites in the method being compiled,
      * each with its own inline cache record. Method::compile() declares the
@@ -217,6 +214,19 @@ class CompilationContext
         }
 
         return $this->classDefinition;
+    }
+
+    /**
+     * Whether the class `self` names is only known at run time: in a method
+     * of a trait compiled into the trait itself, which a PHP class that uses
+     * the trait runs as its own. A Zephir class compiles a copy of the method
+     * instead, where `self` is that class.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2785
+     */
+    public function selfIsResolvedAtRunTime(): bool
+    {
+        return null !== $this->symbolTable && true === $this->lexicalClassDefinition()?->isTrait();
     }
 
     /**

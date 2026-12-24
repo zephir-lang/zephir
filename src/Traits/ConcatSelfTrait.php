@@ -15,6 +15,7 @@ namespace Zephir\Traits;
 
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
+use Zephir\Name;
 use Zephir\Exception\IllegalOperationException;
 
 use function sprintf;
@@ -65,7 +66,7 @@ trait ConcatSelfTrait
                 return sprintf('zephir_concat_self_str(%s, SL(""));', $targetCode);
 
             case 'string':
-                return sprintf('zephir_concat_self_str(%s, SL("%s"));', $targetCode, $expression->getCode());
+                return sprintf('zephir_concat_self_str(%s, SL("%s"));', $targetCode, Name::addSlashes($expression->getCode()));
 
             case 'int':
             case 'uint':

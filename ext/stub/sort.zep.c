@@ -28,6 +28,8 @@ ZEPHIR_INIT_CLASS(Stub_Sort)
 
 PHP_METHOD(Stub_Sort, quick)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[11];
 	zend_bool _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS, i = 0, length = 0, pivot = 0, item = 0, _2, _3;
@@ -50,8 +52,8 @@ PHP_METHOD(Stub_Sort, quick)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		ZEPHIR_Z_PARAM_ARRAY(arr, arr_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 11, __func__);
 	zephir_fetch_params(1, 1, 0, &arr_param);
 	zephir_get_arrval(&arr, arr_param);
 	length = zephir_fast_count_int(&arr);
@@ -118,7 +120,7 @@ PHP_METHOD(Stub_Sort, quick)
 	zephir_array_fast_append(&_8, &_9);
 	ZEPHIR_CALL_METHOD_CACHED(&_10, this_ptr, "quick", &_zephir_call_cache[1], &right);
 	zephir_check_call_status();
-	ZEPHIR_RETURN_CALL_FUNCTION("array_merge", NULL, 75, &_7, &_8, &_10);
+	ZEPHIR_RETURN_CALL_FUNCTION("array_merge", NULL, 89, &_7, &_8, &_10);
 	zephir_check_call_status();
 	RETURN_MM();
 }

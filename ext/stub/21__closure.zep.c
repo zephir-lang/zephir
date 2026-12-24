@@ -12,9 +12,8 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/fcall.h"
-#include "kernel/operators.h"
 #include "kernel/memory.h"
+#include "kernel/array.h"
 #include "kernel/object.h"
 
 
@@ -22,28 +21,32 @@ ZEPHIR_INIT_CLASS(stub_21__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 21__closure, stub, 21__closure, stub_21__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_21__closure_ce, SL("abc"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_21__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval *matches_param = NULL;
-	zval matches;
+	zval abc, _0;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&matches);
-	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		ZEPHIR_Z_PARAM_ARRAY(matches, matches_param)
-	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_fetch_params(1, 1, 0, &matches_param);
-	zephir_get_arrval(&matches, matches_param);
-	ZEPHIR_RETURN_CALL_METHOD_CACHED(this_ptr, "issue2321doUrlEncode", &_zephir_call_cache[0], &matches);
-	zephir_check_call_status();
-	RETURN_MM();
+	ZVAL_UNDEF(&abc);
+	ZVAL_UNDEF(&_0);
+	ZEND_TLS zend_string *_zephir_interned[2];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
+	zephir_memory_observe(&abc);
+	zephir_read_property_fast(&abc, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "abc"), PH_NOISY_CC);
+
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_key(&_0, &abc, ZEPHIR_INTERNED(_zephir_interned[0], "a"), PH_NOISY, "stub/closures.zep", 70);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	RETURN_CCTOR(&_0);
 }
 

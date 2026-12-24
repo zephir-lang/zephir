@@ -19,12 +19,20 @@ ZEPHIR_INIT_CLASS(stub_48__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 48__closure, stub, 48__closure, stub_48__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_48__closure_ce, SL("counter"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_48__closure, __invoke)
 {
+	zval counter;
+	zval *this_ptr = getThis();
 
-	RETURN_STRING("plain");
+	ZVAL_UNDEF(&counter);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&counter, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "counter"), PH_NOISY_CC | PH_READONLY);
+
+	RETVAL_ZVAL(Z_REFVAL_P(&counter), 1, 0);
+	return;
 }
 

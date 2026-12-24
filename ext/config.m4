@@ -9,7 +9,7 @@ if test "$PHP_STUB" = "yes"; then
 	fi
 
 	AC_DEFINE(HAVE_STUB, 1, [Whether you have Stub])
-	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c stub/invokes/abstractprotected.zep.c
+	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c kernel/static.c stub/invokes/abstractprotected.zep.c
 	stub/testinterface.zep.c
 	stub/issue2635/inner.zep.c
 	stub/oo/extend/exception.zep.c
@@ -33,8 +33,10 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2537.zep.c
 	stub/issue2635/base.zep.c
 	stub/issue2723base.zep.c
+	stub/issue2785.zep.c
 	stub/issue2799.zep.c
 	stub/issue2831base.zep.c
+	stub/issue941.zep.c
 	stub/methodinterface.zep.c
 	stub/oo/abstractstatic.zep.c
 	stub/oo/extend/db/query/exception.zep.c
@@ -138,6 +140,7 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue1521.zep.c
 	stub/issue1628.zep.c
 	stub/issue1629.zep.c
+	stub/issue1634.zep.c
 	stub/issue1704.zep.c
 	stub/issue1706.zep.c
 	stub/issue1790.zep.c
@@ -196,15 +199,32 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2747.zep.c
 	stub/issue2761/accessors.zep.c
 	stub/issue2761/collaborator.zep.c
+	stub/issue2773.zep.c
 	stub/issue2774.zep.c
 	stub/issue2784.zep.c
 	stub/issue2784child.zep.c
 	stub/issue2784magic.zep.c
+	stub/issue2785child.zep.c
+	stub/issue2786.zep.c
 	stub/issue2790.zep.c
+	stub/issue2792.zep.c
+	stub/issue2793.zep.c
+	stub/issue2793functions.zep.c
+	stub/issue2794.zep.c
+	stub/issue2794escapes.zep.c
+	stub/issue2795.zep.c
+	stub/issue2796.zep.c
+	stub/issue2796trait.zep.c
+	stub/issue2797.zep.c
+	stub/issue2798.zep.c
 	stub/issue2799arrayobject.zep.c
 	stub/issue2799child.zep.c
 	stub/issue2799exception.zep.c
 	stub/issue2799multiline.zep.c
+	stub/issue2800.zep.c
+	stub/issue2803.zep.c
+	stub/issue2803props.zep.c
+	stub/issue2804.zep.c
 	stub/issue2805.zep.c
 	stub/issue2805request.zep.c
 	stub/issue2808.zep.c
@@ -225,14 +245,22 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2869.zep.c
 	stub/issue2869connection.zep.c
 	stub/issue2869directory.zep.c
+	stub/issue2890.zep.c
+	stub/issue2892.zep.c
 	stub/issue663.zep.c
 	stub/issue760.zep.c
 	stub/issue808.zep.c
 	stub/issue820.zep.c
+	stub/issue822.zep.c
+	stub/issue822trait.zep.c
 	stub/issue882.zep.c
 	stub/issue887.zep.c
 	stub/issue893.zep.c
 	stub/issue914.zep.c
+	stub/issue941child.zep.c
+	stub/issue941seconduser.zep.c
+	stub/issue941trait.zep.c
+	stub/issue941user.zep.c
 	stub/issues.zep.c
 	stub/json.zep.c
 	stub/logical.zep.c
@@ -442,7 +470,27 @@ if test "$PHP_STUB" = "yes"; then
 	stub/77__closure.zep.c
 	stub/78__closure.zep.c
 	stub/79__closure.zep.c
-	stub/80__closure.zep.c "
+	stub/80__closure.zep.c
+	stub/81__closure.zep.c
+	stub/82__closure.zep.c
+	stub/83__closure.zep.c
+	stub/84__closure.zep.c
+	stub/85__closure.zep.c
+	stub/86__closure.zep.c
+	stub/87__closure.zep.c
+	stub/88__closure.zep.c
+	stub/89__closure.zep.c
+	stub/90__closure.zep.c
+	stub/91__closure.zep.c
+	stub/92__closure.zep.c
+	stub/93__closure.zep.c
+	stub/94__closure.zep.c
+	stub/95__closure.zep.c
+	stub/96__closure.zep.c
+	stub/97__closure.zep.c
+	stub/98__closure.zep.c
+	stub/99__closure.zep.c
+	stub/100__closure.zep.c "
 	PHP_NEW_EXTENSION(stub, $stub_sources, $ext_shared,, )
 	PHP_ADD_BUILD_DIR([$ext_builddir/kernel/])
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do
@@ -470,16 +518,12 @@ if test "$PHP_STUB" = "yes"; then
 		[[#include "php_config.h"]]
 	)
 
-	dnl php-src stopped declaring HAVE_JSON in php_config.h in 8.4, so probing
-	dnl for it left ZEPHIR_USE_PHP_JSON undefined on 8.4 and 8.5 even though
-	dnl ext/json has been built in unconditionally since 8.0 -- which quietly
-	dnl demoted zephir_json_encode() to calling the userland json_encode()
-	dnl function. Probe for the header, which is what the code actually needs.
+	dnl kernel/buffer.c uses ext/json, built in unconditionally since PHP 8.0.
+	dnl Probe for its header: php-src stopped declaring HAVE_JSON in 8.4.
 	AC_CHECK_HEADERS(
 		[ext/json/php_json.h],
 		[
 			PHP_ADD_EXTENSION_DEP([stub], [json])
-			AC_DEFINE([ZEPHIR_USE_PHP_JSON], [1], [Whether PHP json extension is present at compile time])
 		],
 		,
 		[[#include "main/php.h"]]

@@ -24,6 +24,7 @@ use Zephir\Class\Entry as ClassEntry;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
+use Zephir\Detectors\StaticVariableDetector;
 use Zephir\Detectors\WriteDetector;
 use Zephir\Detectors\YieldDetector;
 use Zephir\Documentation\Docblock;
@@ -47,6 +48,7 @@ use Zephir\Variable\Variable;
 use function array_diff;
 use function array_key_exists;
 use function array_keys;
+use function array_search;
 use function array_values;
 use function count;
 use function implode;
@@ -217,6 +219,13 @@ class Method
      * Closure `use (...)` captures, keyed by name.
      */
     protected array  $staticVariables = [];
+    /**
+     * The static variables the body declares, `static n = 0;`, by name and in
+     * order. Null until they are asked for.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/941
+     */
+    private ?array   $ownStaticVariables = null;
     /**
      * Parameters a closure in this method's body captures by reference, keyed
      * by name. Those are the ones that get a shadow.
@@ -430,23 +439,24 @@ class Method
 
             case 'string':
                 /**
-                 * Native zend_string * params: emit zend_string_init() for string
-                 * defaults and ZVAL_STR() to hand ownership to the companion zval.
-                 * mustGrownStack was already set in Round 1 for this path.
+                 * Native zend_string * params. A string default is the literal
+                 * made once for the process (see Backend::internedString()),
+                 * and a null default leaves the zend_string * NULL: neither is
+                 * refcounted, so the companion zval needs no release and the
+                 * default opens no memory frame.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/2798
                  */
                 if ($paramVariable->isNativeString()) {
                     switch ($parameter['default']['type']) {
                         case 'string':
                             $codePrinter->output(
-                                $parameter['name'] . ' = zend_string_init(ZEND_STRL("'
-                                . Name::addSlashes($parameter['default']['value'])
-                                . '"), 0);'
-                            );
-                            // Register the companion zval in the memory frame so that
-                            // ZEPHIR_MM_RESTORE() decrements the refcount of the freshly
-                            // allocated zend_string on return, balancing zend_string_init().
-                            $codePrinter->output(
-                                'zephir_memory_observe(&' . $parameter['name'] . '_zv);'
+                                $parameter['name'] . ' = '
+                                . $compilationContext->backend->internedString(
+                                    $parameter['default']['value'],
+                                    $compilationContext
+                                )
+                                . ';'
                             );
                             $codePrinter->output(
                                 'ZVAL_STR(&' . $parameter['name'] . '_zv, '
@@ -456,13 +466,11 @@ class Method
 
                         case 'null':
                             /**
-                             * zend_string * stays NULL (Z_PARAM_STR_OR_NULL
-                             * didn't set it). Set the companion zval to IS_NULL
-                             * so downstream ZEPHIR_IS_NULL() checks work.
-                             * ZEPHIR_INIT_VAR registers it in the memory frame.
+                             * The companion zval is IS_NULL so that downstream
+                             * ZEPHIR_IS_NULL() checks work.
                              */
                             $codePrinter->output(
-                                'ZEPHIR_INIT_VAR(&' . $parameter['name'] . '_zv);'
+                                'ZVAL_NULL(&' . $parameter['name'] . '_zv);'
                             );
                             break;
 
@@ -962,6 +970,9 @@ class Method
         $this->assertByRefCapturedParametersAreWritable();
         $symbolTable->setClosureReferences($byRefCaptures);
 
+        /** Refuses a name PHP does not accept, before the body is compiled. */
+        $this->ownStaticVariables();
+
         $this->capturesToRelease = [];
         $this->scalarCaptures    = [];
         foreach ($this->staticVariables as $var) {
@@ -1096,10 +1107,9 @@ class Method
         $compilationContext->tryCatchLabelId = 0;
 
         /**
-         * Reset per-method cached-property-access interned-string cache.
+         * Reset per-method literal keys and names.
          */
-        $compilationContext->propertyNameCache        = [];
-        $compilationContext->propertyNameCacheCounter = 0;
+        $compilationContext->internedStrings = [];
 
         /**
          * Reset per-method call site inline caches.
@@ -1242,25 +1252,6 @@ class Method
                                 );
                                 $companion->setIsInitialized(true, $compilationContext);
                                 $companion->increaseUses();
-
-                                /**
-                                 * Optional param with non-null string default allocates
-                                 * via zend_string_init(). The companion zval takes
-                                 * ownership, so memory-grow is required for the memory
-                                 * manager to free it on return.
-                                 *
-                                 * Null defaults also need memory-grow because
-                                 * ZEPHIR_INIT_VAR registers the companion zval in the
-                                 * memory frame for cleanup.
-                                 *
-                                 * Set mustGrownStack EARLY (Round 1, before statement
-                                 * compilation) so ReturnStatement sees it and emits
-                                 * RETURN_MM_STR instead of RETURN_STR.
-                                 */
-                                if ($defaultType === 'string' || $defaultType === 'null') {
-                                    $symbolTable->mustGrownStack(true);
-                                    $compilationContext->headersManager->add('kernel/memory');
-                                }
                             } else {
                                 /* Mutated or unsupported-default string param: fall back to zval approach */
                                 $symbol->setMustInitNull(true);
@@ -1432,11 +1423,16 @@ class Method
         $compilationContext->backend->onPreCompile($this, $compilationContext);
 
         /**
+         * Set for every method, not only one with statements: a generator's
+         * creator has none and reads `this` below, so it took the context of
+         * the method compiled before it (#2785).
+         */
+        $compilationContext->staticContext = $this->hasModifier('static');
+
+        /**
          * Compile the block of statements if any
          */
         if (is_object($this->statements)) {
-            $compilationContext->staticContext = $this->hasModifier('static');
-
             /**
              * Compile the statements block as a 'root' branch
              */
@@ -1879,8 +1875,10 @@ class Method
          */
         foreach ($symbolTable->getVariables() as $variable) {
             if ($variable->isClosureReference() && !$variable->isClosureCapture()) {
+                /** The `static` statement makes the reference. */
                 $codePrinter->preOutput(
-                    "\t" . 'zephir_make_local_reference(&' . $variable->getName() . ');'
+                    "\t" . ($variable->isStaticVariable() ? 'ZVAL_NULL(&' : 'zephir_make_local_reference(&')
+                    . $variable->getName() . ');'
                 );
                 $codePrinter->preOutput(
                     "\t" . 'zephir_memory_observe(&' . $variable->getName() . ');'
@@ -1930,10 +1928,10 @@ class Method
 
                 $codePrinter->preOutput(
                     sprintf(
-                        "\t" . 'zephir_read_property(&%s, %s, SL("%s"), %s);',
+                        "\t" . 'zephir_read_property_fast(&%s, %s, %s, %s);',
                         $captureName,
                         $carrierCode,
-                        $captureName,
+                        $compilationContext->backend->internedString($captureName, $compilationContext),
                         $mustRelease ? 'PH_NOISY_CC' : 'PH_NOISY_CC | PH_READONLY'
                     )
                 );
@@ -1947,6 +1945,7 @@ class Method
         /**
          * Grow the stack if needed
          */
+        $frameDeclarations = [];
         if ($symbolTable->getMustGrownStack()) {
             $compilationContext->headersManager->add('kernel/memory');
             if (!$compilationContext->symbolTable->hasVariable('ZEPHIR_METHOD_GLOBALS_PTR')) {
@@ -1959,9 +1958,26 @@ class Method
                 $compilationContext->symbolTable->addRawVariable($methodGlobals);
             }
 
-            // #define ZEPHIR_MM_GROW()
-            $codePrinter->preOutput("\t" . 'zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);');
-            $codePrinter->preOutput("\t" . 'ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);');
+            /**
+             * The frame and its slots are declared on the C stack with the
+             * other variables (see below), so opening it allocates nothing.
+             *
+             * @see https://github.com/zephir-lang/zephir/issues/2798
+             */
+            $frameSlots = $this->memoryFrameSlots($symbolTable);
+            $codePrinter->preOutput(
+                "\t" . sprintf(
+                    'zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, %s, %d, __func__);',
+                    $frameSlots > 0 ? 'ZEPHIR_METHOD_SLOTS' : 'NULL',
+                    $frameSlots
+                )
+            );
+            $codePrinter->preOutput("\t" . 'ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;');
+
+            if ($frameSlots > 0) {
+                $frameDeclarations[] = "\t" . 'zval *ZEPHIR_METHOD_SLOTS[' . $frameSlots . '];';
+            }
+            $frameDeclarations[] = "\t" . 'zephir_method_globals ZEPHIR_METHOD_GLOBALS;';
         }
 
         /**
@@ -2178,37 +2194,6 @@ class Method
         $codePrinter->preOutput($tempCodePrinter->getOutput());
 
         /**
-         * Emit method-scope interned zend_string slots for cached property
-         * access (see Backend::internedPropertyName). Declared at function
-         * scope — all `static` decls first, then the lazy inits — so a
-         * reference from any nested block is valid. Prepended here so it sits
-         * just below the variable declarations added just after this.
-         */
-        if (!empty($compilationContext->propertyNameCache)) {
-            $slotPrinter = new Printer();
-            foreach ($compilationContext->propertyNameCache as $slotVar) {
-                $slotPrinter->output("\t" . 'static zend_string *' . $slotVar . ' = NULL;');
-            }
-            foreach ($compilationContext->propertyNameCache as $slotName => $slotVar) {
-                /**
-                 * The name is already a C string body: `o->{"a\"b"}` keeps
-                 * its escapes, so the C compiler measures a name that has one.
-                 *
-                 * @see https://github.com/zephir-lang/zephir/issues/2832
-                 */
-                $slotLength = str_contains($slotName, '\\')
-                    ? 'sizeof("' . $slotName . '") - 1'
-                    : (string) strlen($slotName);
-                $slotPrinter->output("\t" . 'if (UNEXPECTED(!' . $slotVar . ')) {');
-                $slotPrinter->output(
-                    "\t\t" . $slotVar . ' = zend_string_init("' . $slotName . '", ' . $slotLength . ', 1);'
-                );
-                $slotPrinter->output("\t" . '}');
-            }
-            $codePrinter->preOutput($slotPrinter->getOutput());
-        }
-
-        /**
          * Declare the inline cache records of the call sites in this function,
          * at function scope so every nested block reaches them. `ZEND_TLS` is
          * `static`, and thread local under ZTS.
@@ -2235,6 +2220,20 @@ class Method
         }
 
         /**
+         * The same for the literal array keys, property names and superglobal
+         * names, each made once for the process the first time it is used (see
+         * Backend::internedString()).
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2794
+         */
+        if (!empty($compilationContext->internedStrings)) {
+            $codePrinter->preOutput(
+                "\t" . 'ZEND_TLS zend_string *_zephir_interned['
+                . count($compilationContext->internedStrings) . '];'
+            );
+        }
+
+        /**
          * Generate the variable definition for variables used.
          */
         $initCode = sprintf(
@@ -2249,6 +2248,10 @@ class Method
         );
 
         $codePrinter->preOutput($initCode);
+
+        foreach ($frameDeclarations as $frameDeclaration) {
+            $codePrinter->preOutput($frameDeclaration);
+        }
 
         /**
          * Finalize the method compilation.
@@ -3486,6 +3489,12 @@ class Method
         /** @var Variable $variable */
         $variable = $slot['var'];
         $index    = $slot['index'];
+
+        /** A reference is suspended as it is, so whatever shares it goes on sharing it. */
+        if ($variable->isClosureReference()) {
+            return sprintf('zephir_generator_restore_reference(%s, %d, &%s);', $gen, $index, $variable->getName());
+        }
+
         $slotExpr = 'zephir_generator_slot(' . $gen . ', ' . $index . ')';
 
         switch ($slot['class']) {
@@ -3535,6 +3544,11 @@ class Method
             /** @var Variable $variable */
             $variable = $slot['var'];
             $index    = $slot['index'];
+
+            if ($variable->isClosureReference()) {
+                $lines[] = sprintf('zephir_generator_slot_set(%s, %d, &%s);', $gen, $index, $variable->getName());
+                continue;
+            }
 
             $lines[] = match ($slot['class']) {
                 'zval'   => 'zephir_generator_slot_set(' . $gen . ', ' . $index . ', '
@@ -3864,6 +3878,34 @@ class Method
     }
 
     /**
+     * How many variables the memory frame has slots for: one for each zval the
+     * function declares, the variables Backend::generateInitCode() starts
+     * undefined. Only those are registered with the frame. Registering more,
+     * which a variable registered twice or C code does, moves the frame's
+     * addresses to the heap.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2798
+     */
+    private function memoryFrameSlots(SymbolTable $symbolTable): int
+    {
+        $slots = 0;
+        foreach ($symbolTable->getVariables() as $variable) {
+            if (
+                $variable->getNumberUses() > 0
+                && !in_array($variable->getName(), ['this_ptr', 'return_value', 'return_value_ptr'], true)
+                && in_array($variable->getType(), Variable::COMPLEX_ZVAL_TYPES, true)
+                && !$variable->isNativeString()
+                && !$variable->isDoublePointer()
+                && !in_array($variable->getRealName(), ['__$null', '__$true', '__$false'], true)
+            ) {
+                ++$slots;
+            }
+        }
+
+        return $slots;
+    }
+
+    /**
      * Replace macros.
      *
      * @deprecated
@@ -3891,6 +3933,7 @@ class Method
         $containerCode = str_replace('RETURN_MM_FALSE', 'RETURN_FALSE', $containerCode);
         $containerCode = str_replace('RETURN_MM_TRUE', 'RETURN_TRUE', $containerCode);
         $containerCode = str_replace('RETURN_MM_STRING', 'RETURN_STRING', $containerCode);
+        $containerCode = str_replace('RETURN_MM_STR(', 'RETURN_STR(', $containerCode);
         $containerCode = str_replace('RETURN_MM_LONG', 'RETURN_LONG', $containerCode);
         $containerCode = str_replace('RETURN_MM_DOUBLE', 'RETURN_DOUBLE', $containerCode);
         $containerCode = str_replace('RETURN_MM_FALSE', 'RETURN_FALSE', $containerCode);
@@ -4147,13 +4190,44 @@ class Method
 
     /**
      * Whether this method is a closure `__invoke` whose `$this` is a capture
-     * carrier rather than the enclosing object.
+     * carrier rather than the enclosing object. The carrier also holds the
+     * static variables of the closure.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2652
      */
     public function hasCaptures(): bool
     {
-        return [] !== $this->staticVariables;
+        return [] !== $this->staticVariables
+            || (true === $this->classDefinition?->isClosure() && [] !== $this->ownStaticVariables());
+    }
+
+    /**
+     * The C expression of the slot of a static variable of a closure, a
+     * property of its carrier. Null in any other method, whose static
+     * variables the kernel keeps for the request.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/941
+     */
+    public function staticVariableSlot(string $name): ?string
+    {
+        if (true !== $this->classDefinition?->isClosure()) {
+            return null;
+        }
+
+        return sprintf(
+            'ZEPHIR_CLOSURE_STATIC_SLOT(%d)',
+            count($this->staticVariables) + array_search($name, array_keys($this->ownStaticVariables()), true)
+        );
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function ownStaticVariables(): array
+    {
+        return $this->ownStaticVariables ??= (new StaticVariableDetector())->detect(
+            $this->statements?->getStatements() ?? []
+        );
     }
 
     /**
@@ -4410,7 +4484,9 @@ class Method
      *  - a deprecated method, which PHP reports in zend_call_function();
      *  - a method calling func_get_args(), func_num_args() or func_get_arg(),
      *    which read the arguments in the call frame;
-     *  - a trait's method, which runs with the scope of the class using it.
+     *  - a trait's method, which runs with the scope of the class using it;
+     *  - a method with static variables, which the call frame tells whose they
+     *    are, and which a second copy of the body would have twice.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2791
      */
@@ -4421,6 +4497,10 @@ class Method
         }
 
         if ($this->isVariadic() || $this->isDeprecated() || $this->getClassDefinition()->isTrait()) {
+            return false;
+        }
+
+        if ([] !== $this->ownStaticVariables()) {
             return false;
         }
 

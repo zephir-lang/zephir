@@ -29,6 +29,8 @@ ZEPHIR_INIT_CLASS(Stub_Geometry)
 
 PHP_METHOD(Stub_Geometry, run)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long count, ZEPHIR_LAST_CALL_STATUS, i;
 	zval *list_param = NULL, *count_param = NULL, _0$$3, _1$$3, _2$$3, _3$$3, _4$$3, _5$$3, _6$$3, _7$$3;
@@ -48,8 +50,8 @@ PHP_METHOD(Stub_Geometry, run)
 		ZEPHIR_Z_PARAM_ARRAY(list, list_param)
 		Z_PARAM_LONG(count)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	zephir_fetch_params(1, 2, 0, &list_param, &count_param);
 	zephir_get_arrval(&list, list_param);
 	i = 0;
@@ -110,6 +112,8 @@ PHP_METHOD(Stub_Geometry, run)
 
 PHP_METHOD(Stub_Geometry, runOptimize)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long count, ZEPHIR_LAST_CALL_STATUS, i;
 	zval *list_param = NULL, *count_param = NULL, item, _0$$3, _1$$3, _2$$3, _3$$3;
@@ -126,8 +130,8 @@ PHP_METHOD(Stub_Geometry, runOptimize)
 		ZEPHIR_Z_PARAM_ARRAY(list, list_param)
 		Z_PARAM_LONG(count)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	zephir_fetch_params(1, 2, 0, &list_param, &count_param);
 	zephir_get_arrval(&list, list_param);
 	i = 0;
@@ -174,10 +178,9 @@ PHP_METHOD(Stub_Geometry, runOptimize)
 
 PHP_METHOD(Stub_Geometry, distanceStatic)
 {
-	zval *x1_param = NULL, *y1_param = NULL, *x2_param = NULL, *y2_param = NULL, _0;
+	zval *x1_param = NULL, *y1_param = NULL, *x2_param = NULL, *y2_param = NULL;
 	double x1, y1, x2, y2;
 
-	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_DOUBLE(x1)
 		Z_PARAM_DOUBLE(y1)
@@ -185,7 +188,6 @@ PHP_METHOD(Stub_Geometry, distanceStatic)
 		Z_PARAM_DOUBLE(y2)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(4, 0, &x1_param, &y1_param, &x2_param, &y2_param);
-	ZVAL_DOUBLE(&_0, ((((x1 - x2)) * ((x1 - x2))) + (((y1 - y2)) * ((y1 - y2)))));
 	RETURN_DOUBLE(sqrt(((((x1 - x2)) * ((x1 - x2))) + (((y1 - y2)) * ((y1 - y2))))));
 }
 

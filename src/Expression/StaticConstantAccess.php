@@ -205,7 +205,8 @@ class StaticConstantAccess
      * resolves at compile time: an explicit name as written (through `use`
      * aliases, never loading the class), `self` the declared name, `parent`
      * the `extends` name as written, and `static` the called class, which only
-     * exists at run time.
+     * exists at run time. So does `self` in a method compiled into a trait,
+     * which names the class that uses the trait (#2785).
      *
      * The name goes out escaped with Entry::escape(), not Name::addSlashes(),
      * which would keep a segment such as `\nested` as a C escape.
@@ -226,24 +227,11 @@ class StaticConstantAccess
         }
 
         if ('static' === $className) {
-            if ($this->expecting && $this->expectingVariable) {
-                $symbolVariable = $this->expectingVariable;
-                $symbolVariable->initVariant($compilationContext);
-            } else {
-                $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                    'variable',
-                    $compilationContext,
-                    $expression
-                );
-            }
+            return $this->compileRunTimeClassName('zephir_get_called_class', $expression, $compilationContext);
+        }
 
-            $symbolVariable->setDynamicTypes('string');
-            $compilationContext->headersManager->add('kernel/object');
-            $compilationContext->codePrinter->output(
-                'zephir_get_called_class(' . $compilationContext->backend->getVariableCode($symbolVariable) . ');'
-            );
-
-            return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
+        if ('self' === $className && $compilationContext->selfIsResolvedAtRunTime()) {
+            return $this->compileRunTimeClassName('zephir_get_self_class', $expression, $compilationContext);
         }
 
         $name = match ($className) {
@@ -257,6 +245,35 @@ class StaticConstantAccess
         };
 
         return new CompiledExpression('string', ClassEntry::escape(ltrim($name, '\\')), $expression);
+    }
+
+    /**
+     * A `::class` only known at run time, read by the kernel function that
+     * writes it into a zval.
+     */
+    private function compileRunTimeClassName(
+        string $kernelFunction,
+        array $expression,
+        CompilationContext $compilationContext
+    ): CompiledExpression {
+        if ($this->expecting && $this->expectingVariable) {
+            $symbolVariable = $this->expectingVariable;
+            $symbolVariable->initVariant($compilationContext);
+        } else {
+            $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
+                'variable',
+                $compilationContext,
+                $expression
+            );
+        }
+
+        $symbolVariable->setDynamicTypes('string');
+        $compilationContext->headersManager->add('kernel/object');
+        $compilationContext->codePrinter->output(
+            $kernelFunction . '(' . $compilationContext->backend->getVariableCode($symbolVariable) . ');'
+        );
+
+        return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
     }
 
     /**

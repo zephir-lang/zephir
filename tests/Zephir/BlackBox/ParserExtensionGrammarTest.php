@@ -30,6 +30,8 @@ use function implode;
  * @see https://github.com/zephir-lang/zephir/issues/2723
  * @see https://github.com/zephir-lang/zephir/issues/2825
  * @see https://github.com/zephir-lang/zephir/issues/2824
+ * @see https://github.com/zephir-lang/zephir/issues/2872
+ * @see https://github.com/zephir-lang/zephir/issues/941
  */
 final class ParserExtensionGrammarTest extends TestCase
 {
@@ -101,6 +103,17 @@ final class ParserExtensionGrammarTest extends TestCase
             {
                 return strlen(string: s) > 0 && is_a(value, class: "PDO");
             }
+
+            protected name { protected get };
+
+            public static function staticVariable() -> int
+            {
+                static calls = 0, LAST;
+
+                let calls++;
+
+                return calls;
+            }
         }
 
         ZEP;
@@ -135,7 +148,11 @@ final class ParserExtensionGrammarTest extends TestCase
         // An all-caps name is the PDO class in a type hint, not a constant.
         $this->assertStringContainsString('ZEND_ARG_OBJ_INFO(0, pdo, PDO, 0)', $fromExtension);
         // A keyword names the argument.
-        $this->assertStringContainsString('SL("class"), ', $fromExtension);
+        $this->assertMatchesRegularExpression('/ZEPHIR_INTERNED\(_zephir_interned\[\d+\], "class"\), /', $fromExtension);
+        // `static name` declares a variable, `static::name` does not.
+        $this->assertStringContainsString('zephir_static_bind(&calls, ', $fromExtension);
+        // A shortcut takes a visibility.
+        $this->assertStringContainsString('getName, arginfo_pegrammar_sample_getname, ZEND_ACC_PROTECTED', $fromExtension);
         $this->assertSame($fromPurePhp, $fromExtension);
     }
 

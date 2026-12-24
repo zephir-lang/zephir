@@ -1,0 +1,56 @@
+--TEST--
+Issue #2792: a loop of Zephir calls stops at the time limit, which PHP checks after each call of an internal function
+--INI--
+display_errors=0
+--FILE--
+namespace Stub;
+
+/**
+ * Zephir code never checks the time limit itself: the check after each call
+ * to an internal function is where a loop of calls times out. The loop
+ * records how long it ran, because the engine checks again once the method
+ * returns, so a timeout alone does not tell where it was caught.
+ */
+class Issue2792Spin
+{
+	public static elapsed = 0.0;
+
+	public function tick() -> long
+	{
+		return 1;
+	}
+
+	public function spin(double seconds) -> long
+	{
+		var start, now;
+		long calls = 0;
+
+		let start = microtime(true);
+		let now = start;
+
+		while now - start < seconds {
+			let calls += this->tick();
+			let now = microtime(true);
+			let self::elapsed = now - start;
+		}
+
+		return calls;
+	}
+}
+--USAGE--
+set_time_limit(1);
+
+register_shutdown_function(function (): void {
+    $error = error_get_last();
+    $timedOut = $error !== null && str_contains($error["message"], "Maximum execution time");
+    $elapsed = \Stub\Issue2792Spin::$elapsed;
+
+    echo $timedOut && $elapsed < 3.0
+        ? "stopped by the time limit"
+        : sprintf("ran %.1f s, timed out: %s", $elapsed, $timedOut ? "yes" : "no"), "\n";
+});
+
+(new \Stub\Issue2792Spin())->spin(4.0);
+echo "loop ended\n";
+--EXPECT--
+stopped by the time limit

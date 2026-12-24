@@ -557,6 +557,16 @@ class StaticTypeInference
                     $this->declareVariables($statement);
                     break;
 
+                case 'static':
+                    foreach ($statement['variables'] as $variable) {
+                        /** It holds what an earlier call left in it, of any type. */
+                        $this->markVariable($variable['variable'], 'undefined');
+                        if (isset($variable['expr'])) {
+                            $this->passExpression($variable['expr']);
+                        }
+                    }
+                    break;
+
                 case 'if':
                     if (isset($statement['expr'])) {
                         $this->passExpression($statement['expr']);

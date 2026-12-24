@@ -17,6 +17,8 @@ class GreaterEqualOperator extends ComparisonBaseOperator
 {
     protected string $bitOperator           = '>=';
     protected string $operator              = '>=';
+    protected string $zvalCharNegOperator   = 'ZEPHIR_LE_CHAR';
+    protected string $zvalCharOperator      = 'ZEPHIR_GE_CHAR';
     protected string $zvalDoubleNegOperator = 'ZEPHIR_LE_DOUBLE';
     protected string $zvalDoubleOperator    = 'ZEPHIR_GE_DOUBLE';
     protected string $zvalLongNegOperator   = 'ZEPHIR_LE_LONG';

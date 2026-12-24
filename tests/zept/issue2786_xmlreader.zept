@@ -1,0 +1,104 @@
+--TEST--
+Issue #2786: XMLReader open() and XML() called on an instance load that instance, as XMLReader's get_method handler makes PHP do
+--SKIPIF--
+<?php
+$modules = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -n -m');
+if (stripos($modules, 'xmlreader') === false) {
+    echo 'skip XMLReader is not built in';
+}
+--FILE--
+namespace Stub;
+
+class XmlCaller
+{
+	public function loadString(var reader, string xml)
+	{
+		var loaded;
+
+		let loaded = reader->XML(xml);
+		reader->read();
+
+		return [is_object(loaded) ? get_class(loaded) : loaded, reader->name];
+	}
+
+	public function loadStringLower(var reader, string xml)
+	{
+		var loaded;
+
+		let loaded = reader->xml(xml);
+		reader->read();
+
+		return [is_object(loaded) ? get_class(loaded) : loaded, reader->name];
+	}
+
+	public function openUri(var reader, string uri)
+	{
+		var opened;
+
+		let opened = reader->open(uri);
+		reader->read();
+
+		return [is_object(opened) ? get_class(opened) : opened, reader->name];
+	}
+
+	public function dynamic(var reader, string name, string source)
+	{
+		var loaded;
+
+		let loaded = reader->{name}(source);
+		reader->read();
+
+		return [is_object(loaded) ? get_class(loaded) : loaded, reader->name];
+	}
+}
+--USAGE--
+namespace Mirror;
+
+class XmlCaller
+{
+    public function loadString($reader, string $xml) { $loaded = $reader->XML($xml); $reader->read(); return [is_object($loaded) ? get_class($loaded) : $loaded, $reader->name]; }
+    public function loadStringLower($reader, string $xml) { $loaded = $reader->xml($xml); $reader->read(); return [is_object($loaded) ? get_class($loaded) : $loaded, $reader->name]; }
+    public function openUri($reader, string $uri) { $opened = $reader->open($uri); $reader->read(); return [is_object($opened) ? get_class($opened) : $opened, $reader->name]; }
+    public function dynamic($reader, string $name, string $source) { $loaded = $reader->{$name}($source); $reader->read(); return [is_object($loaded) ? get_class($loaded) : $loaded, $reader->name]; }
+}
+
+set_error_handler(function (int $no, string $message): bool {
+    throw new \ErrorException($message);
+});
+
+function run(callable $fn): string
+{
+    try {
+        return json_encode($fn());
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . str_replace(["Stub\\", "Mirror\\"], "", $e->getMessage());
+    }
+}
+
+$file = tempnam(sys_get_temp_dir(), "zept2786");
+file_put_contents($file, "<file/>");
+$checks = [
+    "XML()" => fn ($c) => $c->loadString(new \XMLReader(), "<root/>"),
+    "xml()" => fn ($c) => $c->loadStringLower(new \XMLReader(), "<root/>"),
+    "open()" => fn ($c) => $c->openUri(new \XMLReader(), $file),
+    "dynamic XML" => fn ($c) => $c->dynamic(new \XMLReader(), "XML", "<dyn/>"),
+    "dynamic open" => fn ($c) => $c->dynamic(new \XMLReader(), "open", $file),
+];
+$sides = [new \Stub\XmlCaller(), new XmlCaller()];
+$results = [];
+foreach ($sides as $side => $caller) {
+    foreach ($checks as $label => $check) {
+        $results[$side][$label] = run(fn () => $check($caller));
+    }
+}
+unlink($file);
+$checked = 0;
+foreach ($results[1] as $label => $expected) {
+    $checked++;
+    if ($expected !== $results[0][$label]) {
+        echo "$label: zephir {$results[0][$label]} php $expected\n";
+    }
+}
+echo 5 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

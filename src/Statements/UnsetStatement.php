@@ -18,7 +18,6 @@ use Zephir\CompilationContext;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
-use Zephir\Name;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -81,8 +80,8 @@ class UnsetStatement extends StatementAbstract
                 /**
                  * Unset of object property.
                  *
-                 * zephir_unset_property_array() reads the property, separates
-                 * it, unsets and writes it back, so it is the whole statement.
+                 * zephir_unset_property_array() unsets the offset in the
+                 * property's own slot, so it is the whole statement.
                  * Falling through to the generic array-access path below
                  * emitted it a second time, which for an ArrayAccess property
                  * meant two offsetUnset() calls where PHP makes one.
@@ -121,11 +120,10 @@ class UnsetStatement extends StatementAbstract
                     $compilationContext,
                     $this->statement
                 );
-                $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-                $compilationContext->headersManager->add('kernel/object');
-                $compilationContext->codePrinter->output(
-                    'zephir_unset_property(' . $variableCode . ', "' . $expression['right']['value'] . '");'
+                $compilationContext->backend->unsetProperty(
+                    $variable,
+                    (string) $expression['right']['value'],
+                    $compilationContext
                 );
 
                 return;
@@ -139,15 +137,15 @@ class UnsetStatement extends StatementAbstract
                     $compilationContext,
                     $this->statement
                 );
-                $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-                $compilationContext->headersManager->add('kernel/object');
-
                 if ('string' === $expression['right']['type']) {
-                    $compilationContext->codePrinter->output(
-                        'zephir_unset_property(' . $variableCode . ', "' . $expression['right']['value'] . '");'
+                    $compilationContext->backend->unsetProperty(
+                        $variable,
+                        (string) $expression['right']['value'],
+                        $compilationContext
                     );
                 } else {
+                    $variableCode = $compilationContext->backend->getVariableCode($variable);
+                    $compilationContext->headersManager->add('kernel/object');
                     $propExpr     = new Expression($expression['right']);
                     $propExpr->setReadOnly(true);
                     $propCompiled = $propExpr->compile($compilationContext);
@@ -171,6 +169,10 @@ class UnsetStatement extends StatementAbstract
                 );
         }
 
+        /**
+         * @see \Zephir\Backend\Backend::fetchGlobalForWrite()
+         */
+        $compilationContext->backend->fetchGlobalForWrite($variable, $compilationContext);
         $compilationContext->backend->arrayUnset($variable, $exprIndex, $flags, $compilationContext);
     }
 
@@ -276,6 +278,7 @@ class UnsetStatement extends StatementAbstract
             );
         } else {
             $container = $this->resolveLocalContainer($base, $compilationContext);
+            $compilationContext->backend->fetchGlobalForWrite($container, $compilationContext);
         }
 
         $compilationContext->codePrinter->output(
@@ -308,12 +311,11 @@ class UnsetStatement extends StatementAbstract
             $compilationContext,
             $this->statement
         );
-        $variableCode = $compilationContext->backend->getVariableCode($variable);
-
-        $compilationContext->headersManager->add('kernel/object');
-        $compilationContext->codePrinter->output(
-            'zephir_unset_property_array(' . $variableCode . ', ZEND_STRL("'
-            . $expression['left']['right']['value'] . '"), ' . $offsetCode . ');'
+        $compilationContext->backend->unsetPropertyArray(
+            $variable,
+            (string) $expression['left']['right']['value'],
+            $offsetCode,
+            $compilationContext
         );
     }
 
@@ -345,9 +347,10 @@ class UnsetStatement extends StatementAbstract
         $symbolTable = $compilationContext->symbolTable;
 
         switch ($resolved->getType()) {
+            /* A literal key made once for the process, boxed without a copy (#2794) */
             case Types::T_STRING:
                 $temp = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
-                $backend->assignString($temp, Name::addSlashes($resolved->getCode()), $compilationContext);
+                $backend->assignInternedString($temp, $resolved->getCode(), $compilationContext);
 
                 return $backend->getVariableCode($temp);
 

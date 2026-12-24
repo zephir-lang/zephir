@@ -12,31 +12,34 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
+#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_54__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 54__closure, stub, 54__closure, stub_54__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_54__closure_ce, SL("seed"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_54__closure_ce, SL("box"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_54__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval seed;
+	zval box;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&seed);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_read_property(&seed, this_ptr, SL("seed"), PH_NOISY_CC | PH_READONLY);
+	ZVAL_UNDEF(&box);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_memory_observe(&box);
+	zephir_read_property_fast(&box, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "box"), PH_NOISY_CC);
 
-	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&seed));
-	ZVAL_LONG(Z_REFVAL_P(&seed), 999);
-	ZEPHIR_MM_RESTORE();
+	RETVAL_ZVAL(&box, 1, 0);
+	RETURN_MM();
 }
 

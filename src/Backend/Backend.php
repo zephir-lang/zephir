@@ -20,12 +20,12 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Compiler;
 use Zephir\Config;
-use Zephir\Detectors\YieldDetector;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\FunctionDefinition;
 use Zephir\GlobalConstant;
 use Zephir\Name;
+use Zephir\StatementsBlock;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -40,6 +40,7 @@ use function is_array;
 use function is_finite;
 use function is_int;
 use function is_object;
+use function is_string;
 use function rtrim;
 use function sprintf;
 use function strlen;
@@ -126,18 +127,22 @@ class Backend
             throw new CompilerException('Unknown type mapping: ' . $value->getType());
         }
 
+        /**
+         * A string key is a zend_string: the one a string variable holds, or
+         * the literal made once for the process.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2794
+         */
         if (isset($key)) {
             if ('variable' == $key->getType()) {
                 $var    = $context->symbolTable->getVariableForRead($key->getCode(), $context);
-                $keyStr = 'string' == $typeKey ?
-                    'Z_STRVAL_P('
-                    . $this->getVariableCode($var)
-                    . '), Z_STRLEN_P('
-                    . $this->getVariableCode($var)
-                    . ')' :
-                    $this->nativeIndexCode($var);
+                $keyStr = 'string' == $typeKey
+                    ? 'Z_STR_P(' . $this->getVariableCode($var) . ')'
+                    : $this->nativeIndexCode($var);
             } else {
-                $keyStr = 'string' == $key->getType() ? 'SL("' . $key->getCode() . '")' : $key->getCode();
+                $keyStr = 'string' == $key->getType()
+                    ? $this->internedString($key->getCode(), $context)
+                    : $key->getCode();
             }
         }
 
@@ -149,7 +154,7 @@ class Backend
                     . $this->getVariableCode($value)
                     . ')';
             } else {
-                $valueStr = 'SL("' . $value->getCode() . '")';
+                $valueStr = 'SL("' . Name::addSlashes($value->getCode()) . '")';
             }
         } elseif ('zval' == $type) {
             $valueStr = $this->getVariableCode($value);
@@ -158,9 +163,13 @@ class Backend
         }
 
         if ('assoc' == $keyType) {
-            $output = 'add_assoc_'
+            if ('zval' === $type) {
+                throw new CompilerException('An array literal adds a zval under a string key with updateArray()');
+            }
+
+            $output = 'zephir_array_add_key_'
                 . $type
-                . '_ex('
+                . '('
                 . $this->getVariableCode($variable)
                 . ', '
                 . $keyStr
@@ -196,22 +205,6 @@ class Backend
                 $context->emitExceptionCheck();
             }
         }
-    }
-
-    public function addStaticProperty($classEntry, $property, $value, CompilationContext $context): void
-    {
-        $value = $this->resolveValue($value, $context);
-        $context->codePrinter->output(
-            sprintf(
-                'zephir_add_static_property_cached(%s, %s, SL("%s"), %s, %s);',
-                $classEntry,
-                $this->staticPropertyScope($context),
-                $property,
-                $this->staticPropertyCacheSite($context),
-                $value
-            )
-        );
-        $context->emitExceptionCheck();
     }
 
     /**
@@ -302,7 +295,8 @@ class Backend
             } else {
                 $indexAccess = $index->getCode();
                 if ('string' == $type) {
-                    $indexAccess = 'SL("' . $indexAccess . '")';
+                    $indexAccess = $this->internedString($indexAccess, $context);
+                    $type        = 'key';
                 }
             }
             $output = 'zephir_array_fetch_'
@@ -330,7 +324,7 @@ class Backend
         return $output;
     }
 
-    public function arrayIsset(Variable $var, $resolvedExpr, $expression): CompiledExpression
+    public function arrayIsset(Variable $var, $resolvedExpr, $expression, CompilationContext $context): CompiledExpression
     {
         /**
          * isset() must match PHP semantics: key exists AND value is not null.
@@ -342,11 +336,11 @@ class Backend
             if ('string' == $resolvedExpr->getType()) {
                 return new CompiledExpression(
                     'bool',
-                    'zephir_array_isset_value_string('
+                    'zephir_array_isset_value_key('
                     . $this->getVariableCode($var)
-                    . ', SL("'
-                    . $resolvedExpr->getCode()
-                    . '"))',
+                    . ', '
+                    . $this->internedString($resolvedExpr->getCode(), $context)
+                    . ')',
                     $expression
                 );
             }
@@ -402,8 +396,8 @@ class Backend
             if ('string' === $resolvedExpr->getType()) {
                 return new CompiledExpression(
                     'bool',
-                    'zephir_array_isset_string_fetch(' . $code . ', SL("' . $resolvedExpr->getCode(
-                    ) . '"), ' . $flags . ')',
+                    'zephir_array_isset_key_fetch(' . $code . ', '
+                    . $this->internedString($resolvedExpr->getCode(), $context) . ', ' . $flags . ')',
                     $expression
                 );
             } elseif (in_array($resolvedExpr->getType(), ['int', 'uint', 'long', 'ulong'], true)) {
@@ -477,8 +471,8 @@ class Backend
 
             case 'string':
                 $context->codePrinter->output(
-                    'zephir_array_unset_string(' . $variableCode . ', SL("' . $exprIndex->getCode(
-                    ) . '"), ' . $flags . ');'
+                    'zephir_array_unset_key(' . $variableCode . ', '
+                    . $this->internedString($exprIndex->getCode(), $context) . ', ' . $flags . ');'
                 );
                 break;
 
@@ -529,6 +523,49 @@ class Backend
     public function arrayUnset2(Variable $variable, $exprIndex, $flags, CompilationContext $context): void
     {
         $this->arrayUnset($variable, $exprIndex, $flags, $context);
+    }
+
+    /**
+     * `unset o->p`, PHP's UNSET_OBJ, with the inline cache slot of the
+     * property (see propertyCacheSlot()).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
+    public function unsetProperty(Variable $variable, string $property, CompilationContext $context): void
+    {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_unset_property_cached(%s, %s, %d);',
+                $this->getVariableCode($variable),
+                $this->internedString($property, $context),
+                $this->propertyCacheSlot($variable, $property, $context)
+            )
+        );
+    }
+
+    /**
+     * `unset o->p[k]`, PHP's FETCH_OBJ_UNSET then UNSET_DIM, with the inline
+     * cache slot of the property. `$offsetCode` is C denoting a `zval *`.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
+    public function unsetPropertyArray(
+        Variable $variable,
+        string $property,
+        string $offsetCode,
+        CompilationContext $context
+    ): void {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_unset_property_array_cached(%s, %s, %d, %s);',
+                $this->getVariableCode($variable),
+                $this->internedString($property, $context),
+                $this->propertyCacheSlot($variable, $property, $context),
+                $offsetCode
+            )
+        );
     }
 
     public function assignArrayMulti(
@@ -586,20 +623,28 @@ class Backend
         $compilationContext->emitExceptionCheck();
     }
 
+    /**
+     * `o->p[k] = v`, or `o->p[] = v` without `$key`, with the inline cache
+     * slot of the property (see propertyCacheSlot()).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2796
+     */
     public function assignArrayProperty(Variable $variable, $property, $key, $value, CompilationContext $context): void
     {
         $resolveValue = $this->resolveValue($value, $context);
+        $target       = sprintf(
+            '%s, %s, %d',
+            $this->getVariableCode($variable),
+            $this->internedString((string) $property, $context),
+            $this->propertyCacheSlot($variable, (string) $property, $context)
+        );
         if (isset($key)) {
             $context->codePrinter->output(
-                'zephir_update_property_array(' . $this->getVariableCode(
-                    $variable
-                ) . ', SL("' . $property . '"), ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
+                'zephir_update_property_array_cached(' . $target . ', ' . $this->getVariableCode($key) . ', ' . $resolveValue . ');'
             );
         } else {
             $context->codePrinter->output(
-                'zephir_update_property_array_append(' . $this->getVariableCode(
-                    $variable
-                ) . ', SL("' . $property . '"), ' . $resolveValue . ');'
+                'zephir_update_property_array_append_cached(' . $target . ', ' . $resolveValue . ');'
             );
         }
         $context->emitExceptionCheck();
@@ -670,9 +715,10 @@ class Backend
         /* A local object is a zval, not a pointer to one (#2770) */
         $compilationContext->codePrinter->output(
             sprintf(
-                'zephir_update_property_array_multi(%s, SL("%s"), %s, SL("%s"), %d, %s);',
+                'zephir_update_property_array_multi_cached(%s, %s, %d, %s, SL("%s"), %d, %s);',
                 $this->getVariableCode($variable),
-                $propertyName,
+                $this->internedString((string) $propertyName, $compilationContext),
+                $this->propertyCacheSlot($variable, (string) $propertyName, $compilationContext),
                 $valueVariable,
                 $keys,
                 $numberParams,
@@ -717,7 +763,12 @@ class Backend
      * string already held as a zval or as a `zend_string *` has to be routed by
      * the caller through getVariableCode() instead of boxed here.
      *
+     * The body is written with PHP's escapes and spelled for C here, so every
+     * string literal holds the bytes PHP's holds, whatever the caller.
+     * Name::addSlashes() leaves text it already spelled as it is.
+     *
      * @see https://github.com/zephir-lang/zephir/issues/2638
+     * @see https://github.com/zephir-lang/zephir/issues/2794
      */
     public function assignString(
         Variable $variable,
@@ -728,9 +779,21 @@ class Backend
         return $this->assignHelper(
             'ZVAL_STRING',
             $this->getVariableCode($variable),
-            $value,
+            is_string($value) ? Name::addSlashes($value) : $value,
             $context,
             $useCodePrinter
+        );
+    }
+
+    /**
+     * Assigns a string made once for the process, such as a literal key a
+     * kernel function takes as a zval: interned, so nothing copies,
+     * refcounts or frees it.
+     */
+    public function assignInternedString(Variable $variable, string $code, CompilationContext $context): void
+    {
+        $context->codePrinter->output(
+            'ZVAL_INTERNED_STR(' . $this->getVariableCode($variable) . ', ' . $this->internedString($code, $context) . ');'
         );
     }
 
@@ -803,20 +866,22 @@ class Backend
         $paramStr = null != $params ? ', ' . implode(', ', $params) : '';
 
         /**
-         * Named arguments go to the engine with no inline cache: which
-         * parameter each one binds to depends on the method the object has
-         * (#2824). The class comes from the object.
+         * Named arguments bind to the parameters of the method the object has
+         * (#2824), which is what the site's inline cache holds for the object's
+         * class, so a name known at compile time comes with the site's record,
+         * which keeps the name made once (#2793). The class comes from the
+         * object.
          */
         if (null !== $named) {
-            $macro = 'CALL_CLASS_METHOD_NAMED';
             if ($methodName instanceof Variable) {
-                $macro      = 'CALL_CLASS_METHOD_ZVAL_NAMED';
-                $methodName = $this->getVariableCode($methodName);
+                $macro  = 'CALL_CLASS_METHOD_ZVAL_NAMED';
+                $method = $this->getVariableCode($methodName);
             } else {
-                $methodName = '"' . $methodName . '"';
+                $macro  = 'CALL_CLASS_METHOD_NAMED_CACHED';
+                $method = '"' . $methodName . '", ' . $cachePointer;
             }
 
-            $target = 'zephir_fcall_method, NULL, ' . $this->getVariableCode($variable) . ', ' . $methodName
+            $target = 'zephir_fcall_method, NULL, ' . $this->getVariableCode($variable) . ', ' . $method
                 . ', ' . $named . $paramStr;
             $this->emitCall($symbolVariable, $macro, $target, $context);
 
@@ -1115,20 +1180,19 @@ class Backend
 
         $context->codePrinter->output(
             sprintf(
-                'zephir_update_property_reference(%s, SL("%s"), &%s);',
+                'zephir_update_property_reference_fast(%s, %s, &%s);',
                 $this->getVariableCode($carrier),
-                $property,
+                $this->internedString($property, $context),
                 $reference->getName()
             )
         );
     }
 
     /**
-     * Writes one closure capture into the carrier object.
-     *
-     * Deliberately not routed through updateProperty(): the cached emitter
-     * would register an interned-name slot in the enclosing method for a cache
-     * slot that is forced to 0 on a non-`this` object anyway.
+     * Writes one closure capture into the carrier object, by the capture's
+     * name made once for the process. Not routed through updateProperty(),
+     * whose inline cache slot would be forced to 0 on a carrier that is not
+     * `this` anyway.
      */
     public function updateClosureCapture(
         Variable $carrier,
@@ -1138,9 +1202,9 @@ class Backend
     ): void {
         $context->codePrinter->output(
             sprintf(
-                'zephir_update_property_zval(%s, SL("%s"), %s);',
+                'zephir_update_property_zval_cached(%s, %s, 0, %s);',
                 $this->getVariableCode($carrier),
-                $property,
+                $this->internedString($property, $context),
                 $this->resolveValue($value, $context)
             )
         );
@@ -1644,11 +1708,6 @@ class Backend
         return $varInitCode;
     }
 
-    public function destroyIterator(Variable $iteratorVariable, CompilationContext $context): void
-    {
-        $context->codePrinter->output('zend_iterator_dtor(' . $iteratorVariable->getName() . ');');
-    }
-
     public function fetchClass(
         Variable $zendClassEntry,
         $className,
@@ -1673,10 +1732,31 @@ class Backend
         return 'zephir_get_internal_ce(SL("' . $str . '"))';
     }
 
+    /**
+     * Makes the local of a superglobal fit for an in-place write.
+     *
+     * The local only borrows the global (see zephir_get_global()), so the
+     * separation an array write starts with must not run on it while another
+     * holder, such as `let copy = _GET`, shares the table: it would drop a
+     * reference the local never held and write a copy the global never sees.
+     * Fetching the global again separates the global's own slot instead and
+     * borrows the result, which the slot alone holds, so the write that
+     * follows lands in the global. Any other variable owns its value and is
+     * left as it is.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2795
+     */
+    public function fetchGlobalForWrite(Variable $variable, CompilationContext $compilationContext): void
+    {
+        if ($variable->isSuperGlobal()) {
+            $this->fetchGlobal($variable, $compilationContext);
+        }
+    }
+
     public function fetchGlobal(Variable $globalVar, CompilationContext $compilationContext, $useCodePrinter = true)
     {
         $name   = $globalVar->getName();
-        $output = strtr('zephir_get_global(&:name, SL(":name"));', [':name' => $name]);
+        $output = 'zephir_get_global_fast(&' . $name . ', ' . $this->internedString($name, $compilationContext) . ');';
 
         if ($useCodePrinter) {
             $compilationContext->headersManager->add('kernel/main');
@@ -1697,7 +1777,11 @@ class Backend
         $compilationContext->headersManager->add('kernel/main');
         $compilationContext->headersManager->add('kernel/memory');
         $compilationContext->codePrinter->output(
-            sprintf('zephir_set_global(SL("%s"), %s);', $globalVar->getName(), $code)
+            sprintf(
+                'zephir_set_global_fast(%s, %s);',
+                $this->internedString($globalVar->getName(), $compilationContext),
+                $code
+            )
         );
     }
 
@@ -1737,12 +1821,18 @@ class Backend
         } elseif ($context->currentMethod && $context->currentMethod->isInitializer()) {
             /* Are we going to init default object property value? */
             $context->codePrinter->output(
-                sprintf('zephir_read_property_ex(%s, %s, ZEND_STRL("%s"), %s);', $symbol, $variableCode, $property, $flags)
+                sprintf(
+                    'zephir_read_property_ex_fast(%s, %s, %s, %s);',
+                    $symbol,
+                    $variableCode,
+                    $this->internedString((string) $property, $context),
+                    $flags
+                )
             );
         } else {
             /*
-             * Cached read: pass a method-scope interned zend_string for the name
-             * (no per-call alloc) and the site's inline cache slot.
+             * Cached read: pass the name made once for the process (no
+             * per-call alloc) and the site's inline cache slot.
              */
             $nameSlot  = $this->internedPropertyName((string) $property, $context);
             $cacheSlot = $this->propertyCacheSlot($variableVariable, (string) $property, $context);
@@ -1809,11 +1899,12 @@ class Backend
 
         $context->codePrinter->output(
             sprintf(
-                '%s = %s(%s, %s, %s);',
+                '%s = %s(%s, %s, %d, %s);',
                 $this->getVariableCode($slot),
-                $readWrite ? 'zephir_fetch_property_rw' : 'zephir_fetch_property_write',
+                $readWrite ? 'zephir_fetch_property_rw_cached' : 'zephir_fetch_property_write_cached',
                 $this->getVariableCode($variableVariable),
                 $this->internedPropertyName($property, $context),
+                $this->propertyCacheSlot($variableVariable, $property, $context),
                 $this->getVariableCode($fallback)
             )
         );
@@ -1826,7 +1917,7 @@ class Backend
      */
     public function fetchStaticPropertyWrite(
         Variable $slot,
-        $classDefinition,
+        string $classEntry,
         string $property,
         Variable $fallback,
         CompilationContext $context,
@@ -1837,7 +1928,7 @@ class Backend
                 '%s = %s(%s, %s, SL("%s"), %s, %s);',
                 $this->getVariableCode($slot),
                 $readWrite ? 'zephir_fetch_static_property_rw_cached' : 'zephir_fetch_static_property_write_cached',
-                $classDefinition->getClassEntry($context),
+                $classEntry,
                 $this->staticPropertyScope($context),
                 $property,
                 $this->staticPropertyCacheSite($context),
@@ -1852,7 +1943,7 @@ class Backend
      *
      * @see https://github.com/zephir-lang/zephir/issues/2805
      */
-    public function staticPropertyIsset($classDefinition, string $property, CompilationContext $context): CompiledExpression
+    public function staticPropertyIsset(string $classEntry, string $property, CompilationContext $context): CompiledExpression
     {
         $context->headersManager->add('kernel/object');
 
@@ -1861,7 +1952,7 @@ class Backend
             $context->emitCheckedBool(
                 sprintf(
                     'zephir_isset_static_property_cached(%s, %s, SL("%s"), %s)',
-                    $classDefinition->getClassEntry($context),
+                    $classEntry,
                     $this->staticPropertyScope($context),
                     $property,
                     $this->staticPropertyCacheSite($context)
@@ -1892,20 +1983,37 @@ class Backend
     }
 
     /**
-     * Registers (once per property name per method) a method-scope interned
-     * zend_string slot for a compile-time-known object-property name and
-     * returns its C variable. The `static` declaration and lazy init are
-     * emitted at function scope by Method::compile() so the reference is valid
-     * from any nested block. The `isset` and `empty` `_fast` helpers share
-     * it. See property-access optimization (issue #1884 follow-up).
+     * The property name of a compile-time-known object-property access, made
+     * once for the process like every other literal name (see
+     * internedString()). The `isset` and `empty` `_fast` helpers share it.
      */
     private function internedPropertyName(string $key, CompilationContext $context): string
     {
-        if (!isset($context->propertyNameCache[$key])) {
-            $context->propertyNameCache[$key] = '_zephir_prop_' . $context->propertyNameCacheCounter++;
+        return $this->internedString($key, $context);
+    }
+
+    /**
+     * The C expression of a literal array key, property name or superglobal
+     * name, made once for the process the first time the C function using it
+     * runs, instead of copied and hashed on each use.
+     *
+     * `$code` is the text as written, a C string body with PHP's escapes:
+     * Name::addSlashes() spells them for C, and the C compiler measures the
+     * result, so a key holds the bytes PHP's literal holds. Each distinct
+     * text of a method has one slot of its `_zephir_interned` array, which
+     * Method::compile() declares at function scope.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2794
+     */
+    public function internedString(string $code, CompilationContext $context): string
+    {
+        $literal = Name::addSlashes($code);
+
+        if (!isset($context->internedStrings[$literal])) {
+            $context->internedStrings[$literal] = count($context->internedStrings);
         }
 
-        return $context->propertyNameCache[$key];
+        return 'ZEPHIR_INTERNED(_zephir_interned[' . $context->internedStrings[$literal] . '], "' . $literal . '")';
     }
 
     /**
@@ -1917,6 +2025,12 @@ class Backend
      * slot keyed by (compiling-class, property) stays warm and correct.
      * Accesses on other objects stay uncached to avoid mis-keyed sharing.
      * See https://github.com/zephir-lang/zephir/issues/1902.
+     *
+     * A trait's own methods are not cached: PHP copies them into every PHP
+     * class using the trait, each copy running in its class's scope, and a
+     * record filled in one scope would hand another scope the private
+     * property of the first. A Zephir class compiles its own copy.
+     * See https://github.com/zephir-lang/zephir/issues/2796.
      */
     private function propertyCacheSlot(Variable $objectVariable, string $key, CompilationContext $context): int
     {
@@ -1924,7 +2038,11 @@ class Backend
             return 0;
         }
 
-        $className = $context->classDefinition?->getCompleteName();
+        if ($context->classDefinition === null || $context->classDefinition->isTrait()) {
+            return 0;
+        }
+
+        $className = $context->classDefinition->getCompleteName();
         if (empty($className)) {
             return 0;
         }
@@ -1937,7 +2055,7 @@ class Backend
      */
     public function fetchStaticProperty(
         Variable $symbolVariable,
-        $classDefinition,
+        string $classEntry,
         $property,
         $readOnly,
         CompilationContext $context,
@@ -1956,7 +2074,7 @@ class Backend
                  * @see https://github.com/zephir-lang/zephir/issues/2668
                  */
                 $this->getVariableCode($symbolVariable),
-                $classDefinition->getClassEntry($context),
+                $classEntry,
                 $this->staticPropertyScope($context),
                 $property,
                 $this->staticPropertyCacheSite($context),
@@ -1966,357 +2084,114 @@ class Backend
         $context->emitExceptionCheck();
     }
 
-    public function forStatement(
-        Variable $exprVariable,
-        $keyVariable,
-        $variable,
-        $duplicateKey,
-        $duplicateHash,
-        $statement,
-        $statementBlock,
-        CompilationContext $compilationContext
-    ): void {
-        /**
-         * Create a temporary zval to fetch the items from the hash.
-         */
-        $compilationContext->headersManager->add('kernel/fcall');
-        $compilationContext->symbolTable->mustGrownStack(true);
-        if (!$compilationContext->symbolTable->hasVariable('ZEPHIR_LAST_CALL_STATUS')) {
-            $callStatus = new Variable(
-                'int',
-                'ZEPHIR_LAST_CALL_STATUS',
-                $compilationContext->branchManager->getCurrentBranch()
-            );
-            $callStatus->setIsInitialized(true, $compilationContext);
-            $callStatus->increaseUses();
-            $callStatus->setReadOnly(true);
-            $compilationContext->symbolTable->addRawVariable($callStatus);
-        }
-        $codePrinter = $compilationContext->codePrinter;
-
-        /**
-         * Use type inference to skip branches that cannot be reached at runtime.
-         * - 'array' / 'object' in dynamicTypes => that branch is reachable
-         * - 'unknown' / 'undefined' => we don't know, keep both branches
-         * Scalar-only types (null, bool, string, long, double) get both branches as a
-         * fallback: zephir_is_iterable() emits a runtime warning but execution then
-         * falls through to the object branch (current behavior).
-         */
-        $dynamicTypes = $exprVariable->getDynamicTypes();
-        $mayBeArray   = isset($dynamicTypes['unknown'])
-            || isset($dynamicTypes['undefined'])
-            || isset($dynamicTypes['array']);
-        $mayBeObject  = isset($dynamicTypes['unknown'])
-            || isset($dynamicTypes['undefined'])
-            || isset($dynamicTypes['object']);
-
-        if (!$mayBeArray && !$mayBeObject) {
-            $mayBeArray  = true;
-            $mayBeObject = true;
-        }
-
-        $emitTypeWrapper = $mayBeArray && $mayBeObject;
-
-        $codePrinter->output(
-            'zephir_is_iterable(' . $this->getVariableCode(
-                $exprVariable
-            ) . ', ' . $duplicateHash . ', "' . Compiler::getShortUserPath(
-                $statement['file']
-            ) . '", ' . $statement['line'] . ');'
-        );
-
-        /**
-         * ZEND_HASH_FOREACH macros keep their cursor in block-scoped locals,
-         * which a generator resume `goto` would jump past (undefined
-         * behavior). When the loop body of a generator step contains a
-         * yield, iterate position-based over a snapshot instead: the
-         * snapshot zval and the HashPosition are plain function-scope
-         * locals the suspension machinery can save/restore, and the
-         * snapshot matches PHP's by-value foreach semantics. Issue #1849.
-         */
-        if (
-            $mayBeArray
-            && $compilationContext->currentMethod?->isGeneratorStep()
-            && isset($statement['statements'])
-            && (new YieldDetector())->detect($statement['statements'])
-        ) {
-            $this->forStatementSuspendableArray(
-                $exprVariable,
-                $keyVariable,
-                $variable,
-                $emitTypeWrapper,
-                $statement,
-                $statementBlock,
-                $compilationContext
-            );
-        } elseif ($mayBeArray) {
-            $tempVariable = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
-            $tempVariable->setIsDoublePointer(true);
-
-            if ($emitTypeWrapper) {
-                $codePrinter->output('if (Z_TYPE_P(' . $this->getVariableCode($exprVariable) . ') == IS_ARRAY) {');
-                $codePrinter->increaseLevel();
-            }
-
-            $reverse = $statement['reverse'] ? 'REVERSE_' : '';
-
-            if (isset($keyVariable)) {
-                $arrayNumKey = $compilationContext->symbolTable->addTemp('zend_ulong', $compilationContext);
-                $arrayStrKey = $compilationContext->symbolTable->addTemp('zend_string', $compilationContext);
-            }
-
-            if (isset($keyVariable) && isset($variable)) {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_KEY_VAL';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $arrayNumKey->getName(
-                    ) . ', ' . $arrayStrKey->getName() . ', ' . $tempVariable->getName() . ')'
-                );
-            } elseif (isset($keyVariable)) {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_KEY';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $arrayNumKey->getName(
-                    ) . ', ' . $arrayStrKey->getName() . ')'
-                );
-            } else {
-                $macro = 'ZEND_HASH_' . $reverse . 'FOREACH_VAL';
-                $codePrinter->output(
-                    $macro . '(Z_ARRVAL_P(' . $this->getVariableCode($exprVariable) . '), ' . $tempVariable->getName() . ')'
-                );
-            }
-
-            $codePrinter->output('{');
-
-            if (isset($keyVariable)) {
-                $codePrinter->increaseLevel();
-                if ($duplicateKey) {
-                    $compilationContext->symbolTable->mustGrownStack(true);
-                    $keyVariable->initVariant($compilationContext);
-                }
-                $codePrinter->output('if (' . $arrayStrKey->getName() . ' != NULL) { ');
-                $codePrinter->increaseLevel();
-                if ($duplicateKey) {
-                    $codePrinter->output(
-                        'ZVAL_STR_COPY(' . $this->getVariableCode($keyVariable) . ', ' . $arrayStrKey->getName() . ');'
-                    );
-                } else {
-                    $codePrinter->output(
-                        'ZVAL_STR(' . $this->getVariableCode($keyVariable) . ', ' . $arrayStrKey->getName() . ');'
-                    );
-                }
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('} else {');
-                $codePrinter->increaseLevel();
-                $codePrinter->output(
-                    'ZVAL_LONG(' . $this->getVariableCode($keyVariable) . ', ' . $arrayNumKey->getName() . ');'
-                );
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('}');
-                $codePrinter->decreaseLevel();
-            }
-
-            if (isset($variable)) {
-                $compilationContext->symbolTable->mustGrownStack(true);
-                $codePrinter->increaseLevel();
-                $variable->initVariant($compilationContext);
-                $codePrinter->output(
-                    'ZVAL_COPY(' . $this->getVariableCode($variable) . ', ' . $this->getVariableCode($tempVariable) . ');'
-                );
-                $codePrinter->decreaseLevel();
-            }
-
-            /**
-             * Compile statements in the 'for' block
-             */
-            if (isset($statement['statements'])) {
-                $statementBlock->isLoop(true);
-                if (isset($statement['key'])) {
-                    $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
-                }
-                $statementBlock->getMutateGatherer()->increaseMutations($statement['value']);
-                $statementBlock->compile($compilationContext);
-            }
-
-            $codePrinter->output('} ZEND_HASH_FOREACH_END();');
-
-            if ($emitTypeWrapper) {
-                $codePrinter->decreaseLevel();
-            }
-        }
-
-        if ($mayBeObject) {
-            $tempValidVariable = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
-            /*
-             * A first-iteration flag is used to move next() to the TOP of the while(1)
-             * body so that a C `continue` in user code correctly advances the iterator.
-             *
-             * Without this, `continue` jumps to the while(1) condition, skipping the
-             * next() call that was at the bottom of the loop body, producing an infinite
-             * loop on the first element that triggered continue.
-             *
-             * @see https://github.com/zephir-lang/zephir/issues/2546
-             */
-            $firstIterFlag = $compilationContext->symbolTable->addTemp('bool', $compilationContext);
-            $methodCache   = $compilationContext->cacheManager->getMethodCache();
-
-            if ($emitTypeWrapper) {
-                $codePrinter->output('} else {');
-                $codePrinter->increaseLevel();
-            }
-
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(NULL, ' . $this->getVariableCode($exprVariable) . ', "rewind", '
-                . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->output($firstIterFlag->getName() . ' = 1;');
-
-            $codePrinter->output('while (1) {');
-            $codePrinter->increaseLevel();
-
-            // next() lives here so that `continue` in the user body reaches it.
-            $codePrinter->output('if (' . $firstIterFlag->getName() . ') {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output($firstIterFlag->getName() . ' = 0;');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('} else {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(NULL, ' . $this->getVariableCode($exprVariable) . ', "next", '
-                . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            $codePrinter->output(
-                'ZEPHIR_CALL_METHOD_CACHED(&' . $tempValidVariable->getName() . ', ' . $this->getVariableCode(
-                    $exprVariable
-                ) . ', "valid", ' . $methodCache->get($compilationContext) . ');'
-            );
-            $codePrinter->output('zephir_check_call_status();');
-            $codePrinter->output('if (!zend_is_true(&' . $tempValidVariable->getName() . ')) {');
-            $codePrinter->increaseLevel();
-            $codePrinter->output('break;');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            if (isset($keyVariable)) {
-                $codePrinter->output(
-                    'ZEPHIR_CALL_METHOD_CACHED(' . $this->getVariableCode($keyVariable) . ', ' . $this->getVariableCode(
-                        $exprVariable
-                    ) . ', "key", ' . $methodCache->get($compilationContext) . ');'
-                );
-                $codePrinter->output('zephir_check_call_status();');
-            }
-
-            if (isset($variable)) {
-                $codePrinter->output(
-                    'ZEPHIR_CALL_METHOD_CACHED(' . $this->getVariableCode($variable) . ', ' . $this->getVariableCode(
-                        $exprVariable
-                    ) . ', "current", ' . $methodCache->get($compilationContext) . ');'
-                );
-                $codePrinter->output('zephir_check_call_status();');
-            }
-
-            if (isset($statement['statements'])) {
-                $statementBlock->isLoop(true);
-                if (isset($statement['key'])) {
-                    $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
-                }
-                $statementBlock->getMutateGatherer()->increaseMutations($statement['value']);
-                $statementBlock->compile($compilationContext);
-            }
-
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-
-            if ($emitTypeWrapper) {
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('}');
-            }
-        }
-
-        /**
-         * The key and the value keep the last element after the loop, and
-         * what they held before when it does not run, as with PHP's foreach.
-         * Both own what they hold and the memory frame releases them.
-         *
-         * @see https://github.com/zephir-lang/zephir/issues/2856
-         */
-    }
-
     /**
-     * Suspension-safe `for k, v in <array>` used inside generator step
-     * bodies whose loop contains a yield (issue #1849): a HashPosition
-     * cursor over a snapshot zval. Both live at function scope and are
-     * saved/restored by the generator slot machinery; the current entry is
-     * copied into the user variables and the cursor advanced *before* the
-     * body runs, so `continue`, `break` and suspension all behave.
+     * A `for k, v in x` loop over a value only the runtime knows the type of,
+     * as PHP's `foreach` runs it (FE_RESET_R / FE_FETCH_R, see kernel/iterator.h):
+     * an array, a string's characters, a Traversable object through its engine
+     * iterator, or another object's visible properties. Anything else warns
+     * and skips the loop.
+     *
+     * The body is emitted once. The loop state and position are plain locals,
+     * so a generator step resumes into the body with both restored, and the
+     * state holds what the loop walks: a write to the source in the body
+     * separates it instead of moving the elements under the cursor (#2795).
+     * The value is assigned before the key, both after the fetch, so they
+     * keep the last element after the loop, as in PHP (#2856).
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2803
      */
-    private function forStatementSuspendableArray(
+    public function forStatement(
         Variable $exprVariable,
         ?Variable $keyVariable,
         ?Variable $variable,
-        bool $emitTypeWrapper,
-        $statement,
-        $statementBlock,
-        CompilationContext $compilationContext
+        array $statement,
+        ?StatementsBlock $statementBlock,
+        CompilationContext $compilationContext,
+        bool $traversableOnly = false
     ): void {
-        $codePrinter = $compilationContext->codePrinter;
+        $compilationContext->headersManager->add('kernel/iterator');
         $symbolTable = $compilationContext->symbolTable;
-
+        $codePrinter = $compilationContext->codePrinter;
         $symbolTable->mustGrownStack(true);
 
-        if ($emitTypeWrapper) {
-            $codePrinter->output('if (Z_TYPE_P(' . $this->getVariableCode($exprVariable) . ') == IS_ARRAY) {');
-            $codePrinter->increaseLevel();
+        $reverse = !empty($statement['reverse']);
+        $flags   = [];
+        if ($traversableOnly) {
+            $flags[] = 'ZEPHIR_FOREACH_TRAVERSABLE';
+        }
+        if ($reverse) {
+            $flags[] = 'ZEPHIR_FOREACH_REVERSE';
         }
 
-        /* getTempVariableForWrite() already emits the (N)VAR init. */
-        $snapVariable = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
-        $snapCode = $this->getVariableCode($snapVariable);
-        $codePrinter->output('ZVAL_COPY(' . $snapCode . ', ' . $this->getVariableCode($exprVariable) . ');');
+        $state     = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $stateCode = $this->getVariableCode($state);
+        $position  = $symbolTable->addTemp('HashPosition', $compilationContext);
+        $current   = $symbolTable->addTemp('variable', $compilationContext);
+        $current->setIsDoublePointer(true);
+        $key = null === $keyVariable ? null : $symbolTable->getTempNonTrackedVariable('variable', $compilationContext);
 
-        $positionVariable = $symbolTable->addTemp('HashPosition', $compilationContext);
-        $position         = '&' . $positionVariable->getName();
+        $codePrinter->output(sprintf(
+            '%s = zephir_foreach_init(%s, %s, %s);',
+            $position->getName(),
+            $stateCode,
+            $this->getVariableCode($exprVariable),
+            [] === $flags ? '0' : implode(' | ', $flags)
+        ));
+        $compilationContext->emitExceptionCheck();
 
-        $currentVariable = $symbolTable->addTemp('variable', $compilationContext);
-        $currentVariable->setIsDoublePointer(true);
-        $current = $currentVariable->getName();
-
-        $hash    = 'Z_ARRVAL_P(' . $snapCode . ')';
-        $reverse = !empty($statement['reverse']);
-
-        $codePrinter->output(
-            'zend_hash_internal_pointer_' . ($reverse ? 'end' : 'reset') . '_ex(' . $hash . ', ' . $position . ');'
+        /**
+         * The cursor lives in registers across the body. A generator step
+         * resumes into the body, past where it would be set, so it makes the
+         * cursor from the saved position on each fetch and saves it back.
+         */
+        $cursor     = $symbolTable->addTemp('zephir_foreach_cursor', $compilationContext);
+        $makeCursor = sprintf(
+            '%s = zephir_foreach_cursor_at(%s, %s, %d);',
+            $cursor->getName(),
+            $stateCode,
+            $position->getName(),
+            (int) $reverse
         );
+        $suspendable = (bool) $compilationContext->currentMethod?->isGeneratorStep();
+        if (!$suspendable) {
+            $codePrinter->output($makeCursor);
+        }
+
         $codePrinter->output('while (1) {');
         $codePrinter->increaseLevel();
-        $codePrinter->output($current . ' = zend_hash_get_current_data_ex(' . $hash . ', ' . $position . ');');
-        $codePrinter->output('if (' . $current . ' == NULL) {');
+        if ($suspendable) {
+            $codePrinter->output($makeCursor);
+        }
+        $codePrinter->output(sprintf(
+            '%s = zephir_foreach_next(%s, &%s, %d, %s);',
+            $current->getName(),
+            $stateCode,
+            $cursor->getName(),
+            (int) $reverse,
+            null === $key ? 'NULL' : $this->getVariableCode($key)
+        ));
+        if ($suspendable) {
+            $codePrinter->output($position->getName() . ' = ' . $cursor->getName() . '.position;');
+        }
+        $codePrinter->output('if (!' . $current->getName() . ') {');
         $codePrinter->output("\t" . 'break;');
         $codePrinter->output('}');
 
-        if ($keyVariable instanceof Variable) {
-            $keyVariable->initVariant($compilationContext);
-            $codePrinter->output(
-                'zend_hash_get_current_key_zval_ex(' . $hash . ', '
-                . $this->getVariableCode($keyVariable) . ', ' . $position . ');'
-            );
-        }
-
-        if ($variable instanceof Variable) {
+        if (null !== $variable) {
             $variable->initVariant($compilationContext);
             $codePrinter->output(
-                'ZVAL_COPY(' . $this->getVariableCode($variable) . ', ' . $current . ');'
+                'ZVAL_COPY_DEREF(' . $this->getVariableCode($variable) . ', ' . $current->getName() . ');'
             );
         }
 
-        $codePrinter->output(
-            'zend_hash_move_' . ($reverse ? 'backwards' : 'forward') . '_ex(' . $hash . ', ' . $position . ');'
-        );
+        if (null !== $keyVariable) {
+            $keyVariable->initVariant($compilationContext);
+            $codePrinter->output(
+                'ZVAL_COPY_VALUE(' . $this->getVariableCode($keyVariable) . ', ' . $this->getVariableCode($key) . ');'
+            );
+        }
 
-        if (isset($statement['statements'])) {
+        if (null !== $statementBlock) {
             $statementBlock->isLoop(true);
             if (isset($statement['key'])) {
                 $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
@@ -2328,11 +2203,12 @@ class Backend
         $codePrinter->decreaseLevel();
         $codePrinter->output('}');
 
-        if ($emitTypeWrapper) {
-            /* Leave the `if (Z_TYPE... == IS_ARRAY) {` open: the object
-             * branch that follows emits its own `} else {` and final `}`. */
-            $codePrinter->decreaseLevel();
-        }
+        /**
+         * Released right after the loop, as PHP's FE_FREE does: the iterator
+         * goes, and a later write to the source no longer has to copy it.
+         */
+        $codePrinter->output('ZEPHIR_INIT_NVAR(' . $stateCode . ');');
+        $compilationContext->emitExceptionCheck();
     }
 
     public function generateInitCode(&$groupVariables, $type, $pointer, Variable $variable): ?string
@@ -2603,6 +2479,10 @@ class Backend
                 $code = 'HashPosition';
                 break;
 
+            case 'zephir_foreach_cursor':
+                $code = 'zephir_foreach_cursor';
+                break;
+
             case 'zend_class_entry':
             case 'static_zend_class_entry':
                 $pointer = '*';
@@ -2612,11 +2492,6 @@ class Backend
             case 'zend_function':
                 $pointer = '*';
                 $code    = 'zend_function';
-                break;
-
-            case 'zend_object_iterator':
-                $pointer = '*';
-                $code    = 'zend_object_iterator';
                 break;
 
             case 'zend_property_info':
@@ -2882,15 +2757,20 @@ class Backend
          * PHP isset() semantics — see https://github.com/zephir-lang/zephir/issues/2385.
          *
          * Static-name property isset goes through has_property, which needs
-         * a zend_string. The method-scope interned slot of a cached read is
-         * reused, declared at function scope so an `isset` or `empty` in any
-         * block reaches it.
+         * a zend_string. The slot of the name a cached read made is reused,
+         * declared at function scope so an `isset` or `empty` in any block
+         * reaches it.
          */
         if ($context !== null) {
             return new CompiledExpression(
                 'bool',
-                ($empty ? 'zephir_isempty_property_fast(' : 'zephir_isset_property_value_fast(')
-                . $this->getVariableCode($var) . ', ' . $this->internedPropertyName((string) $key, $context) . ')',
+                sprintf(
+                    '%s(%s, %s, %d)',
+                    $empty ? 'zephir_isempty_property_cached' : 'zephir_isset_property_cached',
+                    $this->getVariableCode($var),
+                    $this->internedPropertyName((string) $key, $context),
+                    $this->propertyCacheSlot($var, (string) $key, $context)
+                ),
                 null
             );
         }
@@ -2966,22 +2846,6 @@ class Backend
     public function returnString($value, CompilationContext $context, $useCodePrinter = true)
     {
         return $this->returnHelper('RETURN_MM_STRING', $value, $context, $useCodePrinter);
-    }
-
-    public function subStaticProperty($classEntry, $property, $value, CompilationContext $context): void
-    {
-        $value = $this->resolveValue($value, $context);
-        $context->codePrinter->output(
-            sprintf(
-                'zephir_sub_static_property_cached(%s, %s, SL("%s"), %s, %s);',
-                $classEntry,
-                $this->staticPropertyScope($context),
-                $property,
-                $this->staticPropertyCacheSite($context),
-                $value
-            )
-        );
-        $context->emitExceptionCheck();
     }
 
     /**
@@ -3175,9 +3039,8 @@ class Backend
             switch ($key->getType()) {
                 case 'string':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_string(' . $this->getVariableCode(
-                            $symbolVariable
-                        ) . ', SL("' . $key->getCode() . '"), ' . $value . ', ' . $flags . ');'
+                        'zephir_array_update_key(' . $this->getVariableCode($symbolVariable) . ', '
+                        . $this->internedString($key->getCode(), $compilationContext) . ', ' . $value . ', ' . $flags . ');'
                     );
                     break;
 
@@ -3239,7 +3102,12 @@ class Backend
         /* Are we going to init default object property value? */
         if ($context->currentMethod && $context->currentMethod->isInitializer()) {
             $context->codePrinter->output(
-                sprintf('zephir_update_property_zval_ex(%s, ZEND_STRL("%s"), %s);', $this->getVariableCode($variable), $property, $value)
+                sprintf(
+                    'zephir_update_property_zval_ex_fast(%s, %s, %s);',
+                    $this->getVariableCode($variable),
+                    $this->internedString((string) $property, $context),
+                    $value
+                )
             );
             $context->emitExceptionCheck();
 
@@ -3247,7 +3115,7 @@ class Backend
         }
 
         /*
-         * Cached write: method-scope interned zend_string name, cache_slot 0
+         * Cached write: the name made once for the process, cache_slot 0
          * (uncached) in Stage 1; Stage 2 threads a real inline-cache slot.
          */
         $nameSlot  = $this->internedPropertyName((string) $property, $context);
@@ -3297,6 +3165,33 @@ class Backend
             );
         }
 
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `X::x op= v`, PHP's ASSIGN_STATIC_PROP_OP: `$operatorFunction` is the
+     * engine's operator, applied by the kernel to the property in place.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2797
+     */
+    public function assignStaticPropertyOperator(
+        string $classEntry,
+        string $property,
+        Variable | string $value,
+        string $operatorFunction,
+        CompilationContext $context
+    ): void {
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_static_property_assign_op(%s, %s, SL("%s"), %s, %s, %s);',
+                $classEntry,
+                $this->staticPropertyScope($context),
+                $property,
+                $this->staticPropertyCacheSite($context),
+                $this->resolveValue($value, $context),
+                $operatorFunction
+            )
+        );
         $context->emitExceptionCheck();
     }
 
@@ -3461,10 +3356,11 @@ class Backend
                     ++$numberParams;
                     break;
 
+                /* A literal key made once for the process (#2794) */
                 case 'string':
-                    $keys          .= 's';
-                    $offsetItems[] = 'SL("' . $offsetExpr->getCode() . '")';
-                    $numberParams  += 2;
+                    $keys          .= 'k';
+                    $offsetItems[] = $this->internedString($offsetExpr->getCode(), $compilationContext);
+                    ++$numberParams;
                     break;
 
                 case 'variable':

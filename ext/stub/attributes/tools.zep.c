@@ -34,6 +34,8 @@ ZEPHIR_INIT_CLASS(Stub_Attributes_Tools)
 
 PHP_METHOD(Stub_Attributes_Tools, callTagged)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a_param = NULL, _0;
 	zend_long a, ZEPHIR_LAST_CALL_STATUS;
@@ -42,11 +44,11 @@ PHP_METHOD(Stub_Attributes_Tools, callTagged)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(a)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	ZVAL_LONG(&_0, a);
-	ZEPHIR_RETURN_CALL_FUNCTION("Stub\\Attributes\\tagged", NULL, 7, &_0);
+	ZEPHIR_RETURN_CALL_FUNCTION("Stub\\Attributes\\tagged", NULL, 9, &_0);
 	zephir_check_call_status();
 	RETURN_MM();
 }

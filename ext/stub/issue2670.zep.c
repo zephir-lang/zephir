@@ -37,6 +37,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2670)
  */
 PHP_METHOD(Stub_Issue2670, uniqueKeyLoop)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long count, i;
 	zval *prefix, prefix_sub, *value, value_sub, *count_param = NULL, key;
@@ -49,8 +51,8 @@ PHP_METHOD(Stub_Issue2670, uniqueKeyLoop)
 		Z_PARAM_ZVAL(value)
 		Z_PARAM_LONG(count)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 3, 0, &prefix, &value, &count_param);
 	ZEPHIR_INIT_VAR(&key);
 	ZVAL_NULL(&key);
@@ -72,16 +74,12 @@ PHP_METHOD(Stub_Issue2670, emptyValue)
 	zval *obj, obj_sub;
 
 	ZVAL_UNDEF(&obj_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isempty_property_fast(obj, _zephir_prop_0);
+	_0 = zephir_isempty_property_cached(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -94,16 +92,12 @@ PHP_METHOD(Stub_Issue2670, issetValue)
 	zval *obj, obj_sub;
 
 	ZVAL_UNDEF(&obj_sub);
-	static zend_string *_zephir_prop_0 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("value", 5, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
-	_0 = zephir_isset_property_value_fast(obj, _zephir_prop_0);
+	_0 = zephir_isset_property_cached(obj, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 0);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

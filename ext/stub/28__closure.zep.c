@@ -12,31 +12,37 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/concat.h"
 #include "kernel/object.h"
-#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_28__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 28__closure, stub, 28__closure, stub_28__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_28__closure_ce, SL("items"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_28__closure, __invoke)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval items;
+	zval _0, _1;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&items);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_memory_observe(&items);
-	zephir_read_property(&items, this_ptr, SL("items"), PH_NOISY_CC);
-
-	RETVAL_ZVAL(&items, 1, 0);
-	RETURN_MM();
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1);
+	ZEND_TLS zend_string *_zephir_interned[2];
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_name"), 209, PH_NOISY_CC | PH_READONLY);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
+	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "property1873"), 210, PH_NOISY_CC | PH_READONLY);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
+	ZEPHIR_CONCAT_VSV(return_value, &_0, ":", &_1);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
+	return;
 }
 

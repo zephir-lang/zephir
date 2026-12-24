@@ -327,7 +327,14 @@ class Variable
             case 'double':
                 switch ($statement['operator']) {
                     case 'assign':
-                        $codePrinter->output($variable . ' = ((' . $resolvedExpr->getCode() . ' != 0.0) ? 1 : 0);');
+                        $code = $resolvedExpr->getCode();
+                        if (is_numeric($code)) {
+                            $codePrinter->output($variable . ' = ' . ((float) $code ? '1' : '0') . ';');
+                            break;
+                        }
+
+                        $compilationContext->headersManager->add('kernel/operators');
+                        $codePrinter->output($variable . ' = zephir_is_true_double(' . $code . ');');
                         break;
                     default:
                         throw new IllegalOperationException($statement, $resolvedExpr);
@@ -355,6 +362,19 @@ class Variable
                 }
                 break;
 
+            case 'string':
+            case 'istring':
+                switch ($statement['operator']) {
+                    case 'assign':
+                        $value = Name::decodeSource((string) $resolvedExpr->getCode());
+                        $codePrinter->output($variable . ' = ' . ($value ? '1' : '0') . ';');
+                        break;
+                    default:
+                        throw new IllegalOperationException($statement, $resolvedExpr);
+                }
+                break;
+
+            case 'array':
             case 'variable':
                 $itemVariable = $compilationContext->symbolTable->getVariableForRead(
                     $resolvedExpr->getCode(),
@@ -381,8 +401,9 @@ class Variable
                     case 'double':
                         switch ($statement['operator']) {
                             case 'assign':
+                                $compilationContext->headersManager->add('kernel/operators');
                                 $codePrinter->output(
-                                    $variable . ' = ((' . $itemVariable->getName() . ' != 0.0) ? 1 : 0);'
+                                    $variable . ' = zephir_is_true_double(' . $itemVariable->getName() . ');'
                                 );
                                 break;
                             default:
@@ -835,9 +856,9 @@ class Variable
                         );
                         break;
                     case 'concat-assign':
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
                     default:
@@ -863,9 +884,9 @@ class Variable
                         );
                         break;
                     case 'concat-assign':
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
                     default:
@@ -891,9 +912,9 @@ class Variable
 
                     case 'concat-assign':
                         $compilationContext->headersManager->add('kernel/operators');
+                        $literal = Name::addSlashes($resolvedExpr->getCode());
                         $codePrinter->output(
-                            'zephir_concat_self_str(&' . $variable . ', "' . $resolvedExpr->getCode(
-                            ) . '", sizeof("' . $resolvedExpr->getCode() . '") - 1);'
+                            'zephir_concat_self_str(&' . $variable . ', "' . $literal . '", sizeof("' . $literal . '") - 1);'
                         );
                         break;
 
@@ -1449,7 +1470,7 @@ class Variable
                         $compilationContext->headersManager->add('kernel/operators');
                         $codePrinter->output(
                             'zephir_concat_self_str(' . $compilationContext->backend->getVariableCode($symbolVariable)
-                            . ', SL("' . $resolvedExpr->getCode() . '"));'
+                            . ', SL("' . Name::addSlashes($resolvedExpr->getCode()) . '"));'
                         );
                         break;
 

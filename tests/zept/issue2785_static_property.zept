@@ -1,0 +1,145 @@
+--TEST--
+Issue #2785: static::prop reads the static property of the called class, as PHP binds it late
+--FILE--
+namespace Stub;
+
+class StaticPropBase
+{
+	public static sp = "base";
+
+	protected static prot = "base-prot";
+
+	public static nul = null;
+
+	public static arr = ["k": "base"];
+
+	public static function readSp() -> string
+	{
+		return static::sp;
+	}
+
+	public static function readProt() -> string
+	{
+		return static::prot;
+	}
+
+	public static function issetNul() -> bool
+	{
+		return isset static::nul;
+	}
+
+	public static function readArr() -> string
+	{
+		return static::arr["k"];
+	}
+
+	public static function fromClosure() -> string
+	{
+		var f;
+
+		let f = function () {
+			return static::sp;
+		};
+
+		return {f}();
+	}
+
+	public static function fromGenerator()
+	{
+		yield static::sp;
+	}
+
+	public function fromInstance() -> string
+	{
+		return static::sp;
+	}
+
+	public static function selfSp() -> string
+	{
+		return self::sp;
+	}
+}
+--FILE--
+namespace Stub;
+
+class StaticPropSub extends StaticPropBase
+{
+	public static sp = "sub";
+
+	protected static prot = "sub-prot";
+
+	public static nul = "set";
+
+	public static arr = ["k": "sub"];
+}
+--FILE--
+namespace Stub;
+
+class StaticPropInherit extends StaticPropBase
+{
+}
+--USAGE--
+class PStaticPropBase
+{
+    public static $sp = "base";
+    protected static $prot = "base-prot";
+    public static $nul = null;
+    public static $arr = ["k" => "base"];
+    public static function readSp() { return static::$sp; }
+    public static function readProt() { return static::$prot; }
+    public static function issetNul() { return isset(static::$nul); }
+    public static function readArr() { return static::$arr["k"]; }
+    public static function fromClosure() { $f = function () { return static::$sp; }; return $f(); }
+    public static function fromGenerator() { yield static::$sp; }
+    public function fromInstance() { return static::$sp; }
+    public static function selfSp() { return self::$sp; }
+}
+class PStaticPropSub extends PStaticPropBase
+{
+    public static $sp = "sub";
+    protected static $prot = "sub-prot";
+    public static $nul = "set";
+    public static $arr = ["k" => "sub"];
+}
+class PStaticPropInherit extends PStaticPropBase {}
+class ZephirPhpChild extends \Stub\StaticPropSub { public static $sp = "php"; }
+class PhpPhpChild extends PStaticPropSub { public static $sp = "php"; }
+
+$pairs = [
+    "Base" => ["\\Stub\\StaticPropBase", "PStaticPropBase"],
+    "Sub" => ["\\Stub\\StaticPropSub", "PStaticPropSub"],
+    "Inherit" => ["\\Stub\\StaticPropInherit", "PStaticPropInherit"],
+    "PhpChild" => ["ZephirPhpChild", "PhpPhpChild"],
+];
+$reads = [
+    "readSp" => fn ($c) => $c::readSp(),
+    "readProt" => fn ($c) => $c::readProt(),
+    "issetNul" => fn ($c) => $c::issetNul(),
+    "readArr" => fn ($c) => $c::readArr(),
+    "fromClosure" => fn ($c) => $c::fromClosure(),
+    "fromGenerator" => fn ($c) => iterator_to_array($c::fromGenerator(), false),
+    "fromInstance" => fn ($c) => (new $c())->fromInstance(),
+    "selfSp" => fn ($c) => $c::selfSp(),
+];
+function run(callable $read, string $class): string
+{
+    try {
+        return json_encode($read($class));
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . $e->getMessage();
+    }
+}
+$checked = 0;
+foreach ($pairs as $label => [$zephir, $php]) {
+    foreach ($reads as $name => $read) {
+        $actual = run($read, $zephir);
+        $expected = run($read, $php);
+        $checked++;
+        if ($expected !== $actual) {
+            echo "$label $name: zephir $actual php $expected\n";
+        }
+    }
+}
+echo 32 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

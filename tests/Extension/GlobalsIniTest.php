@@ -137,11 +137,9 @@ final class GlobalsIniTest extends TestCase
     }
 
     /**
-     * globals_set() writes the struct member and bypasses the ini entry, so
-     * the engine cannot restore it at the end of the request the way it
-     * restores an ini_set(). That is why the generated RINIT re-applies every
-     * request-scoped directive; this asserts the half that is observable
-     * within a single request.
+     * globals_set() writes the struct member and leaves the directive alone;
+     * it hands the directive to the engine, which puts its value back into
+     * the member when the request ends (see Issue2801Test).
      */
     public function testGlobalsSetShouldNotMoveTheDirective(): void
     {

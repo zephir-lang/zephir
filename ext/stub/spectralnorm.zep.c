@@ -34,21 +34,22 @@ ZEPHIR_INIT_CLASS(Stub_SpectralNorm)
 
 PHP_METHOD(Stub_SpectralNorm, Ax)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *i, i_sub, *j, j_sub, _0, _1, _2, _3;
+	zval *i, i_sub, *j, j_sub, _0, _1, _2;
 
 	ZVAL_UNDEF(&i_sub);
 	ZVAL_UNDEF(&j_sub);
 	ZVAL_UNDEF(&_0);
 	ZVAL_UNDEF(&_1);
 	ZVAL_UNDEF(&_2);
-	ZVAL_UNDEF(&_3);
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_ZVAL(i)
 		Z_PARAM_ZVAL(j)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_fetch_params(1, 2, 0, &i, &j);
 	ZEPHIR_INIT_VAR(&_0);
 	zephir_add_function(&_0, i, j);
@@ -63,15 +64,13 @@ PHP_METHOD(Stub_SpectralNorm, Ax)
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_2);
-	ZVAL_LONG(&_2, 1);
-	ZEPHIR_INIT_VAR(&_3);
-	zephir_add_function(&_3, &_1, &_2);
+	zephir_add_zval_long(&_2, &_1, 1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_NVAR(&_1);
-	mul_function(&_1, &_0, &_3);
+	mul_function(&_1, &_0, &_2);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -88,10 +87,8 @@ PHP_METHOD(Stub_SpectralNorm, Ax)
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_INIT_NVAR(&_2);
-	ZVAL_LONG(&_2, 1);
 	ZEPHIR_INIT_NVAR(&_0);
-	zephir_add_function(&_0, &_1, &_2);
+	zephir_add_zval_long(&_0, &_1, 1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -106,6 +103,8 @@ PHP_METHOD(Stub_SpectralNorm, Ax)
 
 PHP_METHOD(Stub_SpectralNorm, Au)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
 	zend_bool _0, _3$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, *u, u_sub, *v, v_sub, _11$$3, _12$$3, _6$$4, _7$$4, _8$$4, _9$$4, _10$$4;
@@ -127,8 +126,8 @@ PHP_METHOD(Stub_SpectralNorm, Au)
 		Z_PARAM_OBJECT_OF_CLASS(u, spl_ce_SplFixedArray)
 		Z_PARAM_OBJECT_OF_CLASS(v, spl_ce_SplFixedArray)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	zephir_fetch_params(1, 3, 0, &n_param, &u, &v);
 	_2 = (n - 1);
 	_1 = 0;
@@ -186,6 +185,8 @@ PHP_METHOD(Stub_SpectralNorm, Au)
 
 PHP_METHOD(Stub_SpectralNorm, Atu)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[9];
 	zend_bool _0, _3$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, *u, u_sub, *v, v_sub, _11$$3, _12$$3, _6$$4, _7$$4, _8$$4, _9$$4, _10$$4;
@@ -207,8 +208,8 @@ PHP_METHOD(Stub_SpectralNorm, Atu)
 		Z_PARAM_OBJECT_OF_CLASS(u, spl_ce_SplFixedArray)
 		Z_PARAM_OBJECT_OF_CLASS(v, spl_ce_SplFixedArray)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 9, __func__);
 	zephir_fetch_params(1, 3, 0, &n_param, &u, &v);
 	_2 = (n - 1);
 	_1 = 0;
@@ -266,6 +267,8 @@ PHP_METHOD(Stub_SpectralNorm, Atu)
 
 PHP_METHOD(Stub_SpectralNorm, AtAu)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *n, n_sub, *u, u_sub, *v, v_sub, *w, w_sub;
@@ -282,8 +285,8 @@ PHP_METHOD(Stub_SpectralNorm, AtAu)
 		Z_PARAM_ZVAL(v)
 		Z_PARAM_ZVAL(w)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 4, 0, &n, &u, &v, &w);
 	ZEPHIR_CALL_METHOD_CACHED(NULL, this_ptr, "Au", &_zephir_call_cache[0], n, u, w);
 	zephir_check_call_status();
@@ -294,6 +297,8 @@ PHP_METHOD(Stub_SpectralNorm, AtAu)
 
 PHP_METHOD(Stub_SpectralNorm, process)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[14];
 	zend_bool _2, _7, _11;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *n_param = NULL, u, v, w, _0, _1, _19, _5$$3, _6$$3, _10$$4, _14$$5, _15$$5, _16$$5, _17$$5, _18$$5;
@@ -318,8 +323,8 @@ PHP_METHOD(Stub_SpectralNorm, process)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_LONG(n)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 14, __func__);
 	zephir_fetch_params(1, 1, 0, &n_param);
 	vv = 0;
 	vBv = 0;

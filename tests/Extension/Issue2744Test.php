@@ -89,6 +89,7 @@ final class Issue2744Test extends TestCase
                         $operator,
                         $arguments($value),
                         $operands($value),
+                        self::literalLeft($shape, $operator),
                     ];
                 }
             }
@@ -102,12 +103,33 @@ final class Issue2744Test extends TestCase
         string $method,
         string $operator,
         array $arguments,
-        array $operands
+        array $operands,
+        ?callable $literalLeft
     ): void {
         $this->assertMatchesPhp(
             fn () => $this->test->{$method}(...$arguments),
-            fn () => self::apply($operator, ...$operands)
+            fn () => null === $literalLeft ? self::apply($operator, ...$operands) : $literalLeft($operands[1])
         );
+    }
+
+    /**
+     * A literal left operand is compared with literal PHP code: PHP's VM runs
+     * `3 * $a` as `$a * 3`, which shows in the TypeError, and two variables
+     * as written.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2800
+     */
+    private static function literalLeft(string $shape, string $operator): ?callable
+    {
+        return match ($shape . ' ' . $operator) {
+            'LiteralVar +'       => static fn ($a) => 3 + $a,
+            'LiteralVar -'       => static fn ($a) => 3 - $a,
+            'LiteralVar *'       => static fn ($a) => 3 * $a,
+            'DoubleLiteralVar +' => static fn ($a) => 1.5 + $a,
+            'DoubleLiteralVar -' => static fn ($a) => 1.5 - $a,
+            'DoubleLiteralVar *' => static fn ($a) => 1.5 * $a,
+            default              => null,
+        };
     }
 
     public static function arrayProvider(): iterable

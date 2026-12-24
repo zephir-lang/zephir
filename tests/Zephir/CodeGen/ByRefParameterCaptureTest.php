@@ -76,7 +76,7 @@ ZEP);
             "The reference is seeded from the shadow parameter.\n$body"
         );
         $this->assertStringContainsString(
-            'zephir_update_property_reference(',
+            'zephir_update_property_reference_fast(',
             $body,
             "The carrier stores the reference undereferenced.\n$body"
         );
@@ -424,7 +424,7 @@ ZEP);
         );
         $this->assertSame(
             2,
-            substr_count($body, 'zephir_update_property_reference('),
+            substr_count($body, 'zephir_update_property_reference_fast('),
             "Both carriers store the same reference.\n$body"
         );
     }

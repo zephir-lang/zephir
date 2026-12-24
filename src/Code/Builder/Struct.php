@@ -63,10 +63,21 @@ class Struct
      */
     public function addProperty(string $field, string $type): void
     {
+        $this->addMember($field, ExtensionGlobal::cTypeOf($type));
+    }
+
+    /**
+     * Adds a member declared with a C type that is no Zephir type, such as
+     * the ini entry kept next to a global (see ExtensionGlobal::iniEntryMember()).
+     *
+     * @throws InvalidArgumentException
+     */
+    public function addMember(string $field, string $cType): void
+    {
         if (isset($this->properties[$field])) {
             throw new InvalidArgumentException('Property was defined more than once');
         }
 
-        $this->properties[$field] = ExtensionGlobal::cTypeOf($type);
+        $this->properties[$field] = $cType;
     }
 }

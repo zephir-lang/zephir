@@ -27,37 +27,53 @@ ZEPHIR_INIT_CLASS(Stub_Issue820)
 
 PHP_METHOD(Stub_Issue820, testIterator)
 {
-	zend_object_iterator *_0;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[6];
+	zephir_foreach_cursor _4;
+	HashPosition _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval *obj, obj_sub, k, v, arr;
+	zval *obj, obj_sub, k, v, arr, _0, *_2, _3;
 
 	ZVAL_UNDEF(&obj_sub);
 	ZVAL_UNDEF(&k);
 	ZVAL_UNDEF(&v);
 	ZVAL_UNDEF(&arr);
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_3);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(obj)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 6, __func__);
 	zephir_fetch_params(1, 1, 0, &obj);
 	ZEPHIR_INIT_VAR(&arr);
 	array_init(&arr);
-	_0 = zephir_get_iterator(obj);
-	if (EXPECTED(_0 != NULL)) {
-		_0->funcs->rewind(_0);
-		for (;_0->funcs->valid(_0) == SUCCESS && !EG(exception); _0->funcs->move_forward(_0)) {
-		ZEPHIR_GET_IMKEY(k, _0);
-		{
-			ZEPHIR_ITERATOR_COPY(&v, _0);
-		}
-		zephir_array_update_zval(&arr, &k, &v, PH_COPY | PH_SEPARATE);
-		if (UNEXPECTED(EG(exception))) {
-			ZEPHIR_MM_RESTORE();
-			return;
-		}
+	ZEPHIR_INIT_NVAR(&_0);
+	_1 = zephir_foreach_init(&_0, obj, ZEPHIR_FOREACH_TRAVERSABLE);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
 	}
-	zend_iterator_dtor(_0);
+	_4 = zephir_foreach_cursor_at(&_0, _1, 0);
+	while (1) {
+		_2 = zephir_foreach_next(&_0, &_4, 0, &_3);
+		if (!_2) {
+			break;
+		}
+		ZEPHIR_INIT_NVAR(&v);
+		ZVAL_COPY_DEREF(&v, _2);
+		ZEPHIR_INIT_NVAR(&k);
+		ZVAL_COPY_VALUE(&k, &_3);
+			zephir_array_update_zval(&arr, &k, &v, PH_COPY | PH_SEPARATE);
+			if (UNEXPECTED(EG(exception))) {
+				ZEPHIR_MM_RESTORE();
+				return;
+			}
+	}
+	ZEPHIR_INIT_NVAR(&_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
 	}
 	RETURN_CCTOR(&arr);
 }

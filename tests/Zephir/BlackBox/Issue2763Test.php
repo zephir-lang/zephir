@@ -86,7 +86,7 @@ final class Issue2763Test extends TestCase
         $output = $result['stdout'] . $result['stderr'];
 
         $this->assertStringContainsString(
-            "Method 'Stub\\Probe::getFileInfo' called with a wrong number of parameters, the method has: 0, passed: 2",
+            "Method 'Stub\\Probe::getFileInfo' called with a wrong number of parameters, the method has: 1, passed: 2",
             $output
         );
         $this->assertNotSame(0, $result['exitCode']);

@@ -12,6 +12,7 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/static.h"
 #include "kernel/memory.h"
 #include "kernel/operators.h"
 #include "kernel/object.h"
@@ -21,30 +22,43 @@ ZEPHIR_INIT_CLASS(stub_9__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 9__closure, stub, 9__closure, stub_9__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_9__closure_ce, SL("abc"), ZEND_ACC_PUBLIC);
+	zend_declare_property_null(stub_9__closure_ce, SL("sum"), ZEND_ACC_PRIVATE);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_9__closure, __invoke)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval abc, _0;
+	zval *x, x_sub, sum, _0;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&abc);
+	ZVAL_UNDEF(&x_sub);
+	ZVAL_UNDEF(&sum);
 	ZVAL_UNDEF(&_0);
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_memory_observe(&abc);
-	zephir_read_property(&abc, this_ptr, SL("abc"), PH_NOISY_CC);
-
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(x)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
+	zephir_memory_observe(&sum);
+	ZVAL_NULL(&sum);
+	zephir_fetch_params(1, 1, 0, &x);
+	{
+		if (!zephir_static_bind(&sum, ZEPHIR_CLOSURE_STATIC_SLOT(0))) {
+			ZEPHIR_INIT_NVAR(Z_REFVAL_P(&sum));
+			ZVAL_LONG(Z_REFVAL_P(&sum), 0);
+			zephir_static_init(&sum, ZEPHIR_CLOSURE_STATIC_SLOT(0));
+		}
+	}
 	ZEPHIR_INIT_VAR(&_0);
-	ZVAL_LONG(&_0, 1);
-	zephir_add_function(return_value, &abc, &_0);
+	zephir_add_function(&_0, Z_REFVAL_P(&sum), x);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_MM();
+	ZEPHIR_CPY_WRT(Z_REFVAL_P(&sum), &_0);
+	RETURN_CCTOR(Z_REFVAL_P(&sum));
 }
 

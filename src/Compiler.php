@@ -52,6 +52,7 @@ use function array_intersect_key;
 use function array_keys;
 use function array_map;
 use function array_merge;
+use function array_slice;
 use function array_unique;
 use function array_values;
 use function asort;
@@ -100,6 +101,7 @@ use function sort;
 use function sprintf;
 use function str_contains;
 use function str_replace;
+use function str_starts_with;
 use function strcasecmp;
 use function strip_tags;
 use function strlen;
@@ -239,11 +241,10 @@ final class Compiler
      */
     private ?string        $precompiledHeaderBuiltFor = null;
     /**
-     * Proper-case root namespace of the first generator method found, or null
-     * when the project contains no `yield`. Enables the kernel generator
-     * runtime (ZEPHIR_GENERATOR_ENABLED) and names the <Ns>\Generator class.
+     * Whether the project contains a `yield`. Enables the kernel generator
+     * runtime (ZEPHIR_GENERATOR_ENABLED) and its <Ns>\Generator class.
      */
-    private ?string        $generatorNamespace   = null;
+    private bool           $generatorsInUse      = false;
     private ?string        $optimizersPath;
     private ?string        $prototypesPath;
     private StringsManager $stringManager;
@@ -287,19 +288,10 @@ final class Compiler
     /**
      * Records that the project contains at least one generator method, so the
      * kernel <Ns>\Generator runtime must be compiled in and registered.
-     *
-     * @param string $properCaseNamespace root namespace in source case, e.g. "Stub"
      */
-    public function markGeneratorsInUse(string $properCaseNamespace): void
+    public function markGeneratorsInUse(): void
     {
-        if (null === $this->generatorNamespace) {
-            $this->generatorNamespace = $properCaseNamespace;
-        }
-    }
-
-    public function getGeneratorNamespace(): ?string
-    {
-        return $this->generatorNamespace;
+        $this->generatorsInUse = true;
     }
 
     /**
@@ -855,7 +847,6 @@ final class Compiler
             $globalStruct,
             $globalsDefault,
             $initEntries,
-            $requestIniGlobals,
             $globalsRelease,
             $requestGlobalsRelease,
         ] = $this->processExtensionGlobals($project);
@@ -994,10 +985,6 @@ final class Compiler
             '%FE_HEADER%'            => $feHeader,
             '%FE_ENTRIES%'           => $feEntries,
             '%PROJECT_INI_ENTRIES%'  => implode(PHP_EOL . "\t", $initEntries),
-            '%PROJECT_REQUEST_INI_ENTRIES%' => implode(
-                PHP_EOL . "\t",
-                array_map(static fn(string $name): string => '"' . $name . '",', $requestIniGlobals)
-            ),
             '%PROJECT_DEPENDENCIES%' => implode(PHP_EOL . "\t", $modRequires),
         ];
         foreach ($toReplace as $mark => $replace) {
@@ -1096,11 +1083,12 @@ final class Compiler
      */
     private function generatorDefines(): string
     {
-        if (null === $this->generatorNamespace) {
+        if (!$this->generatorsInUse) {
             return '';
         }
 
-        $generatorClass = strtolower($this->generatorNamespace . '\\Generator');
+        $namespace      = $this->properCaseExtensionNamespace();
+        $generatorClass = strtolower($namespace . '\\Generator');
         foreach ($this->definitions as $completeName => $definition) {
             if (strtolower((string)$completeName) === $generatorClass) {
                 throw new CompilerException(
@@ -1111,7 +1099,7 @@ final class Compiler
         }
 
         return '#define ZEPHIR_GENERATOR_ENABLED 1' . PHP_EOL
-            . '#define ZEPHIR_GENERATOR_NAMESPACE "' . addslashes($this->generatorNamespace) . '"';
+            . '#define ZEPHIR_GENERATOR_NAMESPACE "' . addslashes($namespace) . '"';
     }
 
     /**
@@ -1130,7 +1118,7 @@ final class Compiler
             return '';
         }
 
-        $namespace   = $this->properCaseRootNamespace();
+        $namespace   = $this->properCaseExtensionNamespace();
         $bufferClass = strtolower($namespace . '\\Buffer');
 
         foreach ($this->definitions as $completeName => $definition) {
@@ -1148,24 +1136,33 @@ final class Compiler
     }
 
     /**
-     * The project's root namespace as it is spelled in the source.
+     * The extension namespace as it is spelled in the source, e.g. "Acme\One"
+     * for `"namespace": "acme\\one"`.
      *
      * config.json's `namespace` is lower case by convention, but the kernel
      * classes are registered under the namespace the .zep files actually
      * declare, so take it from a compiled class and fall back to the config
-     * only for a project that defines none.
+     * only for a project that defines none. The whole namespace, not its root
+     * segment, names the kernel classes: two extensions sharing a root, such as
+     * Acme\One and Acme\Two, would otherwise register the same class, and PHP
+     * replaces and frees the first one's entry (#2895). Closures are skipped,
+     * as their classes carry the config's lower-case spelling.
      */
-    private function properCaseRootNamespace(): string
+    private function properCaseExtensionNamespace(): string
     {
-        foreach (array_keys($this->definitions) as $completeName) {
-            $root = explode('\\', (string)$completeName)[0];
+        $namespace = (string)$this->config->get('namespace');
+        $segments  = explode('\\', $namespace);
+        $prefix    = strtolower($namespace) . '\\';
 
-            if ('' !== $root) {
-                return $root;
+        foreach ($this->definitions as $completeName => $definition) {
+            if ($definition->isClosure() || !str_starts_with(strtolower((string)$completeName), $prefix)) {
+                continue;
             }
+
+            return implode('\\', array_slice(explode('\\', (string)$completeName), 0, count($segments)));
         }
 
-        return ucfirst((string)$this->config->get('namespace'));
+        return implode('\\', array_map('ucfirst', $segments));
     }
 
     /**
@@ -2266,10 +2263,9 @@ final class Compiler
      *
      * Returns, in order: the globals struct members, the typedefs of the
      * compound ones, the [request, module] default assignments, the
-     * PHP_INI_BEGIN() entries, the names of the request-scoped directives
-     * that have to be re-applied at the start of every request, the
-     * GSHUTDOWN calls that free what globals_set() copied, and the RSHUTDOWN
-     * calls that release the tables request `hash` globals hold.
+     * PHP_INI_BEGIN() entries, the GSHUTDOWN calls that free what
+     * globals_set() copied, and the RSHUTDOWN calls that release the tables
+     * request `hash` globals hold.
      *
      * @throws Exception
      */
@@ -2294,13 +2290,12 @@ final class Compiler
      */
     private function buildExtensionGlobals(string $namespace): array
     {
-        $globalCode        = '';
-        $globalStruct      = '';
-        $globalsDefault    = [[], []];
-        $initEntries       = [];
-        $requestIniGlobals = [];
-        $globalsRelease    = [];
-        $requestRelease    = [];
+        $globalCode     = '';
+        $globalStruct   = '';
+        $globalsDefault = [[], []];
+        $initEntries    = [];
+        $globalsRelease = [];
+        $requestRelease = [];
 
         $globals = $this->config->get('globals');
         if (is_array($globals)) {
@@ -2344,12 +2339,16 @@ final class Compiler
                         $structBuilder->addProperty(explode('.', $owned)[1], Types::T_STRING);
                     }
 
+                    $iniEntry = $extensionGlobal->iniEntryMember();
+                    if (null !== $iniEntry) {
+                        $structBuilder->addMember(explode('.', $iniEntry)[1], ExtensionGlobal::INI_ENTRY_C_TYPE);
+                    }
+
                     $this->collectExtensionGlobal(
                         $extensionGlobal,
                         $namespace,
                         $globalsDefault,
                         $initEntries,
-                        $requestIniGlobals,
                         $globalsRelease,
                         $requestRelease,
                     );
@@ -2373,7 +2372,6 @@ final class Compiler
                     $namespace,
                     $globalsDefault,
                     $initEntries,
-                    $requestIniGlobals,
                     $globalsRelease,
                     $requestRelease,
                 );
@@ -2383,6 +2381,11 @@ final class Compiler
                 $owned = $extensionGlobal->ownedMember();
                 if (null !== $owned) {
                     $globalCode .= "\t" . ExtensionGlobal::cTypeOf(Types::T_STRING) . ' ' . $owned . ';' . PHP_EOL;
+                }
+
+                $iniEntry = $extensionGlobal->iniEntryMember();
+                if (null !== $iniEntry) {
+                    $globalCode .= "\t" . ExtensionGlobal::INI_ENTRY_C_TYPE . ' ' . $iniEntry . ';' . PHP_EOL;
                 }
             }
         }
@@ -2395,23 +2398,21 @@ final class Compiler
             $globalStruct,
             $globalsDefault,
             $initEntries,
-            $requestIniGlobals,
             $globalsRelease,
             $requestRelease,
         ];
     }
 
     /**
-     * Records one global's default, its php.ini directive, whether that
-     * directive has to be re-applied each request, the lifetime of the copy
-     * globals_set() keeps for a `string` global, and the release of the table
-     * a request `hash` global holds.
+     * Records one global's default, its php.ini directive, the lifetime of the
+     * copy globals_set() keeps for a `string` global, the ini entry it keeps
+     * for a request global, and the release of the table a request `hash`
+     * global holds.
      *
-     * @param array $globalsDefault    [request, module] assignment lists
-     * @param array $initEntries       PHP_INI_BEGIN() lines
-     * @param array $requestIniGlobals directive names reset on every request
-     * @param array $globalsRelease    GSHUTDOWN lines freeing owned copies
-     * @param array $requestRelease    RSHUTDOWN lines releasing hash tables
+     * @param array $globalsDefault [request, module] assignment lists
+     * @param array $initEntries    PHP_INI_BEGIN() lines
+     * @param array $globalsRelease GSHUTDOWN lines freeing owned copies
+     * @param array $requestRelease RSHUTDOWN lines releasing hash tables
      *
      * @throws Exception
      */
@@ -2420,7 +2421,6 @@ final class Compiler
         string $namespace,
         array &$globalsDefault,
         array &$initEntries,
-        array &$requestIniGlobals,
         array &$globalsRelease,
         array &$requestRelease,
     ): void {
@@ -2445,18 +2445,17 @@ final class Compiler
             $globalsRelease[]    = $global->ownedRelease($namespace);
         }
 
-        if (!$global->isIniCapable()) {
-            return;
+        /**
+         * Looked up on the first globals_set() of each thread, so it starts
+         * empty once per thread, like the owned copy.
+         */
+        $iniEntryInit = $global->iniEntryInit($namespace);
+        if ('' !== $iniEntryInit) {
+            $globalsDefault[1][] = $iniEntryInit;
         }
 
-        $initEntries[] = $global->iniEntry($namespace);
-
-        /**
-         * A module-scoped global is set up once per process, so it must not be
-         * put back to its php.ini value at the start of every request.
-         */
-        if (!$global->isModule()) {
-            $requestIniGlobals[] = $global->iniName($namespace);
+        if ($global->isIniCapable()) {
+            $initEntries[] = $global->iniEntry($namespace);
         }
     }
 

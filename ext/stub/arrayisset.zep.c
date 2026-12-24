@@ -71,6 +71,8 @@ PHP_METHOD(Stub_ArrayIsset, emptyVar)
 
 PHP_METHOD(Stub_ArrayIsset, fetchVar)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zend_bool _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a, a_sub, *k, k_sub, value;
@@ -82,8 +84,8 @@ PHP_METHOD(Stub_ArrayIsset, fetchVar)
 		Z_PARAM_ZVAL(a)
 		Z_PARAM_ZVAL(k)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &k);
 	zephir_memory_observe(&value);
 	_0 = zephir_array_isset_fetch(&value, a, k, 0);
@@ -100,11 +102,12 @@ PHP_METHOD(Stub_ArrayIsset, issetStringLiteral)
 	zval *a, a_sub;
 
 	ZVAL_UNDEF(&a_sub);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	_0 = zephir_array_isset_value_string(a, SL("zz"));
+	_0 = zephir_array_isset_value_key(a, ZEPHIR_INTERNED(_zephir_interned[0], "zz"));
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -130,6 +133,8 @@ PHP_METHOD(Stub_ArrayIsset, issetIntLiteral)
 
 PHP_METHOD(Stub_ArrayIsset, issetNested)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[4];
 	zend_bool _1;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval *a, a_sub, *i, i_sub, *j, j_sub, _0;
@@ -143,8 +148,8 @@ PHP_METHOD(Stub_ArrayIsset, issetNested)
 		Z_PARAM_ZVAL(i)
 		Z_PARAM_ZVAL(j)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 3, 0, &a, &i, &j);
 	zephir_memory_observe(&_0);
 	zephir_array_fetch(&_0, a, i, 0, "stub/arrayisset.zep", 40);

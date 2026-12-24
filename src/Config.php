@@ -177,6 +177,7 @@ class Config implements ArrayAccess, JsonSerializable
             'possible-wrong-parameter-undefined' => false,
             'nonexistent-function'               => true,
             'nonexistent-class'                  => true,
+            'nonexistent-method'                 => true,
             'non-valid-isset'                    => true,
             'non-array-update'                   => true,
             'non-valid-objectupdate'             => true,

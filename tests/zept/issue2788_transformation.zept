@@ -1,0 +1,86 @@
+--TEST--
+Issue #2788: with internal-call-transformation, a call through a typed receiver is still resolved before its arguments, and its C copy still runs
+--CONFIG--
+{"optimizations": {"internal-call-transformation": true}}
+--FILE--
+namespace Stub;
+
+class Issue2788Twin
+{
+	public function twice(int a) -> int
+	{
+		return a * 2;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788TwinCaller
+{
+	public function call(<Issue2788Twin> o = null) -> int
+	{
+		return o->twice(\side("twice"));
+	}
+
+	public function self(<Issue2788Twin> o = null) -> int
+	{
+		return o->twice(this->number());
+	}
+
+	public function number() -> int
+	{
+		echo "[arg:number]";
+
+		return 21;
+	}
+}
+--USAGE--
+/**
+ * A typed receiver may be null, which PHP reports before the arguments. A
+ * PHP subclass may override the method, which the C copy must not run for.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ * @see https://github.com/zephir-lang/zephir/issues/2791
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 4;
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+class UserTwin extends \Stub\Issue2788Twin
+{
+    public function twice(int $a): int
+    {
+        return $a * 3;
+    }
+}
+
+$c = new \Stub\Issue2788TwinCaller();
+$twin = new \Stub\Issue2788Twin();
+
+t('null receiver', fn() => $c->call(null));
+t('first call', fn() => $c->call($twin));
+t('second call', fn() => $c->call($twin));
+t('PHP override', fn() => $c->call(new UserTwin()));
+t('method argument', fn() => $c->self($twin));
+t('method argument, null receiver', fn() => $c->self(null));
+--EXPECT--
+null receiver: Error: Call to a member function twice() on null
+first call:[arg:twice] -> 8
+second call:[arg:twice] -> 8
+PHP override:[arg:twice] -> 12
+method argument:[arg:number] -> 42
+method argument, null receiver: Error: Call to a member function twice() on null

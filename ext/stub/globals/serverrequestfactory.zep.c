@@ -32,6 +32,8 @@ ZEPHIR_INIT_CLASS(Stub_Globals_ServerRequestFactory)
  */
 PHP_METHOD(Stub_Globals_ServerRequestFactory, load)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[20];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *server_param = NULL, *get_param = NULL, *post_param = NULL, *cookies_param = NULL, *files_param = NULL, _COOKIE, _FILES, _GET, _POST, _SERVER, _0, _1, _2, _3, _4;
@@ -58,6 +60,7 @@ PHP_METHOD(Stub_Globals_ServerRequestFactory, load)
 	ZVAL_UNDEF(&_2);
 	ZVAL_UNDEF(&_3);
 	ZVAL_UNDEF(&_4);
+	ZEND_TLS zend_string *_zephir_interned[10];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[5];
 	bool is_null_true = 1;
 	ZEND_PARSE_PARAMETERS_START(0, 5)
@@ -68,13 +71,13 @@ PHP_METHOD(Stub_Globals_ServerRequestFactory, load)
 		ZEPHIR_Z_PARAM_ARRAY_OR_NULL(cookies, cookies_param)
 		ZEPHIR_Z_PARAM_ARRAY_OR_NULL(files, files_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_get_global(&_SERVER, SL("_SERVER"));
-	zephir_get_global(&_POST, SL("_POST"));
-	zephir_get_global(&_GET, SL("_GET"));
-	zephir_get_global(&_FILES, SL("_FILES"));
-	zephir_get_global(&_COOKIE, SL("_COOKIE"));
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 20, __func__);
+	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[9], "_SERVER"));
+	zephir_get_global_fast(&_POST, ZEPHIR_INTERNED(_zephir_interned[8], "_POST"));
+	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[7], "_GET"));
+	zephir_get_global_fast(&_FILES, ZEPHIR_INTERNED(_zephir_interned[6], "_FILES"));
+	zephir_get_global_fast(&_COOKIE, ZEPHIR_INTERNED(_zephir_interned[5], "_COOKIE"));
 	zephir_fetch_params(1, 0, 5, &server_param, &get_param, &post_param, &cookies_param, &files_param);
 	if (!server_param || Z_TYPE_P(server_param) == IS_NULL) {
 		ZEPHIR_INIT_VAR(&server);
@@ -192,11 +195,11 @@ PHP_METHOD(Stub_Globals_ServerRequestFactory, load)
 	}
 	ZEPHIR_CPY_WRT(&post, &_4);
 	zephir_create_array(return_value, 5, 0);
-	zephir_array_update_string(return_value, SL("server"), &server, PH_COPY | PH_SEPARATE);
-	zephir_array_update_string(return_value, SL("files"), &files, PH_COPY | PH_SEPARATE);
-	zephir_array_update_string(return_value, SL("cookies"), &cookies, PH_COPY | PH_SEPARATE);
-	zephir_array_update_string(return_value, SL("get"), &get, PH_COPY | PH_SEPARATE);
-	zephir_array_update_string(return_value, SL("post"), &post, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[0], "server"), &server, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[1], "files"), &files, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[2], "cookies"), &cookies, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[3], "get"), &get, PH_COPY | PH_SEPARATE);
+	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[4], "post"), &post, PH_COPY | PH_SEPARATE);
 	RETURN_MM();
 }
 
@@ -206,6 +209,8 @@ PHP_METHOD(Stub_Globals_ServerRequestFactory, load)
  */
 PHP_METHOD(Stub_Globals_ServerRequestFactory, checkNullArray)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval super;
 	zval *source, source_sub, *super_param = NULL;
@@ -216,8 +221,8 @@ PHP_METHOD(Stub_Globals_ServerRequestFactory, checkNullArray)
 		Z_PARAM_ZVAL(source)
 		ZEPHIR_Z_PARAM_ARRAY(super, super_param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &source, &super_param);
 	zephir_get_arrval(&super, super_param);
 	if (UNEXPECTED(Z_TYPE_P(source) == IS_NULL)) {

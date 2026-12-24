@@ -56,7 +56,7 @@ final class ExtensionGlobalNameTest extends TestCase
         $this->assertSame(0, $result['exitCode'], $result['stderr']);
         $this->assertMatchesRegularExpression('/\tzend_long x;/', $result['header']);
         $this->assertMatchesRegularExpression(
-            '/typedef struct _zephir_struct_a \{\s*zend_bool b;\s*\} zephir_struct_a;/',
+            '/typedef struct _zephir_struct_a \{\s*zend_bool b;\s*zend_ini_entry \* zephir_ini_b;\s*\} zephir_struct_a;/',
             $result['header'],
         );
     }

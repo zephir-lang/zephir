@@ -27,6 +27,8 @@ ZEPHIR_INIT_CLASS(Stub_Properties_StaticPrivateProperties)
 
 PHP_METHOD(Stub_Properties_StaticPrivateProperties, getInstance)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval localInstance, _1, _0$$3;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -36,8 +38,8 @@ PHP_METHOD(Stub_Properties_StaticPrivateProperties, getInstance)
 	ZVAL_UNDEF(&_0$$3);
 	ZEND_TLS zephir_static_property_cache _zephir_sprop_cache[3];
 	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 
 	zephir_memory_observe(&localInstance);
 	zephir_read_static_property_cached(&localInstance, stub_properties_staticprivateproperties_ce, stub_properties_staticprivateproperties_ce, SL("instance"), &_zephir_sprop_cache[0], PH_NOISY_CC);

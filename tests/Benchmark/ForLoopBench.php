@@ -21,8 +21,8 @@ use Stub\Bench as Workload;
  * Measures `for ... in expr` over array and Iterator. Paired with pure-PHP
  * `foreach` baselines so the report shows the Zephir speedup margin.
  *
- * The Iterator subjects are sensitive to the dead-branch elimination from
- * issue #1878 (skip IS_ARRAY wrapper when iterand type is known).
+ * The Iterator subjects drive the object's engine iterator, as PHP's
+ * foreach does (issue #2803).
  */
 #[Bench\BeforeMethods('setUp')]
 #[Bench\Iterations(5)]
@@ -73,9 +73,9 @@ final class ForLoopBench
 
     /**
      * Zephir `for...in` over an Iterator with `continue` (code path repaired
-     * by issue #2546). The first-iteration guard (zend_bool flag)
-     * adds one branch per iteration; this shows its overhead versus
-     * benchZephirForOverIterator and the PHP baseline below.
+     * by issue #2546): `continue` goes back to the fetch, which advances the
+     * iterator. Compare with benchZephirForOverIterator and the PHP baseline
+     * below.
      */
     public function benchZephirForOverIteratorWithContinue(): void
     {

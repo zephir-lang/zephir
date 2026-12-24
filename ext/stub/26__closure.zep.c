@@ -19,19 +19,12 @@ ZEPHIR_INIT_CLASS(stub_26__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 26__closure, stub, 26__closure, stub_26__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_26__closure_ce, SL("n"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_26__closure, __invoke)
 {
-	zval n;
-	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&n);
-	zephir_read_property(&n, this_ptr, SL("n"), PH_NOISY_CC | PH_READONLY);
-
-	RETVAL_ZVAL(&n, 1, 0);
-	return;
+	RETURN_MEMBER(getThis(), "property1873");
 }
 

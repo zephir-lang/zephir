@@ -248,6 +248,14 @@ class CallGathererPass
                 case 'declare':
                     break;
 
+                case 'static':
+                    foreach ($statement['variables'] as $variable) {
+                        if (isset($variable['expr'])) {
+                            $this->passExpression($variable['expr']);
+                        }
+                    }
+                    break;
+
                 case 'let':
                     $this->passLetStatement($statement);
                     break;

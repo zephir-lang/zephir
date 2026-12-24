@@ -12,8 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/operators.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -21,22 +19,20 @@ ZEPHIR_INIT_CLASS(stub_66__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 66__closure, stub, 66__closure, stub_66__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_66__closure_ce, SL("seed"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_66__closure, __invoke)
 {
-	zval *x, x_sub;
+	zval seed;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&x_sub);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(x)
-	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(1, 0, &x);
-	mul_function(return_value, x, x);
-	if (UNEXPECTED(EG(exception))) {
-		return;
-	}
+	ZVAL_UNDEF(&seed);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&seed, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "seed"), PH_NOISY_CC | PH_READONLY);
+
+	RETVAL_ZVAL(Z_REFVAL_P(&seed), 1, 0);
 	return;
 }
 

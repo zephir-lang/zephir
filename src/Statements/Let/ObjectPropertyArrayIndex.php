@@ -242,13 +242,14 @@ class ObjectPropertyArrayIndex extends ArrayIndex
                 );
                 break;
 
+            /* A literal key made once for the process, boxed without a copy (#2794) */
             case 'string':
                 $indexVariable = $compilationContext->symbolTable->getTempVariableForWrite(
                     'variable',
                     $compilationContext,
                     $statement
                 );
-                $compilationContext->backend->assignString(
+                $compilationContext->backend->assignInternedString(
                     $indexVariable,
                     $resolvedIndex->getCode(),
                     $compilationContext

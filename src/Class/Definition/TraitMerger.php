@@ -188,6 +188,13 @@ final class TraitMerger
         );
 
         /**
+         * A merged generator method is split like the class's own ones were
+         * in its preCompile round, which ran before the merge (#2785). The
+         * split skips the methods already split.
+         */
+        (new GeneratorTransformer())->transform($definition, $this->context);
+
+        /**
          * Run the per-method optimization pre-passes the merged methods missed
          * (their file's preCompile round ran before the merge). A merged
          * member resolves names in its trait's file, as PHP does (#2825).

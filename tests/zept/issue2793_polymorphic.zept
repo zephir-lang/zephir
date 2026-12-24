@@ -1,0 +1,189 @@
+--TEST--
+Issue #2793: one call site reaching objects of several classes resolves each call as PHP does, whatever case the method was declared or called with
+--FILE--
+namespace Stub;
+
+class Issue2793PolyBase
+{
+	public static function helper() -> string
+	{
+		return "base helper";
+	}
+
+	public function shout() -> string
+	{
+		return "base shout";
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2793Poly extends Issue2793PolyBase
+{
+	public function each(array objects) -> array
+	{
+		var o, e, out = [];
+
+		for o in objects {
+			try {
+				let out[] = o->getValue();
+			} catch \Throwable, e {
+				let out[] = get_class(e) . ": " . e->getMessage();
+			}
+		}
+
+		return out;
+	}
+
+	public function upper(var o)
+	{
+		return o->{"ÄRGER"}();
+	}
+
+	public function lower(var o)
+	{
+		return o->{"äRGER"}();
+	}
+
+	public function quoted(var o)
+	{
+		return o->{"a\"b"}();
+	}
+
+	public static function helper() -> string
+	{
+		return "own helper";
+	}
+
+	public function shout() -> string
+	{
+		return "own shout";
+	}
+
+	public function statics() -> array
+	{
+		return [
+			self::HELPER(),
+			static::Helper(),
+			parent::HELPER(),
+			parent::SHOUT(),
+			Issue2793PolyBase::HeLpEr(),
+			this->SHOUT()
+		];
+	}
+}
+--USAGE--
+/**
+ * A call site keeps its method name, as written and lower-cased, made once.
+ * The lower-cased name has to find what PHP's own fold finds (ASCII only), and
+ * every other use of the name has to keep the spelling of the call site.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2793
+ */
+class A
+{
+    public function getValue()
+    {
+        return 'A';
+    }
+}
+
+class B
+{
+    public function GETVALUE()
+    {
+        return 'B';
+    }
+}
+
+class C
+{
+    public static $names = [];
+
+    public function __call($name, $args)
+    {
+        self::$names[] = $name;
+
+        return 'C:' . $name;
+    }
+}
+
+class D
+{
+    private function getValue()
+    {
+        return 'D';
+    }
+}
+
+class E
+{
+}
+
+class U
+{
+    public function Ärger()
+    {
+        return 'U';
+    }
+}
+
+class SubPoly extends \Stub\Issue2793Poly
+{
+    public static function helper(): string
+    {
+        return 'sub helper';
+    }
+}
+
+function php_each(array $objects): array
+{
+    $out = [];
+    foreach ($objects as $o) {
+        try {
+            $out[] = $o->getValue();
+        } catch (\Throwable $e) {
+            $out[] = get_class($e) . ': ' . $e->getMessage();
+        }
+    }
+
+    return $out;
+}
+
+function run(callable $fn): string
+{
+    try {
+        return var_export($fn(), true);
+    } catch (\Throwable $e) {
+        return get_class($e) . ': ' . $e->getMessage();
+    }
+}
+
+$z = new \Stub\Issue2793Poly();
+$objects = [new A(), new B(), new C(), new A(), new E(), new D(), new B()];
+
+for ($i = 0; $i < 2; $i++) {
+    $zephir = $z->each($objects);
+    $php = str_replace('global scope', 'scope Stub\\Issue2793Poly', php_each($objects));
+    echo 'pass ', $i, ': ', $zephir === $php ? 'same' : "differs\n" . var_export($zephir, true) . "\n" . var_export($php, true), "\n";
+}
+
+echo implode(',', $zephir), "\n";
+echo 'names: ', implode(',', C::$names), "\n";
+
+$u = new U();
+echo 'ascii fold, upper: ', run(fn() => $z->upper($u)), ' / php ', run(fn() => $u->{'ÄRGER'}()), "\n";
+echo 'ascii fold, lower: ', run(fn() => $z->lower($u)), ' / php ', run(fn() => $u->{'äRGER'}()), "\n";
+echo 'quoted: ', run(fn() => $z->quoted(new C())), "\n";
+echo 'statics: ', implode(', ', $z->statics()), "\n";
+echo 'statics, subclass: ', implode(', ', (new SubPoly())->statics()), "\n";
+--EXPECT--
+pass 0: same
+pass 1: same
+A,B,C:getValue,A,Error: Call to undefined method E::getValue(),Error: Call to private method D::getValue() from scope Stub\Issue2793Poly,B
+names: getValue,getValue,getValue,getValue
+ascii fold, upper: 'U' / php 'U'
+ascii fold, lower: Error: Call to undefined method U::äRGER() / php Error: Call to undefined method U::äRGER()
+quoted: 'C:a"b'
+statics: own helper, own helper, base helper, base shout, base helper, own shout
+statics, subclass: own helper, sub helper, base helper, base shout, base helper, own shout

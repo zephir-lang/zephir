@@ -39,8 +39,13 @@ class MicrotimeOptimizer extends OptimizerAbstract
      */
     public function optimize(array $expression, Call $call, CompilationContext $context)
     {
-        /* microtime has one optional parameter (get_as_float) */
-        if (isset($expression['parameters']) && count($expression['parameters']) > 2) {
+        /**
+         * microtime() takes at most 1 argument: the engine call throws PHP's
+         * ArgumentCountError for more, where this one would drop them.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2804
+         */
+        if (isset($expression['parameters']) && count($expression['parameters']) > 1) {
             return false;
         }
 

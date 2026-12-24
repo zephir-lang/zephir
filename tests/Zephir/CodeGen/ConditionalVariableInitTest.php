@@ -59,7 +59,7 @@ final class ConditionalVariableInitTest extends TestCase
         return [
             'if without else'        => ['conditional', 'x', 'if (flag)'],
             'two separate ifs'       => ['multiBranch', 'x', 'if (a)'],
-            'loop that may not run'  => ['loopOnly', 'x', 'zephir_is_iterable('],
+            'loop that may not run'  => ['loopOnly', 'x', 'zephir_foreach_init('],
             'switch without default' => ['switchWithoutDefault', 'x', 'if (n == 1)'],
             'assignment inside try'  => ['tryOnly', 'x', 'try_start_1'],
             'string local'           => ['stringLocal', 's', 'if (flag)'],

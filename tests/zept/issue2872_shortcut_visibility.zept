@@ -1,0 +1,226 @@
+--TEST--
+Issue #2872: a property shortcut with a visibility makes an accessor with that visibility, like hand-written PHP accessors
+--FILE--
+namespace Stub;
+
+trait Issue2872Trait
+{
+	protected traitValue = "trait" { protected get };
+}
+--FILE--
+namespace Stub;
+
+class Issue2872Holder
+{
+	use Issue2872Trait;
+
+	protected config = "initial" { protected get, protected set };
+
+	protected name = "zephir" { get, protected set };
+
+	private secret = "hidden" { private get };
+
+	public function rename(string value)
+	{
+		return this->setName(value);
+	}
+
+	public function configure(var value)
+	{
+		return this->setConfig(value)->getConfig();
+	}
+
+	public function reveal()
+	{
+		return this->getSecret();
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2872Child extends Issue2872Holder
+{
+	public function readConfig()
+	{
+		return this->getConfig();
+	}
+
+	public function readTrait()
+	{
+		return this->getTraitValue();
+	}
+}
+--USAGE--
+// PHP twins of the Zephir classes above, with the accessors written by hand.
+trait PhpTrait
+{
+    protected $traitValue = "trait";
+
+    protected function getTraitValue()
+    {
+        return $this->traitValue;
+    }
+}
+
+class PhpHolder
+{
+    use PhpTrait;
+
+    protected $config = "initial";
+    protected $name = "zephir";
+    private $secret = "hidden";
+
+    protected function getConfig()
+    {
+        return $this->config;
+    }
+
+    protected function setConfig($config)
+    {
+        $this->config = $config;
+        return $this;
+    }
+
+    public function getName()
+    {
+        return $this->name;
+    }
+
+    protected function setName($name)
+    {
+        $this->name = $name;
+        return $this;
+    }
+
+    private function getSecret()
+    {
+        return $this->secret;
+    }
+
+    public function rename(string $value)
+    {
+        return $this->setName($value);
+    }
+
+    public function configure($value)
+    {
+        return $this->setConfig($value)->getConfig();
+    }
+
+    public function reveal()
+    {
+        return $this->getSecret();
+    }
+}
+
+class PhpChild extends PhpHolder
+{
+    public function readConfig()
+    {
+        return $this->getConfig();
+    }
+
+    public function readTrait()
+    {
+        return $this->getTraitValue();
+    }
+}
+
+// Subclasses written in PHP, calling the accessors from their own scope.
+class ZephirSub extends \Stub\Issue2872Holder
+{
+    public function peekConfig()
+    {
+        return $this->getConfig();
+    }
+
+    public function peekSecret()
+    {
+        return $this->getSecret();
+    }
+}
+
+class PhpSub extends PhpHolder
+{
+    public function peekConfig()
+    {
+        return $this->getConfig();
+    }
+
+    public function peekSecret()
+    {
+        return $this->getSecret();
+    }
+}
+
+function attempt(callable $call): string
+{
+    try {
+        return var_export($call(), true);
+    } catch (\Throwable $e) {
+        return get_class($e) . ': ' . $e->getMessage();
+    }
+}
+
+function probe(string $holder, string $child, string $sub): array
+{
+    $lines = [];
+
+    foreach (['getConfig', 'setConfig', 'getName', 'setName', 'getSecret', 'getTraitValue'] as $method) {
+        $reflection = new \ReflectionMethod($holder, $method);
+        $lines[] = $method . ': ' . implode(' ', \Reflection::getModifierNames($reflection->getModifiers()));
+    }
+
+    $object = new $holder();
+    $lines[] = 'global getConfig: ' . attempt(fn () => $object->getConfig());
+    $lines[] = 'global setName: ' . attempt(fn () => $object->setName('x'));
+    $lines[] = 'global getSecret: ' . attempt(fn () => $object->getSecret());
+    $lines[] = 'is_callable getConfig: ' . var_export(is_callable([$object, 'getConfig']), true);
+    $lines[] = 'is_callable getName: ' . var_export(is_callable([$object, 'getName']), true);
+    $lines[] = 'getName: ' . attempt(fn () => $object->getName());
+    $lines[] = 'rename returns this: ' . var_export($object->rename('renamed') === $object, true);
+    $lines[] = 'renamed: ' . attempt(fn () => $object->getName());
+    $lines[] = 'configure: ' . attempt(fn () => $object->configure('configured'));
+    $lines[] = 'reveal: ' . attempt(fn () => $object->reveal());
+
+    $childObject = new $child();
+    $lines[] = 'child readConfig: ' . attempt(fn () => $childObject->readConfig());
+    $lines[] = 'child readTrait: ' . attempt(fn () => $childObject->readTrait());
+
+    $subObject = new $sub();
+    $lines[] = 'sub peekConfig: ' . attempt(fn () => $subObject->peekConfig());
+    $lines[] = 'sub peekSecret: ' . attempt(fn () => $subObject->peekSecret());
+
+    return str_replace([$holder, $child, $sub], ['HOLDER', 'CHILD', 'SUB'], $lines);
+}
+
+$zephir = probe(\Stub\Issue2872Holder::class, \Stub\Issue2872Child::class, ZephirSub::class);
+$php = probe(PhpHolder::class, PhpChild::class, PhpSub::class);
+
+echo implode("\n", $zephir), "\n";
+echo 'same as PHP: ', var_export($zephir === $php, true), "\n";
+foreach (array_diff_assoc($php, $zephir) as $index => $line) {
+    echo 'PHP ', $line, ' | Zephir ', $zephir[$index], "\n";
+}
+--EXPECT--
+getConfig: protected
+setConfig: protected
+getName: public
+setName: protected
+getSecret: private
+getTraitValue: protected
+global getConfig: Error: Call to protected method HOLDER::getConfig() from global scope
+global setName: Error: Call to protected method HOLDER::setName() from global scope
+global getSecret: Error: Call to private method HOLDER::getSecret() from global scope
+is_callable getConfig: false
+is_callable getName: true
+getName: 'zephir'
+rename returns this: true
+renamed: 'renamed'
+configure: 'configured'
+reveal: 'hidden'
+child readConfig: 'initial'
+child readTrait: 'trait'
+sub peekConfig: 'initial'
+sub peekSecret: Error: Call to private method HOLDER::getSecret() from scope SUB
+same as PHP: true

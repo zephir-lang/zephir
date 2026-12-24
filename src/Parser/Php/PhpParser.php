@@ -114,6 +114,16 @@ final class PhpParser
     ];
 
     /**
+     * The one visibility a property shortcut may take (`protected get`), like
+     * the `xx_shortcut_visibility` rules in the C grammar. See zephir#2872.
+     */
+    private const SHORTCUT_VISIBILITY = [
+        TokenType::T_PUBLIC    => 'public',
+        TokenType::T_PROTECTED => 'protected',
+        TokenType::T_PRIVATE   => 'private',
+    ];
+
+    /**
      * Keyword tokens accepted as an attribute name, mapped to the canonical
      * spelling the node records. Zephir matches its keywords
      * case-insensitively, so `#[Deprecated]` arrives as T_DEPRECATED and
@@ -1055,11 +1065,18 @@ final class PhpParser
         if ($this->check(TokenType::T_COMMENT)) {
             $doc = $this->advance();
         }
+        $visibility = null;
+        if (isset(self::SHORTCUT_VISIBILITY[$this->peekType()])) {
+            $visibility = [self::SHORTCUT_VISIBILITY[$this->advance()->opcode]];
+        }
         $name = $this->expect(TokenType::T_IDENTIFIER);
 
         $node = ['type' => 'shortcut'];
         if ($doc !== null) {
             $node['docblock'] = $this->remap((string) $doc->value);
+        }
+        if ($visibility !== null) {
+            $node['visibility'] = $visibility;
         }
         $node['name'] = $this->remap((string) $name->value);
         $node['file'] = $this->file;
@@ -1458,6 +1475,14 @@ final class PhpParser
 
         if (isset(self::TYPE_NAMES[$type])) {
             return $this->parseDeclare();
+        }
+
+        // `static name`; anything else after STATIC is a `static::method()` call.
+        if (
+            $type === TokenType::T_STATIC
+            && in_array($this->laType(1), [TokenType::T_IDENTIFIER, TokenType::T_CONSTANT], true)
+        ) {
+            return $this->parseStaticVariables();
         }
 
         switch ($type) {
@@ -1951,13 +1976,8 @@ final class PhpParser
 
     private function parseDeclare(): array
     {
-        $dataType = self::TYPE_NAMES[$this->advance()->opcode];
-
-        $variables = [$this->parseDeclareVariable()];
-        while ($this->accept(TokenType::T_COMMA)) {
-            $variables[] = $this->parseDeclareVariable();
-        }
-        $this->expect(TokenType::T_DOTCOMMA);
+        $dataType  = self::TYPE_NAMES[$this->advance()->opcode];
+        $variables = $this->parseDeclareVariableList();
 
         return [
             'type'      => 'declare',
@@ -1967,6 +1987,33 @@ final class PhpParser
             'line'      => $this->line(),
             'char'      => $this->char(),
         ];
+    }
+
+    /** `static a, b = expr;` (#941). */
+    private function parseStaticVariables(): array
+    {
+        $this->expect(TokenType::T_STATIC);
+        $variables = $this->parseDeclareVariableList();
+
+        return [
+            'type'      => 'static',
+            'variables' => $variables,
+            'file'      => $this->file,
+            'line'      => $this->line(),
+            'char'      => $this->char(),
+        ];
+    }
+
+    /** @return list<array> the variables up to and including the `;` */
+    private function parseDeclareVariableList(): array
+    {
+        $variables = [$this->parseDeclareVariable()];
+        while ($this->accept(TokenType::T_COMMA)) {
+            $variables[] = $this->parseDeclareVariable();
+        }
+        $this->expect(TokenType::T_DOTCOMMA);
+
+        return $variables;
     }
 
     private function parseDeclareVariable(): array

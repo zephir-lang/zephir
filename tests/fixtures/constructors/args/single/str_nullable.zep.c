@@ -12,7 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/object.h"
 
 
@@ -25,7 +24,6 @@ ZEPHIR_INIT_CLASS(Stub_Args_Single_StrNullable)
 
 PHP_METHOD(Stub_Args_Single_StrNullable, argStringNull)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval param_zv;
 	zend_string *param = NULL;
 
@@ -35,17 +33,14 @@ PHP_METHOD(Stub_Args_Single_StrNullable, argStringNull)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_STR_OR_NULL(param)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
 	if (!param) {
-		ZEPHIR_INIT_VAR(&param_zv);
+		ZVAL_NULL(&param_zv);
 	} else {
-		zephir_memory_observe(&param_zv);
-	ZVAL_STR_COPY(&param_zv, param);
+		ZVAL_STR(&param_zv, param);
 	}
 	if (param) {
-		RETURN_MM_STR(zend_string_copy(param));
+		RETURN_STR(zend_string_copy(param));
 	}
-	RETURN_MM_NULL();
+	RETURN_NULL();
 }
 

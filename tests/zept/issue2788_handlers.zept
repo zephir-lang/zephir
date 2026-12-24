@@ -1,0 +1,137 @@
+--TEST--
+Issue #2788: a method an object's get_method handler provides or refuses is resolved before the arguments are evaluated, as PHP does
+--FILE--
+namespace Stub;
+
+class Issue2788Handlers
+{
+	public function invoke(var c)
+	{
+		return c->__invoke(\side("invoke"));
+	}
+
+	public function invokeThrowing(var c)
+	{
+		return c->__invoke(\thrower());
+	}
+
+	public function missing(var o)
+	{
+		return o->missing(\side("missing"));
+	}
+
+	public function offsetGet(var o)
+	{
+		return o->offsetGet(\side("offsetGet"));
+	}
+
+	public function fwrite(var o)
+	{
+		return o->fwrite(\side("fwrite"));
+	}
+}
+--USAGE--
+/**
+ * Closure provides `__invoke()`, IteratorIterator forwards a method it lacks
+ * to the iterator it wraps, and an SplFileObject whose parent constructor
+ * never ran refuses every method from PHP 8.2 on (before that it answers with
+ * a method that throws when it runs). Each answer comes before the arguments.
+ * The messages differ between PHP versions, so each case is compared with the
+ * same call made by PHP.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 1;
+}
+
+function thrower()
+{
+    echo '[arg:thrower]';
+
+    throw new \RuntimeException('thrown by an argument');
+}
+
+function run(callable $fn): string
+{
+    ob_start();
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true);
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage();
+    }
+
+    return ob_get_clean();
+}
+
+function same(string $label, callable $zephir, callable $php): void
+{
+    $z = run($zephir);
+    $p = run($php);
+    echo $label, ': ', $z === $p ? 'same' : "differs\n  zephir:" . $z . "\n  php:   " . $p, "\n";
+}
+
+class NoParentFile extends \SplFileObject
+{
+    public function __construct()
+    {
+    }
+}
+
+$h = new \Stub\Issue2788Handlers();
+$closure = function ($a) {
+    return 'invoked';
+};
+$it = new \IteratorIterator(new \ArrayIterator([10, 20]));
+$file = new NoParentFile();
+
+echo 'closure __invoke:', run(fn() => $h->invoke($closure)), "\n";
+echo 'closure undefined:', run(fn() => $h->missing($closure)), "\n";
+echo 'closure, throwing argument:', run(fn() => $h->invokeThrowing($closure)), "\n";
+echo 'forwarded:', run(fn() => $h->offsetGet($it)), "\n";
+same('forwarded, undefined', fn() => $h->missing($it), fn() => $it->missing(side('missing')));
+same('unconstructed SplFileObject', fn() => $h->fwrite($file), fn() => $file->fwrite(side('fwrite')));
+
+function leaks(callable $fn): int
+{
+    ob_start(fn() => '', 1);
+    for ($i = 0; $i < 3; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $after = memory_get_usage();
+    ob_end_clean();
+
+    return $after - $before;
+}
+
+echo 'leak, closure __invoke: ', leaks(fn() => $h->invoke($closure)), "\n";
+echo 'leak, closure with throwing argument: ', leaks(fn() => $h->invokeThrowing($closure)), "\n";
+echo 'leak, closure undefined: ', leaks(fn() => $h->missing($closure)), "\n";
+echo 'leak, forwarded undefined: ', leaks(fn() => $h->missing($it)), "\n";
+--EXPECT--
+closure __invoke:[arg:invoke] -> 'invoked'
+closure undefined: Error: Call to undefined method Closure::missing()
+closure, throwing argument:[arg:thrower] RuntimeException: thrown by an argument
+forwarded:[arg:offsetGet] -> 20
+forwarded, undefined: same
+unconstructed SplFileObject: same
+leak, closure __invoke: 0
+leak, closure with throwing argument: 0
+leak, closure undefined: 0
+leak, forwarded undefined: 0

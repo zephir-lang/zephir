@@ -1,0 +1,270 @@
+--TEST--
+Issue #2788: a method call that cannot be made throws before its arguments are evaluated, as PHP resolves the method first
+--FILE--
+namespace Stub;
+
+class Issue2788Hidden
+{
+	private function priv(var a)
+	{
+		return "priv";
+	}
+
+	public function pub(var a)
+	{
+		return "pub";
+	}
+
+	public function self()
+	{
+		return this;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Other
+{
+	public function pub(var a)
+	{
+		return "other";
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Magic
+{
+	public function __call(string name, array args)
+	{
+		return "__call:" . name;
+	}
+
+	public static function __callStatic(string name, array args)
+	{
+		return "__callStatic:" . name;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788OnlyStatic
+{
+	public static function __callStatic(string name, array args)
+	{
+		return "__callStatic:" . name;
+	}
+}
+--FILE--
+namespace Stub;
+
+class Issue2788Methods
+{
+	public function missing(var o)
+	{
+		return o->missing(\side("missing"));
+	}
+
+	public function priv(var o)
+	{
+		return o->priv(\side("priv"));
+	}
+
+	public function magic(var o)
+	{
+		return o->foo(\side("magic"));
+	}
+
+	public function ok(var o)
+	{
+		return o->pub(\side("ok"));
+	}
+
+	public function dyn(var o, var name)
+	{
+		return o->{name}(\side("dyn"));
+	}
+
+	public function named(var o)
+	{
+		return o->missing(a: \side("named"));
+	}
+
+	public function chained(var o)
+	{
+		return o->self()->missing(\side("chained"));
+	}
+
+	public function typed(<Issue2788Hidden> o = null)
+	{
+		return o->pub(\side("typed"));
+	}
+
+	public function statement(var o)
+	{
+		o->missing(\side("statement"));
+
+		return "unreached";
+	}
+
+	public function assigned(var o)
+	{
+		var result;
+
+		let result = o->missing(\side("assigned"));
+
+		return result;
+	}
+
+	public function caught(var o)
+	{
+		var e;
+
+		try {
+			return o->missing(\side("caught"));
+		} catch \Error, e {
+			return "caught: " . e->getMessage();
+		}
+	}
+
+	public function throwing(var o)
+	{
+		return o->pub(\thrower());
+	}
+
+	public function magicThrowing(var o)
+	{
+		return o->foo(\thrower());
+	}
+
+	/**
+	 * The same call site, entered again from its own argument with an
+	 * object of another class.
+	 */
+	public function reenter(var o, var next)
+	{
+		return o->pub(this->inner(next));
+	}
+
+	public function inner(var next)
+	{
+		if next === null {
+			return 0;
+		}
+
+		return this->reenter(next, null);
+	}
+}
+--USAGE--
+/**
+ * PHP looks the method up (ZEND_INIT_METHOD_CALL) before any argument is
+ * evaluated, so a call it cannot make throws without running them. A method
+ * it can make, `__call()` included, still gets its arguments, once.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2788
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return 1;
+}
+
+function thrower()
+{
+    echo '[arg:thrower]';
+
+    throw new \RuntimeException('thrown by an argument');
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+$c = new \Stub\Issue2788Methods();
+$hidden = new \Stub\Issue2788Hidden();
+
+t('undefined', fn() => $c->missing($hidden));
+t('on null', fn() => $c->missing(null));
+t('on int', fn() => $c->missing(5));
+t('private', fn() => $c->priv($hidden));
+t('__call', fn() => $c->magic(new \Stub\Issue2788Magic()));
+t('__callStatic only', fn() => $c->magic(new \Stub\Issue2788OnlyStatic()));
+t('found', fn() => $c->ok($hidden));
+t('dynamic name', fn() => $c->dyn($hidden, 'missing'));
+t('dynamic int name', fn() => $c->dyn($hidden, 123));
+t('dynamic name on null', fn() => $c->dyn(null, 'missing'));
+t('named argument', fn() => $c->named($hidden));
+t('chained', fn() => $c->chained($hidden));
+t('typed null', fn() => $c->typed(null));
+t('typed', fn() => $c->typed($hidden));
+t('statement', fn() => $c->statement($hidden));
+t('assigned', fn() => $c->assigned($hidden));
+t('inside try', fn() => $c->caught($hidden));
+t('throwing argument', fn() => $c->throwing($hidden));
+t('throwing argument to __call', fn() => $c->magicThrowing(new \Stub\Issue2788Magic()));
+t('same site re-entered', fn() => $c->reenter($hidden, new \Stub\Issue2788Other()));
+
+/**
+ * Nothing the lookup allocates outlives it: the `__call()` trampoline of a
+ * call whose argument throws, and a refused call.
+ */
+function leaks(callable $fn): int
+{
+    ob_start(fn() => '', 1);
+    for ($i = 0; $i < 3; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $after = memory_get_usage();
+    ob_end_clean();
+
+    return $after - $before;
+}
+
+$magic = new \Stub\Issue2788Magic();
+echo 'leak, throwing argument to __call: ', leaks(fn() => $c->magicThrowing($magic)), "\n";
+echo 'leak, undefined method: ', leaks(fn() => $c->missing($hidden)), "\n";
+echo 'leak, dynamic name: ', leaks(fn() => $c->dyn($hidden, 'missing')), "\n";
+--EXPECT--
+undefined: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+on null: Error: Call to a member function missing() on null
+on int: Error: Call to a member function missing() on int
+private: Error: Call to private method Stub\Issue2788Hidden::priv() from scope Stub\Issue2788Methods
+__call:[arg:magic] -> '__call:foo'
+__callStatic only: Error: Call to undefined method Stub\Issue2788OnlyStatic::foo()
+found:[arg:ok] -> 'pub'
+dynamic name: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+dynamic int name: Error: Method name must be a string
+dynamic name on null: Error: Call to a member function missing() on null
+named argument: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+chained: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+typed null: Error: Call to a member function pub() on null
+typed:[arg:typed] -> 'pub'
+statement: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+assigned: Error: Call to undefined method Stub\Issue2788Hidden::missing()
+inside try: -> 'caught: Call to undefined method Stub\\Issue2788Hidden::missing()'
+throwing argument:[arg:thrower] RuntimeException: thrown by an argument
+throwing argument to __call:[arg:thrower] RuntimeException: thrown by an argument
+same site re-entered: -> 'pub'
+leak, throwing argument to __call: 0
+leak, undefined method: 0
+leak, dynamic name: 0

@@ -17,9 +17,6 @@ use ReflectionException;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
-use Zephir\Detectors\ForValueUseDetector;
-use Zephir\Detectors\WriteDetector;
-use Zephir\Detectors\YieldDetector;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
@@ -66,10 +63,9 @@ class ForStatement extends StatementAbstract
             }
 
             if ('iterator' === $exprRaw['name']) {
-                $status = $this->compileIterator($exprRaw, $compilationContext);
-                if (false !== $status) {
-                    return;
-                }
+                $this->compileIterator($exprRaw, $compilationContext);
+
+                return;
             }
         }
 
@@ -123,25 +119,20 @@ class ForStatement extends StatementAbstract
         );
         switch ($exprVariable->getType()) {
             case 'variable':
-                /**
-                 * A generator step resumes by jumping straight back into the
-                 * loop, past anything computed ahead of it, so the alias below
-                 * would be stale on the second pass. Traversing a dynamically
-                 * typed string is not supported there; it keeps raising the
-                 * not-iterable exception, as it always has.
-                 */
-                $exprVariable = $compilationContext->currentMethod?->isGeneratorStep()
-                    ? $exprVariable
-                    : $this->materializeDynamicString($exprVariable, $compilationContext);
-
-                $this->compileHashTraverse($compilationContext, $exprVariable);
-                break;
-
             case 'array':
                 $this->compileHashTraverse($compilationContext, $exprVariable);
                 break;
 
             case 'string':
+                /**
+                 * A `var` value takes the characters as 1-character strings,
+                 * as it does from a `var` source (#2773).
+                 */
+                if ($this->hasDynamicValue($compilationContext)) {
+                    $this->compileHashTraverse($compilationContext, $exprVariable);
+                    break;
+                }
+
                 $this->compileStringTraverse($expression, $compilationContext, $exprVariable);
                 break;
 
@@ -151,80 +142,18 @@ class ForStatement extends StatementAbstract
     }
 
     /**
-     * Lets a dynamically typed source hold a string.
-     *
-     * A declared `string` traverses its bytes, so a `var` holding one should
-     * too, but only the runtime knows which it is. Materialising the bytes
-     * into an array keeps the loop body emitted once: the alternative, a
-     * second loop header with its own copy of the body, doubles the generated
-     * code of every dynamic `for..in` in the project.
-     *
-     * @throws Exception
+     * Whether the loop assigns its value to a `var`.
      */
-    private function materializeDynamicString(
-        Variable $exprVariable,
-        CompilationContext $compilationContext
-    ): Variable {
-        $compilationContext->headersManager->add('kernel/string');
-
-        $codePrinter = $compilationContext->codePrinter;
-        $source      = $compilationContext->backend->getVariableCode($exprVariable);
-
-        /**
-         * The loop iterates through a pointer, so a non-string source is
-         * aliased rather than copied. Taking a reference to it instead would
-         * make the container shared, and a body that writes back to it -- the
-         * `for key, _ in _SESSION { unset _SESSION[key]; }` idiom -- would
-         * separate the array mid-iteration.
-         */
-        $iterable = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
-        $iterable->setIsDoublePointer(true);
-
-        /**
-         * `Backend::forStatement()` drops the array or the Iterator branch
-         * when inference proves one unreachable. The alias has to carry the
-         * source's inferred types across, plus the array the characters go
-         * into, or every dynamic loop would grow a second branch it can never
-         * enter. An unknown source keeps both branches, exactly as before.
-         */
-        $sourceTypes = $exprVariable->getDynamicTypes();
-
-        if (!isset($sourceTypes['unknown'])) {
-            $iterable->setDynamicTypes(array_merge(array_keys($sourceTypes), ['array']));
+    private function hasDynamicValue(CompilationContext $compilationContext): bool
+    {
+        $name = $this->statement['value'] ?? '_';
+        if ('_' === $name || !$compilationContext->symbolTable->hasVariable($name)) {
+            return false;
         }
 
-        $codePrinter->output(sprintf('if (Z_TYPE_P(%s) == IS_STRING) {', $source));
-        $codePrinter->increaseLevel();
-
-        $characters = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
-
-        $codePrinter->output(sprintf(
-            'zephir_string_to_char_array(%s, %s);',
-            $compilationContext->backend->getVariableCode($characters),
-            $source
-        ));
-        $codePrinter->output(sprintf(
-            '%s = %s;',
-            $iterable->getName(),
-            $compilationContext->backend->getVariableCode($characters)
-        ));
-        $codePrinter->decreaseLevel();
-        $codePrinter->output('} else {');
-        $codePrinter->increaseLevel();
-        $codePrinter->output(sprintf('%s = %s;', $iterable->getName(), $source));
-        $codePrinter->decreaseLevel();
-        $codePrinter->output('}');
-
-        return $iterable;
+        return 'variable' === $compilationContext->symbolTable->getVariable($name)->getType();
     }
 
-    /**
-     * Compiles traversing of hash values.
-     *
-     * - Evaluated expression must be a zval
-     * - A key must be a zval
-     * - A value must be a zval
-     */
     /**
      * `for k, _GET in a`: a superglobal key or value is assigned to the global
      * on each iteration, as PHP's foreach assigns `$_GET`. The loop writes a
@@ -277,117 +206,36 @@ class ForStatement extends StatementAbstract
         }
     }
 
+    /**
+     * Compiles a loop over a value only the runtime knows the type of: an
+     * array, a string's characters, or an object, iterated like PHP's
+     * `foreach` with the body emitted once.
+     *
+     * @param bool $traversableOnly `for v in iterator(x)`: x has to be Traversable
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2803
+     */
     public function compileHashTraverse(
         CompilationContext $compilationContext,
-        Variable $exprVariable
+        Variable $exprVariable,
+        bool $traversableOnly = false
     ): void {
-        /**
-         * Initialize 'key' variable
-         */
-        if (isset($this->statement['key'])) {
-            if ('_' != $this->statement['key']) {
-                $keyVariable = $compilationContext->symbolTable->getVariableForWrite(
-                    $this->statement['key'],
-                    $compilationContext,
-                    $this->statement['expr']
-                );
-                if ('variable' != $keyVariable->getType()) {
-                    throw new CompilerException(
-                        'Cannot use variable: '
-                        . $this->statement['key']
-                        . ' type: '
-                        . $keyVariable->getType()
-                        . ' as key in hash traversal',
-                        $this->statement['expr']
-                    );
-                }
-            } else {
-                $keyVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                    'variable',
-                    $compilationContext
-                );
-            }
-
-            $keyVariable->setMustInitNull(true);
-            $keyVariable->setIsInitialized(true, $compilationContext);
-            $keyVariable->setDynamicTypes('undefined');
-        }
-
-        /**
-         * Initialize 'value' variable
-         */
-        if (isset($this->statement['value'])) {
-            if ('_' != $this->statement['value']) {
-                $variable = $compilationContext->symbolTable->getVariableForWrite(
-                    $this->statement['value'],
-                    $compilationContext,
-                    $this->statement['expr']
-                );
-                if ('variable' != $variable->getType()) {
-                    throw new CompilerException(
-                        'Cannot use variable: '
-                        . $this->statement['value']
-                        . ' type: '
-                        . $variable->getType()
-                        . ' as value in hash traversal',
-                        $this->statement['expr']
-                    );
-                }
-            } else {
-                $variable = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
-            }
-
-            $variable->setMustInitNull(true);
-            $variable->setIsInitialized(true, $compilationContext);
-            $variable->increaseVariantIfNull();
-            $variable->setDynamicTypes('undefined');
-        }
+        $keyVariable = $this->loopVariable('key', $compilationContext);
+        $variable    = $this->loopVariable('value', $compilationContext);
 
         /**
          * Variables are initialized in a different way inside cycle
          */
         ++$compilationContext->insideCycle;
 
-        $duplicateHash = '0';
-        $duplicateKey  = true;
-
-        /**
-         * We have to check if hashes are modified within the for's block.
-         */
-        $st = null;
-        if (isset($this->statement['statements'])) {
-            /**
-             * Create the statements block here to obtain the last use line.
-             */
-            $st = new StatementsBlock($this->statement['statements']);
-
-            $detector = new ForValueUseDetector();
-            if ($detector->detect($exprVariable->getName(), $this->statement['statements'])) {
-                $duplicateHash = '1';
-            }
-
-            /**
-             * Detect if the key is modified or passed to an external scope
-             */
-            if (isset($this->statement['key'])) {
-                if (!$keyVariable->isTemporal()) {
-                    $detector->setDetectionFlags(WriteDetector::DETECT_ALL);
-                    if ($detector->detect($keyVariable->getName(), $this->statement['statements'])) {
-                        $duplicateKey = true;
-                    }
-                }
-            }
-        }
-
         $compilationContext->backend->forStatement(
             $exprVariable,
-            isset($this->statement['key']) ? $keyVariable : null,
-            isset($this->statement['value']) ? $variable : null,
-            $duplicateKey,
-            $duplicateHash,
+            $keyVariable,
+            $variable,
             $this->statement,
-            $st,
-            $compilationContext
+            isset($this->statement['statements']) ? new StatementsBlock($this->statement['statements']) : null,
+            $compilationContext,
+            $traversableOnly
         );
 
         /**
@@ -397,40 +245,48 @@ class ForStatement extends StatementAbstract
     }
 
     /**
-     * Compiles a 'for' statement that use an 'iterator' as expression.
+     * The variable the loop assigns its key or value to. `_` takes nothing:
+     * `for _, v in x` is PHP's `foreach ($x as $v)`, which fetches no key.
+     */
+    private function loopVariable(string $position, CompilationContext $compilationContext): ?Variable
+    {
+        $name = $this->statement[$position] ?? '_';
+        if ('_' === $name) {
+            return null;
+        }
+
+        $variable = $compilationContext->symbolTable->getVariableForWrite(
+            $name,
+            $compilationContext,
+            $this->statement['expr']
+        );
+        if ('variable' !== $variable->getType()) {
+            throw new CompilerException(
+                'Cannot use variable: ' . $name . ' type: ' . $variable->getType()
+                . ' as ' . $position . ' in hash traversal',
+                $this->statement['expr']
+            );
+        }
+
+        $variable->setMustInitNull(true);
+        $variable->setIsInitialized(true, $compilationContext);
+        if ('value' === $position) {
+            $variable->increaseVariantIfNull();
+        }
+        $variable->setDynamicTypes('undefined');
+
+        return $variable;
+    }
+
+    /**
+     * Compiles a 'for' statement that use an 'iterator' as expression: the
+     * same loop, over a Traversable only.
      *
      * @throws Exception
      * @throws ReflectionException
      */
     public function compileIterator(array $exprRaw, CompilationContext $compilationContext): void
     {
-        /**
-         * A raw zend_object_iterator * cannot be saved across a generator
-         * suspension; see issue #1849.
-         */
-        if (
-            $compilationContext->currentMethod?->isGeneratorStep()
-            && isset($this->statement['statements'])
-            && (new YieldDetector())->detect($this->statement['statements'])
-        ) {
-            throw new CompilerException(
-                "'yield' inside `for ... in iterator(...)` is not supported: the underlying "
-                . 'zend_object_iterator cannot be suspended. Iterate the object directly '
-                . '(`for x in obj`) or materialize it into an array first.',
-                $this->statement
-            );
-        }
-
-        $iteratorVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-            'zend_object_iterator',
-            $compilationContext
-        );
-        $compilationContext->headersManager->add('kernel/iterator');
-        $codePrinter = $compilationContext->codePrinter;
-
-        /**
-         * Resolve first parameter of iterator(p).
-         */
         $expr = new Expression($exprRaw['parameters'][0]['parameter']);
         $expr->setReadOnly(false);
         $expression = $expr->compile($compilationContext);
@@ -445,147 +301,7 @@ class ForStatement extends StatementAbstract
             $this->statement['expr']
         );
 
-        /**
-         * Initialize 'key' variable
-         */
-        if (isset($this->statement['key'])) {
-            if ('_' != $this->statement['key']) {
-                $keyVariable = $compilationContext->symbolTable->getVariableForWrite(
-                    $this->statement['key'],
-                    $compilationContext,
-                    $this->statement['expr']
-                );
-                if ('variable' != $keyVariable->getType()) {
-                    throw new CompilerException(
-                        'Cannot use variable: '
-                        . $this->statement['key']
-                        . ' type: '
-                        . $keyVariable->getType()
-                        . ' as key in hash traversal',
-                        $this->statement['expr']
-                    );
-                }
-            } else {
-                /**
-                 * Anonymous key variable.
-                 */
-                $keyVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                    'variable',
-                    $compilationContext
-                );
-                $keyVariable->increaseUses();
-            }
-
-            $keyVariable->setMustInitNull(true);
-            $keyVariable->setIsInitialized(true, $compilationContext);
-            $keyVariable->setDynamicTypes('undefined');
-        }
-
-        /**
-         * Initialize 'value' variable
-         */
-        if (isset($this->statement['value'])) {
-            if ('_' != $this->statement['value']) {
-                $variable = $compilationContext->symbolTable->getVariableForWrite(
-                    $this->statement['value'],
-                    $compilationContext,
-                    $this->statement['expr']
-                );
-                if ('variable' != $variable->getType()) {
-                    throw new CompilerException(
-                        'Cannot use variable: '
-                        . $this->statement['value']
-                        . ' type: '
-                        . $variable->getType()
-                        . ' as value in hash traversal',
-                        $this->statement['expr']
-                    );
-                }
-            } else {
-                /**
-                 * Anonymous value variable.
-                 */
-                $variable = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
-                $variable->increaseUses();
-            }
-
-            $variable->setMustInitNull(true);
-            $variable->setIsInitialized(true, $compilationContext);
-            $variable->setDynamicTypes('undefined');
-        }
-
-        /**
-         * Variables are initialized in a different way inside cycle
-         */
-        ++$compilationContext->insideCycle;
-
-        $codePrinter->output(
-            $iteratorVariable->getName() . ' = zephir_get_iterator(' . $compilationContext->backend->getVariableCode(
-                $exprVariable
-            ) . ');'
-        );
-
-        /*
-         * zephir_get_iterator() returns NULL — after throwing a TypeError —
-         * when the operand isn't an Iterator/IteratorAggregate. Guard every
-         * subsequent funcs->* dereference; otherwise the segfault from
-         * https://github.com/zephir-lang/zephir/issues/820 reappears.
-         */
-        $itName = $iteratorVariable->getName();
-        $codePrinter->output('if (EXPECTED(' . $itName . ' != NULL)) {');
-        $codePrinter->output("\t" . $itName . '->funcs->rewind(' . $itName . ');');
-        $codePrinter->output(
-            "\t"
-            . 'for (;'
-            . $itName
-            . '->funcs->valid('
-            . $itName
-            . ') == SUCCESS && !EG(exception); '
-            . $itName
-            . '->funcs->move_forward('
-            . $itName
-            . ')) {'
-        );
-
-        if (isset($this->statement['key'])) {
-            $compilationContext->symbolTable->mustGrownStack(true);
-            $codePrinter->output(
-                "\t"
-                . 'ZEPHIR_GET_IMKEY('
-                . $keyVariable->getName()
-                . ', '
-                . $iteratorVariable->getName()
-                . ');'
-            );
-        }
-
-        if (isset($this->statement['value'])) {
-            $compilationContext->symbolTable->mustGrownStack(true);
-            $codePrinter->increaseLevel();
-            $codePrinter->output('{');
-            $codePrinter->increaseLevel();
-            $compilationContext->symbolTable->mustGrownStack(true);
-            $compilationContext->codePrinter->output(
-                'ZEPHIR_ITERATOR_COPY('
-                . $compilationContext->backend->getVariableCode($variable)
-                . ', '
-                . $iteratorVariable->getName()
-                . ');'
-            );
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-            $codePrinter->decreaseLevel();
-        }
-
-        /**
-         * Compile statements in the 'for' block
-         */
-        $this->compileStatementsForBlock($compilationContext, $codePrinter);
-
-        $compilationContext->backend->destroyIterator($iteratorVariable, $compilationContext);
-
-        /* Close `if (_it != NULL) {` opened before the rewind call. */
-        $codePrinter->output('}');
+        $this->compileHashTraverse($compilationContext, $exprVariable, true);
     }
 
     /**
@@ -1045,9 +761,9 @@ class ForStatement extends StatementAbstract
             $codePrinter->output(
                 'for ('
                 . $tempVariable->getName()
-                . ' = Z_STRLEN_P('
+                . ' = (zend_long) Z_STRLEN_P('
                 . $stringVariableCode
-                . '); '
+                . ') - 1; '
                 . $tempVariable->getName()
                 . ' >= 0; '
                 . $tempVariable->getName()

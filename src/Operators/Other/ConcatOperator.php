@@ -93,13 +93,13 @@ class ConcatOperator extends AbstractOperator
 
         if ('string' == $left->getType() && 'variable' == $right->getType()) {
             $compilationContext->codePrinter->output(
-                'ZEPHIR_CONCAT_SV(' . $expectedCode . ', "' . $left->getCode() . '", ' . $variableRight . ');'
+                'ZEPHIR_CONCAT_SV(' . $expectedCode . ', "' . Name::addSlashes($left->getCode()) . '", ' . $variableRight . ');'
             );
         }
 
         if ('variable' == $left->getType() && 'string' == $right->getType()) {
             $compilationContext->codePrinter->output(
-                'ZEPHIR_CONCAT_VS(' . $expectedCode . ', ' . $variableLeft . ', "' . $right->getCode() . '");'
+                'ZEPHIR_CONCAT_VS(' . $expectedCode . ', ' . $variableLeft . ', "' . Name::addSlashes($right->getCode()) . '");'
             );
         }
 

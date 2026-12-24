@@ -476,19 +476,12 @@ class Expression
     public function emptyArray(array $expression, CompilationContext $compilationContext): CompiledExpression
     {
         /**
-         * Resolves the symbol that expects the value
+         * Resolves the symbol that expects the value. A `boolean` receives the
+         * truthiness of a temporary array instead.
          */
-        if ($this->expecting) {
-            if ($this->expectingVariable) {
-                $symbolVariable = &$this->expectingVariable;
-                $symbolVariable->initVariant($compilationContext);
-            } else {
-                $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                    'variable',
-                    $compilationContext,
-                    $expression
-                );
-            }
+        if ($this->expecting && $this->expectingVariable && 'bool' !== $this->expectingVariable->getType()) {
+            $symbolVariable = &$this->expectingVariable;
+            $symbolVariable->initVariant($compilationContext);
         } else {
             $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
                 'variable',

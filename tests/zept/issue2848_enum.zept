@@ -1,0 +1,30 @@
+--TEST--
+Issue #2848: new {x}() with an enum case x throws "Cannot instantiate enum", as PHP does
+--SKIPIF--
+<?php if (PHP_VERSION_ID < 80100) { echo "skip enums are PHP 8.1+"; }
+--FILE--
+namespace Stub;
+
+class Issue2848Enum
+{
+	public static function make(var x)
+	{
+		return new {x}();
+	}
+}
+--USAGE--
+/**
+ * @see https://github.com/zephir-lang/zephir/issues/2848
+ */
+enum Suit
+{
+    case Hearts;
+}
+
+try {
+    \Stub\Issue2848Enum::make(Suit::Hearts);
+} catch (\Throwable $e) {
+    echo get_class($e), ': ', $e->getMessage(), "\n";
+}
+--EXPECT--
+Error: Cannot instantiate enum Suit

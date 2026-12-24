@@ -12,7 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/memory.h"
 #include "kernel/concat.h"
 #include "kernel/object.h"
 
@@ -99,35 +98,29 @@ ZEPHIR_INIT_CLASS(Stub_Attributes_Demo)
 
 PHP_METHOD(Stub_Attributes_Demo, getValue)
 {
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zval name_zv, token_zv;
 	zend_string *name = NULL, *token = NULL;
 
 	ZVAL_UNDEF(&name_zv);
 	ZVAL_UNDEF(&token_zv);
+	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 2)
 		Z_PARAM_STR(name)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_STR(token)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
-	zephir_memory_observe(&name_zv);
-	ZVAL_STR_COPY(&name_zv, name);
+	ZVAL_STR(&name_zv, name);
 	if (!token) {
-		token = zend_string_init(ZEND_STRL(""), 0);
-		zephir_memory_observe(&token_zv);
+		token = ZEPHIR_INTERNED(_zephir_interned[0], "");
 		ZVAL_STR(&token_zv, token);
 	} else {
-		zephir_memory_observe(&token_zv);
-	ZVAL_STR_COPY(&token_zv, token);
+		ZVAL_STR(&token_zv, token);
 	}
 	ZEPHIR_CONCAT_VV(return_value, &name_zv, &token_zv);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_MM();
+	return;
 }
 
 PHP_METHOD(Stub_Attributes_Demo, plain)

@@ -67,6 +67,9 @@ static void php_zephir_init_globals(zend_typehints_globals *typehints_globals)
 	/* Recursive Lock */
 	typehints_globals->recursive_lock = 0;
 
+	/* Static variables */
+	typehints_globals->static_variables = NULL;
+
 	/* Static cache */
 	memset(typehints_globals->scache, '\0', sizeof(zephir_fcall_cache_entry*) * ZEPHIR_MAX_CACHE_SLOTS);
 

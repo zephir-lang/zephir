@@ -28,6 +28,7 @@ final class StatementFactory
         'let' => LetStatement::class,
         'echo' => EchoStatement::class,
         'declare' => DeclareStatement::class,
+        'static' => StaticStatement::class,
         'if' => IfStatement::class,
         'while' => WhileStatement::class,
         'do-while' => DoWhileStatement::class,

@@ -100,6 +100,17 @@ final class ExtensionGlobal
     private const OWNED_PREFIX = 'zephir_owned_';
 
     /**
+     * Prefix of the member keeping the ini entry globals_set() hands to the
+     * engine; see iniEntryMember().
+     */
+    private const INI_ENTRY_PREFIX = 'zephir_ini_';
+
+    /**
+     * C type of that member.
+     */
+    public const INI_ENTRY_C_TYPE = 'zend_ini_entry *';
+
+    /**
      * Members the kernel declares in every extension's module globals, see
      * templates/engine/php_project.h. A global or a struct of the same name
      * would declare the member twice.
@@ -112,6 +123,7 @@ final class ExtensionGlobal
         'cache_enabled',
         'request_number',
         'recursive_lock',
+        'static_variables',
     ];
 
     /**
@@ -167,8 +179,10 @@ final class ExtensionGlobal
                 );
             }
 
-            if (str_starts_with($part, self::OWNED_PREFIX)) {
-                throw self::invalidName($name, sprintf('the "%s" prefix is reserved', self::OWNED_PREFIX));
+            foreach ([self::OWNED_PREFIX, self::INI_ENTRY_PREFIX] as $prefix) {
+                if (str_starts_with($part, $prefix)) {
+                    throw self::invalidName($name, sprintf('the "%s" prefix is reserved', $prefix));
+                }
             }
         }
 
@@ -353,12 +367,7 @@ final class ExtensionGlobal
             return null;
         }
 
-        $separator = strrpos($this->member, '.');
-        if (false === $separator) {
-            return self::OWNED_PREFIX . $this->member;
-        }
-
-        return substr($this->member, 0, $separator + 1) . self::OWNED_PREFIX . substr($this->member, $separator + 1);
+        return $this->siblingMember(self::OWNED_PREFIX);
     }
 
     /**
@@ -389,6 +398,57 @@ final class ExtensionGlobal
     }
 
     /**
+     * Path of the member keeping the ini entry of a request global, or null
+     * when globals_set() hands nothing to the engine for it.
+     *
+     * globals_set() writes the member directly, so it hands the directive to
+     * the engine, which puts the directive's value back when the request ends
+     * (see zephir_ini_mark_modified() in kernel/main.h). The entry is looked
+     * up once per thread and kept here, next to the global. A `module` global
+     * is set up once per process, so nothing puts it back (#2801).
+     */
+    public function iniEntryMember(): ?string
+    {
+        if (!$this->isIniCapable() || $this->isModule()) {
+            return null;
+        }
+
+        return $this->siblingMember(self::INI_ENTRY_PREFIX);
+    }
+
+    /**
+     * The GINIT assignment that starts the kept entry empty, or '' when there
+     * is none. Thread globals are malloc()ed, not zeroed, under ZTS.
+     */
+    public function iniEntryInit(string $namespace): string
+    {
+        $member = $this->iniEntryMember();
+        if (null === $member) {
+            return '';
+        }
+
+        return sprintf('%s_globals->%s = NULL;', $namespace, $member);
+    }
+
+    /**
+     * The call globals_set() makes once it wrote the global, or '' when there
+     * is none.
+     */
+    public function markModified(string $namespace): string
+    {
+        $member = $this->iniEntryMember();
+        if (null === $member) {
+            return '';
+        }
+
+        return sprintf(
+            'zephir_ini_mark_modified(&%s, SL("%s"));',
+            self::accessorOf($member),
+            $this->iniName($namespace),
+        );
+    }
+
+    /**
      * A hash member is a `HashTable *` and its default is emitted as C, so
      * anything but NULL broke the C build: `[]` became `x = Array;` and a JSON
      * null `x = ;`. And an INI value is always a string, so a hash has no
@@ -412,6 +472,19 @@ final class ExtensionGlobal
                 $this->member
             ));
         }
+    }
+
+    /**
+     * Path of a hidden member declared next to this one, in the same struct.
+     */
+    private function siblingMember(string $prefix): string
+    {
+        $separator = strrpos($this->member, '.');
+        if (false === $separator) {
+            return $prefix . $this->member;
+        }
+
+        return substr($this->member, 0, $separator + 1) . $prefix . substr($this->member, $separator + 1);
     }
 
     private static function invalidName(string $name, string $reason): InvalidArgumentException

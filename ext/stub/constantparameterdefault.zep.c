@@ -39,6 +39,8 @@ ZEPHIR_INIT_CLASS(Stub_ConstantParameterDefault)
 
 PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long rounds = 12;
 	zval *cipher_param = NULL, *rounds_param = NULL, _0;
@@ -47,22 +49,14 @@ PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 
 	ZVAL_UNDEF(&cipher);
 	ZVAL_UNDEF(&_0);
-	static zend_string *_zephir_prop_0 = NULL;
-	static zend_string *_zephir_prop_1 = NULL;
-	if (UNEXPECTED(!_zephir_prop_0)) {
-		_zephir_prop_0 = zend_string_init("cipher", 6, 1);
-	}
-	if (UNEXPECTED(!_zephir_prop_1)) {
-		_zephir_prop_1 = zend_string_init("rounds", 6, 1);
-	}
-
+	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(0, 2)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL(cipher_param)
 		Z_PARAM_LONG(rounds)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 0, 2, &cipher_param, &rounds_param);
 	if (!cipher_param) {
 		ZEPHIR_INIT_VAR(&cipher);
@@ -70,14 +64,14 @@ PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 	} else {
 		zephir_get_strval(&cipher, cipher_param);
 	}
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_0, 35, &cipher);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "cipher"), 39, &cipher);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, rounds);
-	zephir_update_property_zval_cached(this_ptr, _zephir_prop_1, 36, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "rounds"), 40, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

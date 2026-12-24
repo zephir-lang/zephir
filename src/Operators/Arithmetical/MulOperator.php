@@ -18,6 +18,13 @@ namespace Zephir\Operators\Arithmetical;
  */
 class MulOperator extends ArithmeticalBaseOperator
 {
-    protected string $operator     = '*';
-    protected string $zvalOperator = 'mul_function';
+    /**
+     * PHP runs `3 * $a` as `$a * 3`, see runsSwapped().
+     */
+    protected bool $commutative = true;
+
+    protected string $operator         = '*';
+    protected string $zvalOperator     = 'mul_function';
+    protected string $zvalLongOperator = 'zephir_mul_zval_long';
+    protected string $longZvalOperator = 'zephir_mul_long_zval';
 }

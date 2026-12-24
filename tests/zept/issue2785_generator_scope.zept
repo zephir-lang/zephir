@@ -1,0 +1,266 @@
+--TEST--
+Issue #2785: a generator body sees the class, $this, scope and arguments of the call that created it, whoever iterates it
+--FILE--
+namespace Stub;
+
+class GenScopeBase
+{
+	const C = "base";
+
+	public static sp = "base-sp";
+
+	private secret = 1;
+
+	protected prot = 2;
+
+	public pub = 3;
+
+	public static function name() -> string
+	{
+		return "base";
+	}
+
+	public function label() -> string
+	{
+		return "label:" . get_class(this);
+	}
+
+	private function priv() -> string
+	{
+		return "priv";
+	}
+
+	public static function staticCell(string what)
+	{
+		var f, bt;
+
+		switch what {
+			case "static::name()":
+				yield static::name();
+				break;
+			case "get_called_class()":
+				yield get_called_class();
+				break;
+			case "static::class":
+				yield static::class;
+				break;
+			case "self::class":
+				yield self::class;
+				break;
+			case "static::C":
+				yield static::C;
+				break;
+			case "static::sp":
+				yield static::sp;
+				break;
+			case "new static":
+				yield get_class(new static());
+				break;
+			case "instanceof static":
+				yield (new GenScopeSub()) instanceof static;
+				break;
+			case "closure static::class":
+				let f = function () { return static::class; };
+				yield {f}();
+				break;
+			case "debug_backtrace()":
+				let bt = debug_backtrace();
+				yield bt[0]["class"] . bt[0]["type"] . bt[0]["function"];
+				break;
+			case "func_get_args()":
+				yield func_get_args();
+				break;
+		}
+	}
+
+	public function instanceCell(string what)
+	{
+		var f, bt;
+
+		switch what {
+			case "static::name()":
+				yield static::name();
+				break;
+			case "get_called_class()":
+				yield get_called_class();
+				break;
+			case "static::class":
+				yield static::class;
+				break;
+			case "self::label()":
+				yield self::label();
+				break;
+			case "static::label()":
+				yield static::label();
+				break;
+			case "get_object_vars(this)":
+				yield array_keys(get_object_vars(this));
+				break;
+			case "is_callable private":
+				yield is_callable([this, "priv"]);
+				break;
+			case "closure this":
+				let f = function () { return get_class(this) . "/" . static::class; };
+				yield {f}();
+				break;
+			case "debug_backtrace()":
+				let bt = debug_backtrace();
+				yield bt[0]["class"] . bt[0]["type"] . bt[0]["function"];
+				break;
+		}
+	}
+}
+--FILE--
+namespace Stub;
+
+class GenScopeSub extends GenScopeBase
+{
+	const C = "sub";
+
+	public static sp = "sub-sp";
+
+	public static function name() -> string
+	{
+		return "sub";
+	}
+}
+--FILE--
+namespace Stub;
+
+class GenScopeEater
+{
+	public static function name() -> string
+	{
+		return "eater";
+	}
+
+	public function label() -> string
+	{
+		return "eater-label";
+	}
+
+	public function eat(var gen) -> array
+	{
+		var value, values = [];
+
+		for value in gen {
+			let values[] = value;
+		}
+
+		return values;
+	}
+}
+--USAGE--
+class PGenScopeBase
+{
+    const C = "base";
+    public static $sp = "base-sp";
+    private $secret = 1;
+    protected $prot = 2;
+    public $pub = 3;
+    public static function name(): string { return "base"; }
+    public function label() { return "label:" . get_class($this); }
+    private function priv() { return "priv"; }
+    public static function staticCell(string $what)
+    {
+        switch ($what) {
+            case "static::name()": yield static::name(); break;
+            case "get_called_class()": yield get_called_class(); break;
+            case "static::class": yield static::class; break;
+            case "self::class": yield self::class; break;
+            case "static::C": yield static::C; break;
+            case "static::sp": yield static::$sp; break;
+            case "new static": yield get_class(new static()); break;
+            case "instanceof static": yield (new PGenScopeSub()) instanceof static; break;
+            case "closure static::class": $f = function () { return static::class; }; yield $f(); break;
+            case "debug_backtrace()": $bt = debug_backtrace(); yield $bt[0]["class"] . $bt[0]["type"] . $bt[0]["function"]; break;
+            case "func_get_args()": yield func_get_args(); break;
+        }
+    }
+    public function instanceCell(string $what)
+    {
+        switch ($what) {
+            case "static::name()": yield static::name(); break;
+            case "get_called_class()": yield get_called_class(); break;
+            case "static::class": yield static::class; break;
+            case "self::label()": yield self::label(); break;
+            case "static::label()": yield static::label(); break;
+            case "get_object_vars(this)": yield array_keys(get_object_vars($this)); break;
+            case "is_callable private": yield is_callable([$this, "priv"]); break;
+            case "closure this": $f = function () { return get_class($this) . "/" . static::class; }; yield $f(); break;
+            case "debug_backtrace()": $bt = debug_backtrace(); yield $bt[0]["class"] . $bt[0]["type"] . $bt[0]["function"]; break;
+        }
+    }
+}
+class PGenScopeSub extends PGenScopeBase
+{
+    const C = "sub";
+    public static $sp = "sub-sp";
+    public static function name(): string { return "sub"; }
+}
+class PhpChildOfZephir extends \Stub\GenScopeSub { public static function name(): string { return "php"; } }
+class PhpChildOfPhp extends PGenScopeSub { public static function name(): string { return "php"; } }
+
+class Resumer
+{
+    public static function name() { return "resumer"; }
+    public function label() { return "resumer-label"; }
+    public function drain($generator) { $values = []; foreach ($generator as $value) { $values[] = $value; } return $values; }
+}
+function drain($generator) { $values = []; foreach ($generator as $value) { $values[] = $value; } return $values; }
+
+$twins = [
+    "Stub\\GenScopeBase" => "PGenScopeBase",
+    "Stub\\GenScopeSub" => "PGenScopeSub",
+    "PhpChildOfZephir" => "PhpChildOfPhp",
+];
+function run(callable $call, array $twins): string
+{
+    try {
+        $value = $call();
+        array_walk_recursive($value, function (&$v) use ($twins) {
+            if (is_string($v)) {
+                $v = strtr($v, $twins);
+            }
+        });
+
+        return json_encode($value);
+    } catch (\Throwable $e) {
+        return get_class($e) . ": " . strtr($e->getMessage(), $twins);
+    }
+}
+
+$creators = [["\\Stub\\GenScopeSub", "PGenScopeSub"], ["PhpChildOfZephir", "PhpChildOfPhp"]];
+$staticCells = ["static::name()", "get_called_class()", "static::class", "self::class", "static::C", "static::sp",
+    "new static", "instanceof static", "closure static::class", "debug_backtrace()", "func_get_args()"];
+$instanceCells = ["static::name()", "get_called_class()", "static::class", "self::label()", "static::label()",
+    "get_object_vars(this)", "is_callable private", "closure this", "debug_backtrace()"];
+$resumers = [
+    "foreach in a function" => fn ($g) => drain($g),
+    "iterator_to_array()" => fn ($g) => iterator_to_array($g, false),
+    "foreach in another object" => fn ($g) => (new Resumer())->drain($g),
+    "for-in in Zephir" => fn ($g) => (new \Stub\GenScopeEater())->eat($g),
+];
+$checked = 0;
+foreach ($creators as [$zephir, $php]) {
+    $cells = [];
+    foreach ($staticCells as $cell) {
+        $cells["$cell static"] = [fn () => $zephir::staticCell($cell), fn () => $php::staticCell($cell)];
+    }
+    foreach ($instanceCells as $cell) {
+        $cells["$cell instance"] = [fn () => (new $zephir())->instanceCell($cell), fn () => (new $php())->instanceCell($cell)];
+    }
+    foreach ($cells as $label => [$zephirGenerator, $phpGenerator]) {
+        $expected = run(fn () => drain($phpGenerator()), []);
+        foreach ($resumers as $resumer => $resume) {
+            $actual = run(fn () => $resume($zephirGenerator()), $twins);
+            $checked++;
+            if ($expected !== $actual) {
+                echo "$zephir $label, $resumer: zephir $actual php $expected\n";
+            }
+        }
+    }
+}
+echo 160 === $checked ? "ok\n" : "$checked cells checked\n";
+--EXPECT--
+ok

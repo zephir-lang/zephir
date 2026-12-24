@@ -1,0 +1,222 @@
+--TEST--
+Issue #2847: new of a class without a constructor evaluates its arguments up to the first named one, which throws "Unknown named parameter", as PHP does
+--FILE--
+namespace Stub;
+
+class Issue2847Bare
+{
+	public static function make()
+	{
+		return new Issue2847Bare(value: 1);
+	}
+
+	public static function makeNamed(string name)
+	{
+		return new {name}(value: \side("named"));
+	}
+
+	public static function makeStatic()
+	{
+		return new static(value: \side("static"));
+	}
+
+	public static function order()
+	{
+		return new Issue2847Bare(\side("1"), value: \side("2"), other: \side("3"));
+	}
+
+	public static function positional()
+	{
+		return new Issue2847Bare(\side("1"), \side("2"));
+	}
+
+	public static function throwingFirst()
+	{
+		return new Issue2847Bare(value: \thrower());
+	}
+
+	public static function keep()
+	{
+		var o, e;
+
+		let o = "old";
+		try {
+			let o = new Issue2847Bare(value: \side("keep"));
+		} catch \Error, e {
+			echo "[catch]";
+		}
+
+		return o;
+	}
+
+	public static function caught()
+	{
+		var e;
+
+		try {
+			return new Issue2847Bare(value: 1);
+		} catch \Error, e {
+			return "caught: " . e->getMessage();
+		}
+	}
+
+	public static function viaClosure()
+	{
+		var f;
+
+		let f = function () {
+			return new Issue2847Bare(value: \side("closure"));
+		};
+
+		return {f}();
+	}
+
+	public static function std()
+	{
+		return new \stdClass(\side("std"));
+	}
+
+	public static function stdNamed()
+	{
+		return new \stdClass(\side("std"), value: \side("named"), other: \side("other"));
+	}
+}
+
+function issue2847_make()
+{
+	return new Issue2847Bare(value: \side("function"));
+}
+--USAGE--
+/**
+ * PHP sends the arguments of `new` for a class without a constructor to a
+ * function that takes none (ZEND_NEW pushes zend_pass_function): each one
+ * is evaluated, and the first named one throws once its value is, leaving
+ * the object unconstructed, so its destructor never runs.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2847
+ */
+function side($label)
+{
+    echo '[arg:', $label, ']';
+
+    return $label;
+}
+
+function thrower()
+{
+    echo '[arg:thrower]';
+
+    throw new \RuntimeException('thrown by an argument');
+}
+
+function t(string $label, callable $fn): void
+{
+    echo $label, ':';
+    try {
+        $result = $fn();
+        echo ' -> ', is_object($result) ? get_class($result) : var_export($result, true), "\n";
+    } catch (\Throwable $e) {
+        echo ' ', get_class($e), ': ', $e->getMessage(), "\n";
+    }
+}
+
+class Plain
+{
+}
+
+class Dtor
+{
+    public function __destruct()
+    {
+        echo '[destructed]';
+    }
+}
+
+class WithCtor extends \Stub\Issue2847Bare
+{
+    public $value;
+
+    public function __construct($value = null)
+    {
+        $this->value = $value;
+    }
+}
+
+class BareChild extends \Stub\Issue2847Bare
+{
+}
+
+class DtorChild extends \Stub\Issue2847Bare
+{
+    public function __destruct()
+    {
+        echo '[destructed]';
+    }
+}
+
+t('literal', fn() => \Stub\Issue2847Bare::make());
+t('dynamic', fn() => \Stub\Issue2847Bare::makeNamed('Plain'));
+t('dynamic with a destructor', fn() => \Stub\Issue2847Bare::makeNamed('Dtor'));
+t('dynamic with a constructor', fn() => \Stub\Issue2847Bare::makeNamed('WithCtor')->value);
+t('static', fn() => \BareChild::makeStatic());
+t('static with a destructor', fn() => \DtorChild::makeStatic());
+t('static with a constructor', fn() => \WithCtor::makeStatic()->value);
+t('order', fn() => \Stub\Issue2847Bare::order());
+t('positional only', fn() => \Stub\Issue2847Bare::positional());
+t('argument throws first', fn() => \Stub\Issue2847Bare::throwingFirst());
+t('target kept', fn() => \Stub\Issue2847Bare::keep());
+t('inside try', fn() => \Stub\Issue2847Bare::caught());
+t('function', fn() => \Stub\issue2847_make());
+t('closure', fn() => \Stub\Issue2847Bare::viaClosure());
+t('stdClass positional', fn() => \Stub\Issue2847Bare::std());
+t('stdClass named', fn() => \Stub\Issue2847Bare::stdNamed());
+
+function leaks(callable $fn): int
+{
+    ob_start(fn() => '', 1);
+    for ($i = 0; $i < 3; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $before = memory_get_usage();
+    for ($i = 0; $i < 2000; $i++) {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+        }
+    }
+    unset($e);
+    $after = memory_get_usage();
+    ob_end_clean();
+
+    return $after - $before;
+}
+
+echo 'leak, literal: ', leaks(fn() => \Stub\Issue2847Bare::make()), "\n";
+echo 'leak, dynamic with a destructor: ', leaks(fn() => \Stub\Issue2847Bare::makeNamed('Dtor')), "\n";
+echo 'leak, order: ', leaks(fn() => \Stub\Issue2847Bare::order()), "\n";
+echo 'leak, stdClass named: ', leaks(fn() => \Stub\Issue2847Bare::stdNamed()), "\n";
+--EXPECT--
+literal: Error: Unknown named parameter $value
+dynamic:[arg:named] Error: Unknown named parameter $value
+dynamic with a destructor:[arg:named] Error: Unknown named parameter $value
+dynamic with a constructor:[arg:named] -> 'named'
+static:[arg:static] Error: Unknown named parameter $value
+static with a destructor:[arg:static] Error: Unknown named parameter $value
+static with a constructor:[arg:static] -> 'static'
+order:[arg:1][arg:2] Error: Unknown named parameter $value
+positional only:[arg:1][arg:2] -> Stub\Issue2847Bare
+argument throws first:[arg:thrower] RuntimeException: thrown by an argument
+target kept:[arg:keep][catch] -> 'old'
+inside try: -> 'caught: Unknown named parameter $value'
+function:[arg:function] Error: Unknown named parameter $value
+closure:[arg:closure] Error: Unknown named parameter $value
+stdClass positional:[arg:std] -> stdClass
+stdClass named:[arg:std][arg:named] Error: Unknown named parameter $value
+leak, literal: 0
+leak, dynamic with a destructor: 0
+leak, order: 0
+leak, stdClass named: 0

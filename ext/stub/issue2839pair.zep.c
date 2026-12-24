@@ -34,6 +34,8 @@ ZEPHIR_INIT_CLASS(Stub_Issue2839Pair)
 
 PHP_METHOD(Stub_Issue2839Pair, __construct)
 {
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
 	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
@@ -50,8 +52,8 @@ PHP_METHOD(Stub_Issue2839Pair, __construct)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_ZVAL_OR_NULL(b)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = pecalloc(1, sizeof(zephir_method_globals), 0);
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, __func__);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 1, &a, &b);
 	if (!b) {
 		b = &b_sub;
