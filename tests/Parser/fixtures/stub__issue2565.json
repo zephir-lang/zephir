@@ -53,7 +53,6 @@
                             "name": "type",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "ReflectionType",
@@ -136,7 +135,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2565.zep",
                                 "line": 8,
                                 "char": 66
@@ -144,7 +142,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__issue2565.zep",
                                 "line": 9,
                                 "char": 5

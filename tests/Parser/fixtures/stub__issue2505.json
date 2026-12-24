@@ -259,7 +259,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2505.zep",
                                 "line": 36,
                                 "char": 5
@@ -318,7 +317,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2505.zep",
                                 "line": 41,
                                 "char": 5
@@ -361,7 +359,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2505.zep",
                                 "line": 46,
                                 "char": 5

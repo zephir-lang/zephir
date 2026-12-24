@@ -68,7 +68,7 @@ class Statements
         }
     }
 
-    public function test544Issue(int! step)
+    public function test544Issue(int step)
     {
         int filledWidth, unfilledWidth;
 
@@ -83,7 +83,7 @@ class Statements
         }
     }
 
-    public function test544IssueWithVariable(int! step)
+    public function test544IssueWithVariable(int step)
     {
         int filledWidth, unfilledWidth, totalSteps;
 

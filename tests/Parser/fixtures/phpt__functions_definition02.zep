@@ -1,1 +1,1 @@
-function test() -> int! | string { }
+function test() -> int | string { }

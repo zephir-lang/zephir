@@ -32,7 +32,6 @@
                             "name": "len",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 8,
@@ -167,7 +166,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 9,
                                 "char": 5
@@ -195,7 +193,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 17,
@@ -236,7 +233,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 18,
                                 "char": 5
@@ -264,7 +260,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 22,
@@ -305,7 +300,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 23,
                                 "char": 5
@@ -333,7 +327,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 27,
@@ -387,7 +380,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 28,
                                 "char": 5
@@ -430,7 +422,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 33,
                                 "char": 5
@@ -458,7 +449,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 37,
@@ -499,7 +489,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 38,
                                 "char": 5
@@ -527,7 +516,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 42,
@@ -568,7 +556,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 43,
                                 "char": 5
@@ -596,7 +583,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 47,
@@ -637,7 +623,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 48,
                                 "char": 5
@@ -665,7 +650,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 52,
@@ -719,7 +703,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 53,
                                 "char": 5
@@ -747,7 +730,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 57,
@@ -788,7 +770,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 58,
                                 "char": 5
@@ -816,7 +797,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unspacedminus.zep",
                             "line": 62,
@@ -870,7 +850,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__unspacedminus.zep",
                                 "line": 63,
                                 "char": 5

@@ -16,8 +16,6 @@
 #include "kernel/memory.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 #include "kernel/array.h"
 
 
@@ -1778,11 +1776,6 @@ PHP_METHOD(Stub_Arithmetic, absParam)
 		Z_PARAM_LONG(val)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &val_param);
-	if (UNEXPECTED(Z_TYPE_P(val_param) != IS_LONG)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'val' must be of the type uint"));
-		RETURN_NULL();
-	}
-	val = ZEND_ABS(Z_LVAL_P(val_param));
 	RETURN_LONG(val);
 }
 

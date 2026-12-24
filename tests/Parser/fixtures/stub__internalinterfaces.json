@@ -49,7 +49,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__internalinterfaces.zep",
                                 "line": 7,
                                 "char": 2

@@ -62,6 +62,11 @@ final class ParameterDefaults
         'empty-array',
     ];
 
+    /**
+     * The types whose only default is null.
+     */
+    private const NULL_ONLY = ['object', 'callable', 'resource'];
+
     private CompilationContext $context;
     private ConstantExpressionEvaluator $evaluator;
 
@@ -85,7 +90,17 @@ final class ParameterDefaults
     public function resolve(array $parameter): array
     {
         $default = $parameter['default'] ?? null;
-        if (null === $default || $this->isLiteral($default)) {
+        if (null === $default) {
+            return $parameter;
+        }
+
+        $takesOnlyNull = in_array($parameter['data-type'] ?? 'variable', self::NULL_ONLY, true);
+        if ($this->isLiteral($default)) {
+            // The method checks a literal of the other types where it assigns it.
+            if ($takesOnlyNull) {
+                $this->assertTypeAccepts($parameter, $default['type'], false);
+            }
+
             return $parameter;
         }
 
@@ -114,8 +129,8 @@ final class ParameterDefaults
             $type                 = $parameter['default']['type'];
         }
 
-        if (null !== $type) {
-            $this->assertTypeAccepts($parameter, $type, true);
+        if (null !== $type || $takesOnlyNull) {
+            $this->assertTypeAccepts($parameter, $type ?? 'constant', true);
         }
 
         return $parameter;
@@ -371,6 +386,7 @@ final class ParameterDefaults
             'bool'          => ['bool'],
             'string'        => ['string', 'istring', 'char'],
             'array'         => ['array', 'empty-array'],
+            'object', 'callable', 'resource' => [],
             default         => null,
         };
 

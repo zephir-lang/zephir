@@ -194,7 +194,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessobj.zep",
                             "line": 19,
@@ -205,7 +204,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessobj.zep",
                             "line": 19,
@@ -357,7 +355,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessobj.zep",
                             "line": 30,
@@ -439,7 +436,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccessobj.zep",
                                 "line": 31,
                                 "char": 2
@@ -467,7 +463,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessobj.zep",
                             "line": 37,
@@ -622,7 +617,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessobj.zep",
                             "line": 49,
@@ -727,7 +721,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccessobj.zep",
                                 "line": 50,
                                 "char": 2

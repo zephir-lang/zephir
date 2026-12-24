@@ -23,7 +23,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__diinterface.zep",
                             "line": 5,

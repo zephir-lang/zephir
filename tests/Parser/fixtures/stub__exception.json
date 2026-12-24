@@ -33,11 +33,10 @@
                             "name": "message",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__exception.zep",
                             "line": 12,
-                            "char": 58
+                            "char": 57
                         }
                     ],
                     "statements": [

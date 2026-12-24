@@ -37,14 +37,15 @@ final class Issue2728Test extends TestCase
 {
     use RunsZephirCommands;
 
-    /** A `!` typed parameter emits the `deprecated-strict-type` warning. */
+    /** An unused variable emits the `unused-variable` warning. */
     private const WARNS = <<<'ZEP'
         namespace Stub;
 
-        class Strict
+        class Unused
         {
-            public function run(int! value)
+            public function run()
             {
+                var value;
             }
         }
         ZEP;
@@ -84,12 +85,12 @@ final class Issue2728Test extends TestCase
 
     public function testShouldPrintTheWarningWithoutQuiet(): void
     {
-        $this->writeProject('strict.zep', self::WARNS);
+        $this->writeProject('unused.zep', self::WARNS);
 
         $result = $this->runZephir('generate', $this->projectDir);
 
         $this->assertSame(0, $result['exitCode'], $result['stderr']);
-        $this->assertStringContainsString('deprecated-strict-type', $result['stdout'] . $result['stderr']);
+        $this->assertStringContainsString('unused-variable', $result['stdout'] . $result['stderr']);
     }
 
     /**
@@ -97,13 +98,13 @@ final class Issue2728Test extends TestCase
      */
     public function testShouldSuppressTheWarning(string $args): void
     {
-        $this->writeProject('strict.zep', self::WARNS);
+        $this->writeProject('unused.zep', self::WARNS);
 
         $result = $this->runZephir($args, $this->projectDir);
 
         $this->assertSame(0, $result['exitCode'], $result['stderr']);
-        $this->assertFileExists($this->projectDir . '/ext/stub/strict.zep.c');
-        $this->assertStringNotContainsString('deprecated-strict-type', $result['stdout'] . $result['stderr']);
+        $this->assertFileExists($this->projectDir . '/ext/stub/unused.zep.c');
+        $this->assertStringNotContainsString('unused-variable', $result['stdout'] . $result['stderr']);
     }
 
     public function quietProvider(): array
@@ -121,13 +122,13 @@ final class Issue2728Test extends TestCase
      */
     public function testShouldRunTheCommandAfterAVerbosityFlag(string $args): void
     {
-        $this->writeProject('strict.zep', self::WARNS);
+        $this->writeProject('unused.zep', self::WARNS);
 
         $result = $this->runZephir($args, $this->projectDir);
 
         $this->assertSame(0, $result['exitCode'], $result['stderr']);
         $this->assertStringNotContainsString('Usage:', $result['stdout']);
-        $this->assertFileExists($this->projectDir . '/ext/stub/strict.zep.c');
+        $this->assertFileExists($this->projectDir . '/ext/stub/unused.zep.c');
     }
 
     public function verbosityBeforeCommandProvider(): array

@@ -38,7 +38,7 @@ class Issue_1900 implements AliasedManagerInterface
      *
      * @param object|callable handler
      */
-    public function attach(string! eventType, var handler, int! priority = 1) -> void
+    public function attach(string eventType, var handler, int priority = 1) -> void
     {
         var priorityQueue;
 
@@ -58,7 +58,7 @@ class Issue_1900 implements AliasedManagerInterface
      * Tells the event manager if it needs to collect all the responses returned
      * by every registered listener in a single fire
      */
-    public function collectResponses(bool collect, string! eventType, var handler) -> void
+    public function collectResponses(bool collect, string eventType, var handler) -> void
     {
         let this->collect = collect;
     }
@@ -75,7 +75,7 @@ class Issue_1900 implements AliasedManagerInterface
      * @param mixed  data
      * @return mixed
      */
-    public function fire(string! eventType, object source, var data = null, bool cancelable = true)
+    public function fire(string eventType, object source, var data = null, bool cancelable = true)
     {
         return 1;
     }
@@ -93,7 +93,7 @@ class Issue_1900 implements AliasedManagerInterface
     /**
      * Returns all the attached listeners of a certain type
      */
-    public function getListeners(string! type) -> array
+    public function getListeners(string type) -> array
     {
         return [];
     }
@@ -106,7 +106,7 @@ class Issue_1900 implements AliasedManagerInterface
     /**
      * Check whether certain type of event has listeners
      */
-    public function hasListeners(string! type) -> <AliasedManagerInterface>
+    public function hasListeners(string type) -> <AliasedManagerInterface>
     {
         return [];
     }

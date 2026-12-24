@@ -1,21 +1,21 @@
 --TEST--
-Strict-typed params (int!/double!/string!): success values plus throw-on-wrong-type as an Error/Throwable instanceof check (port of tests/Extension/Oo/OoParamsStrictTest.php; exact PHP-version-specific exception messages are not asserted)
+Typed params (int/double/string): success values plus throw-on-wrong-type as an Error/Throwable instanceof check (port of tests/Extension/Oo/OoParamsStrictTest.php; exact PHP-version-specific exception messages are not asserted)
 --FILE--
 namespace Stub\Oo;
 
 class OoParams
 {
-    public function setStrictAge(int! age)
+    public function setStrictAge(int age)
     {
         return age;
     }
 
-    public function setStrictAverage(double! average)
+    public function setStrictAverage(double average)
     {
         return average;
     }
 
-    public function setStrictName(string! name) -> string
+    public function setStrictName(string name) -> string
     {
         return name;
     }

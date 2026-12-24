@@ -167,7 +167,7 @@ final class AttributeTest extends TestCase
         $this->assertArrayNotHasKey('attributes', $parameters[0]);
         $this->assertSame('S', $parameters[1]['attributes'][0]['name']);
         $this->assertSame(
-            ['type', 'name', 'const', 'data-type', 'mandatory', 'reference', 'file', 'line', 'char', 'variadic', 'attributes'],
+            ['type', 'name', 'const', 'data-type', 'reference', 'file', 'line', 'char', 'variadic', 'attributes'],
             array_keys($parameters[2])
         );
     }

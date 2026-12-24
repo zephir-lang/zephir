@@ -91,7 +91,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 6,
                                 "char": 5
@@ -215,7 +214,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 14,
                                 "char": 5
@@ -339,7 +337,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 25,
                                 "char": 5
@@ -484,7 +481,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 36,
                                 "char": 5
@@ -629,7 +625,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 49,
                                 "char": 5
@@ -766,7 +761,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 62,
                                 "char": 5
@@ -903,7 +897,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 74,
                                 "char": 5
@@ -1040,7 +1033,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 86,
                                 "char": 5
@@ -1218,7 +1210,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 98,
                                 "char": 5
@@ -1396,7 +1387,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__flow_switchflow.zep",
                                 "line": 113,
                                 "char": 5
@@ -1552,7 +1542,6 @@
                             "name": "var1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__flow_switchflow.zep",
                             "line": 143,
@@ -1563,7 +1552,6 @@
                             "name": "var2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__flow_switchflow.zep",
                             "line": 143,
@@ -1759,7 +1747,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__flow_switchflow.zep",
                             "line": 155,
@@ -1876,7 +1863,6 @@
                             "name": "result_type",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "int",
                                 "value": "1",

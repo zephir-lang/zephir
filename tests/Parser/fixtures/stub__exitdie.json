@@ -25,7 +25,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__exitdie.zep",
@@ -133,7 +132,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__exitdie.zep",

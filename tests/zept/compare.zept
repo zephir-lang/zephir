@@ -32,7 +32,7 @@ class Compare
         return self::PI < a;
     }
 
-    public function testVarWithStringEquals(string! str)
+    public function testVarWithStringEquals(string str)
     {
         if str === "wrong testing" {
             let str = "NOK";

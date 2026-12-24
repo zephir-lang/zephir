@@ -37,7 +37,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "callable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__methodargs.zep",
                             "line": 15,
@@ -87,7 +86,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "object",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__methodargs.zep",
                             "line": 20,
@@ -137,11 +135,10 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "callable",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__methodargs.zep",
                             "line": 25,
-                            "char": 47
+                            "char": 46
                         }
                     ],
                     "statements": [
@@ -187,11 +184,10 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "object",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__methodargs.zep",
                             "line": 30,
-                            "char": 43
+                            "char": 42
                         }
                     ],
                     "statements": [
@@ -237,11 +233,10 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "resource",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__methodargs.zep",
                             "line": 35,
-                            "char": 47
+                            "char": 46
                         }
                     ],
                     "statements": [
@@ -287,7 +282,6 @@
                             "name": "method",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -347,7 +341,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -407,7 +400,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "double",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -467,7 +459,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -527,7 +518,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {

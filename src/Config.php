@@ -196,7 +196,6 @@ class Config implements ArrayAccess, JsonSerializable
             'invalid-reference'                  => true,
             'invalid-typeof-comparison'          => true,
             'conditional-initialization'         => true,
-            'deprecated-strict-type'             => true,
             'non-valid-unset'                    => true,
             'non-valid-require'                  => true,
             'non-valid-require-once'             => true,

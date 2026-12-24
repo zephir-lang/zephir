@@ -32,7 +32,6 @@
                             "name": "instance",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "Issue2505",
@@ -83,7 +82,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2505crosschain.zep",
                                 "line": 25,
                                 "char": 5
@@ -111,7 +109,6 @@
                             "name": "instance",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "Issue2505",
@@ -162,7 +159,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2505crosschain.zep",
                                 "line": 30,
                                 "char": 5

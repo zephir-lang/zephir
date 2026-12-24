@@ -286,22 +286,20 @@
                             "name": "key",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 32,
-                            "char": 49
+                            "char": 48
                         },
                         {
                             "type": "parameter",
                             "name": "data",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 32,
-                            "char": 61
+                            "char": 60
                         }
                     ],
                     "statements": [
@@ -351,7 +349,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 33,
                                 "char": 2
@@ -379,22 +376,20 @@
                             "name": "key",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 39,
-                            "char": 52
+                            "char": 51
                         },
                         {
                             "type": "parameter",
                             "name": "dataFromProperty",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 39,
-                            "char": 76
+                            "char": 75
                         }
                     ],
                     "statements": [
@@ -494,7 +489,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 40,
                                 "char": 2
@@ -574,7 +568,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 52,
                                 "char": 5
@@ -718,7 +711,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 66,
                                 "char": 5
@@ -902,7 +894,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 79,
                                 "char": 5
@@ -930,7 +921,6 @@
                             "name": "items",
                             "const": 1,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__arrayaccesstest.zep",
@@ -979,7 +969,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 90,
                                 "char": 5
@@ -1007,7 +996,6 @@
                             "name": "items",
                             "const": 1,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__arrayaccesstest.zep",
@@ -1091,7 +1079,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 100,
                                 "char": 5
@@ -1119,7 +1106,6 @@
                             "name": "items",
                             "const": 1,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__arrayaccesstest.zep",
@@ -1206,7 +1192,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 109,
                                 "char": 5
@@ -1235,11 +1220,10 @@
                             "name": "params",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 120,
-                            "char": 57
+                            "char": 56
                         }
                     ],
                     "statements": [
@@ -1410,7 +1394,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 129,
                                 "char": 5
@@ -1439,7 +1422,6 @@
                             "name": "params",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccesstest.zep",
                             "line": 143,
@@ -1614,7 +1596,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 152,
                                 "char": 5
@@ -1818,7 +1799,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 167,
                                 "char": 5
@@ -2000,7 +1980,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 182,
                                 "char": 5
@@ -2181,7 +2160,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccesstest.zep",
                                 "line": 193,
                                 "char": 5

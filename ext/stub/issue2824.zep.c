@@ -736,7 +736,7 @@ PHP_METHOD(Stub_Issue2824, positionalByReference)
 	ZVAL_STRING(&_0, "a=1");
 	ZEPHIR_OBSERVE_IF_UNDEF(&result);
 	ZEPHIR_MAKE_REF(&result);
-	ZEPHIR_CALL_FUNCTION(NULL, "parse_str", NULL, 52, &_0, &result);
+	ZEPHIR_CALL_FUNCTION(NULL, "parse_str", NULL, 53, &_0, &result);
 	ZEPHIR_UNREF(&result);
 	zephir_check_call_status();
 	RETURN_CCTOR(&result);
@@ -848,7 +848,7 @@ PHP_METHOD(Stub_Issue2824, byReferenceLeftUnassigned)
 	ZVAL_STRING(&_1, "%s");
 	ZEPHIR_OBSERVE_IF_UNDEF(&word);
 	ZEPHIR_MAKE_REF(&word);
-	ZEPHIR_CALL_FUNCTION(NULL, "sscanf", &_2, 67, &_0, &_1, &word);
+	ZEPHIR_CALL_FUNCTION(NULL, "sscanf", &_2, 68, &_0, &_1, &word);
 	ZEPHIR_UNREF(&word);
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
@@ -857,7 +857,7 @@ PHP_METHOD(Stub_Issue2824, byReferenceLeftUnassigned)
 	ZVAL_STRING(&_1, "%s");
 	ZEPHIR_OBSERVE_IF_UNDEF(&word);
 	ZEPHIR_MAKE_REF(&word);
-	ZEPHIR_CALL_FUNCTION(NULL, "sscanf", &_2, 67, &_0, &_1, &word);
+	ZEPHIR_CALL_FUNCTION(NULL, "sscanf", &_2, 68, &_0, &_1, &word);
 	ZEPHIR_UNREF(&word);
 	zephir_check_call_status();
 	RETURN_CCTOR(&word);
@@ -920,7 +920,7 @@ PHP_METHOD(Stub_Issue2824, closure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 
 	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_ex(&f, NULL, stub_93__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&f, NULL, stub_95__closure_ce, SL("__invoke"));
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_STRING(&_0, "2");
 	ZEPHIR_INIT_VAR(&_1);

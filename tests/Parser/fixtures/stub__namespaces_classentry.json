@@ -39,7 +39,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "\\Stub\\Namespaces\\A\\B\\Sub",
@@ -108,7 +107,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "Sub",

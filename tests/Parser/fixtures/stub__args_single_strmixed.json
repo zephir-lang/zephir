@@ -25,7 +25,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__args_single_strmixed.zep",
                             "line": 5,
@@ -36,7 +35,6 @@
                             "name": "position",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__args_single_strmixed.zep",
                             "line": 5,
@@ -64,7 +62,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__args_single_strmixed.zep",
                                 "line": 6,
                                 "char": 5

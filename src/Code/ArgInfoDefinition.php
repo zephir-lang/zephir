@@ -231,6 +231,14 @@ class ArgInfoDefinition
                         );
                     }
                     break;
+                case '0:object':
+                case '1:object':
+                case '0:callable':
+                case '1:callable':
+                case '0:resource':
+                case '1:resource':
+                case '0:mixed':
+                case '1:mixed':
                 case '0:variable':
                 case '1:variable':
                     if (isset($parameter['cast'])) {
@@ -373,7 +381,8 @@ class ArgInfoDefinition
                             $this->defaultValueSource($parameter)
                         )
                         : sprintf(
-                            "\tZEND_ARG_INFO(%d, %s)",
+                            "\tZEND_ARG_%sINFO(%d, %s)",
+                            empty($parameter['variadic']) ? '' : 'VARIADIC_',
                             $this->passByReference($parameter),
                             $parameter['name']
                         )
@@ -387,6 +396,10 @@ class ArgInfoDefinition
         // A `null` default also permits null.
         if ($this->allowNull($parameter)) {
             $maskBits[] = 'MAY_BE_NULL';
+        }
+
+        if (!empty($parameter['variadic'])) {
+            $maskBits[] = '_ZEND_IS_VARIADIC_BIT';
         }
 
         $maskBits = array_values(array_unique($maskBits));
@@ -422,8 +435,27 @@ class ArgInfoDefinition
 
     private function emitVariadicArgInfo(array $parameter): void
     {
+        if (!empty($parameter['data-types'])) {
+            $this->emitUnionArgInfo($parameter);
+
+            return;
+        }
+
+        if (isset($parameter['cast'])) {
+            $this->codePrinter->output(
+                sprintf(
+                    "\tZEND_ARG_VARIADIC_OBJ_INFO(%d, %s, %s, 0)",
+                    $this->passByReference($parameter),
+                    $parameter['name'],
+                    Entry::escape($this->compilationContext->getFullName($parameter['cast']['value']))
+                )
+            );
+
+            return;
+        }
+
         $zendType = match ($parameter['data-type'] ?? 'variable') {
-            'int', 'uint', 'long', 'ulong', 'char', 'uchar' => 'IS_LONG',
+            'int', 'uint', 'long', 'ulong' => 'IS_LONG',
             'double'        => 'IS_DOUBLE',
             'bool', 'boolean' => '_IS_BOOL',
             'string'        => 'IS_STRING',

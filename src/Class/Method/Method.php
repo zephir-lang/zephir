@@ -549,6 +549,10 @@ class Method
                 }
                 break;
 
+            case 'object':
+            case 'callable':
+            case 'resource':
+            case 'mixed':
             case 'variable':
                 $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
                     $parameter['name'],
@@ -782,47 +786,6 @@ class Method
             default:
                 throw new CompilerException('Parameter type: ' . $dataType, $parameter);
         }
-    }
-
-    /**
-     * Assigns a zval value to a static low-level type.
-     *
-     * TODO: rewrite this to build ifs and throw from builders
-     *
-     * @throws CompilerException
-     */
-    public function checkStrictType(array $parameter, CompilationContext $compilationContext): string
-    {
-        $dataType = $this->getParamDataType($parameter);
-
-        // Z_PARAM_STR already validates string type for native string params,
-        // but we still need to populate the companion zval. See assignZvalValue()
-        // for why memory-grow active requires observe + ZVAL_STR_COPY to avoid
-        // the refcount leak reported in #2500.
-        if ($dataType === 'string') {
-            $variable = $compilationContext->symbolTable->getVariable($parameter['name']);
-            if ($variable->isNativeString()) {
-                if ($compilationContext->symbolTable->getMustGrownStack()) {
-                    return "\t" . 'zephir_memory_observe(&' . $parameter['name'] . '_zv);' . PHP_EOL
-                        . "\t" . 'ZVAL_STR_COPY(&' . $parameter['name'] . '_zv, ' . $parameter['name'] . ');' . PHP_EOL;
-                }
-
-                return "\t" . 'ZVAL_STR(&' . $parameter['name'] . '_zv, ' . $parameter['name'] . ');' . PHP_EOL;
-            }
-        }
-
-        $compilationContext->headersManager->add('ext/spl/spl_exceptions');
-        $compilationContext->headersManager->add('kernel/exception');
-
-        $codePrinter = new Printer();
-        $codePrinter->increaseLevel();
-        $oldCodePrinter                  = $compilationContext->codePrinter;
-        $compilationContext->codePrinter = $codePrinter;
-        $compilationContext->backend->checkStrictType($dataType, $parameter, $compilationContext);
-
-        $compilationContext->codePrinter = $oldCodePrinter;
-
-        return $codePrinter->getOutput();
     }
 
     /**
@@ -1318,16 +1281,9 @@ class Method
                      * Increase uses
                      */
                     $symbolParam->increaseUses();
-                } else {
-                    if (isset($parameter['default'])) {
-                        if (isset($parameter['data-type'])) {
-                            if ('variable' === $parameter['data-type']) {
-                                $symbol->setMustInitNull(true);
-                            }
-                        } else {
-                            $symbol->setMustInitNull(true);
-                        }
-                    }
+                } elseif (isset($parameter['default'])) {
+                    /* An omitted argument is recognised by its NULL pointer */
+                    $symbol->setMustInitNull(true);
                 }
 
                 /**
@@ -1583,48 +1539,17 @@ class Method
             }
 
             /**
-             * Emit a deprecation notice for every `!` (strict type) parameter.
-             * PHP now enforces scalar argument types itself, so the `!` modifier
-             * is redundant and will be removed; a future parser will no longer
-             * recognize it (see #2274, precursor to #2275).
-             */
-            foreach ($this->parameters->getParameters() as $parameter) {
-                if (!empty($parameter['variadic'])) {
-                    continue;
-                }
-                if ($parameter['mandatory'] ?? 0) {
-                    $compilationContext->logger->warning(
-                        sprintf(
-                            "The '!' (strict type) modifier on parameter '%s' (%s) is deprecated "
-                            . "and will be removed; the parser will no longer recognize it in a "
-                            . "future version. Remove the '!' in %s::%s",
-                            $parameter['name'],
-                            $this->getParamDataType($parameter),
-                            $this->getClassDefinition()?->getCompleteName() ?? '[unknown]',
-                            $this->getDeclaredName()
-                        ),
-                        ['deprecated-strict-type', $parameter]
-                    );
-                }
-            }
-
-            /**
              * Initialize required parameters
              */
             foreach ($requiredParams as $parameter) {
                 $parameter = $this->shadowParameter($parameter);
-                $mandatory = $parameter['mandatory'] ?? 0;
                 $dataType  = $this->getParamDataType($parameter);
 
                 if ('variable' !== $dataType) {
                     /**
                      * Assign value from zval to low level type
                      */
-                    if ($mandatory) {
-                        $initCode .= $this->checkStrictType($parameter, $compilationContext);
-                    } else {
-                        $initCode .= $this->assignZvalValue($parameter, $compilationContext);
-                    }
+                    $initCode .= $this->assignZvalValue($parameter, $compilationContext);
                 }
 
                 switch ($dataType) {
@@ -1645,7 +1570,6 @@ class Method
              */
             foreach ($optionalParams as $parameter) {
                 $parameter = $this->shadowParameter($parameter);
-                $mandatory = $parameter['mandatory'] ?? 0;
                 $dataType  = $this->getParamDataType($parameter);
                 $isParsed  = $this->parsesParameters()
                     && in_array($dataType, ['bool', 'int', 'uint', 'long', 'ulong', 'double'], true);
@@ -1666,11 +1590,8 @@ class Method
                         ->getVariableForWrite($parameter['name'], $compilationContext)
                         ->setDefaultInitValue($isRunTime ? '0' : $this->scalarDefaultValue($parameter));
 
-                    /**
-                     * The strict type check of a `!` parameter still needs its
-                     * block, and so does a default evaluated in it.
-                     */
-                    if (!$mandatory && !$isRunTime) {
+                    /* A default evaluated at run time still needs its block. */
+                    if (!$isRunTime) {
                         continue;
                     }
                 }
@@ -1723,17 +1644,13 @@ class Method
                 $initCode .= $this->assignDefaultValue($parameter, $compilationContext);
 
                 // The value of a passed argument is in a parsed local already.
-                if ((!$isParsed || $mandatory) && (isset($parametersToSeparate[$name]) || 'variable' !== $dataType)) {
+                if (!$isParsed && (isset($parametersToSeparate[$name]) || 'variable' !== $dataType)) {
                     $initCode .= "\t" . '} else {' . PHP_EOL;
 
                     if (isset($parametersToSeparate[$name])) {
                         $initCode .= "\t\t" . 'ZEPHIR_SEPARATE_PARAM(' . $name . ');' . PHP_EOL;
                     } else {
-                        if ($mandatory) {
-                            $initCode .= $this->checkStrictType($parameter, $compilationContext);
-                        } else {
-                            $initCode .= "\t" . $this->assignZvalValue($parameter, $compilationContext);
-                        }
+                        $initCode .= "\t" . $this->assignZvalValue($parameter, $compilationContext);
                     }
                 }
 
@@ -2421,9 +2338,18 @@ class Method
 
             case 'object':
                 if ($hasDefaultNull) {
-                    $param = sprintf('Z_PARAM_OBJECT_OF_CLASS_OR_NULL(%s)', $name);
+                    $param = sprintf('Z_PARAM_OBJECT_OR_NULL(%s)', $name);
                 } else {
                     $param = sprintf('Z_PARAM_OBJECT(%s)', $name);
+                }
+
+                break;
+
+            case 'callable':
+                if ($hasDefaultNull) {
+                    $param = sprintf('ZEPHIR_Z_PARAM_CALLABLE_OR_NULL(%s)', $name);
+                } else {
+                    $param = sprintf('ZEPHIR_Z_PARAM_CALLABLE(%s)', $name);
                 }
 
                 break;
@@ -2447,9 +2373,9 @@ class Method
                     }
                 } else {
                     if ($hasDefaultNull) {
-                        $param = sprintf('Z_PARAM_ZVAL_OR_NULL(%s_param)', $name);
+                        $param = sprintf('ZEPHIR_Z_PARAM_STR_OR_NULL(%s_param)', $name);
                     } else {
-                        $param = sprintf('Z_PARAM_ZVAL(%s_param)', $name);
+                        $param = sprintf('ZEPHIR_Z_PARAM_STR(%s_param)', $name);
                     }
                 }
 
@@ -4082,11 +4008,13 @@ class Method
      * @see https://github.com/zephir-lang/zephir/issues/2668
      */
     /**
-     * Union-typed parameters are fetched as a plain zval, so nothing checks
-     * them on entry. Each passed one is checked against its arg-info, and
-     * coerced, the way the engine checks a PHP parameter.
+     * Union-typed parameters are fetched as a plain zval and a variadic one is
+     * collected from the call frame, so nothing checks them on entry. Each
+     * passed argument is checked against its arg-info, and coerced, the way the
+     * engine checks a PHP parameter.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2761
+     * @see https://github.com/zephir-lang/zephir/issues/2275
      *
      * @return string[]
      */
@@ -4095,7 +4023,28 @@ class Method
         $checks = [];
 
         foreach (array_values($this->parameters->getParameters()) as $position => $parameter) {
-            if (empty($parameter['data-types']) || !empty($parameter['variadic'])) {
+            $isVariadic = !empty($parameter['variadic']);
+            if ($isVariadic ? !$this->isCheckedVariadic($parameter) : empty($parameter['data-types'])) {
+                continue;
+            }
+
+            /* The arg-info has no type for these three. */
+            $type = match ($parameter['data-type'] ?? null) {
+                'callable' => 'IS_CALLABLE',
+                'object'   => 'IS_OBJECT',
+                'resource' => 'IS_RESOURCE',
+                default    => null,
+            };
+
+            if ($isVariadic) {
+                $checks[] = sprintf(
+                    'if (UNEXPECTED(!zephir_verify_variadic_args(%d, %s))) {',
+                    $position,
+                    $type ?? 'IS_UNDEF'
+                );
+                $checks[] = "\t" . 'RETURN_THROWS();';
+                $checks[] = '}';
+
                 continue;
             }
 
@@ -4111,6 +4060,17 @@ class Method
         }
 
         return $checks;
+    }
+
+    /**
+     * Whether a variadic parameter has a type to check. PHP has no `char`: it
+     * is not checked, like a `char` parameter that is not variadic.
+     */
+    private function isCheckedVariadic(array $parameter): bool
+    {
+        return isset($parameter['cast'])
+            || !empty($parameter['data-types'])
+            || !in_array($parameter['data-type'] ?? 'variable', ['variable', 'mixed', 'char', 'uchar'], true);
     }
 
     private function shadowParameter(array $parameter): array
@@ -4299,7 +4259,6 @@ class Method
      *      [
      *          'type' => 'return-type-parameter',
      *          'data-type' => 'bool',
-     *          'mandatory' => 0,
      *          'file' => './stubs.zep',
      *          'line' => 22,
      *          'char' => 5
@@ -4355,7 +4314,6 @@ class Method
                 $types['array'] = [
                     'type'      => 'return-type-parameter',
                     'data-type' => 'array',
-                    'mandatory' => 0,
                     'file'      => $returnTypeItem['cast']['file'],
                     'line'      => $returnTypeItem['cast']['line'],
                     'char'      => $returnTypeItem['cast']['char'],
@@ -4633,7 +4591,7 @@ class Method
             'bool'                         => ['MAY_BE_BOOL', '(Z_TYPE_P(%s) == IS_TRUE)'],
             'string'                       => ['MAY_BE_STRING', null],
             'array'                        => ['MAY_BE_ARRAY', null],
-            'variable'                     => ['MAY_BE_ANY', null],
+            'variable', 'mixed'            => ['MAY_BE_ANY', null],
             default                        => throw new CompilerException('Default parameter type: ' . $dataType, $parameter),
         };
 

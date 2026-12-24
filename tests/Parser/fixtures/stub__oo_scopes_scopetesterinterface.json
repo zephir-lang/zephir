@@ -23,7 +23,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_scopetesterinterface.zep",
                                 "line": 5,
                                 "char": 33

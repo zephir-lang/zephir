@@ -42,21 +42,19 @@ final class OoParamsStrictTest extends TestCase
 
     public function testShouldThrowTypeErrorForInt1(): void
     {
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessageRegExp(
-            '/Argument 1 passed to Stub\\\Oo\\\OoParams::setStrictAge\(\) '.
-            'must be of the type int, float given/'
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage(
+            'Stub\Oo\OoParams::setStrictAge(): Argument #1 ($age) must be of type int, float given'
         );
 
         $this->test->setStrictAge(17.0);
     }
 
-    public function testShouldThrowInvalidArgumentExceptionForInt2(): void
+    public function testShouldThrowTypeErrorForInt2(): void
     {
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessageRegExp(
-            '/Argument 1 passed to Stub\\\Oo\\\OoParams::setStrictAge\(\) '.
-            'must be of the type int, string given/'
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage(
+            'Stub\Oo\OoParams::setStrictAge(): Argument #1 ($age) must be of type int, string given'
         );
 
         $this->test->setStrictAge('17');
@@ -73,26 +71,23 @@ final class OoParamsStrictTest extends TestCase
         $this->test->setStrictAverage('a');
     }
 
-    public function testShouldThrowInvalidArgumentExceptionForString(): void
+    public function testShouldThrowTypeErrorForString(): void
     {
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessageRegExp(
-            '/Argument 1 passed to Stub\\\Oo\\\OoParams::setStrictName\(\) '.
-            'must be of the type string, int given/'
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage(
+            'Stub\Oo\OoParams::setStrictName(): Argument #1 ($name) must be of type string, int given'
         );
 
         $this->test->setStrictName(1234);
     }
 
-    public function testShouldThrowInvalidArgumentExceptionForCallFromZephirLand(): void
+    /**
+     * A Zephir method calls like a PHP file without `strict_types`.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2275
+     */
+    public function testCallFromZephirLandConvertsTheArgument(): void
     {
-        if (version_compare(PHP_VERSION, '8.0.0', '>=')) {
-            $this->markTestSkipped('Move types check into fcall, instead of PHP_METHOD');
-        }
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter 'name' must be of the type string");
-
-        $this->test->setStrictNameFromZephirLand();
+        $this->assertSame('12345', $this->test->setStrictNameFromZephirLand());
     }
 }

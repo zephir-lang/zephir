@@ -25,7 +25,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -56,7 +55,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -87,7 +85,6 @@
                             "name": "c",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -118,7 +115,6 @@
                             "name": "d",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "array",
                                 "left": [
@@ -181,7 +177,6 @@
                                         "name": "x",
                                         "const": 0,
                                         "data-type": "variable",
-                                        "mandatory": 0,
                                         "reference": 0,
                                         "file": "issue2825__class_name_grammar.zep",
                                         "line": 7,
@@ -192,7 +187,6 @@
                                         "name": "y",
                                         "const": 0,
                                         "data-type": "variable",
-                                        "mandatory": 0,
                                         "reference": 0,
                                         "file": "issue2825__class_name_grammar.zep",
                                         "line": 8,
@@ -285,7 +279,6 @@
                                         "name": "a",
                                         "const": 0,
                                         "data-type": "variable",
-                                        "mandatory": 0,
                                         "reference": 0,
                                         "file": "issue2825__class_name_grammar.zep",
                                         "line": 8,

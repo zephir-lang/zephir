@@ -32,7 +32,6 @@
                             "name": "propertyName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue808.zep",
                             "line": 19,
@@ -181,7 +180,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue808.zep",
                                 "line": 20,
                                 "char": 5
@@ -209,7 +207,6 @@
                             "name": "toRemove",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue808.zep",
                             "line": 31,
@@ -357,7 +354,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__issue808.zep",
                                 "line": 32,
                                 "char": 5
@@ -521,7 +517,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue808.zep",
                                 "line": 48,
                                 "char": 5
@@ -549,7 +544,6 @@
                             "name": "propertyName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue808.zep",
                             "line": 62,
@@ -673,7 +667,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__issue808.zep",
                                 "line": 63,
                                 "char": 5

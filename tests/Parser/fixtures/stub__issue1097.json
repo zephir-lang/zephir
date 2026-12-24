@@ -32,7 +32,6 @@
                             "name": "myvar",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1097.zep",
                             "line": 22,
@@ -162,7 +161,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1097.zep",
                                 "line": 23,
                                 "char": 5
@@ -190,7 +188,6 @@
                             "name": "myvar",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1097.zep",
                             "line": 36,
@@ -309,7 +306,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1097.zep",
                                 "line": 37,
                                 "char": 5
@@ -337,7 +333,6 @@
                             "name": "myvar",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1097.zep",
                             "line": 51,
@@ -523,7 +518,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1097.zep",
                                 "line": 52,
                                 "char": 5
@@ -551,7 +545,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1097.zep",
                             "line": 67,
@@ -666,7 +659,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1097.zep",
                                 "line": 68,
                                 "char": 5

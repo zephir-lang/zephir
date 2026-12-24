@@ -8,7 +8,6 @@
                 "name": "req",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "phpt__functions_parameter_types_variadic_with_optional.zep",
                 "line": 1,
@@ -19,7 +18,6 @@
                 "name": "opt",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "default": {
                     "type": "null",
                     "file": "phpt__functions_parameter_types_variadic_with_optional.zep",
@@ -36,7 +34,6 @@
                 "name": "params",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "phpt__functions_parameter_types_variadic_with_optional.zep",
                 "line": 1,

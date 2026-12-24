@@ -1314,6 +1314,16 @@ class Call
             return $nullable ? '(' . $instance . ' || Z_TYPE_P(' . $param . ') == IS_NULL)' : $instance;
         }
 
+        /**
+         * PHP judges a callable from inside the method that takes it, which the
+         * call site cannot do. A closure is callable from everywhere.
+         */
+        if ('callable' === ($parameter['data-type'] ?? null)) {
+            $closure = sprintf('(Z_TYPE_P(%1$s) == IS_OBJECT && Z_OBJCE_P(%1$s) == zend_ce_closure)', $param);
+
+            return $nullable ? '(' . $closure . ' || Z_TYPE_P(' . $param . ') == IS_NULL)' : $closure;
+        }
+
         if ([] === $types) {
             return '';
         }

@@ -57,7 +57,6 @@
                             "name": "cipher",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "string",
                                 "value": "aes-256-cfb",
@@ -75,7 +74,6 @@
                             "name": "useSigning",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "true",
@@ -93,7 +91,6 @@
                             "name": "padFactory",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "Issue2564PadFactory",
@@ -232,7 +229,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2564.zep",
                                 "line": 20,
                                 "char": 5

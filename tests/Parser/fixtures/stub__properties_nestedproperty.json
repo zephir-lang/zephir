@@ -82,7 +82,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "int",
                                 "value": "0",
@@ -165,7 +164,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__properties_nestedproperty.zep",
                             "line": 20,

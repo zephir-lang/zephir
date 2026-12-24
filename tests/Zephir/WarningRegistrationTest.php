@@ -68,9 +68,9 @@ final class WarningRegistrationTest extends TestCase
     }
 
     /**
-     * `deprecated-strict-type` was registered in the defaults and missing from
-     * this repo's own `config.json`, which used to replace the whole section,
-     * so the warning was dead for every build run from the repo root.
+     * A key registered in the defaults but missing from this repo's own
+     * `config.json`, which used to replace the whole section, was dead for
+     * every build run from the repo root.
      */
     public function testConfigJsonRegistersTheSameWarningKeysAsTheDefaults(): void
     {

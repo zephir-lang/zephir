@@ -32,7 +32,6 @@
                             "name": "ch",
                             "const": 0,
                             "data-type": "char",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2469.zep",
                             "line": 11,
@@ -60,7 +59,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue2469.zep",
                                 "line": 12,
                                 "char": 5
@@ -125,7 +123,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue2469.zep",
                                 "line": 17,
                                 "char": 5
@@ -228,7 +225,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue2469.zep",
                                 "line": 22,
                                 "char": 5
@@ -293,7 +289,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue2469.zep",
                                 "line": 29,
                                 "char": 5

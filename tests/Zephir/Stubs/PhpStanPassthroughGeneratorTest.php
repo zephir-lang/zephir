@@ -52,7 +52,6 @@ final class PhpStanPassthroughGeneratorTest extends TestCase
                 'name'      => 'parameters',
                 'const'     => 0,
                 'data-type' => 'array',
-                'mandatory' => 0,
             ],
         ]);
 
@@ -66,7 +65,7 @@ final class PhpStanPassthroughGeneratorTest extends TestCase
         $findReturnType = [
             'type' => 'return-type',
             'list' => [
-                ['type' => 'return-type-parameter', 'data-type' => 'array', 'mandatory' => 0],
+                ['type' => 'return-type-parameter', 'data-type' => 'array'],
             ],
             'void' => 0,
         ];
@@ -93,7 +92,6 @@ final class PhpStanPassthroughGeneratorTest extends TestCase
                 'name'      => 'parameters',
                 'const'     => 0,
                 'data-type' => 'array',
-                'mandatory' => 0,
             ],
         ]);
 

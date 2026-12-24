@@ -37,7 +37,6 @@
                             "name": "text",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__invokes_abstractprotected.zep",
                             "line": 8,
@@ -116,7 +115,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__invokes_abstractprotected.zep",
                                 "line": 9,
                                 "char": 5
@@ -144,7 +142,6 @@
                             "name": "text",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__invokes_abstractprotected.zep",
                             "line": 16,
@@ -223,7 +220,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__invokes_abstractprotected.zep",
                                 "line": 17,
                                 "char": 5
@@ -251,7 +247,6 @@
                             "name": "text",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__invokes_abstractprotected.zep",
                             "line": 24,
@@ -355,7 +350,6 @@
                             "name": "text",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__invokes_abstractprotected.zep",
                             "line": 29,

@@ -209,7 +209,7 @@ class Strings
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/2234
      */
-    public function issue2234Strict(string! val = null) -> bool
+    public function issue2234Strict(string val = null) -> bool
     {
         return val === null;
     }
@@ -217,7 +217,7 @@ class Strings
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/2234
      */
-    public function issue2234StrictParent(string! val = null)
+    public function issue2234StrictParent(string val = null)
     {
         return this->issue2234StrictChild(val);
     }
@@ -225,7 +225,7 @@ class Strings
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/2234
      */
-    protected function issue2234StrictChild(string! val = null)
+    protected function issue2234StrictChild(string val = null)
     {
         return val;
     }
@@ -233,7 +233,7 @@ class Strings
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/1932
      */
-    public function nullableStringReturnType(string! val = null) -> string | null
+    public function nullableStringReturnType(string val = null) -> string | null
     {
         if (val !== null) {
             return val;

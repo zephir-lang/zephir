@@ -74,7 +74,6 @@ final class UnionTypeTest extends TestCase
         // A union parameter is bound as an internal `variable` with the members
         // carried in `data-types`; no top-level `cast` is emitted.
         $this->assertSame('variable', $params[0]['data-type']);
-        $this->assertSame(0, $params[0]['mandatory']);
         $this->assertArrayNotHasKey('cast', $params[0]);
         $this->assertSame(['int', 'double'], $this->memberLabels($params[0]));
     }

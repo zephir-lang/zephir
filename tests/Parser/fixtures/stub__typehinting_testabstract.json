@@ -26,7 +26,6 @@
                             "name": "text",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "empty-array",
                                 "file": "stub__typehinting_testabstract.zep",
@@ -43,7 +42,6 @@
                             "name": "text2",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "string",
                                 "value": "",
@@ -61,7 +59,6 @@
                             "name": "flag",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "true",
@@ -79,7 +76,6 @@
                             "name": "optional",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__typehinting_testabstract.zep",
@@ -110,7 +106,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 54
@@ -118,7 +113,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "uint",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 61
@@ -126,7 +120,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 68
@@ -134,7 +127,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 76
@@ -142,7 +134,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 85
@@ -150,7 +141,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 94
@@ -158,7 +148,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 104
@@ -166,7 +155,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 6,
                                 "char": 110
@@ -195,7 +183,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 7,
                                 "char": 45
@@ -224,7 +211,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "uint",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 8,
                                 "char": 47
@@ -253,7 +239,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 9,
                                 "char": 47
@@ -282,7 +267,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 10,
                                 "char": 49
@@ -311,7 +295,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 11,
                                 "char": 51
@@ -340,7 +323,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 12,
                                 "char": 51
@@ -369,7 +351,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 13,
                                 "char": 53
@@ -398,7 +379,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__typehinting_testabstract.zep",
                                 "line": 14,
                                 "char": 47

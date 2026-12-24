@@ -48,14 +48,14 @@ PHP_METHOD(Stub_Requires_External3, req)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &path, &requires);
-	ZEPHIR_CALL_FUNCTION(NULL, "ob_clean", NULL, 87);
+	ZEPHIR_CALL_FUNCTION(NULL, "ob_clean", NULL, 88);
 	zephir_check_call_status();
 	if (zephir_require_zval(path) == FAILURE) {
 		RETURN_MM_NULL();
 	}
 	ZEPHIR_RESOLVE_METHOD_CACHED(requires, "setContent", &_zephir_call_cache[0]);
 	zephir_check_call_status();
-	ZEPHIR_CALL_FUNCTION(&_0, "ob_get_contents", NULL, 88);
+	ZEPHIR_CALL_FUNCTION(&_0, "ob_get_contents", NULL, 89);
 	zephir_check_call_status();
 	ZEPHIR_CALL_METHOD_CACHED(NULL, requires, "setContent", &_zephir_call_cache[0], &_0);
 	zephir_check_call_status();

@@ -130,7 +130,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__issue2537child.zep",
                                 "line": 24,
                                 "char": 5

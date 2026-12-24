@@ -146,7 +146,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 14,
                                 "char": 2
@@ -196,7 +195,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 19,
                                 "char": 2
@@ -246,7 +244,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 24,
                                 "char": 2
@@ -333,7 +330,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 29,
                                 "char": 2
@@ -362,7 +358,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__returns.zep",
                             "line": 37,
@@ -457,7 +452,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 51,
                                 "char": 2
@@ -514,7 +508,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 59,
                                 "char": 5
@@ -571,7 +564,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 67,
                                 "char": 5
@@ -628,7 +620,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 75,
                                 "char": 5
@@ -685,7 +676,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 84,
                                 "char": 5
@@ -742,7 +732,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 92,
                                 "char": 60
@@ -750,7 +739,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__returns.zep",
                                 "line": 93,
                                 "char": 5

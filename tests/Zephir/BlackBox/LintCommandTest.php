@@ -75,6 +75,18 @@ final class LintCommandTest extends TestCase
         $this->assertSame($before, $this->tree(), 'lint must not write any file');
     }
 
+    /** @see https://github.com/zephir-lang/zephir/issues/2275 */
+    public function testSaysThatTheStrictTypeMarkIsGone(): void
+    {
+        $this->write('demo/marked.zep', "namespace Demo;\n\nclass Marked\n{\n    public function f(int! a) { }\n}\n");
+
+        $this->assertSame(
+            'Parse error: Syntax error, unexpected token "!", the strict type mark was removed in Zephir 2.0.0 in '
+                . $this->native('demo/marked.zep') . ' on line 5',
+            $this->lint()['stdout'][0]
+        );
+    }
+
     public function testAcceptsAProjectWithoutErrors(): void
     {
         $this->write('demo/other.zep', self::VALID);

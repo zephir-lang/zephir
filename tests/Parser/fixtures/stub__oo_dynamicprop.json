@@ -44,11 +44,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 11,
-                            "char": 49
+                            "char": 48
                         }
                     ],
                     "statements": [
@@ -94,11 +93,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 16,
-                            "char": 54
+                            "char": 53
                         }
                     ],
                     "statements": [
@@ -144,11 +142,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 21,
-                            "char": 55
+                            "char": 54
                         }
                     ],
                     "statements": [
@@ -194,11 +191,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 26,
-                            "char": 52
+                            "char": 51
                         }
                     ],
                     "statements": [
@@ -244,11 +240,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 31,
-                            "char": 50
+                            "char": 49
                         }
                     ],
                     "statements": [
@@ -316,11 +311,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 37,
-                            "char": 51
+                            "char": 50
                         }
                     ],
                     "statements": [
@@ -388,11 +382,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 43,
-                            "char": 50
+                            "char": 49
                         }
                     ],
                     "statements": [
@@ -437,11 +430,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 48,
-                            "char": 57
+                            "char": 56
                         }
                     ],
                     "statements": [
@@ -509,11 +501,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 54,
-                            "char": 60
+                            "char": 59
                         }
                     ],
                     "statements": [
@@ -581,11 +572,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 60,
-                            "char": 62
+                            "char": 61
                         }
                     ],
                     "statements": [
@@ -653,11 +643,10 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 66,
-                            "char": 63
+                            "char": 62
                         }
                     ],
                     "statements": [
@@ -762,11 +751,10 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_dynamicprop.zep",
                             "line": 77,
-                            "char": 63
+                            "char": 62
                         }
                     ],
                     "statements": [

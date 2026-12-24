@@ -187,7 +187,6 @@ final class Types
      *      'variable' => [
      *          'type' => 'return-type-parameter',
      *          'data-type' => 'variable',
-     *          'mandatory' => 0,
      *          'file' => '../path-to-file/stubs.zep',
      *          'line' => 21,
      *          'char' => 48,

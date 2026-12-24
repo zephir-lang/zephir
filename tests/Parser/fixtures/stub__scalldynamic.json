@@ -49,7 +49,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalldynamic.zep",
                                 "line": 11,
                                 "char": 2
@@ -93,7 +92,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalldynamic.zep",
                                 "line": 16,
                                 "char": 2
@@ -137,7 +135,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalldynamic.zep",
                                 "line": 21,
                                 "char": 2
@@ -166,7 +163,6 @@
                             "name": "methodName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__scalldynamic.zep",
                             "line": 25,
@@ -197,7 +193,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalldynamic.zep",
                                 "line": 26,
                                 "char": 2

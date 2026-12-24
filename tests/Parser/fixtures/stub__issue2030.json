@@ -47,7 +47,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 11,
                                 "char": 2
@@ -90,7 +89,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 16,
                                 "char": 2
@@ -133,7 +131,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 21,
                                 "char": 2
@@ -176,7 +173,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 26,
                                 "char": 2
@@ -219,7 +215,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 31,
                                 "char": 2
@@ -262,7 +257,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 36,
                                 "char": 2
@@ -305,7 +299,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 41,
                                 "char": 2
@@ -348,7 +341,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2030.zep",
                                 "line": 46,
                                 "char": 2

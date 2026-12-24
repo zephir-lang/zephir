@@ -55,7 +55,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 7,
                                 "char": 2
@@ -113,7 +112,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 12,
                                 "char": 2
@@ -171,7 +169,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 17,
                                 "char": 2
@@ -229,7 +226,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 22,
                                 "char": 2
@@ -287,7 +283,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 27,
                                 "char": 2
@@ -345,7 +340,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 33,
                                 "char": 2
@@ -403,7 +397,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 38,
                                 "char": 2
@@ -461,7 +454,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 43,
                                 "char": 2
@@ -519,7 +511,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 48,
                                 "char": 2
@@ -577,7 +568,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 53,
                                 "char": 2
@@ -635,7 +625,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 58,
                                 "char": 2
@@ -693,7 +682,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 63,
                                 "char": 2
@@ -751,7 +739,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 68,
                                 "char": 2
@@ -809,7 +796,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 73,
                                 "char": 2
@@ -867,7 +853,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 78,
                                 "char": 2
@@ -925,7 +910,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 83,
                                 "char": 2
@@ -983,7 +967,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 88,
                                 "char": 2
@@ -1041,7 +1024,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 93,
                                 "char": 2
@@ -1099,7 +1081,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 98,
                                 "char": 2
@@ -1157,7 +1138,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 103,
                                 "char": 2
@@ -1215,7 +1195,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 108,
                                 "char": 2
@@ -1273,7 +1252,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 113,
                                 "char": 2
@@ -1331,7 +1309,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 118,
                                 "char": 2
@@ -1389,7 +1366,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 123,
                                 "char": 2
@@ -1447,7 +1423,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 128,
                                 "char": 2
@@ -1505,7 +1480,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 134,
                                 "char": 2
@@ -1563,7 +1537,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 139,
                                 "char": 2
@@ -1621,7 +1594,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1404.zep",
                                 "line": 144,
                                 "char": 2

@@ -203,7 +203,7 @@ final class PhpParser
             // node instead. Keep that contract for every failure: the internal
             // SyntaxError signal and any other unexpected runtime error (this
             // includes the depth guard in parseExpr()).
-            return $this->syntaxErrorNode($lexer);
+            return $this->syntaxErrorNode($lexer, $e instanceof SyntaxError ? $e->getMessage() : '');
         }
     }
 
@@ -318,13 +318,13 @@ final class PhpParser
         return $value;
     }
 
-    private function syntaxErrorNode(Lexer $lexer): array
+    private function syntaxErrorNode(Lexer $lexer, string $hint): array
     {
         $tok = $this->tokens[$this->pos] ?? $this->tokens[count($this->tokens) - 1];
 
         return [
             'type'    => 'error',
-            'message' => 'Syntax error, ' . $lexer->describeUnexpected($tok),
+            'message' => 'Syntax error, ' . $lexer->describeUnexpected($tok) . ('' === $hint ? '' : ', ' . $hint),
             'file'    => $this->file,
             'line'    => $tok->line,
             'char'    => $tok->char,
@@ -1218,11 +1218,23 @@ final class PhpParser
         return $statements;
     }
 
+    /**
+     * `int! a` asked for a check stricter than PHP's. PHP checks the type of
+     * an argument itself, so the mark is gone since 2.0.0.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2275
+     */
+    private function rejectStrictMark(): void
+    {
+        if ($this->check(TokenType::T_NOT)) {
+            throw new SyntaxError('the strict type mark was removed in Zephir 2.0.0');
+        }
+    }
+
     private function parseParameter(): array
     {
         $const     = 0;
         $reference = 0;
-        $mandatory = 0;
         $variadic  = 0;
         $type      = null;
         $cast      = null;
@@ -1249,8 +1261,8 @@ final class PhpParser
             }
         }
 
-        if ($dataTypes === null && $type !== null && $this->accept(TokenType::T_NOT)) {
-            $mandatory = 1;
+        if ($type !== null) {
+            $this->rejectStrictMark();
         }
         if ($this->accept(TokenType::T_EXCLUSIVE_RANGE)) {
             $variadic = 1;
@@ -1272,14 +1284,9 @@ final class PhpParser
         ];
         if ($dataTypes !== null) {
             $node['data-type']  = 'variable';
-            $node['mandatory']  = 0;
             $node['data-types'] = $dataTypes;
-        } elseif ($type !== null) {
-            $node['data-type'] = $type;
-            $node['mandatory'] = $mandatory;
         } else {
-            $node['data-type'] = 'variable';
-            $node['mandatory'] = 0;
+            $node['data-type'] = $type ?? 'variable';
         }
         if ($dataTypes === null && $cast !== null) {
             $node['cast'] = $cast;
@@ -1393,14 +1400,11 @@ final class PhpParser
     {
         $dataType   = null;
         $cast       = null;
-        $mandatory  = 0;
         $collection = 0;
 
         if (isset(self::TYPE_NAMES[$this->peekType()])) {
             $dataType = self::TYPE_NAMES[$this->advance()->opcode];
-            if ($this->accept(TokenType::T_NOT)) {
-                $mandatory = 1;
-            }
+            $this->rejectStrictMark();
         } elseif ($this->accept(TokenType::T_NULL)) {
             $dataType = 'null';
         } elseif ($this->accept(TokenType::T_TYPE_THIS) || $this->acceptTypeThisKeyword()) {
@@ -1417,7 +1421,6 @@ final class PhpParser
         $node = ['type' => 'return-type-parameter'];
         if ($dataType !== null) {
             $node['data-type'] = $dataType;
-            $node['mandatory'] = $mandatory;
         }
         if ($cast !== null) {
             $node['cast']       = $cast;
@@ -2707,7 +2710,6 @@ final class PhpParser
             'name'      => $this->remap((string) $name->value),
             'const'     => $const,
             'data-type' => 'variable',
-            'mandatory' => 0,
             'reference' => $reference,
             'file'      => $this->file,
             'line'      => $this->line(),

@@ -239,7 +239,7 @@ namespace Stub;
 
 class Probe
 {
-    public function run(array data, string! key) -> array
+    public function run(array data, string key) -> array
     {
         unset data[key];
 

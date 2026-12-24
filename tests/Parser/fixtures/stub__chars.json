@@ -120,7 +120,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 11,
                                 "char": 2
@@ -148,7 +147,6 @@
                             "name": "ch",
                             "const": 0,
                             "data-type": "char",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__chars.zep",
                             "line": 18,
@@ -227,7 +225,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 19,
                                 "char": 2
@@ -343,7 +340,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 26,
                                 "char": 2
@@ -371,7 +367,6 @@
                             "name": "ch",
                             "const": 0,
                             "data-type": "char",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__chars.zep",
                             "line": 33,
@@ -450,7 +445,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 34,
                                 "char": 2
@@ -570,7 +564,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 45,
                                 "char": 2
@@ -681,7 +674,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 53,
                                 "char": 2
@@ -709,7 +701,6 @@
                             "name": "ch",
                             "const": 0,
                             "data-type": "char",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__chars.zep",
                             "line": 60,
@@ -760,7 +751,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 61,
                                 "char": 2
@@ -848,7 +838,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 67,
                                 "char": 2
@@ -936,7 +925,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 74,
                                 "char": 2
@@ -1024,7 +1012,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "uchar",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 81,
                                 "char": 2
@@ -1212,7 +1199,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__chars.zep",
                                 "line": 93,
                                 "char": 2

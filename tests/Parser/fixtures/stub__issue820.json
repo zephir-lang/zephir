@@ -26,7 +26,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue820.zep",
                             "line": 5,

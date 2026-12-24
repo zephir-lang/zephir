@@ -61,7 +61,6 @@
                             "name": "name",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_abstractclass.zep",
                             "line": 8,
@@ -72,7 +71,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_abstractclass.zep",
                             "line": 8,
@@ -124,7 +122,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_abstractclass.zep",
                                 "line": 9,
                                 "char": 5
@@ -180,7 +177,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_abstractclass.zep",
                                 "line": 16,
                                 "char": 5
@@ -236,7 +232,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_abstractclass.zep",
                                 "line": 21,
                                 "char": 5

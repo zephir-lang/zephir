@@ -14,8 +14,6 @@
 #include "kernel/main.h"
 #include "kernel/object.h"
 #include "kernel/memory.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_MethodArgs)
@@ -42,7 +40,7 @@ PHP_METHOD(Stub_MethodArgs, setCallable)
 	ZVAL_UNDEF(&a_sub);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(a)
+		ZEPHIR_Z_PARAM_CALLABLE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 141, a);
@@ -76,13 +74,9 @@ PHP_METHOD(Stub_MethodArgs, setCallableStrict)
 	ZVAL_UNDEF(&a_sub);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(a)
+		ZEPHIR_Z_PARAM_CALLABLE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	if (UNEXPECTED(zephir_is_callable(a) != 1)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'a' must be of the type callable"));
-		RETURN_NULL();
-	}
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 141, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
@@ -100,10 +94,6 @@ PHP_METHOD(Stub_MethodArgs, setObjectStrict)
 		Z_PARAM_OBJECT(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	if (UNEXPECTED(Z_TYPE_P(a) != IS_OBJECT)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'a' must be of the type object"));
-		RETURN_NULL();
-	}
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 141, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
@@ -121,10 +111,6 @@ PHP_METHOD(Stub_MethodArgs, setResourceStrict)
 		Z_PARAM_RESOURCE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	if (UNEXPECTED(Z_TYPE_P(a) != IS_RESOURCE)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'a' must be of the type resource"));
-		RETURN_NULL();
-	}
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 141, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;

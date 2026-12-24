@@ -25,7 +25,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__factorial.zep",
                             "line": 7,
@@ -148,7 +147,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__factorial.zep",
                                 "line": 8,
                                 "char": 2
@@ -176,7 +174,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__factorial.zep",
                             "line": 16,
@@ -311,7 +308,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__factorial.zep",
                                 "line": 17,
                                 "char": 2

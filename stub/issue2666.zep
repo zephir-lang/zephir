@@ -98,13 +98,13 @@ class Issue2666
 	}
 
 	/** `zephir_array_fetch_long()` with a 64-bit key. */
-	public function longArrayFetch(array! source, long key)
+	public function longArrayFetch(array source, long key)
 	{
 		return source[key];
 	}
 
 	/** `zephir_array_isset_long()`. */
-	public function longArrayIsset(array! source, long key) -> bool
+	public function longArrayIsset(array source, long key) -> bool
 	{
 		return isset source[key];
 	}
@@ -121,13 +121,13 @@ class Issue2666
 	}
 
 	/** `zephir_substr()` took `long from, long length`. */
-	public function substrWithLongOffset(string! source, long from, long length) -> string
+	public function substrWithLongOffset(string source, long from, long length) -> string
 	{
 		return substr(source, from, length);
 	}
 
 	/** `zephir_fast_explode()` took a `long limit`. */
-	public function explodeWithLongLimit(string! source, long limit) -> array
+	public function explodeWithLongLimit(string source, long limit) -> array
 	{
 		return explode(",", source, limit);
 	}
