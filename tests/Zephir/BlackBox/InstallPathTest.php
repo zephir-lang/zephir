@@ -41,11 +41,12 @@ final class InstallPathTest extends TestCase
             $this->markTestSkipped('Installation is not implemented for Windows.');
         }
 
-        // `install()` shells out to `sudo make install`. Without a sudo that
-        // runs unattended the command would sit on a password prompt.
-        exec('sudo -n true 2>/dev/null', $output, $exit);
+        // `install()` shells out to `sudo make install`, unless it runs as root.
+        // Without a sudo that runs unattended the command would sit on a
+        // password prompt.
+        exec('test "$(id -u)" -eq 0 || sudo -n true 2>/dev/null', $output, $exit);
         if (0 !== $exit) {
-            $this->markTestSkipped('Installing the extension requires passwordless sudo.');
+            $this->markTestSkipped('Installing the extension requires root or passwordless sudo.');
         }
 
         $this->setUpZephirRunner();

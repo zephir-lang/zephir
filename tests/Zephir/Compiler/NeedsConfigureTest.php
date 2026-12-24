@@ -21,6 +21,7 @@ use Zephir\Compiler;
 use Zephir\Compiler\CompilerFileFactory;
 use Zephir\Config;
 use Zephir\FileSystem\HardDisk;
+use Zephir\Os;
 use Zephir\Parser\Manager;
 use Zephir\Parser\Parser;
 use Zephir\PhpToolchain;
@@ -34,12 +35,16 @@ use Zephir\Zephir;
  */
 final class NeedsConfigureTest extends TestCase
 {
+    private string|false $originalCc;
+    private string|false $originalCflags;
     private string $originalCwd;
     private string $projectDir;
 
     protected function setUp(): void
     {
-        $this->originalCwd = getcwd();
+        $this->originalCc     = getenv('CC');
+        $this->originalCflags = getenv('CFLAGS');
+        $this->originalCwd    = getcwd();
         $this->projectDir  = sys_get_temp_dir() . '/zephir-configure-' . uniqid('', true);
         mkdir($this->projectDir . '/ext', 0755, true);
         // needsConfigure() reads ext/Makefile and ext/config.h relative to the CWD.
@@ -48,6 +53,8 @@ final class NeedsConfigureTest extends TestCase
 
     protected function tearDown(): void
     {
+        putenv(false === $this->originalCc ? 'CC' : 'CC=' . $this->originalCc);
+        putenv(false === $this->originalCflags ? 'CFLAGS' : 'CFLAGS=' . $this->originalCflags);
         chdir($this->originalCwd);
         $this->removeRecursively($this->projectDir);
     }
@@ -118,6 +125,27 @@ final class NeedsConfigureTest extends TestCase
         $this->assertFalse($this->needsConfigure($compiler));
     }
 
+    /**
+     * The compiler is baked into ext/Makefile by configure, and two of them can
+     * be given the very same flags.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public function testConfiguresWhenTheCompilerChanged(): void
+    {
+        $this->skipOnWindows();
+        $this->markConfigured();
+        $compiler = $this->createCompiler();
+        putenv('CC=' . $this->createCc('one', '14'));
+        $this->rememberFingerprint($compiler);
+
+        $this->assertFalse($this->needsConfigure($compiler));
+
+        putenv('CC=' . $this->createCc('two', '14'));
+
+        $this->assertTrue($this->needsConfigure($compiler));
+    }
+
     public function testFingerprintIsStableForTheSameBuild(): void
     {
         $parts = ['gcc-flags' => '-O2', 'development' => false];
@@ -159,6 +187,101 @@ final class NeedsConfigureTest extends TestCase
     public function testGccVersionFallsBackWhenNothingWasCaptured(): void
     {
         $this->assertSame('0.0.0', Compiler::parseGccVersion([]));
+    }
+
+    /**
+     * Release flags by compiler. GCC's are what they always were.
+     *
+     * @dataProvider releaseFlagsProvider
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public function testReleaseFlagsFollowTheCompiler(string $version, bool $clang, string $expected): void
+    {
+        $this->skipOnWindows();
+        putenv('CFLAGS');
+        putenv('CC=' . $this->createCc('mycc', $version, $clang));
+
+        $this->assertSame($expected, $this->createCompiler()->getGccFlags());
+    }
+
+    public static function releaseFlagsProvider(): array
+    {
+        $plain = '-O2 -fvisibility=hidden -Wparentheses -DZEPHIR_RELEASE=1';
+        $lto   = '-O2 -fvisibility=hidden -Wparentheses -flto -DZEPHIR_RELEASE=1';
+
+        return [
+            'GCC 14'     => ['14', false, $plain],
+            'GCC 14.2.0' => ['14.2.0', false, $lto],
+            'GCC 5.4.0'  => ['5.4.0', false, $lto],
+            'GCC 4.4.7'  => ['4.4.7', false, $plain],
+            'Clang'      => ['19.1.7', true, 'Darwin' === PHP_OS_FAMILY ? $lto : $plain],
+        ];
+    }
+
+    /**
+     * The version used to be cached in the project, so the flags of the first
+     * compiler were handed to every later one.
+     */
+    public function testReleaseFlagsAreNotThoseOfAnEarlierCompiler(): void
+    {
+        $this->skipOnWindows();
+        putenv('CFLAGS');
+        $compiler = $this->createCompiler();
+
+        putenv('CC=' . $this->createCc('old', '5.4.0'));
+        $this->assertStringContainsString('-flto', $compiler->getGccFlags());
+
+        putenv('CC=' . $this->createCc('new', '14'));
+        $this->assertStringNotContainsString('-flto', $compiler->getGccFlags());
+    }
+
+    /**
+     * Root needs no sudo, and a system may not have one.
+     *
+     * @dataProvider installCommandProvider
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public function testInstallCommand(bool $isRoot, bool $hasSudo, string $expected): void
+    {
+        $this->assertSame($expected, Compiler::installCommand($isRoot, $hasSudo));
+    }
+
+    public static function installCommandProvider(): array
+    {
+        return [
+            'user with sudo'    => [false, true, 'sudo make install'],
+            'user without sudo' => [false, false, 'make install'],
+            'root with sudo'    => [true, true, 'make install'],
+            'root without sudo' => [true, false, 'make install'],
+        ];
+    }
+
+    private function skipOnWindows(): void
+    {
+        if (Os::isWindows()) {
+            $this->markTestSkipped('Windows builds with MSVC through configure.js.');
+        }
+    }
+
+    /**
+     * A stand-in for a C compiler that only knows what it is.
+     */
+    private function createCc(string $name, string $version, bool $clang = false): string
+    {
+        $path = $this->projectDir . '/' . $name;
+        file_put_contents($path, implode("\n", [
+            '#!/bin/sh',
+            'case "$*" in',
+            '  *-dumpversion*) echo "' . $version . '" ;;',
+            '  *-dM*) echo "' . ($clang ? '#define __clang__ 1' : '#define __GNUC__ 14') . '" ;;',
+            'esac',
+            '',
+        ]));
+        chmod($path, 0755);
+
+        return $path;
     }
 
     private function markConfigured(): void
