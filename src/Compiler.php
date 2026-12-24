@@ -490,7 +490,7 @@ final class Compiler
             $this->logger->info('Preparing configuration file...');
 
             exec(
-                'cd ext && export CC="gcc" && export CFLAGS="' .
+                'cd ext && export CC=' . escapeshellarg(CCompiler::fromEnvironment()->name()) . ' && export CFLAGS="' .
                 $this->getGccFlags($development) .
                 '" && ./configure --enable-' .
                 $extensionName .
@@ -1730,7 +1730,7 @@ final class Compiler
     }
 
     /**
-     * Returns GCC flags for current compilation.
+     * Returns C compiler flags for current compilation.
      */
     public function getGccFlags(bool $development = false): string
     {
@@ -1743,8 +1743,9 @@ final class Compiler
 
         if (!is_string($gccFlags)) {
             if (false === $development) {
-                $gccVersion = $this->getGccVersion();
-                if (version_compare($gccVersion, '4.6.0', '>=')) {
+                $compiler   = CCompiler::fromEnvironment();
+                $gccVersion = self::parseGccVersion($compiler->dumpVersion());
+                if (version_compare($gccVersion, '4.6.0', '>=') && $compiler->canLinkLto()) {
                     $gccFlags = '-O2 -fvisibility=hidden -Wparentheses -flto -DZEPHIR_RELEASE=1';
                 } else {
                     $gccFlags = '-O2 -fvisibility=hidden -Wparentheses -DZEPHIR_RELEASE=1';
@@ -1856,20 +1857,21 @@ final class Compiler
          * worth the couple of seconds when `zephir install` is on its own and
          * this `make` turns out to be a real build.
          */
-        $command = strtr(
-        // TODO: Sort out with sudo
-            'cd ext && export CC="gcc" && export CFLAGS=":cflags" && ' .
+        $installCommand = self::installCommand($this->isRoot(), $this->hasSudo());
+        $command        = strtr(
+            'cd ext && export CFLAGS=":cflags" && ' .
             'make -j:jobs :extra 2>> ":stderr" 1>> ":stdout" && ' .
-            'sudo make install 2>> ":stderr" 1>> ":stdout"',
+            ':install 2>> ":stderr" 1>> ":stdout"',
             [
-                ':cflags' => $gccFlags,
-                ':jobs'   => (string)$jobs,
-                ':extra'  => $this->makeVariableForPrelude(
+                ':cflags'  => $gccFlags,
+                ':jobs'    => (string)$jobs,
+                ':install' => $installCommand,
+                ':extra'   => $this->makeVariableForPrelude(
                     $this->preCompileHeaders($development),
                     $currentDir . DIRECTORY_SEPARATOR . 'ext'
                 ),
-                ':stderr' => "{$currentDir}/compile-errors.log",
-                ':stdout' => "{$currentDir}/compile.log",
+                ':stderr'  => "{$currentDir}/compile-errors.log",
+                ':stdout'  => "{$currentDir}/compile.log",
             ]
         );
 
@@ -1890,20 +1892,33 @@ final class Compiler
 
         /**
          * Having the module in `ext/modules` says `make` worked, not that it
-         * was copied anywhere: that is `sudo make install`, and a missing sudo,
-         * a declined password or a read-only extension directory all leave the
-         * build reporting success with nothing installed.
+         * was copied anywhere: that is `make install`, and a declined sudo
+         * password or a read-only extension directory both leave the build
+         * reporting success with nothing installed.
          */
         if (0 !== $exit) {
             throw new CompilerException(sprintf(
-                'Installation failed with exit code %d. Both `make` and `sudo make install` run '
+                'Installation failed with exit code %d. Both `make` and `%s` run '
                 . 'here, so either the build or the copy into the PHP extension directory did not '
                 . 'go through. Check compile-errors.log for more information.',
-                $exit
+                $exit,
+                $installCommand
             ));
         }
 
         return $this->resolveExtensionInstallDir($currentDir, $fileName);
+    }
+
+    /**
+     * The command copying the extension into the extension directory. Only
+     * another user than root needs `sudo`, and a system without one leaves it
+     * to `make` to tell whether that user can write there.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public static function installCommand(bool $isRoot, bool $hasSudo): string
+    {
+        return $isRoot || !$hasSudo ? 'make install' : 'sudo make install';
     }
 
     /**
@@ -2612,6 +2627,7 @@ final class Compiler
             'zephir'        => Zephir::VERSION,
             'development'   => $development,
             'gcc-flags'     => $this->getGccFlags($development),
+            'compiler'      => CCompiler::fromEnvironment()->name(),
             'phpize'        => $toolchain->phpizeCommand(),
             'configure'     => $toolchain->configureOption(),
             'php-version'   => trim($this->filesystem->read('php-config-version')) ?: PHP_VERSION,
@@ -2813,26 +2829,16 @@ final class Compiler
         return !$configured;
     }
 
-    /**
-     * Returns current GCC version.
-     *
-     * The cached and the freshly queried value go through the very same
-     * parsing. They used not to: the cache held the raw `gcc -dumpversion`
-     * output, so a first build parsed `14` into `0.0.0` while every build after
-     * it compared the raw `14`, and the two disagreed about which flags the
-     * project is built with.
-     */
-    private function getGccVersion(): string
+    private function hasSudo(): bool
     {
-        if (Os::isWindows()) {
-            return '0.0.0';
-        }
+        exec('command -v sudo 2>/dev/null', $output, $exit);
 
-        if (!$this->filesystem->exists('gcc-version')) {
-            $this->filesystem->system('gcc -dumpversion', 'stdout', 'gcc-version');
-        }
+        return 0 === $exit;
+    }
 
-        return self::parseGccVersion($this->filesystem->file('gcc-version'));
+    private function isRoot(): bool
+    {
+        return '0' === trim((string)exec('id -u 2>/dev/null'));
     }
 
     /**
@@ -2975,16 +2981,17 @@ final class Compiler
 
     /**
      * The compiler the pre-compiled header is built with: the generated
-     * Makefile's `CC`, which its recipes use. configure is run with
-     * `CC="gcc"`, but autoconf may append a language standard to it
-     * (`gcc -std=gnu23` with Apple clang on macOS 15), and clang rejects a PCH
-     * built for another standard outright where GCC would only ignore it.
+     * Makefile's `CC`, which its recipes use. autoconf may append a language
+     * standard to the one configure is run with (`gcc -std=gnu23` with Apple
+     * clang on macOS 15), and clang rejects a PCH built for another standard
+     * outright where GCC would only ignore it.
      *
-     * Plain `gcc` is the fallback before the project has been configured.
+     * Before the project has been configured there is no Makefile, and it is the
+     * compiler configure will be run with.
      */
     private function precompiledHeaderCompiler(string $extPath): string
     {
-        return $this->makefileVariable($extPath, 'CC') ?? 'gcc';
+        return $this->makefileVariable($extPath, 'CC') ?? CCompiler::fromEnvironment()->command();
     }
 
     /**
@@ -3066,7 +3073,7 @@ final class Compiler
      * one belonging to the `php-config` in the PATH.
      *
      * The installed file is confirmed to be at the destination instead of being
-     * assumed, because `make install` runs through `sudo` and its outcome is
+     * assumed, because `make install` may run through `sudo` and its outcome is
      * not what install() checks. Reporting a directory the extension is not in
      * would be a worse answer than reporting none.
      *

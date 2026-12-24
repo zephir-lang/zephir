@@ -31,11 +31,13 @@ use Zephir\Parser\Parser;
  */
 final class PrecompiledHeaderTest extends TestCase
 {
+    private string|false $originalCc;
     private string $originalCwd;
     private string $projectDir;
 
     protected function setUp(): void
     {
+        $this->originalCc  = getenv('CC');
         $this->originalCwd = getcwd();
         $this->projectDir  = sys_get_temp_dir() . '/zephir-pch-' . uniqid('', true);
         mkdir($this->projectDir . '/ext/kernel', 0755, true);
@@ -45,6 +47,7 @@ final class PrecompiledHeaderTest extends TestCase
     protected function tearDown(): void
     {
         putenv('ZEPHIR_NO_PCH');
+        putenv(false === $this->originalCc ? 'CC' : 'CC=' . $this->originalCc);
         chdir($this->originalCwd);
         $this->removeRecursively($this->projectDir);
     }
@@ -201,9 +204,17 @@ final class PrecompiledHeaderTest extends TestCase
         $this->assertSame('gcc -std=gnu23', $this->invokePchCompiler($this->createCompiler()));
     }
 
-    public function testHeadersArePreCompiledWithGccBeforeTheProjectIsConfigured(): void
+    /**
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public function testHeadersArePreCompiledWithTheChosenCompilerBeforeTheProjectIsConfigured(): void
     {
-        $this->assertSame('gcc', $this->invokePchCompiler($this->createCompiler()));
+        putenv('CC=ccache clang');
+
+        $this->assertSame(
+            escapeshellarg('ccache') . ' ' . escapeshellarg('clang'),
+            $this->invokePchCompiler($this->createCompiler())
+        );
     }
 
     public function testMakefileVariableIsReadWhenPlain(): void
