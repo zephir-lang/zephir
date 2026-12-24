@@ -33,14 +33,12 @@ final class StringOffsetErrorsTest extends TestCase
 
     protected function setUp(): void
     {
-        putenv('ZEPHIR_FORCE_PHP_PARSER=1');
         $this->setUpZephirRunner();
     }
 
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     public function testAppendingToAStringIsRejected(): void

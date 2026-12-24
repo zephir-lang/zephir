@@ -236,8 +236,8 @@ final class StaticConstantFoldingDisabledTest extends TestCase
          * Expected values are what a plain PHP twin of these classes prints on
          * 8.0 through 8.5: declaration defaults hold the constant's value, and a
          * subclass overriding `OWN` does not change what `self::OWN` meant in
-         * an initializer. Reflection reports the defaults too. `static::` is covered by tests/zept/issue2711_*.zept,
-         * and through ext-zephir_parser by ParserExtensionGrammarTest.
+         * an initializer. Reflection reports the defaults too. `static::` is
+         * covered by tests/zept/issue2711_*.zept.
          */
         $this->assertSame(
             '["own","parent","parent","interface",2,"own","own","own",7,1.5,true,"own","own","own",8,"own","own",8,"own!",1,7,"own"]',

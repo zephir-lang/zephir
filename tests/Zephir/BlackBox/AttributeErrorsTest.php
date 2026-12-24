@@ -28,9 +28,6 @@ use function ucfirst;
  * Zephir folds the argument during `generate` and anything it cannot fold is a
  * compile error rather than a deferred one.
  *
- * The pure-PHP parser is forced so the checks do not depend on the attribute
- * grammar being present in the installed C extension.
- *
  * @see https://github.com/zephir-lang/zephir/issues/2466
  */
 final class AttributeErrorsTest extends TestCase
@@ -39,14 +36,12 @@ final class AttributeErrorsTest extends TestCase
 
     protected function setUp(): void
     {
-        putenv('ZEPHIR_FORCE_PHP_PARSER=1');
         $this->setUpZephirRunner();
     }
 
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     /**

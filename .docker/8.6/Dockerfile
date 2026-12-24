@@ -15,15 +15,13 @@ RUN apt update -y && apt install -y \
     libzip-dev
 
 # The PHP 8.6 images ship neither PEAR (so no `pecl`) nor mbstring.
-RUN for pkg in psr-1.2.0 zephir_parser-2.13.0; do \
-        curl -fsSL "https://pecl.php.net/get/${pkg}.tgz" | tar xz -C /tmp && \
-        (cd "/tmp/${pkg}" && phpize && ./configure && make && make install) && \
-        rm -rf "/tmp/${pkg}" || exit 1; \
-    done
+RUN curl -fsSL "https://pecl.php.net/get/psr-1.2.0.tgz" | tar xz -C /tmp && \
+    (cd /tmp/psr-1.2.0 && phpize && ./configure && make && make install) && \
+    rm -rf /tmp/psr-1.2.0
 
 RUN docker-php-ext-configure mbstring --disable-mbregex && \
     docker-php-ext-install zip gmp intl mysqli mbstring && \
-    docker-php-ext-enable psr zephir_parser
+    docker-php-ext-enable psr
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 # Bash script with helper aliases

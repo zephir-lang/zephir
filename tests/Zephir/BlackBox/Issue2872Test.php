@@ -14,19 +14,14 @@ declare(strict_types=1);
 namespace Zephir\Test\BlackBox;
 
 use PHPUnit\Framework\TestCase;
-use Zephir\Parser\Php\PhpParser;
 
 use function dirname;
 use function file_get_contents;
 use function file_put_contents;
-use function function_exists;
-use function is_array;
 use function is_dir;
 use function mkdir;
-use function putenv;
 use function sprintf;
 use function strtolower;
-use function zephir_parse_file;
 
 /**
  * A property shortcut takes a visibility, such as `protected get`, and the
@@ -65,7 +60,6 @@ final class Issue2872Test extends TestCase
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     public function testProtectedGetterAndSetterAreProtected(): void
@@ -160,7 +154,7 @@ final class Issue2872Test extends TestCase
             {
                 use HoldsThing;
             }
-            ZEP, false, [
+            ZEP, [
             'traits/collaborator.zep' => "namespace Probe\\Traits;\n\nclass Collaborator\n{\n}",
             'traits/holdsthing.zep'   => <<<'ZEP'
                 namespace Probe\Traits;
@@ -178,27 +172,6 @@ final class Issue2872Test extends TestCase
             $header
         );
         $this->assertStringContainsString('ZEND_ARG_OBJ_INFO(0, thing, Probe\\\\Traits\\\\Collaborator, 0)', $header);
-    }
-
-    public function testExtensionParserAgrees(): void
-    {
-        if (!$this->extensionParsesShortcutVisibility()) {
-            $this->markTestSkipped('Needs an ext-zephir_parser that parses a visibility on a property shortcut.');
-        }
-
-        $this->assertSame(
-            (new PhpParser())->parse(self::HOLDER, 'holder.zep'),
-            zephir_parse_file(self::HOLDER, 'holder.zep')
-        );
-
-        $fromExtension = (string) file_get_contents(
-            $this->generateProject('Holder', self::HOLDER) . '/ext/probe/holder.zep.h'
-        );
-        $fromPurePhp   = (string) file_get_contents(
-            $this->generateProject('Holder', self::HOLDER, true) . '/ext/probe/holder.zep.h'
-        );
-
-        $this->assertSame($fromPurePhp, $fromExtension);
     }
 
     /**
@@ -223,10 +196,9 @@ final class Issue2872Test extends TestCase
     private function generateProject(
         string $className,
         string $source,
-        bool $forcePhpParser = false,
         array $otherFiles = []
     ): string {
-        $result = $this->generate($className, $source, $forcePhpParser, $otherFiles);
+        $result = $this->generate($className, $source, $otherFiles);
         $this->assertSame(0, $result['exitCode'], $result['stdout'] . $result['stderr']);
 
         return $this->outputDir() . '/probe';
@@ -237,7 +209,7 @@ final class Issue2872Test extends TestCase
      */
     private function generateFailing(string $className, string $source): array
     {
-        $result = $this->generate($className, $source, false);
+        $result = $this->generate($className, $source);
         $this->assertNotSame(0, $result['exitCode'], $result['stdout'] . $result['stderr']);
 
         return $result;
@@ -246,12 +218,8 @@ final class Issue2872Test extends TestCase
     /**
      * @return array{exitCode: int, stdout: string, stderr: string}
      */
-    private function generate(string $className, string $source, bool $forcePhpParser, array $otherFiles = []): array
+    private function generate(string $className, string $source, array $otherFiles = []): array
     {
-        if ($forcePhpParser) {
-            putenv('ZEPHIR_FORCE_PHP_PARSER=1');
-        }
-
         $projectDir = $this->outputDir() . '/probe';
         $this->removePath($projectDir);
         $this->cleanupPath($projectDir);
@@ -267,16 +235,5 @@ final class Issue2872Test extends TestCase
         }
 
         return $this->runZephir('generate --no-ansi', $projectDir);
-    }
-
-    private function extensionParsesShortcutVisibility(): bool
-    {
-        if (!function_exists('zephir_parse_file')) {
-            return false;
-        }
-
-        $ir = zephir_parse_file('class X { protected a { protected get }; }', '(eval code)');
-
-        return is_array($ir) && 'error' !== ($ir['type'] ?? $ir[0]['type'] ?? null);
     }
 }

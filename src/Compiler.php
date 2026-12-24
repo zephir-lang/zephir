@@ -2006,7 +2006,6 @@ final class Compiler
      * Loads a class definition in an external dependency.
      *
      * @throws CompilerException
-     * @throws IllegalStateException
      * @throws ParseException
      */
     public function loadExternalClass(string $className, string $location): bool
@@ -2910,15 +2909,9 @@ final class Compiler
 
     /**
      * Pre-compiles classes creating a CompilerFile definition.
-     *
-     * @throws IllegalStateException
      */
     private function preCompile(string $filePath): void
     {
-        if (!$this->parserManager->isAvailable()) {
-            throw new IllegalStateException($this->parserManager->requirements());
-        }
-
         if (preg_match('#\.zep$#', $filePath)) {
             $className = str_replace(DIRECTORY_SEPARATOR, '\\', $filePath);
             $className = preg_replace('#.zep$#', '', $className);
@@ -3213,7 +3206,6 @@ final class Compiler
     /**
      * Recursively pre-compiles all sources found in the given path.
      *
-     * @throws IllegalStateException
      * @throws InvalidArgumentException
      */
     private function recursivePreCompile(string $path): void
