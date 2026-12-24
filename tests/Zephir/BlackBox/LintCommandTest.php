@@ -90,6 +90,21 @@ final class LintCommandTest extends TestCase
     }
 
     /**
+     * The sources of `DEMO` may live in `demo/`, as for `generate`. See #1626.
+     */
+    public function testFindsTheSourcesInADirectoryOfAnotherCase(): void
+    {
+        file_put_contents($this->cwd . '/config.json', '{"namespace": "DEMO"}');
+        $this->write('demo/other.zep', self::VALID);
+        $this->write('demo/valid.zep', self::VALID);
+
+        $result = $this->lint();
+
+        $this->assertSame(['No syntax errors detected in 2 files'], $result['stdout']);
+        $this->assertSame(0, $result['exitCode']);
+    }
+
+    /**
      * The syntax is all that is checked: `generate` rejects this class name.
      */
     public function testChecksTheSyntaxOnly(): void

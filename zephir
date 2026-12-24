@@ -803,7 +803,7 @@ function compile(bool $development = false, ?int $jobs = null, mixed $phpConfig 
 
 function install(bool $development = false, ?int $jobs = null): bool
 {
-    global $compiler, $config;
+    global $compiler;
 
     try {
         $installedInto = $compiler->install($development, $jobs);
@@ -827,9 +827,9 @@ function install(bool $development = false, ?int $jobs = null): bool
             : sprintf('Extension installed into %s', $installedInto),
     ];
 
-    if (!extension_loaded($config->get('namespace'))) {
-        // The installed file is named after `extension-name` where the project
-        // configures one, which is not necessarily the namespace.
+    // The extension is named after `extension-name` where the project
+    // configures one, which is not necessarily the namespace.
+    if (!extension_loaded($compiler->getExtensionFileName())) {
         $success[] = sprintf('Add "extension=%s.so" to your php.ini', $compiler->getExtensionFileName());
     }
 

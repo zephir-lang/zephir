@@ -535,6 +535,6 @@ if test "$PHP_STUB" = "yes"; then
 	dnl function has always taken zval** since PHP 7.0. ZEPHIR_Z_PARAM_ARRAY
 	dnl now unconditionally feeds the zval* companion. See kernel/main.h.
 
-	PHP_INSTALL_HEADERS([ext/stub], [php_STUB.h])
+	PHP_INSTALL_HEADERS([ext/stub], [php_stub.h])
 
 fi

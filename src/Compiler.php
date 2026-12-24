@@ -34,6 +34,7 @@ use Zephir\Code\Builder\Struct;
 use Zephir\Code\Printer;
 use Zephir\Compiler\CompilerFileFactory;
 use Zephir\Compiler\FileInterface;
+use Zephir\Compiler\SourceDirectory;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\IllegalStateException;
 use Zephir\Exception\InvalidArgumentException;
@@ -553,6 +554,9 @@ final class Compiler
      */
     public function createConfigFiles(string $project): bool
     {
+        $extension = new ExtensionName($project);
+        $project   = $extension->symbol();
+
         $contentM4 = $this->backend->getTemplateFileContents('config.m4');
         if (empty($contentM4)) {
             throw new Exception("Template config.m4 doesn't exist");
@@ -574,7 +578,7 @@ final class Compiler
         if ($exportClasses) {
             $compiledHeaders = array_map(fn($file) => str_replace('.c', '.zep.h', $file), $this->compiledFiles);
         } else {
-            $compiledHeaders = ['php_' . strtoupper($project) . '.h'];
+            $compiledHeaders = ['php_' . $safeProject . '.h'];
         }
 
         /**
@@ -600,6 +604,8 @@ final class Compiler
          * Generate config.m4.
          */
         $toReplace = [
+            '%PROJECT_EXTNAME%'      => $extension->name(),
+            '%PROJECT_MODULE_NAME%'  => $this->sharedModuleM4($extension),
             '%PROJECT_LOWER_SAFE%'   => strtolower($safeProject),
             '%PROJECT_LOWER%'        => strtolower($project),
             '%PROJECT_UPPER%'        => strtoupper($project),
@@ -622,6 +628,7 @@ final class Compiler
          * Generate config.w32.
          */
         $toReplace = [
+            '%PROJECT_EXTNAME%'      => $extension->name(),
             '%PROJECT_LOWER_SAFE%'   => strtolower($safeProject),
             '%PROJECT_LOWER%'        => strtolower($project),
             '%PROJECT_UPPER%'        => strtoupper($project),
@@ -716,7 +723,7 @@ final class Compiler
         }
 
         $toReplace = [
-            '%PROJECT_LOWER%' => strtolower($project),
+            '%PROJECT_LOWER%' => $extension->name(),
         ];
 
         foreach ($toReplace as $mark => $replace) {
@@ -731,6 +738,23 @@ final class Compiler
     }
 
     /**
+     * The m4 that names the module file when the extension name has a hyphen.
+     *
+     * PHP_NEW_EXTENSION() makes shell variables out of the name it is given,
+     * so it gets the symbol, and only the PHP_SHARED_MODULE() it calls for the
+     * module file gets the name. The override removes itself on that call.
+     */
+    private function sharedModuleM4(ExtensionName $extension): string
+    {
+        if ($extension->name() === $extension->symbol()) {
+            return '';
+        }
+
+        return 'm4_pushdef([PHP_SHARED_MODULE], [m4_popdef([PHP_SHARED_MODULE])'
+            . 'PHP_SHARED_MODULE([' . $extension->name() . '], m4_shift($@))])' . "\n\t";
+    }
+
+    /**
      * Create project.c and project.h according to the current extension.
      *
      * TODO: Move the part of the logic which depends on templates (backend-specific) to backend?
@@ -739,6 +763,9 @@ final class Compiler
      */
     public function createProjectFiles(string $project): bool
     {
+        $extension = new ExtensionName($project);
+        $project   = $extension->symbol();
+
         $needConfigure = $this->checkKernelFiles();
 
         /**
@@ -849,7 +876,7 @@ final class Compiler
             $initEntries,
             $globalsRelease,
             $requestGlobalsRelease,
-        ] = $this->processExtensionGlobals($project);
+        ] = $this->processExtensionGlobals($extension->name());
         if ('zend' == $project) {
             $safeProject = 'zend_';
         } else {
@@ -1050,7 +1077,7 @@ final class Compiler
             '%PROJECT_LOWER_SAFE%'       => strtolower($safeProject),
             '%PROJECT_LOWER%'            => strtolower($project),
             '%PROJECT_UPPER%'            => strtoupper($project),
-            '%PROJECT_EXTNAME%'          => strtolower($project),
+            '%PROJECT_EXTNAME%'          => $extension->name(),
             '%PROJECT_NAME%'             => mb_convert_encoding($this->config->get('name'), 'ISO-8859-1', 'UTF-8'),
             '%PROJECT_AUTHOR%'           => mb_convert_encoding($this->config->get('author'), 'ISO-8859-1', 'UTF-8'),
             '%PROJECT_VERSION%'          => mb_convert_encoding($this->config->get('version'), 'ISO-8859-1', 'UTF-8'),
@@ -1139,14 +1166,15 @@ final class Compiler
      * The extension namespace as it is spelled in the source, e.g. "Acme\One"
      * for `"namespace": "acme\\one"`.
      *
-     * config.json's `namespace` is lower case by convention, but the kernel
-     * classes are registered under the namespace the .zep files actually
-     * declare, so take it from a compiled class and fall back to the config
-     * only for a project that defines none. The whole namespace, not its root
-     * segment, names the kernel classes: two extensions sharing a root, such as
-     * Acme\One and Acme\Two, would otherwise register the same class, and PHP
-     * replaces and frees the first one's entry (#2895). Closures are skipped,
-     * as their classes carry the config's lower-case spelling.
+     * config.json's `namespace` is lower case by convention, and so may be the
+     * path of a source file, but the kernel classes are registered under the
+     * namespace the .zep files actually declare, so take it from a compiled
+     * class and fall back to the config only for a project that defines none.
+     * The whole namespace, not its root segment, names the kernel classes: two
+     * extensions sharing a root, such as Acme\One and Acme\Two, would otherwise
+     * register the same class, and PHP replaces and frees the first one's entry
+     * (#2895). Closures are skipped, as their classes carry the config's
+     * spelling.
      */
     private function properCaseExtensionNamespace(): string
     {
@@ -1154,12 +1182,13 @@ final class Compiler
         $segments  = explode('\\', $namespace);
         $prefix    = strtolower($namespace) . '\\';
 
-        foreach ($this->definitions as $completeName => $definition) {
-            if ($definition->isClosure() || !str_starts_with(strtolower((string)$completeName), $prefix)) {
+        foreach ($this->definitions as $definition) {
+            $declared = $definition->getNamespace();
+            if ($definition->isClosure() || !str_starts_with(strtolower($declared) . '\\', $prefix)) {
                 continue;
             }
 
-            return implode('\\', array_slice(explode('\\', (string)$completeName), 0, count($segments)));
+            return implode('\\', array_slice(explode('\\', $declared), 0, count($segments)));
         }
 
         return implode('\\', array_map('ucfirst', $segments));
@@ -1177,6 +1206,12 @@ final class Compiler
          * Get global namespace.
          */
         $namespace = $this->checkDirectory();
+
+        /**
+         * Read first, so that a name that cannot be built is reported before
+         * anything is written.
+         */
+        $extensionName = $this->getExtensionFileName();
 
         /**
          * Check whether there are external dependencies.
@@ -1455,8 +1490,6 @@ final class Compiler
         /**
          * Round 4. Create config.m4 and config.w32 files / Create project.c and project.h files.
          */
-        $extensionName = $this->getExtensionFileName();
-
         $needConfigure = $this->createConfigFiles($extensionName);
         $needConfigure |= $this->createProjectFiles($extensionName);
         $needConfigure |= $this->checkIfPhpized();
@@ -1708,17 +1741,16 @@ final class Compiler
      *
      * This is what `ext/modules/` and the extension directory hold, and what a
      * php.ini `extension=` line names: the configured `extension-name` when the
-     * project sets one, the namespace otherwise.
+     * project sets one, the namespace otherwise, in lower case.
+     *
+     * @throws Exception
      */
     public function getExtensionFileName(): string
     {
-        $extensionName = $this->config->get('extension-name');
-
-        if (!empty($extensionName) && is_string($extensionName)) {
-            return $extensionName;
-        }
-
-        return str_replace('\\', '_', (string)$this->config->get('namespace'));
+        return ExtensionName::of(
+            (string)$this->config->get('namespace'),
+            $this->config->get('extension-name')
+        )->name();
     }
 
     /**
@@ -2438,7 +2470,8 @@ final class Compiler
         array &$globalsRelease,
         array &$requestRelease,
     ): void {
-        $default = $global->cDefault($namespace);
+        $symbol  = (new ExtensionName($namespace))->symbol();
+        $default = $global->cDefault($symbol);
         if ('' !== $default) {
             $globalsDefault[(int) $global->isModule()][] = $default;
         }
@@ -2453,17 +2486,17 @@ final class Compiler
          * global's own scope: it is persistent memory, freed only when it is
          * replaced or when the globals are destroyed.
          */
-        $ownedInit = $global->ownedInit($namespace);
+        $ownedInit = $global->ownedInit($symbol);
         if ('' !== $ownedInit) {
             $globalsDefault[1][] = $ownedInit;
-            $globalsRelease[]    = $global->ownedRelease($namespace);
+            $globalsRelease[]    = $global->ownedRelease($symbol);
         }
 
         /**
          * Looked up on the first globals_set() of each thread, so it starts
          * empty once per thread, like the owned copy.
          */
-        $iniEntryInit = $global->iniEntryInit($namespace);
+        $iniEntryInit = $global->iniEntryInit($symbol);
         if ('' !== $iniEntryInit) {
             $globalsDefault[1][] = $iniEntryInit;
         }
@@ -2561,7 +2594,7 @@ final class Compiler
             ],
             [
                 $this->config->get('version'),
-                ucfirst($this->config->get('namespace')),
+                $this->properCaseExtensionNamespace(),
             ],
             $this->config->get('path', 'stubs')
         );
@@ -2652,7 +2685,7 @@ final class Compiler
      */
     public function sourceDirectory(): string
     {
-        return str_replace('\\', DIRECTORY_SEPARATOR, $this->projectNamespace());
+        return SourceDirectory::locate($this->projectNamespace());
     }
 
     /**
