@@ -13,270 +13,227 @@ declare(strict_types=1);
 
 namespace Zephir\Documentation;
 
-use function strlen;
+use function array_fill;
+use function explode;
+use function implode;
+use function ltrim;
+use function max;
+use function preg_match;
+use function preg_replace;
+use function str_split;
+use function str_starts_with;
+use function substr;
 use function trim;
 
-use const PHP_EOL;
+use const PREG_OFFSET_CAPTURE;
 
 /**
- * Helper to parse raw docblocks to structured object.
+ * Splits a docblock into its summary, its description and its tags.
+ *
+ * A tag starts a line. An `@` further on, as in an email address, and anything
+ * inside a fenced code sample are text.
  */
 class DocblockParser
 {
-    protected $annotation;
-    /**
-     * Tracks the depth of brackets/braces/parens/angles opened inside the
-     * current annotation body. Multi-line PHPStan/PSALM annotations
-     * (`@phpstan-type Foo array{...}`, multi-line `@method` signatures,
-     * generic types split across lines, etc.) only terminate when this
-     * counter is back to zero, so newlines inside an unclosed structure
-     * keep accumulating into the same annotation rather than splitting it.
-     */
-    protected $annotationBracketDepth = 0;
-    protected $annotationLen;
-    protected $annotationNameOpen;
-    protected $annotationOpen;
-    protected $commentOpen;
-
-    // Parsing helpers
-    protected $currentAnnotationContentStr;
-    protected $currentAnnotationStr;
-    protected $currentChar;
-    protected $currentCharIndex;
-    protected $currentLine;
-    protected $descriptionOpen;
-    protected $descriptionStr;
-
-    // parsed data
-    /**
-     * @var Docblock
-     */
-    protected $docblockObj;
-    protected $ignoreSpaces;
-    protected $ignoreStar;
-    protected $summaryOpen;
-    protected $summaryStr;
+    private ?Docblock $docblock = null;
 
     /**
+     * @param string $annotation the docblock, with or without the slashes of
+     *                           its delimiters: the parser drops them
      */
-    public function __construct(string $annotation)
+    public function __construct(protected string $annotation)
     {
-        $this->annotation = $annotation;
     }
 
     /**
-     * return the parsed docblock. It will return null until you run the parse() method.
+     * The lines of a text that belong to a fenced code sample, fences
+     * included, as keys. A fence may be the first thing in a list item, and
+     * one that never closes is text.
      *
-     * @return Docblock the parsed docblock
-     */
-    public function getParsedDocblock()
-    {
-        return $this->docblockObj;
-    }
-
-    /**
-     * Parses the internal annotation string.
+     * @param list<string> $lines
      *
-     * @return Docblock the parsed docblock
+     * @return array<int, true>
      */
-    public function parse()
+    public static function fencedLines(array $lines): array
     {
-        $this->docblockObj = new Docblock();
-
-        $this->ignoreSpaces           = false;
-        $this->ignoreStar             = true;
-        $this->commentOpen            = false;
-        $this->annotationNameOpen     = false;
-        $this->annotationOpen         = false;
-        $this->annotationBracketDepth = 0;
-        $this->summaryOpen            = true;
-        $this->descriptionOpen        = false;
-
-        $this->currentAnnotationStr        = null;
-        $this->currentAnnotationContentStr = null;
-
-        $this->summaryStr     = '';
-        $this->descriptionStr = '';
-
-        $this->currentLine      = 0;
-        $this->currentCharIndex = 0;
-        $this->annotationLen    = strlen($this->annotation);
-        $this->currentChar      = $this->annotation[0];
-
-        while (null !== $this->currentChar) {
-            $currentChar = $this->currentChar;
-
-            if ($this->ignoreSpaces && ctype_space($currentChar)) {
-            } else {
-                if (!$this->commentOpen) {
-                    if ('/' == $currentChar) {
-                        if ('*' == $this->nextCharacter() && '*' == $this->nextCharacter()) {
-                            $this->commentOpen = true;
-                        } else {
-                            continue;
-                        }
-                    }
-                } else {
-                    if ('*' == $currentChar) {
-                        $nextCharacter = $this->nextCharacter();
-                        if ('/' == $nextCharacter) {
-                            // stop annotation parsing on end of comment
-                            $this->__tryRegisterAnnotation();
-                            break;
-                        } elseif ($this->ignoreStar) {
-                            if (' ' == $nextCharacter) {
-                                $this->nextCharacter();
-                            }
-                            continue;
-                        }
-                    }
-
-                    if ('@' == $currentChar) {
-                        $this->descriptionStr = trim($this->descriptionStr);
-                        if ($this->descriptionOpen && $this->descriptionStr !== '') {
-                            $this->descriptionOpen = false;
-                        }
-
-                        $this->currentAnnotationStr        = '';
-                        $this->currentAnnotationContentStr = '';
-
-                        $this->ignoreSpaces       = false;
-                        $this->annotationNameOpen = true;
-                    } elseif ($this->annotationNameOpen || $this->annotationOpen) {
-                        // stop annotation parsing on new line, unless we are
-                        // inside an unclosed bracket/brace/paren/angle (then
-                        // the annotation body keeps growing across lines).
-                        if ("\n" == $currentChar || "\r" == $currentChar) {
-                            if ($this->annotationOpen && $this->annotationBracketDepth > 0) {
-                                // collapse line break into a single space so
-                                // the downstream type parser sees clean
-                                // whitespace; leading `*` of the next line is
-                                // swallowed by $ignoreStar below.
-                                $this->currentAnnotationContentStr .= ' ';
-                            } else {
-                                $this->__tryRegisterAnnotation();
-                            }
-
-                            $this->ignoreSpaces = false;
-                            $this->ignoreStar   = true;
-                        } elseif ($this->annotationNameOpen) {
-                            if (ctype_space($currentChar)) {
-                                $this->annotationNameOpen = false;
-                                $this->annotationOpen     = true;
-                            } else {
-                                $this->currentAnnotationStr .= $currentChar;
-                            }
-                        } elseif ($this->annotationOpen) {
-                            if (
-                                '{' === $currentChar
-                                || '(' === $currentChar
-                                || '[' === $currentChar
-                                || '<' === $currentChar
-                            ) {
-                                ++$this->annotationBracketDepth;
-                            } elseif (
-                                '}' === $currentChar
-                                || ')' === $currentChar
-                                || ']' === $currentChar
-                                || '>' === $currentChar
-                            ) {
-                                if ($this->annotationBracketDepth > 0) {
-                                    --$this->annotationBracketDepth;
-                                }
-                            }
-                            $this->currentAnnotationContentStr .= $currentChar;
-                        }
-                    } elseif ($this->summaryOpen) {
-                        // stop summary on new line
-                        if ($this->summaryStr !== '' && ("\n" == $currentChar || "\r" == $currentChar)) {
-                            $this->summaryOpen     = false;
-                            $this->descriptionOpen = true;
-                            $this->ignoreStar      = true;
-                        } else {
-                            $this->summaryStr .= $currentChar;
-                        }
-                    } elseif ($this->descriptionOpen) {
-                        // stop description on new line
-                        if ("\n" == $currentChar || "\r" == $currentChar) {
-                            $this->descriptionStr .= PHP_EOL;
-                        } else {
-                            $this->descriptionStr .= $currentChar;
-                        }
-                    }
-                }
+        $fenced = [];
+        $open   = null;
+        foreach ($lines as $i => $line) {
+            if (1 !== preg_match('/^\s*(?:[-*+]\s+|\d+[.)]\s+)?```/', $line)) {
+                continue;
             }
 
-            $this->nextCharacter();
+            if (null === $open) {
+                $open = $i;
+                continue;
+            }
+
+            $fenced += array_fill($open, $i - $open + 1, true);
+            $open    = null;
         }
 
-        $this->docblockObj->setSummary(trim($this->summaryStr));
-        $this->docblockObj->setDescription(trim($this->descriptionStr));
-
-        return $this->docblockObj;
+        return $fenced;
     }
 
     /**
-     * @param string $name   the annotation name
-     * @param string $string the annotation name
-     *
-     * @return Annotation
+     * The parsed docblock, or null until parse() has run.
      */
-    private function __createAnnotation(string $name, string $string)
+    public function getParsedDocblock(): ?Docblock
     {
+        return $this->docblock;
+    }
+
+    public function parse(): Docblock
+    {
+        $docblock = new Docblock();
+        $lines    = $this->lines();
+        $fenced   = self::fencedLines($lines);
+        $prose    = [];
+
+        /** @var array{name: string, value: string, depth: int}|null $tag */
+        $tag = null;
+
+        foreach ($lines as $i => $line) {
+            $trimmed = trim($line);
+
+            if (!isset($fenced[$i]) && 1 === preg_match('/^@(\S+)(.*)$/', $trimmed, $matches)) {
+                $this->addTag($docblock, $tag);
+                $tag = [
+                    'name'  => $matches[1],
+                    'value' => $matches[2],
+                    'depth' => $this->bracketDepth($matches[2], 0),
+                ];
+                continue;
+            }
+
+            if (null !== $tag && ('' !== $trimmed || $tag['depth'] > 0 || isset($fenced[$i]))) {
+                /**
+                 * A tag goes on until the next one or a blank line. While a
+                 * bracket of a PHPStan type, such as `array{`, is open, blank
+                 * lines don't end it and the lines become one.
+                 */
+                $tag['value'] .= ($tag['depth'] > 0 ? ' ' : "\n") . $trimmed;
+                $tag['depth'] = $this->bracketDepth($trimmed, $tag['depth']);
+                continue;
+            }
+
+            $this->addTag($docblock, $tag);
+            $tag     = null;
+            $prose[] = $line;
+        }
+
+        $this->addTag($docblock, $tag);
+
+        [$summary, $description] = $this->splitProse($prose);
+
+        $docblock->setText(implode("\n", $lines));
+        $docblock->setSummary($summary);
+        $docblock->setDescription($description);
+
+        return $this->docblock = $docblock;
+    }
+
+    /**
+     * @param array{name: string, value: string, depth: int}|null $tag
+     */
+    private function addTag(Docblock $docblock, ?array $tag): void
+    {
+        if (null === $tag) {
+            return;
+        }
+
+        ['name' => $name, 'value' => $value] = $tag;
+
         switch ($name) {
             case 'link':
-                $annotation = new Annotation\Link($name, $string);
+                $annotation = new Annotation\Link($name, $value);
                 $annotation->getLinkText();
                 break;
 
             case 'return':
-                $annotation = new Annotation\ReturnAnnotation($name, $string);
+                $annotation = new Annotation\ReturnAnnotation($name, $value);
                 $annotation->getReturnType();
                 break;
 
             case 'see':
-                $annotation = new Annotation\See($name, $string);
+                $annotation = new Annotation\See($name, $value);
                 $annotation->getResource();
                 break;
 
             default:
-                $annotation = new Annotation($name, $string);
-                break;
+                $annotation = new Annotation($name, $value);
         }
 
-        return $annotation;
+        $docblock->addAnnotation($annotation);
     }
 
     /**
-     * check if there is a currently parsed annotation, registers it, and stops the current annotation parsing.
+     * How many brackets are still open after the text, never below zero: a
+     * stray closing one opens nothing.
      */
-    private function __tryRegisterAnnotation(): void
+    private function bracketDepth(string $text, int $depth): int
     {
-        if (($this->annotationNameOpen || $this->annotationOpen) && $this->currentAnnotationStr !== '') {
-            $annotation = $this->__createAnnotation($this->currentAnnotationStr, $this->currentAnnotationContentStr);
-            $this->docblockObj->addAnnotation($annotation);
+        foreach (str_split($text) as $char) {
+            $depth = match ($char) {
+                '{', '(', '[', '<' => $depth + 1,
+                '}', ')', ']', '>' => max(0, $depth - 1),
+                default            => $depth,
+            };
         }
 
-        $this->annotationNameOpen     = false;
-        $this->annotationOpen         = false;
-        $this->annotationBracketDepth = 0;
+        return $depth;
     }
 
     /**
-     * moves the current cursor to the next character.
+     * The lines of the comment, without its delimiters and the `*` each line
+     * after the first starts with. Indentation after that is kept.
      *
-     * @return string the new current character
+     * @return list<string>
      */
-    private function nextCharacter()
+    private function lines(): array
     {
-        ++$this->currentCharIndex;
+        $comment = preg_replace(['#^[\s/]*\*\*+#', '#\*+[\s/]*$#'], '', $this->annotation);
 
-        if ($this->annotationLen <= $this->currentCharIndex) {
-            $this->currentChar = null;
-        } else {
-            $this->currentChar = $this->annotation[$this->currentCharIndex];
+        $lines = [];
+        foreach (explode("\n", $comment) as $i => $line) {
+            $line = trim($line);
+            if (0 === $i) {
+                $lines[] = $line;
+                continue;
+            }
+
+            if (str_starts_with($line, '* ')) {
+                $line = substr($line, 2);
+            } elseif (str_starts_with($line, '*')) {
+                $line = ltrim(substr($line, 1));
+            }
+
+            $lines[] = $line;
         }
 
-        return $this->currentChar;
+        return explode("\n", trim(implode("\n", $lines), "\n"));
+    }
+
+    /**
+     * The summary is the first paragraph, up to a code sample.
+     *
+     * @param list<string> $lines
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function splitProse(array $lines): array
+    {
+        $prose = trim(implode("\n", $lines), "\n");
+        $end   = preg_match('/^\s*(?:$|```)/m', $prose, $matches, PREG_OFFSET_CAPTURE)
+            ? $matches[0][1]
+            : null;
+
+        $summary     = null === $end ? $prose : substr($prose, 0, $end);
+        $description = null === $end ? '' : substr($prose, $end);
+
+        return [
+            trim($summary),
+            trim(preg_replace("/\n{3,}/", "\n\n", $description), "\n"),
+        ];
     }
 }

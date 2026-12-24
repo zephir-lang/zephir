@@ -96,6 +96,7 @@ final class PhpStanTagValidatorTest extends TestCase
             'psalm-var non-empty-string'  => ['psalm-var', 'non-empty-string'],
             'phpstan-type basic'          => ['phpstan-type', 'FindParams array{conditions?: string, limit?: int}'],
             'phpstan-type simple-alias'   => ['phpstan-type', 'UserId int'],
+            'text on the next line'       => ['phpstan-return', "int\nthe number"],
             'psalm-type generic'          => ['psalm-type', 'List array<int, string>'],
         ];
     }
@@ -219,5 +220,28 @@ final class PhpStanTagValidatorTest extends TestCase
 
         $this->assertInstanceOf(\Zephir\Stubs\ValidationError::class, $error);
         $this->assertNotSame('', $error->message);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string|null, 2: string}>
+     */
+    public static function tagValueProvider(): iterable
+    {
+        yield 'type only'        => ['int', 'int', ''];
+        yield 'variable'         => ['int $a', 'int', '$a'];
+        yield 'text'             => ['Foo|null  the foo', 'Foo|null', 'the foo'];
+        yield 'space in generic' => ['array<string, int> $map text', 'array<string, int>', '$map text'];
+        yield 'shape'            => ['array{a: int, b?: string}[] x', 'array{a: int, b?: string}[]', 'x'];
+        yield 'text on next line' => ["int\nthe number", 'int', 'the number'];
+        yield 'nothing'          => ['', null, ''];
+        yield 'no type'          => ['$a the text', null, '$a the text'];
+    }
+
+    /**
+     * @dataProvider tagValueProvider
+     */
+    public function testSplitTypeFindsTheTypeAValueStartsWith(string $value, ?string $type, string $rest): void
+    {
+        $this->assertSame([$type, $rest], (new PhpStanTagValidator())->splitType($value));
     }
 }

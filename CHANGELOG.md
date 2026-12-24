@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Added a sub namespace to `zephir init`, such as `zephir init 'Main\First'` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
 - Added PHP's null coalescing operators, `a ?? b` and `let a ??= b`, also in constants and parameter defaults [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 - Added constant expressions as the default of a parameter, such as `int flags = self::A | self::B` or `string path = "a" . "b"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Added `zephir api --format=json`, or `"format": "json"` under `api` in `config.json`, to write the API to one `api.json` that phalcon/quill 0.6.0 reads (its model version 7) [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Added the class docblock, constants and properties to the pages of `zephir api` [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 
 ### Changed
 - Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
@@ -34,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed an offset of an array constant, such as `self::ARR[k]`, failing to compile [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 - Fixed a variable that every branch of an `if` assigns being reset before a branch reads it, such as `let x = x . "a"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
 - Fixed a variable assigned in only some branches being 0, 0.0 or false instead of null when read after them, and `isset` of its offset warning about it [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed the pages of `zephir api` showing `variable` for a parameter with no type or a union, `void` for a method with no return type and "Class" for an interface or trait, and listing methods PHP does not see [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed `zephir api` dropping every `*` of a docblock and cutting its text at an `@` inside a line or a code sample [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed the GitHub links of `zephir api` having backslashes on Windows [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed a comment above `namespace`, such as a licence, becoming the docblock of the class in stubs and `zephir api`, unlike PHP [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

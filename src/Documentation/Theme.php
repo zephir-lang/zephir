@@ -224,6 +224,17 @@ class Theme
     }
 
     /**
+     * The url of a class's page from the output root, or null for a class
+     * that has none, such as one of PHP's.
+     */
+    public function getClassUrl(string $name): ?string
+    {
+        $name = $this->documentation->findClassName($name);
+
+        return null === $name ? null : Documentation::classUrl($name);
+    }
+
+    /**
      * Get assets from the theme info (theme.json file placed inside the theme directory).
      *
      * @param string $name

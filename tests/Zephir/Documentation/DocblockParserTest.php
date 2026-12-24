@@ -281,4 +281,110 @@ final class DocblockParserTest extends TestCase
         $this->assertCount(1, $actual->getAnnotationsByType('param'));
         $this->assertCount(1, $actual->getAnnotationsByType('return'));
     }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2: string, 3: array<string, string>}>
+     */
+    public static function proseProvider(): iterable
+    {
+        yield 'an asterisk in the text' => [
+            "/**\n * a * b, **bold**\n *\n * * item\n * * other\n */",
+            'a * b, **bold**',
+            "* item\n* other",
+            [],
+        ];
+
+        yield 'an @ inside a line' => [
+            "/**\n * Ask team@example.com.\n *\n * Or @me.\n * @param int \$a from b@c\n */",
+            'Ask team@example.com.',
+            'Or @me.',
+            ['param' => 'int $a from b@c'],
+        ];
+
+        yield 'a summary of several lines' => [
+            "/**\n * One\n * summary.\n *\n * Two.\n *\n *\n * Three.\n */",
+            "One\nsummary.",
+            "Two.\n\nThree.",
+            [],
+        ];
+
+        yield 'a sample right after the summary' => [
+            "/**\n * Summary.\n * ```php\n * @tag();\n *\n *     \$a * 2;\n * ```\n */",
+            'Summary.',
+            "```php\n@tag();\n\n    \$a * 2;\n```",
+            [],
+        ];
+
+        yield 'a tag of several lines' => [
+            "/**\n * @param int \$a the first\n *               one\n * @return int\n *\n * Text after tags.\n */",
+            'Text after tags.',
+            '',
+            ['param' => "int \$a the first\none", 'return' => 'int'],
+        ];
+
+        yield 'a comment within doubled slashes' => ['//** Text. *//', 'Text.', '', []];
+
+        yield 'a comment without slashes' => ["**\n * Text.\n *", 'Text.', '', []];
+
+        yield 'bold on the first line' => ['/** **Bold** text. */', '**Bold** text.', '', []];
+
+        yield 'a fence that never closes' => [
+            "/**\n * Text.\n * ```\n * sample\n * @return int\n */",
+            'Text.',
+            "```\nsample",
+            ['return' => 'int'],
+        ];
+
+        yield 'a sample in a tag' => [
+            "/**\n * @example\n * ```\n * a();\n *\n * @b;\n * ```\n *\n * Text.\n */",
+            'Text.',
+            '',
+            ['example' => "```\na();\n\n@b;\n```"],
+        ];
+
+        yield 'one line' => ['/** @var int|null */', '', '', ['var' => 'int|null']];
+
+        yield 'one line of text' => ['/** Text. */', 'Text.', '', []];
+
+        yield 'nothing' => ['/** */', '', '', []];
+
+        yield 'an extra closing asterisk' => ["/**\n * Text.\n **/", 'Text.', '', []];
+
+        yield 'Windows line endings' => [
+            "/**\r\n * Text.\r\n *\r\n * More.\r\n * @return int\r\n */",
+            'Text.',
+            'More.',
+            ['return' => 'int'],
+        ];
+    }
+
+    /**
+     * @dataProvider proseProvider
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1799
+     */
+    public function testShouldTellTextFromTags(
+        string $comment,
+        string $summary,
+        string $description,
+        array $tags
+    ): void {
+        $docblock = (new DocblockParser($comment))->parse();
+
+        $actual = [];
+        foreach ($docblock->getAnnotations() as $annotation) {
+            $actual[$annotation->getName()] = $annotation->getString();
+        }
+
+        $this->assertSame($summary, $docblock->getSummary());
+        $this->assertSame($description, $docblock->getDescription());
+        $this->assertSame($tags, $actual);
+    }
+
+    public function testShouldKeepTheWholeText(): void
+    {
+        $docblock = (new DocblockParser("/**\n * Text.\n *\n *   - item\n * @return int\n */"))->parse();
+
+        $this->assertSame("Text.\n\n  - item\n@return int", $docblock->getText());
+    }
 }

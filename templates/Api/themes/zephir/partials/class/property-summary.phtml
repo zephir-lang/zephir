@@ -1,0 +1,34 @@
+<?php
+/**
+ * @var \Zephir\Documentation\Model\PropertyModel $property
+ */
+
+$type = $this->type($property->type, $property->docType);
+?>
+
+<li class="class-method clearfix">
+    <div class="method-summary">
+        <div class="method-signature">
+            <span class="visibility-<?= $property->visibility ?> keyword"><?= $property->visibility ?></span>
+            <?php if ($property->isStatic): ?>
+                <span class="keyword">static</span>
+            <?php endif; ?>
+            <?php if ($property->isReadonly): ?>
+                <span class="keyword">readonly</span>
+            <?php endif; ?>
+            <?php if ('' !== $type): ?>
+                <span class="param-data-type"><?= $type ?></span>
+            <?php endif; ?>
+            <span class="variable">$<?= $property->name ?></span><?php if (null !== $property->default): ?> = <?= $this->escape($property->default->code) ?><?php endif; ?>
+
+        </div>
+        <?php if ('' !== $property->description): ?>
+            <div class="method-doc">
+                <div class="summary-text">
+                    <?= $this->docText($property->description) ?>
+
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
+</li>

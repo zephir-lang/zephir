@@ -1,0 +1,11 @@
+{
+    "namespace": "acme",
+    "name": "acme",
+    "api": {
+        "theme": {
+            "options": {
+                "github": "https://github.com/acme/shapes.git"
+            }
+        }
+    }
+}

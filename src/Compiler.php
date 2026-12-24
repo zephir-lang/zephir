@@ -334,7 +334,13 @@ final class Compiler
 
         $templatesPath = $this->templatesPath ?: dirname(__DIR__) . '/templates';
 
-        $documentator = new Documentation($this->files, $this->config, $templatesPath, $options);
+        $documentator = new Documentation(
+            $this->files,
+            $this->config,
+            $templatesPath,
+            $options,
+            $this->sourceDirectory()
+        );
         $documentator->setLogger($this->logger);
 
         $this->logger->info('Generating API into ' . $documentator->getOutputDirectory());
