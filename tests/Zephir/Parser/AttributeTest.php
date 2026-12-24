@@ -19,13 +19,9 @@ use Zephir\Parser\Php\PhpParser;
 /**
  * Pure-PHP parser support for PHP attributes (issue #2466).
  *
- * The positive IR shapes are asserted byte-for-byte against the C extension by
- * PhpParserParityTest over the `phpt__*_attributes_*` golden fixtures. What
- * cannot live there is everything whose source is not a heredoc in a .phpt:
- * generate-golden.php only lifts `$var = <<<LABEL ... LABEL;` snippets, so the
- * rejection and the "must not be recognised here" cases have no golden. They
- * are covered here instead, with the expectations taken from what the C
- * extension actually produces.
+ * The positive IR shapes are asserted byte-for-byte by PhpParserParityTest over
+ * the `phpt__*_attributes_*` golden fixtures. The rejection and the "must not
+ * be recognised here" cases have no golden and are covered here instead.
  */
 final class AttributeTest extends TestCase
 {

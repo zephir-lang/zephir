@@ -15,7 +15,6 @@ namespace Zephir\Zept;
 
 use Zephir\Os;
 
-use function array_merge;
 use function bin2hex;
 use function defined;
 use function file_get_contents;
@@ -44,11 +43,10 @@ use function trim;
  * the `zephir test` CLI command as well as the test-suite bridge.
  *
  * For each case it materialises a throwaway Zephir project, generates and
- * compiles the extension (forcing the pure-PHP parser, so every `.zept` doubles
- * as an end-to-end parser test), loads the freshly built `.so` into a clean PHP
- * subprocess, runs the `--USAGE--` script, and compares stdout to the
- * expectation. No `install` step is used, so no root or shared extension dir is
- * required.
+ * compiles the extension (so every `.zept` doubles as an end-to-end parser
+ * test), loads the freshly built `.so` into a clean PHP subprocess, runs the
+ * `--USAGE--` script, and compares stdout to the expectation. No `install` step
+ * is used, so no root or shared extension dir is required.
  */
 final class ZeptRunner
 {
@@ -89,8 +87,7 @@ final class ZeptRunner
         try {
             $this->writeProject($dir, $namespace, $sources, $zept->config);
 
-            // Force the pure-PHP parser so the .zept also exercises it end-to-end.
-            $env = array_merge($this->env(), ['ZEPHIR_FORCE_PHP_PARSER' => '1']);
+            $env = $this->env();
 
             $generate = $this->runProcess([$this->phpBin, $this->zephirBin, 'generate'], $dir, $env);
             if ($generate['exitCode'] !== 0) {

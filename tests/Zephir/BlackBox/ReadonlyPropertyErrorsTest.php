@@ -21,9 +21,6 @@ use PHPUnit\Framework\TestCase;
  * during `generate` instead of producing a broken extension. A valid readonly
  * property (typed, no default, non-static) must still compile.
  *
- * The pure-PHP parser is forced so the check is deterministic and does not
- * depend on the readonly grammar being present in the C extension.
- *
  * @see https://github.com/zephir-lang/zephir/issues/2614
  */
 final class ReadonlyPropertyErrorsTest extends TestCase
@@ -32,14 +29,12 @@ final class ReadonlyPropertyErrorsTest extends TestCase
 
     protected function setUp(): void
     {
-        putenv('ZEPHIR_FORCE_PHP_PARSER=1');
         $this->setUpZephirRunner();
     }
 
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     /**
