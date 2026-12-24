@@ -714,7 +714,7 @@ PHP_METHOD(Stub_Issue2824, pregMatchNamed)
 	zephir_array_update_key(&_2, ZEPHIR_INTERNED(_zephir_interned[2], "pattern"), &_1, PH_COPY);
 	ZEPHIR_CALL_FUNCTION_NAMED(NULL, "preg_match", Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
-	ZEPHIR_UNREF_WRITE(&matches);
+	ZEPHIR_UNREF(&matches);
 	zephir_check_call_status();
 	RETURN_CCTOR(&matches);
 }

@@ -133,6 +133,7 @@ final class Issue1799Test extends TestCase
             $page
         );
         $this->assertStringContainsString('merge(mixed ...$shapes) : Acme\Shape\Circle[] | array', $page);
+        $this->assertStringContainsString('&optionsOf(array &$seen, mixed &...$rest) : array', $page);
         $this->assertStringContainsString(
             'find(Acme\Label $label, int | string | null $key = \'k\') : Acme\Label | false Finds one.',
             $page

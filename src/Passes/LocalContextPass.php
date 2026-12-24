@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\StatementsBlock;
 
 use function constant;
@@ -197,6 +198,8 @@ class LocalContextPass
             case 'reference':
                 if ('variable' == $expression['left']['type']) {
                     $this->markVariableNoLocal($expression['left']['value']);
+                } else {
+                    $this->passExpression($expression['left']);
                 }
                 break;
 
@@ -532,7 +535,7 @@ class LocalContextPass
 
                 case 'for':
                     if (isset($statement['expr'])) {
-                        $this->passExpression($statement['expr']);
+                        $this->passExpression(ReferenceDetector::loopSource($statement));
                     }
                     if (isset($statement['value'])) {
                         $this->markLastUse($statement['value'], $statement);

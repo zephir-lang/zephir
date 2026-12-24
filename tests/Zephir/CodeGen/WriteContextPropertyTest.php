@@ -60,7 +60,7 @@ final class WriteContextPropertyTest extends TestCase
 ZEP);
 
         $this->assertStringContainsString(
-            'zephir_fetch_property_write_cached(',
+            'zephir_fetch_property_dim_cached(',
             $body,
             "The container of a write context must be fetched as a slot.\n$body"
         );
@@ -93,7 +93,7 @@ ZEP);
             "The slot is a zval *, so the fetch takes it without an ampersand.\n$body"
         );
 
-        preg_match('/(\w+) = zephir_fetch_property_write_cached\(/', $body, $slot);
+        preg_match('/(\w+) = zephir_fetch_property_dim_cached\(/', $body, $slot);
         $this->assertNotEmpty($slot, "Could not find the slot temp.\n$body");
 
         $this->assertStringNotContainsString(
@@ -106,7 +106,7 @@ ZEP);
     /**
      * The property itself as the by-reference argument. The slot becomes the
      * reference, so `ZEPHIR_MAKE_REF()` on a borrowed copy has to go, and with
-     * it the unref: PHP leaves the property a reference.
+     * it the unref: the call only lets go of its own hold on the reference.
      */
     public function testABarePropertyArgumentIsReferencedThroughItsSlot(): void
     {
@@ -120,14 +120,14 @@ ZEP);
 ZEP);
 
         $this->assertStringContainsString(
-            'zephir_fetch_property_write_cached(',
+            'zephir_property_reference_cached(',
             $body,
-            "A property handed to a by-reference parameter is fetched as a slot.\n$body"
+            "A property handed to a by-reference parameter is made a reference.\n$body"
         );
         $this->assertStringContainsString(
-            'ZEPHIR_MAKE_WRITE_REF(',
+            'zephir_reference_release(',
             $body,
-            "The slot itself becomes the reference the callee writes through.\n$body"
+            "The call lets go of the reference it took of the property.\n$body"
         );
         $this->assertStringNotContainsString(
             'ZEPHIR_MAKE_REF(',
@@ -137,7 +137,7 @@ ZEP);
         $this->assertStringNotContainsString(
             'ZEPHIR_UNREF(',
             $body,
-            "PHP leaves the property a reference, and ZVAL_UNREF() would efree it.\n$body"
+            "The callee may keep the reference, and ZVAL_UNREF() would efree it.\n$body"
         );
         $this->assertStringNotContainsString(
             'PH_READONLY',
@@ -164,7 +164,7 @@ ZEP);
 ZEP);
 
         $this->assertStringContainsString(
-            'zephir_fetch_property_write_zval(',
+            'zephir_fetch_property_dim_zval(',
             $body,
             "A runtime property name is fetched as a slot too.\n$body"
         );

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\StatementsBlock;
 
 use const PHP_EOL;
@@ -132,7 +133,14 @@ class MutateGathererPass
             case 'static-constant-access':
             case 'closure':
             case 'closure-arrow':
+                break;
+
             case 'reference':
+                if ('variable' === $expression['left']['type']) {
+                    $this->increaseMutations($expression['left']['value']);
+                } else {
+                    $this->passExpression($expression['left']);
+                }
                 break;
 
             case 'sub':
@@ -372,7 +380,7 @@ class MutateGathererPass
 
                 case 'for':
                     if (isset($statement['expr'])) {
-                        $this->passExpression($statement['expr']);
+                        $this->passExpression(ReferenceDetector::loopSource($statement));
                     }
                     if (isset($statement['value'])) {
                         $this->increaseMutations($statement['value']);

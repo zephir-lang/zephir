@@ -28,7 +28,7 @@ $hasReturn = '' !== $method->returnDescription
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 <?php foreach ($method->parameters as $parameter): ?>
-| <?= $this->code(($parameter->isVariadic ? '...' : '') . '$' . $parameter->name) ?> | <?= $this->cell($this->type($parameter->type, $parameter->docType)) ?> | <?= null === $parameter->default ? '' : $this->cell($this->code($parameter->default->code)) ?> | <?= $this->cell($this->docText($parameter->description)) ?> |
+| <?= $this->code($parameter->getVariable()) ?> | <?= $this->cell($this->type($parameter->type, $parameter->docType)) ?> | <?= null === $parameter->default ? '' : $this->cell($this->code($parameter->default->code)) ?> | <?= $this->cell($this->docText($parameter->description)) ?> |
 <?php endforeach; ?>
 
 <?php endif; ?>

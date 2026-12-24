@@ -13,6 +13,7 @@
 
 #include "kernel/main.h"
 #include "kernel/memory.h"
+#include "kernel/reference.h"
 #include "kernel/object.h"
 
 
@@ -27,19 +28,26 @@ ZEPHIR_INIT_CLASS(stub_65__closure)
 PHP_METHOD(stub_65__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[1];
+	zval *ZEPHIR_METHOD_SLOTS[2];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zval seed;
+	zval seed, _0;
 	zval *this_ptr = getThis();
 
 	ZVAL_UNDEF(&seed);
+	ZVAL_UNDEF(&_0);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_read_property_fast(&seed, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "seed"), PH_NOISY_CC | PH_READONLY);
 
-	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&seed));
-	ZVAL_LONG(Z_REFVAL_P(&seed), 999);
+	ZEPHIR_INIT_VAR(&_0);
+	ZEPHIR_INIT_NVAR(&_0);
+	ZVAL_LONG(&_0, 999);
+	zephir_reference_assign(&seed, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_MM_RESTORE();
 }
 

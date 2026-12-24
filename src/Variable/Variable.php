@@ -498,6 +498,7 @@ class Variable implements TypeAwareInterface
             }
 
             ++$this->variantInits;
+            $this->recordTemporary($compilationContext);
         }
     }
 
@@ -585,6 +586,7 @@ class Variable implements TypeAwareInterface
 
             ++$this->variantInits;
             $this->associatedClass = null;
+            $this->recordTemporary($compilationContext);
         }
     }
 
@@ -949,6 +951,7 @@ class Variable implements TypeAwareInterface
 
         ++$this->variantInits;
         $this->setMustInitNull(true);
+        $this->recordTemporary($compilationContext);
     }
 
     /**
@@ -998,6 +1001,7 @@ class Variable implements TypeAwareInterface
             }
 
             ++$this->variantInits;
+            $this->recordTemporary($compilationContext);
         }
     }
 
@@ -1276,6 +1280,17 @@ class Variable implements TypeAwareInterface
             }
 
             ++$this->variantInits;
+            $this->recordTemporary($compilationContext);
+        }
+    }
+
+    /**
+     * Records a temporary that is in the memory frame, see Temporaries.
+     */
+    private function recordTemporary(CompilationContext $compilationContext): void
+    {
+        if ($this->temporal && !$this->isLocalOnly()) {
+            $compilationContext->symbolTable->temporaries()->take($this);
         }
     }
 }

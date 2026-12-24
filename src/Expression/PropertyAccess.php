@@ -39,10 +39,8 @@ class PropertyAccess
 
     protected bool      $expecting = true;
     protected ?Variable $expectingVariable;
-    protected bool      $noisy        = true;
-    protected bool      $readOnly     = false;
-    protected bool      $writeThrough = false;
-    protected bool      $readWrite    = false;
+    protected bool      $noisy    = true;
+    protected bool      $readOnly = false;
 
     /**
      * Resolves the access to a property in an object.
@@ -61,7 +59,7 @@ class PropertyAccess
          *
          * @see https://github.com/zephir-lang/zephir/issues/2832
          */
-        $expr = new Expression($propertyAccess['left']);
+        $expr = new Expression($this->objectOf($propertyAccess, $compilationContext));
         $expr->setReadOnly(true);
         $expr->setNoisy($this->noisy);
         $exprVariable = $expr->compile($compilationContext);
@@ -144,6 +142,18 @@ class PropertyAccess
          * the target is a pointer, not a value the caller could have promoted
          * to read-only or asked to be put in a variable of its own.
          */
+        if ($this->byReference) {
+            $reference = $this->referenceTemp($compilationContext);
+            $compilationContext->backend->takePropertyReference(
+                $reference,
+                $variableVariable,
+                $property,
+                $compilationContext
+            );
+
+            return new CompiledExpression('variable', $reference->getRealName(), $expression);
+        }
+
         if ($this->writeThrough) {
             return $this->fetchWritableSlot($variableVariable, $property, $expression, $compilationContext);
         }
@@ -250,23 +260,6 @@ class PropertyAccess
     }
 
     /**
-     * Sets whether the caller will write through the property instead of only
-     * reading it, which is what a by-reference call argument does.
-     *
-     * `readWrite` asks for the slot a compound assignment reads and then
-     * writes, which PHP fetches read-write.
-     *
-     * @see \Zephir\Expression\NativeArrayAccess::setWriteThrough()
-     * @see https://github.com/zephir-lang/zephir/issues/2691
-     * @see https://github.com/zephir-lang/zephir/issues/2747
-     */
-    public function setWriteThrough(bool $writeThrough, bool $readWrite = false): void
-    {
-        $this->writeThrough = $writeThrough;
-        $this->readWrite    = $readWrite;
-    }
-
-    /**
      * Rejects a read of a known class that PHP refuses or warns about: an
      * undeclared property, a static one, or one the class being compiled
      * cannot reach, checked as PHP checks it from that class (for a closure,
@@ -338,7 +331,8 @@ class PropertyAccess
             $property,
             $fallback,
             $compilationContext,
-            $this->readWrite
+            $this->readWrite,
+            $this->offsetWrite
         );
 
         return new CompiledExpression('variable', $slot->getRealName(), $expression);

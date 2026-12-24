@@ -132,9 +132,12 @@ ZEP);
     }
 
     /**
-     * An array parameter is enforced by PHP itself, so it is provable too.
+     * PHP itself enforces an array parameter, but an element may be a reference
+     * of the caller, and a write through it frees the value.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
      */
-    public function testReadFromAnArrayParameterStaysReadOnly(): void
+    public function testReadFromAnArrayParameterIsNotReadOnly(): void
     {
         $body = $this->compileMethod('Param', 'param', <<<'ZEP'
     public function read(array table, int mode)
@@ -147,10 +150,10 @@ ZEP);
     }
 ZEP);
 
-        $this->assertStringContainsString(
+        $this->assertStringNotContainsString(
             'PH_READONLY',
             $body,
-            "An array parameter cannot hold an object, so the shortcut is valid.\n$body"
+            "An array parameter does not own its elements, so nothing may be borrowed from it.\n$body"
         );
     }
 

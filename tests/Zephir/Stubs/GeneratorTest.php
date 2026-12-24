@@ -382,6 +382,40 @@ class GeneratorTest extends TestCase
     }
 
     /**
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function testShouldBuildReferences(): void
+    {
+        $this->classDefinition->setAliasManager(new AliasManager());
+
+        $method = new Method(
+            $this->classDefinition,
+            ['public'],
+            'items',
+            new Parameters([
+                ['type' => 'parameter', 'name' => 'total', 'const' => 0, 'data-type' => 'int', 'reference' => 1],
+                ['type' => 'parameter', 'name' => 'value', 'const' => 0, 'data-type' => 'variable', 'reference' => 0],
+                [
+                    'type'      => 'parameter',
+                    'name'      => 'rest',
+                    'const'     => 0,
+                    'data-type' => 'variable',
+                    'reference' => 1,
+                    'variadic'  => 1,
+                ],
+            ]),
+            null,
+            null,
+            null,
+            ['type' => 'method', 'reference' => 1]
+        );
+
+        $actual = $this->getMethod('buildMethod')->invokeArgs($this->testClass, [$method, false, '    ']);
+
+        $this->assertStringContainsString('public function &items(int &$total, $value, &...$rest)', $actual);
+    }
+
+    /**
      * Regression coverage for issue #2428: when a method declares more than one
      * class in its return type union (e.g. `-> <Model> | <Row> | null`), every
      * class must appear in the generated signature. Previously only the first

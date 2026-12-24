@@ -47,6 +47,9 @@ class TryCatchStatement extends StatementAbstract
         $codePrinter->output('/* try_start_' . $currentTryCatch . ': */');
         $codePrinter->outputBlankLine();
 
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $mark        = $temporaries->mark();
+
         if (isset($this->statement['statements'])) {
             $st = new StatementsBlock($this->statement['statements']);
             $st->compile($compilationContext);
@@ -69,6 +72,7 @@ class TryCatchStatement extends StatementAbstract
              */
             $codePrinter->output('if (EG(exception)) {');
             $codePrinter->increaseLevel();
+            $temporaries->releaseAll($mark, $compilationContext);
 
             $exc_var = $compilationContext->symbolTable->getTempVariableForWrite(
                 'variable',
@@ -111,6 +115,22 @@ class TryCatchStatement extends StatementAbstract
                     );
                 }
 
+                /**
+                 * A reference is assigned as `let` assigns it.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/609
+                 */
+                $assignReferenceStmt = [];
+                if ($compilationContext->symbolTable->isAliased($variable)) {
+                    $variable              = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
+                    $assignReferenceStmt[] = $exprBuilder->statements()->let([
+                        $exprBuilder->operators()->assignVariable(
+                            $catch['variable']['value'],
+                            $exprBuilder->variable($variable->getName())
+                        ),
+                    ]);
+                }
+
                 $assignExceptionVarStmt = $exprBuilder->statements()->rawC(
                     'ZEPHIR_CPY_WRT(&' . $variable->getName() . ', &' . $exc_var->getName() . ');'
                 );
@@ -140,6 +160,7 @@ class TryCatchStatement extends StatementAbstract
                                                          $exprBuilder->statements()->rawC('zend_clear_exception();'),
                                                          $assignExceptionVarStmt,
                                                      ],
+                                                     $assignReferenceStmt,
                                                      $catch['statements'] ?? []
                                                  )
                                              )

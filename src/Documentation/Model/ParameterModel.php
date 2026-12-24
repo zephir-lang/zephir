@@ -26,9 +26,18 @@ final class ParameterModel
         public TypeModel $type,
         public ?TypeModel $docType,
         public ?ValueModel $default,
+        public bool $isReference,
         public bool $isVariadic,
         public string $description,
     ) {
+    }
+
+    /**
+     * The variable as PHP declares it, such as `$size`, `&$size` or `...$size`.
+     */
+    public function getVariable(): string
+    {
+        return ($this->isReference ? '&' : '') . ($this->isVariadic ? '...' : '') . '$' . $this->name;
     }
 
     /**
@@ -36,7 +45,6 @@ final class ParameterModel
      */
     public function getSignature(): string
     {
-        return $this->type . ' ' . ($this->isVariadic ? '...' : '') . '$' . $this->name
-            . (null === $this->default ? '' : ' = ' . $this->default);
+        return $this->type . ' ' . $this->getVariable() . (null === $this->default ? '' : ' = ' . $this->default);
     }
 }

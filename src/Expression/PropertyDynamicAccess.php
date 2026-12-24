@@ -33,7 +33,6 @@ class PropertyDynamicAccess
     protected ?Variable $expectingVariable = null;
     protected bool      $noisy             = true;
     protected bool      $readOnly          = false;
-    protected bool      $writeThrough      = false;
 
     /**
      * Resolves the access to a property in an object.
@@ -49,7 +48,7 @@ class PropertyDynamicAccess
          *
          * @see https://github.com/zephir-lang/zephir/issues/2832
          */
-        $expr = new Expression($propertyAccess['left']);
+        $expr = new Expression($this->objectOf($propertyAccess, $compilationContext));
         $expr->setNoisy($this->noisy);
         $exprVariable = $expr->compile($compilationContext);
 
@@ -97,8 +96,20 @@ class PropertyDynamicAccess
          * reaches it through the same handler whether the name came from a
          * literal or from a variable.
          *
-         * @see \Zephir\Expression\PropertyAccess::setWriteThrough()
+         * @see \Zephir\Traits\WriteContextSlotTrait
          */
+        if ($this->byReference) {
+            $reference = $this->referenceTemp($compilationContext);
+            $compilationContext->backend->takePropertyReference(
+                $reference,
+                $variableVariable,
+                $property,
+                $compilationContext
+            );
+
+            return new CompiledExpression('variable', $reference->getRealName(), $expression);
+        }
+
         if ($this->writeThrough) {
             [$slot, $fallback] = $this->writeContextSlot($compilationContext);
 
@@ -107,7 +118,9 @@ class PropertyDynamicAccess
                 $variableVariable,
                 $property,
                 $fallback,
-                $compilationContext
+                $compilationContext,
+                $this->readWrite,
+                $this->offsetWrite
             );
 
             return new CompiledExpression('variable', $slot->getRealName(), $expression);
@@ -190,16 +203,5 @@ class PropertyDynamicAccess
     public function setReadOnly(bool $readOnly): void
     {
         $this->readOnly = $readOnly;
-    }
-
-    /**
-     * Sets whether the caller will write through the property instead of only
-     * reading it, which is what a by-reference call argument does.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2691
-     */
-    public function setWriteThrough(bool $writeThrough): void
-    {
-        $this->writeThrough = $writeThrough;
     }
 }

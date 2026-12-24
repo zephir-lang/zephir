@@ -21,12 +21,14 @@ use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Expression\Builder\Operators\AssignVariableOperator;
 use Zephir\Expression\Builder\Operators\BinaryOperator;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Operators\Other\CoalesceOperator;
 use Zephir\Statements\Let\ArrayIndexOperator;
 use Zephir\Statements\Let\AssignmentFactory;
 use Zephir\Statements\Let\ExportSymbol;
 use Zephir\Statements\Let\ExportSymbolString;
 use Zephir\Statements\Let\PropertyOperator;
+use Zephir\Statements\Let\ReferenceBinding;
 use Zephir\Variable\Variable;
 
 /**
@@ -48,26 +50,9 @@ class LetStatement extends StatementAbstract
     ];
 
     /**
-     * Expressions that emit no code of their own: a literal, a constant or a
-     * plain variable, read where it is used.
+     * The assignments to an element of a local.
      */
-    private const IN_PLACE_EXPRESSIONS = [
-        'null',
-        'int',
-        'integer',
-        'long',
-        'double',
-        'bool',
-        'string',
-        'istring',
-        'char',
-        'variable',
-        'constant',
-        'static-constant-access',
-        'empty-array',
-    ];
-
-    private const NATIVE_INDEX_TYPES = ['int', 'uint', 'long', 'ulong', 'bool', 'double', 'char', 'uchar'];
+    private const ELEMENT_ASSIGN_TYPES = ['array-index', 'variable-append', 'array-index-append'];
 
     /**
      * The binary operator each compound assignment applies.
@@ -93,7 +78,12 @@ class LetStatement extends StatementAbstract
     public function compile(CompilationContext $compilationContext): void
     {
         $readDetector = new ReadDetector();
+        $temporaries  = $compilationContext->symbolTable->temporaries();
+        $mark         = $temporaries->mark();
         foreach ($this->statement['assignments'] as $assignment) {
+            /** Those of the assignment before, which PHP frees before this one. */
+            $temporaries->releaseAndCheck($mark, $compilationContext);
+
             if (AssignVariableOperator::OPERATOR_COALESCE === ($assignment['operator'] ?? null)) {
                 $this->assignIfNull($assignment, $compilationContext);
                 continue;
@@ -147,12 +137,30 @@ class LetStatement extends StatementAbstract
                 ),
             };
 
+            if ('reference' === ($assignment['expr']['type'] ?? null)) {
+                (new ReferenceBinding())->assign(
+                    $this->evaluateIndexesFirst($assignment, $compilationContext),
+                    $symbolVariable,
+                    $compilationContext
+                );
+                continue;
+            }
+
             if (
                 $symbolVariable instanceof Variable
                 && $symbolVariable->isSuperGlobal()
                 && in_array($assignment['assign-type'], ['variable', 'incr', 'decr'], true)
             ) {
                 $this->assignSuperGlobal($assignment, $symbolVariable, $compilationContext, $readDetector);
+                continue;
+            }
+
+            if (
+                $symbolVariable instanceof Variable
+                && $compilationContext->symbolTable->isAliased($symbolVariable)
+                && in_array($assignment['assign-type'], ['variable', 'incr', 'decr'], true)
+            ) {
+                $this->assignReference($assignment, $symbolVariable, $compilationContext, $readDetector);
                 continue;
             }
 
@@ -169,6 +177,7 @@ class LetStatement extends StatementAbstract
                 $assignment = $this->replaceAssignBitwiseOnDirect($assignment);
                 $assignment = $this->replaceArithmeticAssignOnDirect($assignment, $symbolVariable);
                 $assignment = $this->evaluateIndexesFirst($assignment, $compilationContext);
+                $assignment = $this->copySelfFirst($assignment, $compilationContext);
 
                 $expr = new Expression($assignment['expr']);
 
@@ -200,7 +209,7 @@ class LetStatement extends StatementAbstract
              */
             if (
                 $symbolVariable instanceof Variable
-                && in_array($assignment['assign-type'], ['array-index', 'variable-append', 'array-index-append'], true)
+                && in_array($assignment['assign-type'], self::ELEMENT_ASSIGN_TYPES, true)
             ) {
                 $compilationContext->backend->fetchGlobalForWrite($symbolVariable, $compilationContext);
             }
@@ -241,10 +250,12 @@ class LetStatement extends StatementAbstract
      */
     private function assignIfNull(array $assignment, CompilationContext $compilationContext): void
     {
-        foreach ($assignment['index-expr'] ?? [] as $position => $indexExpr) {
-            if (!in_array($indexExpr['type'], self::IN_PLACE_EXPRESSIONS, true)) {
-                $assignment['index-expr'][$position] = $this->evaluatedIndex($indexExpr, $compilationContext);
-            }
+        if (isset($assignment['index-expr'])) {
+            $assignment['index-expr'] = EvaluationOrder::runOffsets(
+                $assignment['index-expr'],
+                true,
+                $compilationContext
+            );
         }
 
         if ('variable-dynamic-object-property' === $assignment['assign-type']) {
@@ -426,8 +437,8 @@ class LetStatement extends StatementAbstract
             return $assignment;
         }
 
-        if (!in_array($assignment['expr']['type'], self::IN_PLACE_EXPRESSIONS, true)) {
-            $assignment['expr'] = $this->evaluatedIndex($assignment['expr'], $compilationContext);
+        if (!EvaluationOrder::isInPlace($assignment['expr'])) {
+            $assignment['expr'] = EvaluationOrder::run($assignment['expr'], $compilationContext);
         }
 
         if ('variable-dynamic-object-property' === $assignment['assign-type']) {
@@ -533,67 +544,55 @@ class LetStatement extends StatementAbstract
      *
      * Each such index is compiled here, ahead of the right-hand side, and its
      * node is replaced by one naming the value it produced, which the
-     * assignment handler then reads without evaluating anything again. When
-     * the right-hand side itself emits no code the order is not observable,
-     * and the statement is left exactly as it was.
+     * assignment handler then reads without evaluating anything again. The
+     * last index stays where it is when the right-hand side emits no code,
+     * because nothing runs after it that could free what it borrows.
      *
      * @throws Exception
      * @throws ReflectionException
      */
     protected function evaluateIndexesFirst(array $assignment, CompilationContext $compilationContext): array
     {
-        if (
-            !in_array($assignment['assign-type'], self::INDEXED_ASSIGN_TYPES, true)
-            || in_array($assignment['expr']['type'], self::IN_PLACE_EXPRESSIONS, true)
-        ) {
-            return $assignment;
-        }
-
-        foreach ($assignment['index-expr'] as $position => $indexExpr) {
-            if (in_array($indexExpr['type'], self::IN_PLACE_EXPRESSIONS, true)) {
-                continue;
-            }
-
-            $assignment['index-expr'][$position] = $this->evaluatedIndex($indexExpr, $compilationContext);
+        if (in_array($assignment['assign-type'], self::INDEXED_ASSIGN_TYPES, true)) {
+            $assignment['index-expr'] = EvaluationOrder::runOffsets(
+                $assignment['index-expr'],
+                !EvaluationOrder::isInPlace($assignment['expr']),
+                $compilationContext
+            );
         }
 
         return $assignment;
     }
 
     /**
-     * Compiles one index, or the right-hand side of a compound assignment to a
-     * property, and returns a node for its value.
-     *
-     * The value is owned, never borrowed: the right-hand side runs userland
-     * code before the index is used, and that code may release whatever a
-     * borrowed read pointed into. A native result is stored in a temp of its
-     * own type, because its C expression would otherwise be evaluated only
-     * where the handler emits it.
-     *
-     * @throws Exception
-     * @throws ReflectionException
+     * `x[i] = x` stores the array as it is before the write, as PHP does
+     * (`zend_is_assign_to_self()`, Zend/zend_compile.c), so the value is
+     * copied first. Without the copy the array would contain itself.
      */
-    private function evaluatedIndex(array $indexExpr, CompilationContext $compilationContext): array
+    private function copySelfFirst(array $assignment, CompilationContext $compilationContext): array
     {
-        $expression = new Expression($indexExpr);
-        $expression->setReadOnly(false);
-        $compiled = $expression->compile($compilationContext);
-        $type     = $compiled->getType();
-
-        if ('variable' === $type || 'array' === $type) {
-            return $this->astNode($indexExpr, ['type' => 'variable', 'value' => $compiled->getCode()]);
+        if (
+            !in_array($assignment['assign-type'], self::ELEMENT_ASSIGN_TYPES, true)
+            || 'variable' !== $assignment['expr']['type']
+            || $assignment['expr']['value'] !== $assignment['variable']
+        ) {
+            return $assignment;
         }
 
-        if (in_array($type, self::NATIVE_INDEX_TYPES, true)) {
-            $temp = $compilationContext->symbolTable->getTempVariableForWrite($type, $compilationContext);
-            $compilationContext->codePrinter->output(
-                $temp->getName() . ' = ' . ('bool' === $type ? $compiled->getBooleanCode() : $compiled->getCode()) . ';'
-            );
-
-            return $this->astNode($indexExpr, ['type' => 'variable', 'value' => $temp->getName()]);
+        $symbolTable = $compilationContext->symbolTable;
+        $variable    = $symbolTable->getVariableForRead($assignment['variable'], $compilationContext, $assignment);
+        if (!in_array($variable->getType(), ['variable', 'array'], true)) {
+            return $assignment;
         }
 
-        return $this->astNode($indexExpr, ['type' => $type, 'value' => $compiled->getCode()]);
+        $temp = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $compilationContext->backend->copyOnWrite($temp, $variable, $compilationContext);
+        $temp->setIsInitialized(true, $compilationContext);
+        $temp->setDynamicTypes('undefined');
+
+        $assignment['expr']['value'] = $temp->getName();
+
+        return $assignment;
     }
 
     /**
@@ -640,8 +639,8 @@ class LetStatement extends StatementAbstract
         $operator = $assignment['operator'] ?? AssignVariableOperator::OPERATOR_ASSIGN;
         if (isset(self::COMPOUND_OPERATORS[$operator])) {
             $right = $assignment['expr'];
-            if (!in_array($right['type'], self::IN_PLACE_EXPRESSIONS, true)) {
-                $right = $this->evaluatedIndex($right, $compilationContext);
+            if (!EvaluationOrder::isInPlace($right)) {
+                $right = EvaluationOrder::run($right, $compilationContext);
                 $backend->fetchGlobal($superGlobal, $compilationContext);
             }
 
@@ -665,6 +664,65 @@ class LetStatement extends StatementAbstract
             $readDetector
         );
         $backend->assignSuperGlobal($superGlobal, $temp, $compilationContext);
+    }
+
+    /**
+     * `let x = e`, `let x op= e`, `let x++` and `let x--` for an `x` that is a
+     * reference.
+     *
+     * The value is built in a temporary, because `e` may read it under another
+     * name, and assigned by the kernel, because the reference may be one to a
+     * typed property.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    private function assignReference(
+        array $assignment,
+        Variable $reference,
+        CompilationContext $compilationContext,
+        ReadDetector $readDetector
+    ): void {
+        $backend = $compilationContext->backend;
+
+        $this->checkVariableReadOnly($assignment['variable'], $reference, $assignment);
+        $reference->setIsInitialized(true, $compilationContext);
+        $reference->setDynamicTypes('undefined');
+
+        if ('variable' !== $assignment['assign-type']) {
+            $backend->incrementReference($reference, 'incr' === $assignment['assign-type'], $compilationContext);
+
+            return;
+        }
+
+        $operator   = $assignment['operator'] ?? AssignVariableOperator::OPERATOR_ASSIGN;
+        $expression = new Expression($assignment['expr']);
+
+        if (isset(ArrayIndexOperator::OPERATOR_FUNCTIONS[$operator])) {
+            (new ArrayIndexOperator())->assignToReference(
+                $reference,
+                $expression->compile($compilationContext),
+                $operator,
+                $compilationContext
+            );
+
+            return;
+        }
+
+        $temp = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $expression->setExpectReturn(true, $temp);
+
+        $assignment['variable'] = $temp->getName();
+        AssignmentFactory::process(
+            $assignment,
+            $temp,
+            $expression->compile($compilationContext),
+            $compilationContext,
+            $readDetector
+        );
+        $backend->assignReference($reference, $temp, $compilationContext);
     }
 
     private function astNode(array $assignment, array $node): array

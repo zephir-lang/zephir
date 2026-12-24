@@ -422,6 +422,53 @@ final class DefiniteAssignmentPassTest extends TestCase
         ');
     }
 
+    /**
+     * @dataProvider writesByReference
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function testAReferenceIsAWrite(string $body): void
+    {
+        $this->assertDoesNotRequireNull('x', 'var x, y; ' . $body . ' return x;');
+    }
+
+    public static function writesByReference(): array
+    {
+        return [
+            'an argument'            => ['takes(x);'],
+            'an argument in a value' => ['let y = 1 + takes(x);'],
+            'an element'             => ['takes(x["k"]["n"]);'],
+            'the operator'           => ['let y = &x;'],
+            'the operator, element'  => ['let y = &x["k"];'],
+            'a loop'                 => ['for &y in x["k"] { }'],
+            'a condition'            => ['if takes(x) && a { }'],
+        ];
+    }
+
+    /**
+     * @dataProvider writesByReferenceThatMayNotRun
+     */
+    public function testAReferenceThatMayNotBeTakenIsNotEnough(string $body, bool $isSilent): void
+    {
+        $pass = $this->analyse('var x, y; ' . $body . ' return x;');
+
+        $this->assertTrue($pass->requiresNullInitialization('x'));
+        $this->assertSame($isSilent, $pass->isOnlyReadSilently('x'));
+    }
+
+    public static function writesByReferenceThatMayNotRun(): array
+    {
+        return [
+            'a branch'                => ['if a { takes(x); }', false],
+            'the right side of &&'    => ['if a && takes(x) { }', true],
+            'the right side of ||'    => ['if a || takes(x["k"]) { }', true],
+            'the side of a ternary'   => ['let y = a ? 1 : takes(x);', true],
+            'the side of ?:'          => ['let y = a ?: takes(x);', true],
+            'a clause of a switch'    => ['switch a { case takes(x): break; }', true],
+            'read before the call'    => ['let y = x; takes(x);', false],
+        ];
+    }
+
     private function analyse(string $body): DefiniteAssignmentPass
     {
         $source = "namespace Test;\n\nclass Probe\n{\n"
@@ -443,7 +490,10 @@ final class DefiniteAssignmentPassTest extends TestCase
 
         $this->assertNotNull($statements, 'The probe did not parse into a method body.');
 
-        $pass = new DefiniteAssignmentPass();
+        /** `takes(a)` takes its argument by reference. */
+        $pass = new DefiniteAssignmentPass(
+            static fn (array $call): array => 'takes' === ($call['name'] ?? null) ? [0 => true] : []
+        );
         $pass->pass(new StatementsBlock($statements));
 
         return $pass;

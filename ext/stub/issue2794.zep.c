@@ -16,6 +16,7 @@
 #include "kernel/memory.h"
 #include "kernel/object.h"
 #include "kernel/operators.h"
+#include "kernel/reference.h"
 #include "kernel/fcall.h"
 #include "kernel/main.h"
 
@@ -548,6 +549,7 @@ PHP_METHOD(Stub_Issue2794, byRefCreate)
 	ZVAL_STRING(&_1, "x=1");
 	ZEPHIR_MAKE_WRITE_REF(&_0);
 	ZEPHIR_CALL_FUNCTION(NULL, "parse_str", &_2, 53, &_1, &_0);
+	zephir_reference_release(&_0);
 	zephir_check_call_status();
 	zephir_memory_observe(&_3);
 	zephir_array_fetch_key(&_3, a, ZEPHIR_INTERNED(_zephir_interned[1], "3"), PH_NOISY | PH_WRITE, "stub/issue2794.zep", 121);
@@ -559,6 +561,7 @@ PHP_METHOD(Stub_Issue2794, byRefCreate)
 	ZVAL_STRING(&_1, "y=2");
 	ZEPHIR_MAKE_WRITE_REF(&_3);
 	ZEPHIR_CALL_FUNCTION(NULL, "parse_str", &_2, 53, &_1, &_3);
+	zephir_reference_release(&_3);
 	zephir_check_call_status();
 	RETVAL_ZVAL(a, 1, 0);
 	RETURN_MM();
@@ -836,7 +839,7 @@ PHP_METHOD(Stub_Issue2794, namedArguments)
 	Z_TRY_ADDREF_P(&matches); zend_hash_update(Z_ARRVAL_P(&_2), ZEPHIR_INTERNED(_zephir_interned[2], "matches"), &matches);
 	ZEPHIR_CALL_FUNCTION_NAMED(NULL, "preg_match", Z_ARRVAL_P(&_2));
 	ZEPHIR_INIT_NVAR(&_2);
-	ZEPHIR_UNREF_WRITE(&matches);
+	ZEPHIR_UNREF(&matches);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 3, 0);
 	ZEPHIR_INIT_NVAR(&_0);

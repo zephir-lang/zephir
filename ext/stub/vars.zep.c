@@ -12,9 +12,9 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/memory.h"
 #include "kernel/array.h"
 #include "kernel/iterator.h"
-#include "kernel/memory.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
 #include "kernel/object.h"
@@ -55,7 +55,8 @@ PHP_METHOD(Stub_Vars, testParam)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
 	zephir_fetch_params(1, 1, 0, &config_param);
 	zephir_get_arrval(&config, config_param);
-	zephir_array_fetch_key(&_0, &config, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), PH_NOISY | PH_READONLY, "stub/vars.zep", 8);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_key(&_0, &config, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), PH_NOISY, "stub/vars.zep", 8);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -76,7 +77,7 @@ PHP_METHOD(Stub_Vars, testParam)
 		ZVAL_COPY_DEREF(&v, _3);
 		ZEPHIR_INIT_NVAR(&k);
 		ZVAL_COPY_VALUE(&k, &_4);
-			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 77, &v);
+			ZEPHIR_CALL_FUNCTION(&_6$$3, "realpath", &_7, 83, &v);
 			zephir_check_call_status();
 			zephir_array_update_multi(&config, &_6$$3, SL("kz"), 2, ZEPHIR_INTERNED(_zephir_interned[0], "dir"), &k);
 			if (UNEXPECTED(EG(exception))) {

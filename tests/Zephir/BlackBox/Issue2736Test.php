@@ -91,7 +91,7 @@ final class Issue2736Test extends TestCase
             . ' return function () use (&items) { let items[] = 1; return items; }; }'
         );
 
-        $this->assertStringContainsString('zephir_array_append(Z_REFVAL_P(&items), ', $this->closureCode());
+        $this->assertStringContainsString('zephir_array_append(&items, ', $this->closureCode());
     }
 
     /**
@@ -126,8 +126,9 @@ final class Issue2736Test extends TestCase
     }
 
     /**
-     * `.=` used to name the reference itself instead of the value it shares,
-     * in the enclosing method and inside the closure alike.
+     * `.=` used to write the reference itself instead of the value it shares,
+     * in the enclosing method and inside the closure alike. The kernel reads
+     * through it, and checks a reference to a typed property (#609).
      */
     public function testConcatAssignOnAReferenceAppendsToTheSharedValue(): void
     {
@@ -138,10 +139,9 @@ final class Issue2736Test extends TestCase
         );
 
         $method = $this->classCode();
-        $this->assertStringContainsString('zephir_concat_self_str(Z_REFVAL_P(&s), SL("!"))', $method);
-        $this->assertStringContainsString('zephir_concat_self_long(Z_REFVAL_P(&s), 5)', $method);
-        $this->assertStringContainsString('zephir_concat_self_bool(Z_REFVAL_P(&s), 1)', $method);
-        $this->assertStringContainsString('zephir_concat_self_str(Z_REFVAL_P(&s), SL("?"))', $this->closureCode());
+        $this->assertSame(3, substr_count($method, 'zephir_array_apply_op(&s, '), $method);
+        $this->assertSame(1, substr_count($this->closureCode(), 'zephir_array_apply_op(&s, '), $this->closureCode());
+        $this->assertStringContainsString(', concat_function);', $method);
     }
 
     public static function writeThatUsedToDropTheCaptureProvider(): array

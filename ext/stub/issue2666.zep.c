@@ -261,12 +261,13 @@ PHP_METHOD(Stub_Issue2666, longArrayFetch)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &source_param, &key_param);
 	zephir_get_arrval(&source, source_param);
-	zephir_array_fetch_long(&_0, &source, key, PH_NOISY | PH_READONLY, "stub/issue2666.zep", 103);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_long(&_0, &source, key, PH_NOISY, "stub/issue2666.zep", 103);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 /** `zephir_array_isset_long()`. */

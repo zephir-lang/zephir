@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Closure;
+use Zephir\Call;
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\StatementsBlock;
 
 use function in_array;
@@ -75,6 +78,19 @@ final class DefiniteAssignmentPass
      * @var array<string, true>
      */
     private array $written = [];
+
+    /**
+     * Whether what is walked may not run, as the right side of `&&` may not.
+     */
+    private bool $mayNotRun = false;
+
+    /**
+     * @param null|Closure(array): array<int, mixed> $byReference the positions, as keys, of the arguments the callee
+     *                                                            of a call node takes by reference
+     */
+    public function __construct(private ?Closure $byReference = null)
+    {
+    }
 
     public function pass(StatementsBlock $block): void
     {
@@ -268,10 +284,67 @@ final class DefiniteAssignmentPass
             return;
         }
 
+        if (in_array($type, ['and', 'or', 'ternary', 'short-ternary'], true)) {
+            $this->readExpression($node['left'], $assigned);
+            $this->readWhatMayNotRun([$node['right'] ?? [], $node['extra'] ?? []], $assigned);
+
+            return;
+        }
+
+        if ('reference' === $type) {
+            $this->assignOperand($node['left'], $assigned);
+
+            return;
+        }
+
+        if (null !== $this->byReference && in_array($type, ReferenceDetector::CALLS, true) && !empty($node['parameters'])) {
+            $byReference = ($this->byReference)($node);
+            foreach ($node['parameters'] as $position => $parameter) {
+                if (isset($byReference[$position]) && is_array($parameter['parameter'])) {
+                    $this->assignOperand($parameter['parameter'], $assigned);
+                    unset($node['parameters'][$position]);
+                }
+            }
+        }
+
         foreach ($node as $key => $value) {
             if ('type' !== $key && is_array($value)) {
                 $this->readExpression($value, $assigned);
             }
+        }
+    }
+
+    /**
+     * @param array<string, true> $assigned
+     */
+    private function readWhatMayNotRun(array $node, array &$assigned): void
+    {
+        $before          = $this->mayNotRun;
+        $this->mayNotRun = true;
+        $this->readExpression($node, $assigned);
+        $this->mayNotRun = $before;
+    }
+
+    /**
+     * What a reference is taken of: PHP makes a variable that has no value
+     * null for it, without a word. One that may not be taken leaves the
+     * variable to start at null, which is its value after it then.
+     *
+     * @param array<string, true> $assigned
+     */
+    private function assignOperand(array $node, array &$assigned): void
+    {
+        $node = Call::withoutParentheses($node);
+        if ('variable' === $node['type']) {
+            if ($this->mayNotRun) {
+                $this->read($node['value'], $assigned, true);
+            }
+            $this->assign($node['value'], $assigned);
+        } elseif ('array-access' === $node['type']) {
+            $this->assignOperand($node['left'], $assigned);
+            $this->readExpression($node['right'], $assigned);
+        } else {
+            $this->readExpression($node, $assigned);
         }
     }
 
@@ -481,7 +554,7 @@ final class DefiniteAssignmentPass
     private function walkMayNotRun(array $statement, array $assigned): array
     {
         if (isset($statement['expr'])) {
-            $this->readExpression($statement['expr'], $assigned);
+            $this->readExpression(ReferenceDetector::loopSource($statement), $assigned);
         }
 
         $body = $assigned;
@@ -523,7 +596,7 @@ final class DefiniteAssignmentPass
 
         foreach ($statement['clauses'] ?? [] as $clause) {
             if (isset($clause['expr'])) {
-                $this->readExpression($clause['expr'], $assigned);
+                $this->readWhatMayNotRun($clause['expr'], $assigned);
             }
 
             if ('default' === ($clause['type'] ?? '')) {

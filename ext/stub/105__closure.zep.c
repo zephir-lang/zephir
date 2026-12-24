@@ -25,13 +25,14 @@ ZEPHIR_INIT_CLASS(stub_105__closure)
 
 PHP_METHOD(stub_105__closure, __invoke)
 {
-	zval *n, n_sub;
+	zval *value, value_sub;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&n_sub);
+	ZVAL_UNDEF(&value_sub);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(n)
+		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(1, 0, &n);
-	RETURN_BOOL(zephir_instance_of_ev(n, stub_namespaces_a_b_sub_ce));
+	zephir_fetch_params_without_memory_grow(1, 0, &value);
+	RETURN_BOOL(zephir_instance_of_ev(value, zephir_fetch_class_no_autoload(this_ptr)));
 }
 

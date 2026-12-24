@@ -18,6 +18,7 @@ use Zephir\CompilationContext;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -75,8 +76,21 @@ class UnsetStatement extends StatementAbstract
             $expression = $expression['left'];
         }
 
+        if ($this->unsetReference($expression, $compilationContext)) {
+            return;
+        }
+
         switch ($expression['type']) {
             case 'array-access':
+                [$base, $offsets] = $this->splitOffsets($expression);
+
+                $base    = EvaluationOrder::runContainer(
+                    $base,
+                    EvaluationOrder::runsCode($offsets),
+                    $compilationContext
+                );
+                $offsets = EvaluationOrder::runOffsets($offsets, false, $compilationContext);
+
                 /**
                  * Unset of object property.
                  *
@@ -88,13 +102,11 @@ class UnsetStatement extends StatementAbstract
                  *
                  * @see https://github.com/zephir-lang/zephir/issues/2702
                  */
-                if (isset($expression['left']['type']) && $expression['left']['type'] === 'property-access') {
-                    $this->generateUnsetPropertyFromObject($expression, $compilationContext);
+                if (1 === count($offsets) && 'property-access' === $base['type']) {
+                    $this->generateUnsetPropertyFromObject($base, $offsets[0], $compilationContext);
 
                     return;
                 }
-
-                [$base, $offsets] = $this->splitOffsets($expression);
 
                 if (count($offsets) > 1 || in_array($base['type'], self::PROPERTY_BASES, true)) {
                     $this->generateUnsetPath($base, $offsets, $compilationContext);
@@ -102,9 +114,9 @@ class UnsetStatement extends StatementAbstract
                     return;
                 }
 
-                $variable = $this->resolveLocalContainer($expression['left'], $compilationContext);
+                $variable = $this->resolveLocalContainer($base, $compilationContext);
 
-                $expr = new Expression($expression['right']);
+                $expr = new Expression($offsets[0]);
                 $expr->setReadOnly(true);
                 $exprIndex = $expr->compile($compilationContext);
                 $exprIndex = $compilationContext->backend->boxArrayKey($exprIndex, $compilationContext);
@@ -112,7 +124,9 @@ class UnsetStatement extends StatementAbstract
 
             case 'property-access':
             case 'property-string-access':
-                $expr = new Expression($expression['left']);
+                $expr = new Expression(
+                    EvaluationOrder::runContainer($expression['left'], false, $compilationContext)
+                );
                 $expr->setReadOnly(true);
                 $exprVar      = $expr->compile($compilationContext);
                 $variable     = $compilationContext->symbolTable->getVariableForWrite(
@@ -129,7 +143,9 @@ class UnsetStatement extends StatementAbstract
                 return;
 
             case 'property-dynamic-access':
-                $expr = new Expression($expression['left']);
+                $expr = new Expression(
+                    EvaluationOrder::runContainer($expression['left'], false, $compilationContext)
+                );
                 $expr->setReadOnly(true);
                 $exprVar      = $expr->compile($compilationContext);
                 $variable     = $compilationContext->symbolTable->getVariableForWrite(
@@ -174,6 +190,31 @@ class UnsetStatement extends StatementAbstract
          */
         $compilationContext->backend->fetchGlobalForWrite($variable, $compilationContext);
         $compilationContext->backend->arrayUnset($variable, $exprIndex, $flags, $compilationContext);
+    }
+
+    /**
+     * `unset x` for an `x` that is a reference: it leaves what it refers to,
+     * as PHP's `unset($x)` does.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    private function unsetReference(array $expression, CompilationContext $compilationContext): bool
+    {
+        $symbolTable = $compilationContext->symbolTable;
+        if ('variable' !== $expression['type'] || !$symbolTable->hasVariable($expression['value'])) {
+            return false;
+        }
+
+        $variable = $symbolTable->getVariable($expression['value']);
+        if (!$symbolTable->isAliased($variable)) {
+            return false;
+        }
+
+        $compilationContext->headersManager->add('kernel/reference');
+        $compilationContext->codePrinter->output('zephir_reference_unset(&' . $variable->getName() . ');');
+        $variable->setDynamicTypes('undefined');
+
+        return true;
     }
 
     /**
@@ -298,12 +339,13 @@ class UnsetStatement extends StatementAbstract
      * @throws ReflectionException
      */
     private function generateUnsetPropertyFromObject(
-        array $expression,
+        array $property,
+        array $offset,
         CompilationContext $compilationContext
     ): void {
-        $offsetCode = $this->resolveOffsetAsZval($expression['right'], $compilationContext);
+        $offsetCode = $this->resolveOffsetAsZval($offset, $compilationContext);
 
-        $expr = new Expression($expression['left']['left']);
+        $expr = new Expression($property['left']);
         $expr->setReadOnly(true);
         $exprVar      = $expr->compile($compilationContext);
         $variable     = $compilationContext->symbolTable->getVariableForWrite(
@@ -313,7 +355,7 @@ class UnsetStatement extends StatementAbstract
         );
         $compilationContext->backend->unsetPropertyArray(
             $variable,
-            (string) $expression['left']['right']['value'],
+            (string) $property['right']['value'],
             $offsetCode,
             $compilationContext
         );

@@ -18,6 +18,7 @@ use Zephir\FileSystem\HardDisk;
 
 use function array_merge;
 use function implode;
+use function in_array;
 use function ksort;
 use function sprintf;
 
@@ -43,7 +44,7 @@ HEAD;
 
         ksort($this->requiredMacros);
         foreach ($this->requiredMacros as $name => $info) {
-            [$scope, $mode, $paramCount] = $info;
+            [$scope, $mode, $paramCount, $references] = $info;
             $paramsStr      = '';
             $retParam       = '';
             $retValueUsed   = '0';
@@ -119,14 +120,16 @@ HEAD;
              * Each argument gets a slot of its own, as in PHP's call frame:
              * the method may separate or overwrite its parameter, and the slot
              * is released after the call. An argument left out is passed as
-             * NULL, so the method takes the parameter's default (#2791).
+             * NULL, so the method takes the parameter's default (#2791). The
+             * slot of a parameter taken by reference holds the reference (#609).
              */
             $slots  = [];
             $copies = [];
             for ($i = 0; $i < $paramCount; ++$i) {
                 $zvals[]          = '_' . $params[$i];
                 $slots[]          = '_a' . $i;
-                $copies[]         = 'zval *_a' . $i . ' = zephir_internal_arg(&_' . $params[$i] . ', ' . $params[$i] . '); \\';
+                $slot             = in_array($i, $references, true) ? 'zephir_internal_ref_arg' : 'zephir_internal_arg';
+                $copies[]         = 'zval *_a' . $i . ' = ' . $slot . '(&_' . $params[$i] . ', ' . $params[$i] . '); \\';
                 $postStatements[] = 'zephir_internal_arg_release(_a' . $i . '); \\';
             }
             if ($paramCount) {
@@ -170,7 +173,7 @@ HEAD;
     /**
      * tri-state: 0 -> no return value, 1 -> do return, 2 -> do return to given variable
      */
-    public function getMacro(bool $static, int $doReturn, int $paramCount): string
+    public function getMacro(bool $static, int $doReturn, int $paramCount, array $references = []): string
     {
         $scope = $static ? 'STATIC' : '';
         $mode  = 'CALL_INTERNAL_METHOD_NORETURN_P';
@@ -183,9 +186,12 @@ HEAD;
         }
 
         $macroName = 'ZEPHIR_' . ($scope ? $scope . '_' : '') . $mode . $paramCount;
+        foreach ($references as $position) {
+            $macroName .= '_R' . $position;
+        }
 
         if (!isset($this->requiredMacros[$macroName])) {
-            $this->requiredMacros[$macroName] = [$scope, $mode, $paramCount];
+            $this->requiredMacros[$macroName] = [$scope, $mode, $paramCount, $references];
         }
 
         return $macroName;

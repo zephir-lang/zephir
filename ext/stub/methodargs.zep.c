@@ -43,7 +43,7 @@ PHP_METHOD(Stub_MethodArgs, setCallable)
 		ZEPHIR_Z_PARAM_CALLABLE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 151, a);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 168, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -60,7 +60,7 @@ PHP_METHOD(Stub_MethodArgs, setObject)
 		Z_PARAM_OBJECT(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 151, a);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 168, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -77,7 +77,7 @@ PHP_METHOD(Stub_MethodArgs, setCallableStrict)
 		ZEPHIR_Z_PARAM_CALLABLE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 151, a);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 168, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -94,7 +94,7 @@ PHP_METHOD(Stub_MethodArgs, setObjectStrict)
 		Z_PARAM_OBJECT(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 151, a);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 168, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -111,7 +111,7 @@ PHP_METHOD(Stub_MethodArgs, setResourceStrict)
 		Z_PARAM_RESOURCE(a)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &a);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 151, a);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), 168, a);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

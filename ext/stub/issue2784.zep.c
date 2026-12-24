@@ -15,6 +15,7 @@
 #include "kernel/memory.h"
 #include "kernel/object.h"
 #include "kernel/array.h"
+#include "kernel/reference.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
 
@@ -292,11 +293,11 @@ PHP_METHOD(Stub_Issue2784, pushIntoProt)
 	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
-	zval *o, o_sub, _0, *_1, _2;
+	zval *o, o_sub, _0, _1;
 
 	ZVAL_UNDEF(&o_sub);
 	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_2);
+	ZVAL_UNDEF(&_1);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_ZVAL(o)
@@ -305,11 +306,15 @@ PHP_METHOD(Stub_Issue2784, pushIntoProt)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &o);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_write_cached(o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"), 0, &_0);
-	ZVAL_LONG(&_2, 1);
-	ZEPHIR_MAKE_WRITE_REF(_1);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, _1, &_2);
-	ZEPHIR_UNREF_WRITE(_1);
+	zephir_property_reference_cached(&_0, o, ZEPHIR_INTERNED(_zephir_interned[0], "prot"), 0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZVAL_LONG(&_1, 1);
+	ZEPHIR_MAKE_WRITE_REF(&_0);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_0, &_1);
+	zephir_reference_release(&_0);
 	zephir_check_call_status();
 	ZEPHIR_MM_RESTORE();
 }

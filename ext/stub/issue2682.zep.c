@@ -19,6 +19,7 @@
 #include "kernel/object.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
+#include "kernel/reference.h"
 
 
 /**
@@ -450,7 +451,11 @@ PHP_METHOD(Stub_Issue2682, pushShared)
 		return;
 	}
 	zephir_memory_observe(&_3);
-	_4 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, &_3);
+	_4 = zephir_fetch_property_dim_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, &_3);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_memory_observe(&_5);
 	zephir_array_fetch(&_5, _4, &key_zv, PH_NOISY | PH_WRITE, "stub/issue2682.zep", 200);
 	if (UNEXPECTED(EG(exception))) {
@@ -459,6 +464,7 @@ PHP_METHOD(Stub_Issue2682, pushShared)
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
 	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
+	zephir_reference_release(&_5);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, PH_NOISY_CC | PH_READONLY);
@@ -505,7 +511,11 @@ PHP_METHOD(Stub_Issue2682, pushIntoDefault)
 	zephir_memory_observe(&value_zv);
 	ZVAL_STR_COPY(&value_zv, value);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "defaults"), 85, &_0);
+	_1 = zephir_fetch_property_dim_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "defaults"), 85, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_memory_observe(&_2);
 	zephir_array_fetch_key(&_2, _1, ZEPHIR_INTERNED(_zephir_interned[1], "bucket"), PH_NOISY | PH_WRITE, "stub/issue2682.zep", 213);
 	if (UNEXPECTED(EG(exception))) {
@@ -514,6 +524,7 @@ PHP_METHOD(Stub_Issue2682, pushIntoDefault)
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_2);
 	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_2, &value_zv);
+	zephir_reference_release(&_2);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "defaults", IS_ARRAY);
 }
@@ -558,6 +569,7 @@ PHP_METHOD(Stub_Issue2682, pushIntoContainer)
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_0);
 	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_0, &value_zv);
+	zephir_reference_release(&_0);
 	zephir_check_call_status();
 	RETURN_MM_BOOL(1);
 }

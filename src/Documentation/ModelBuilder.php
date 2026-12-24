@@ -213,6 +213,7 @@ final class ModelBuilder
                 $this->type($parameter, $scope, 'null' === ($default['type'] ?? null)),
                 $docType,
                 null === $default ? null : $this->value($written[$index]['default'] ?? $default),
+                !empty($parameter['reference']),
                 !empty($parameter['variadic']),
                 $text
             );
@@ -248,6 +249,7 @@ final class ModelBuilder
             $throws,
             $docblock,
             $method->isShortcut(),
+            $method->returnsReference(),
             $trait,
             $this->attributes($method->getAttributes())
         );

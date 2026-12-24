@@ -62,7 +62,7 @@ final class Issue2921Test extends TestCase
             'call before the read'  => ['return this->call() . this->a;', 1],
             'type check after it'   => ['return this->a == (typeof p === "array");', 1],
             'condition'             => ['if this->a == this->b { return 1; } return 2;', 2],
-            'array parameter'       => ['return l["k"] . l["x"];', 2],
+            'array literal'         => ['var m; let m = ["k": p, "x": 1]; return m["k"] . m["x"];', 2],
             'switch over constants' => ['switch this->a { case "x": return 1; case 2: return 2; } return 3;', 1],
         ];
     }
@@ -87,6 +87,8 @@ final class Issue2921Test extends TestCase
             'shift'              => ['return this->a << this->call();', 0, 1],
             'undeclared'         => ['return this->a . p->name;', 0, 2],
             'array parameter'    => ['return l["k"] . this->call();', 0, 1],
+            // `__toString()` of the first may write the second, an element that is a reference
+            'its elements'       => ['return l["k"] . l["x"];', 0, 2],
             'switch'             => ['switch this->a { case this->call(): return 1; } return 2;', 0, 1],
         ];
     }

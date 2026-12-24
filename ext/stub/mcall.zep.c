@@ -913,7 +913,7 @@ PHP_METHOD(Stub_Mcall, testCallablePass)
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	zephir_create_closure_ex(&_0, NULL, stub_102__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&_0, NULL, stub_111__closure_ce, SL("__invoke"));
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(&a, "setCallable", &_zephir_call_cache[1], &_0);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -1017,7 +1017,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 	ZVAL_STRING(&_1, "8.0.0");
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, ">=");
-	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 74, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 80, &_0, &_1, &_2);
 	zephir_check_call_status();
 	if (zephir_is_true(&_3)) {
 		ZEPHIR_INIT_VAR(&_4$$3);
@@ -1029,7 +1029,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 		ZEPHIR_CPY_WRT(&_finfo, &_4$$3);
 		ZEPHIR_INIT_NVAR(&_4$$3);
 	} else {
-		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 75);
+		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 81);
 		zephir_check_call_status();
 	}
 	RETURN_CCTOR(&_finfo);

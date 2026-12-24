@@ -220,6 +220,65 @@ final class NativeArrayPassTest extends TestCase
         ');
     }
 
+    /**
+     * Something else may write an element that is a reference, so a read may
+     * not borrow it.
+     *
+     * @dataProvider arraysWithReferences
+     */
+    public function testAnElementThatMayBeAReferenceIsShared(string $body): void
+    {
+        $pass = $this->analyse($body);
+
+        $this->assertTrue($pass->isProvenNativeArray('x'));
+        $this->assertFalse($pass->ownsElements('x'));
+    }
+
+    public static function arraysWithReferences(): array
+    {
+        return [
+            'in the literal'      => ['var x; let x = [1, &b]; return x[1];'],
+            'under a key'         => ['var x; let x = (["k": &b]); return x["k"];'],
+            'bound'               => ['var x; let x = []; let x["k"] = &b; return x["k"];'],
+            'bound, one deeper'   => ['var x; let x = []; let x["k"]["l"] = &b; return x["k"];'],
+            'appended'            => ['var x; let x = []; let x[] = &b; return x[0];'],
+            'appended one deeper' => ['var x; let x = []; let x["k"][] = &b; return x["k"];'],
+            'from a cast'         => ['var x; let x = ((array) b); return x[0];'],
+            'also from a cast'    => ['var x; let x = [1]; let x = (array) b; return x[0];'],
+        ];
+    }
+
+    public function testAnElementOfAParameterIsShared(): void
+    {
+        $pass = $this->analyse('return data[0];');
+
+        $this->assertTrue($pass->isProvenNativeArray('data'));
+        $this->assertFalse($pass->ownsElements('data'));
+    }
+
+    public function testAnArrayInTheLiteralHoldsItsOwnReferences(): void
+    {
+        $this->assertTrue($this->analyse('var x; let x = [[&b]]; return x[0];')->ownsElements('x'));
+    }
+
+    /**
+     * `f(x["k"])` for an `f` that takes a reference, which
+     * ReferenceDetector::detectWritten() knows.
+     */
+    public function testAnElementAReferenceIsTakenOfIsShared(): void
+    {
+        $pass = $this->analyse('var x, y; let x = [1]; let y = [1]; return x[0];');
+        $pass->passReferences(['x']);
+
+        $this->assertFalse($pass->ownsElements('x'));
+        $this->assertTrue($pass->ownsElements('y'));
+    }
+
+    public function testAnUnprovenArrayOwnsNothing(): void
+    {
+        $this->assertFalse($this->analyse('var x; let x = b; return x[0];')->ownsElements('x'));
+    }
+
     private function analyse(string $body): NativeArrayPass
     {
         $source = "namespace Test;\n\nclass Probe\n{\n"

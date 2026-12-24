@@ -19,7 +19,7 @@ $doc = $class->methods[strtolower($method->getName())];
                 <span class="keyword">function</span>
                 <!-- method-details -->
                 <!-- Do not remove comments below. It's a trick to remove the spaces. -->
-                <span class="method-name"><?= $method->getName() ?></span><!--
+                <span class="method-name"><?= $doc->returnsReference ? '&amp;' : '' ?><?= $method->getName() ?></span><!--
                 -->(<?= $this->partial('partials/class/method-summary-params.phtml') ?>)
             </p>
 

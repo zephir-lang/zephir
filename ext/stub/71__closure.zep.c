@@ -14,6 +14,7 @@
 #include "kernel/main.h"
 #include "kernel/memory.h"
 #include "kernel/array.h"
+#include "kernel/reference.h"
 #include "kernel/object.h"
 
 
@@ -52,8 +53,13 @@ PHP_METHOD(stub_71__closure, __invoke)
 	ZEPHIR_INIT_VAR(&_3);
 	ZVAL_STRING(&_3, "x");
 	zephir_array_fast_append(&_2, &_3);
+	ZEPHIR_INIT_NVAR(&_0);
 	zephir_fast_array_merge(&_0, &_1, &_2);
-	ZEPHIR_CPY_WRT(Z_REFVAL_P(&rest), &_0);
+	zephir_reference_assign(&rest, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	RETURN_MM_LONG(zephir_fast_count_int(Z_REFVAL_P(&rest)));
 }
 

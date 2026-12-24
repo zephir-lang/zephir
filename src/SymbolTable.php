@@ -18,6 +18,7 @@ use Zephir\Passes\DefiniteAssignmentPass;
 use Zephir\Passes\LocalContextPass;
 use Zephir\Passes\NativeArrayPass;
 use Zephir\Variable\Globals;
+use Zephir\Variable\Temporaries;
 use Zephir\Variable\Variable;
 
 use function array_reverse;
@@ -55,8 +56,11 @@ class SymbolTable
 
     protected int $tempVarCount = 0;
 
+    private Temporaries $temporaries;
+
     public function __construct(protected CompilationContext $compilationContext)
     {
+        $this->temporaries    = new Temporaries();
         $this->globalsManager = new Globals();
 
         /* The variables are registered in branch 1, which is the external branch */
@@ -166,6 +170,11 @@ class SymbolTable
      */
     public function requiresNullInitialization(string $variable): bool
     {
+        /** A reference starts out as null. */
+        if ($this->isClosureReference($variable)) {
+            return false;
+        }
+
         return $this->definiteAssignment?->requiresNullInitialization($variable) ?? false;
     }
 
@@ -181,18 +190,32 @@ class SymbolTable
     }
 
     /**
-     * Whether every value this local can hold is a native array, so a
-     * subscript read of it may borrow instead of taking a reference. Gathered
-     * by the NativeArrayPass, which reaches the emitters through the symbol
-     * table as the local context does.
+     * Whether every value this local can hold is a native array. Gathered by
+     * the NativeArrayPass, which reaches the emitters through the symbol table
+     * as the local context does.
      *
-     * Without the pass nothing is proven, which is the safe answer.
+     * Without the pass nothing is proven, which is the safe answer. A
+     * reference is written under other names too, so it never is either.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2682
      */
     public function isProvenNativeArray(string $variable): bool
     {
-        return $this->nativeArray?->isProvenNativeArray($this->writtenName($variable)) ?? false;
+        $name = $this->writtenName($variable);
+
+        return !$this->isClosureReference($name) && ($this->nativeArray?->isProvenNativeArray($name) ?? false);
+    }
+
+    /**
+     * Whether, besides, a subscript read of it may borrow instead of taking a
+     * reference.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function ownsElements(string $variable): bool
+    {
+        return $this->isProvenNativeArray($variable)
+            && $this->nativeArray->ownsElements($this->writtenName($variable));
     }
 
     /**
@@ -866,7 +889,15 @@ class SymbolTable
     }
 
     /**
-     * Records which locals a closure captures with `use (&x)`.
+     * The temporaries the memory frame owns, for those released before it.
+     */
+    public function temporaries(): Temporaries
+    {
+        return $this->temporaries;
+    }
+
+    /**
+     * Records which locals of the scope are references.
      *
      * @param string[] $names
      */
@@ -878,6 +909,19 @@ class SymbolTable
     public function isClosureReference(string $name): bool
     {
         return isset($this->closureReferences[$name]);
+    }
+
+    /**
+     * Whether another name may hold the same reference as the variable, unlike
+     * a `static` one nothing takes a reference to.
+     */
+    public function isAliased(Variable $variable): bool
+    {
+        return $variable->isClosureReference()
+            && (
+                !$variable->isStaticVariable()
+                || $this->isClosureReference($this->writtenName($variable->getName()))
+            );
     }
 
     public function mustGrownStack(bool $mustGrownStack): void

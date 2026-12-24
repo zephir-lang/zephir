@@ -12,7 +12,6 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/operators.h"
 #include "kernel/object.h"
 
 
@@ -33,8 +32,7 @@ PHP_METHOD(stub_11__closure, __invoke)
 	ZEND_TLS zend_string *_zephir_interned[1];
 	zephir_read_property_fast(&x, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "x"), PH_NOISY_CC | PH_READONLY);
 
-	SEPARATE_ZVAL(Z_REFVAL_P(&x));
-	zephir_increment(Z_REFVAL_P(&x));
+	zephir_reference_increment(&x);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

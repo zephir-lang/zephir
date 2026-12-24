@@ -21,6 +21,9 @@
 #include <Zend/zend_execute.h>
 #include <Zend/zend_string.h>
 #include <Zend/zend_interfaces.h>
+#if PHP_VERSION_ID >= 80400
+#include <Zend/zend_lazy_objects.h>
+#endif
 
 #include "kernel/main.h"
 #include "kernel/memory.h"
@@ -29,6 +32,7 @@
 #include "kernel/fcall.h"
 #include "kernel/array.h"
 #include "kernel/operators.h"
+#include "kernel/reference.h"
 #include "kernel/static.h"
 
 /**
@@ -924,13 +928,21 @@ int zephir_read_property_cached(
  * `cache` is the inline cache record of the access, or NULL, handed to both
  * handlers as `zend_fetch_property_address()` hands them its opcode's.
  *
+ * `overloaded` tells whether a getter gave the value, or is NULL.
+ *
  * @see https://github.com/zephir-lang/zephir/issues/2691
  * @see https://github.com/zephir-lang/zephir/issues/2747
  * @see https://github.com/zephir-lang/zephir/issues/2784
  * @see https://github.com/zephir-lang/zephir/issues/2796
  */
-static zval *zephir_fetch_property_slot(zval *object, zend_string *name, void **cache, zval *fallback, int type)
-{
+static zval *zephir_fetch_property_slot(
+	zval *object,
+	zend_string *name,
+	void **cache,
+	zval *fallback,
+	int type,
+	zend_bool *overloaded
+) {
 	zval tmp;
 	zval *res;
 
@@ -974,6 +986,10 @@ static zval *zephir_fetch_property_slot(zval *object, zend_string *name, void **
 		ZVAL_COPY(fallback, res);
 	}
 
+	if (overloaded) {
+		*overloaded = res == &tmp;
+	}
+
 	return fallback;
 }
 
@@ -989,7 +1005,7 @@ zval *zephir_fetch_property_write(zval *object, zend_string *name, zval *fallbac
  */
 zval *zephir_fetch_property_write_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback)
 {
-	return zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), fallback, BP_VAR_W);
+	return zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), fallback, BP_VAR_W, NULL);
 }
 
 /**
@@ -1031,18 +1047,26 @@ static int zephir_property_dim_assignable(const zend_property_info *prop_info, z
 	return FAILURE;
 }
 
+static zend_always_inline int zephir_is_declared_slot(const zend_object *obj, const zval *slot)
+{
+	return slot >= obj->properties_table && slot < obj->properties_table + obj->ce->default_properties_count;
+}
+
 /**
  * The typed property a slot belongs to, or NULL. Only a declared property
  * lives in `properties_table` and can carry a type; a dynamic one is a slot of
  * the properties hash, where the engine's own lookup would read past the table.
+ * An initialized lazy proxy gives the slots of its instance.
  */
 static zend_property_info *zephir_property_info_for_slot(zend_object *obj, zval *slot)
 {
-	if (slot < obj->properties_table || slot >= obj->properties_table + obj->ce->default_properties_count) {
-		return NULL;
+#if PHP_VERSION_ID >= 80400
+	if (!zephir_is_declared_slot(obj, slot) && zend_object_is_lazy_proxy(obj) && zend_lazy_object_initialized(obj)) {
+		obj = zend_lazy_object_init(obj);
 	}
+#endif
 
-	return zend_get_typed_property_info_for_slot(obj, slot);
+	return zephir_is_declared_slot(obj, slot) ? zend_get_typed_property_info_for_slot(obj, slot) : NULL;
 }
 
 /**
@@ -1059,7 +1083,7 @@ static zend_property_info *zephir_property_info_for_slot(zend_object *obj, zval 
  */
 static zval *zephir_fetch_property_dim(zval *object, zend_string *name, void **cache, zval *fallback, int type)
 {
-	zval *slot = zephir_fetch_property_slot(object, name, cache, fallback, type);
+	zval *slot = zephir_fetch_property_slot(object, name, cache, fallback, type, NULL);
 
 	if (UNEXPECTED(EG(exception))) {
 		return NULL;
@@ -1086,6 +1110,153 @@ zval *zephir_fetch_property_rw_cached(zval *object, zend_string *name, zend_ulon
 	return slot != NULL ? slot : fallback;
 }
 
+zval *zephir_fetch_property_dim_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback)
+{
+	zval *slot = zephir_fetch_property_dim(object, name, zephir_property_cache(cache_slot), fallback, BP_VAR_W);
+
+	return slot != NULL ? slot : fallback;
+}
+
+/**
+ * Makes a reference of a property's slot, as `zend_handle_fetch_obj_flags()`
+ * does for ZEND_FETCH_REF: one to a typed property carries the type, so that
+ * a write through it is checked, and an uninitialized one has to allow null.
+ */
+static int zephir_property_slot_make_ref(zval *slot, zend_property_info *prop_info)
+{
+	if (Z_ISREF_P(slot)) {
+		return SUCCESS;
+	}
+
+	if (prop_info != NULL && !ZEND_TYPE_IS_SET(prop_info->type)) {
+		prop_info = NULL;
+	}
+
+	if (Z_TYPE_P(slot) == IS_UNDEF) {
+		if (prop_info != NULL && !ZEND_TYPE_ALLOW_NULL(prop_info->type)) {
+			zend_throw_error(
+				NULL,
+				"Cannot access uninitialized non-nullable property " ZEPHIR_ZSTR_FMT "::$%s by reference",
+				ZEPHIR_ZSTR_ARG(prop_info->ce->name),
+				zend_get_unmangled_property_name(prop_info->name)
+			);
+
+			return FAILURE;
+		}
+		ZVAL_NULL(slot);
+	}
+
+	ZVAL_NEW_REF(slot, slot);
+	if (prop_info != NULL) {
+		ZEND_REF_ADD_TYPE_SOURCE(Z_REF_P(slot), prop_info);
+	}
+
+	return SUCCESS;
+}
+
+/**
+ * Binds a property's slot to a reference: `zend_assign_to_property_reference()`
+ * and `zend_assign_to_typed_property_reference()`.
+ */
+static int zephir_property_slot_bind(zval *slot, zend_property_info *prop_info, zval *reference)
+{
+	zval garbage;
+
+	if (UNEXPECTED(!Z_ISREF_P(reference))) {
+		return zephir_reference_assign_result(slot, prop_info, reference);
+	}
+
+	if (prop_info != NULL && ZEND_TYPE_IS_SET(prop_info->type)) {
+		if (!zend_verify_prop_assignable_by_ref(prop_info, reference, 0)) {
+			return FAILURE;
+		}
+		if (Z_ISREF_P(slot)) {
+			ZEND_REF_DEL_TYPE_SOURCE(Z_REF_P(slot), prop_info);
+		}
+		ZEND_REF_ADD_TYPE_SOURCE(Z_REF_P(reference), prop_info);
+	}
+
+	/* The old value goes last, because its destructor may run userland code. */
+	ZVAL_COPY_VALUE(&garbage, slot);
+	ZVAL_COPY(slot, reference);
+	zval_ptr_dtor(&garbage);
+
+	return SUCCESS;
+}
+
+static void zephir_property_reference(zval *result, zval *object, zend_string *name, void **cache)
+{
+	zval *slot = zephir_fetch_property_slot(object, name, cache, result, BP_VAR_W, NULL);
+
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
+
+	if (UNEXPECTED(slot == result)) {
+		/* What __get() returned, a reference if it returns one. */
+		ZVAL_MAKE_REF(result);
+
+		return;
+	}
+
+	if (zephir_property_slot_make_ref(slot, zephir_property_info_for_slot(Z_OBJ_P(object), slot)) == SUCCESS) {
+		ZVAL_COPY(result, slot);
+	}
+}
+
+static int zephir_property_bind(zval *object, zend_string *name, void **cache, zval *reference)
+{
+	zval fallback;
+	zend_bool overloaded = 0;
+	zval *slot = zephir_fetch_property_slot(object, name, cache, &fallback, BP_VAR_W, &overloaded);
+
+	if (UNEXPECTED(slot == &fallback)) {
+		/* As in PHP, also after an error about the value a getter gave. */
+		if (overloaded || !EG(exception)) {
+			zend_throw_error(NULL, "Cannot assign by reference to overloaded object");
+		}
+		zval_ptr_dtor(&fallback);
+
+		return FAILURE;
+	}
+
+	if (UNEXPECTED(EG(exception))) {
+		return FAILURE;
+	}
+
+	return zephir_property_slot_bind(slot, zephir_property_info_for_slot(Z_OBJ_P(object), slot), reference);
+}
+
+void zephir_property_reference_cached(zval *result, zval *object, zend_string *name, zend_ulong cache_slot)
+{
+	zephir_property_reference(result, object, name, zephir_property_cache(cache_slot));
+}
+
+int zephir_property_bind_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *reference)
+{
+	return zephir_property_bind(object, name, zephir_property_cache(cache_slot), reference);
+}
+
+void zephir_property_reference_zval(zval *result, zval *object, zval *property)
+{
+	zend_string *tmp_name;
+	zend_string *name = zval_get_tmp_string(property, &tmp_name);
+
+	zephir_property_reference(result, object, name, NULL);
+	zend_tmp_string_release(tmp_name);
+}
+
+int zephir_property_bind_zval(zval *object, zval *property, zval *reference)
+{
+	zend_string *tmp_name;
+	zend_string *name = zval_get_tmp_string(property, &tmp_name);
+	int status        = zephir_property_bind(object, name, NULL, reference);
+
+	zend_tmp_string_release(tmp_name);
+
+	return status;
+}
+
 /**
  * The same for a property named at runtime, `this->{name}`.
  *
@@ -1103,6 +1274,17 @@ zval *zephir_fetch_property_write_zval(zval *object, zval *property, zval *fallb
 	 * still goes on with the empty string it got back. */
 	zend_string *name = zval_get_tmp_string(property, &tmp_name);
 	zval *slot = zephir_fetch_property_write(object, name, fallback);
+
+	zend_tmp_string_release(tmp_name);
+
+	return slot;
+}
+
+zval *zephir_fetch_property_dim_zval(zval *object, zval *property, zval *fallback)
+{
+	zend_string *tmp_name;
+	zend_string *name = zval_get_tmp_string(property, &tmp_name);
+	zval *slot        = zephir_fetch_property_dim_cached(object, name, 0, fallback);
 
 	zend_tmp_string_release(tmp_name);
 
@@ -1648,7 +1830,7 @@ int zephir_unset_property_array_cached(zval *object, zend_string *name, zend_ulo
 		return SUCCESS;
 	}
 
-	slot = zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), &fallback, BP_VAR_UNSET);
+	slot = zephir_fetch_property_slot(object, name, zephir_property_cache(cache_slot), &fallback, BP_VAR_UNSET, NULL);
 
 	if (!EG(exception)) {
 		zephir_array_unset(slot, index, PH_SEPARATE);
@@ -1819,6 +2001,41 @@ static zval *zephir_static_property_dim(
 	}
 
 	return zephir_property_dim_assignable(prop_info, slot) == SUCCESS ? slot : NULL;
+}
+
+void zephir_static_property_reference(
+	zval *result,
+	zend_class_entry *ce,
+	zend_class_entry *scope,
+	const char *property,
+	uint32_t property_length,
+	zephir_static_property_cache *site
+) {
+	zend_property_info *prop_info;
+	zval *slot = zephir_static_property_slot(ce, scope, property, property_length, BP_VAR_W, site, &prop_info);
+
+	ZVAL_NULL(result);
+	if (slot != NULL && !EG(exception) && zephir_property_slot_make_ref(slot, prop_info) == SUCCESS) {
+		ZVAL_COPY(result, slot);
+	}
+}
+
+int zephir_static_property_bind(
+	zend_class_entry *ce,
+	zend_class_entry *scope,
+	const char *property,
+	uint32_t property_length,
+	zephir_static_property_cache *site,
+	zval *reference
+) {
+	zend_property_info *prop_info;
+	zval *slot = zephir_static_property_slot(ce, scope, property, property_length, BP_VAR_W, site, &prop_info);
+
+	if (slot == NULL || EG(exception)) {
+		return FAILURE;
+	}
+
+	return zephir_property_slot_bind(slot, prop_info, reference);
 }
 
 /**
@@ -2417,6 +2634,21 @@ static void zephir_property_incdec_slot(zval *prop, zend_property_info *prop_inf
 	} else {
 		decrement_function(prop);
 	}
+}
+
+/**
+ * `let x++` and `let x--` for an `x` that is a reference.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+void zephir_reference_increment(zval *reference)
+{
+	zephir_property_incdec_slot(reference, NULL, 1);
+}
+
+void zephir_reference_decrement(zval *reference)
+{
+	zephir_property_incdec_slot(reference, NULL, 0);
 }
 
 /**

@@ -20,5 +20,5 @@ interface FcallManagerInterface
     /**
      * Resolve internal fcall attributes to a suitable macro and ensure that it's generated during compilation.
      */
-    public function getMacro(bool $static, int $doReturn, int $paramCount): string;
+    public function getMacro(bool $static, int $doReturn, int $paramCount, array $references = []): string;
 }

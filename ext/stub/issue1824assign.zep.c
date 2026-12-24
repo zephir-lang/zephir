@@ -18,6 +18,7 @@
 #include "kernel/fcall.h"
 #include "kernel/array.h"
 #include "kernel/iterator.h"
+#include "kernel/reference.h"
 #include "kernel/static.h"
 #include "kernel/main.h"
 #include "kernel/generator.h"
@@ -1434,6 +1435,11 @@ PHP_METHOD(Stub_Issue1824Assign, inClosure)
 	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "a"), &a);
 	ZEPHIR_INIT_VAR(&f);
 	zephir_create_closure_bound(&f, &_0, NULL, stub_79__closure_ce, SL("__invoke"));
+	zephir_release_temporaries(1, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_CALL_ZVAL_FUNCTION(NULL, &f, NULL, 0);
 	zephir_check_call_status();
 	RETURN_CCTOR(Z_REFVAL_P(&a));

@@ -907,7 +907,8 @@ final class PhpParser
     private function parseInterfaceMethod(array $visibility, ?Token $docblock): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -929,6 +930,9 @@ final class PhpParser
         }
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
+        }
+        if ($reference) {
+            $node['reference'] = 1;
         }
         $node['file']      = $this->file;
         $node['line']      = $this->methodLine();
@@ -1103,7 +1107,8 @@ final class PhpParser
     private function parseMethod(array $visibility, ?Token $docblock): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -1129,6 +1134,9 @@ final class PhpParser
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
         }
+        if ($reference) {
+            $node['reference'] = 1;
+        }
         $node['file']      = $this->file;
         $node['line']      = $this->methodLine();
         $node['last-line'] = $this->line();
@@ -1140,7 +1148,8 @@ final class PhpParser
     private function parseFunction(): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -1161,6 +1170,9 @@ final class PhpParser
         }
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
+        }
+        if ($reference) {
+            $node['reference'] = 1;
         }
         $node['file'] = $this->file;
         $node['line'] = $this->methodLine();
@@ -1264,11 +1276,11 @@ final class PhpParser
         if ($type !== null) {
             $this->rejectStrictMark();
         }
-        if ($this->accept(TokenType::T_EXCLUSIVE_RANGE)) {
-            $variadic = 1;
-        }
         if ($this->accept(TokenType::T_BITWISE_AND)) {
             $reference = 1;
+        }
+        if ($this->accept(TokenType::T_EXCLUSIVE_RANGE)) {
+            $variadic = 1;
         }
 
         $name = $this->expectNameToken();
@@ -1800,11 +1812,17 @@ final class PhpParser
         $this->expect(TokenType::T_FOR);
         $paren = $this->accept(TokenType::T_PARENTHESES_OPEN);
 
-        $key   = null;
-        $value = $this->expect(TokenType::T_IDENTIFIER);
-        if ($this->accept(TokenType::T_COMMA)) {
-            $key   = $value;
-            $value = $this->expect(TokenType::T_IDENTIFIER);
+        $key       = null;
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $value     = $this->expect(TokenType::T_IDENTIFIER);
+        if ($this->check(TokenType::T_COMMA)) {
+            if ($reference) {
+                throw new SyntaxError('the key of a loop cannot be a reference');
+            }
+            $this->advance();
+            $key       = $value;
+            $reference = $this->accept(TokenType::T_BITWISE_AND);
+            $value     = $this->expect(TokenType::T_IDENTIFIER);
         }
 
         $this->expect(TokenType::T_IN);
@@ -1822,6 +1840,9 @@ final class PhpParser
         }
         $node['value']   = $this->remap((string) $value->value);
         $node['reverse'] = $reverse;
+        if ($reference) {
+            $node['reference'] = 1;
+        }
         if ($body !== null) {
             $node['statements'] = $body;
         }
@@ -2145,6 +2166,9 @@ final class PhpParser
     {
         if ($this->check(TokenType::T_IDENTIFIER) || $this->check(TokenType::T_CONSTANT)) {
             return $this->literalFromToken(TokenType::T_IDENTIFIER, $this->advance());
+        }
+        if ($this->check(TokenType::T_BITWISE_AND)) {
+            throw new SyntaxError('destructuring by reference is not supported (#609)');
         }
 
         return null;
@@ -2644,7 +2668,7 @@ final class PhpParser
 
     /**
      * Closure expression:
-     * function([params]) [use (captures)] [-> returnType] { [statements] }.
+     * function [&]([params]) [use (captures)] [-> returnType] { [statements] }.
      * (`fn` is lexed as the same FUNCTION token.) Builds {type:closure,
      * left:params?, right:statements?, use:captures?, return-type:?, ...}.
      *
@@ -2656,8 +2680,9 @@ final class PhpParser
      */
     private function parseClosure(): array
     {
-        $function = $this->expect(TokenType::T_FUNCTION);
-        $params = $this->parseParameterParens();
+        $function  = $this->expect(TokenType::T_FUNCTION);
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $params    = $this->parseParameterParens();
 
         $use = null;
         if ($this->accept(TokenType::T_USE)) {
@@ -2688,6 +2713,9 @@ final class PhpParser
         }
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
+        }
+        if ($reference) {
+            $node['reference'] = 1;
         }
         $node['file'] = $this->file;
         $node['line'] = $this->line();
