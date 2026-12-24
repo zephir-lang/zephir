@@ -23,6 +23,7 @@ use Zephir\Exception\ExceptionInterface;
 use Zephir\Exception\FileSystemException;
 use Zephir\Exception\NotImplementedException;
 use Zephir\FileSystem\HardDisk;
+use Zephir\Linter;
 use Zephir\Logger\Formatter\CompilerFormatter;
 use Zephir\Os;
 use Zephir\Parser\Manager;
@@ -514,6 +515,33 @@ EOT);
 
         break;
 
+    case 'lint':
+        if ($showHelp) {
+            fwrite(STDOUT, <<<HELP
+Description:
+  Checks the syntax of Zephir files without generating C code or writing any
+  file. Prints the first syntax error of every file, in the format of "php -l",
+  and exits with 1 when there is one.
+
+Usage:
+  lint [options] [<path>...]
+
+Arguments:
+  path   A file, or a directory that is searched for *.zep files. Defaults to
+         the sources of the project in the current directory
+
+Options:
+  -h, --help     Print this help message
+  -q, --quiet    Print nothing when there are no syntax errors
+
+HELP);
+            exit(0);
+        }
+
+        $paths = array_filter($params, 'is_int', ARRAY_FILTER_USE_KEY);
+
+        exit(lintSources(array_map('strval', array_slice($paths, 1))));
+
     case 'stubs':
         if ($showHelp) {
             fwrite(STDOUT, 'Generates stubs that can be used in a PHP IDE' . PHP_EOL);
@@ -589,6 +617,7 @@ Available commands:
   help       Display help for a command
   init       Initializes a Zephir extension
   install    Installs the extension in the extension directory (may require root password)
+  lint       Checks the syntax of Zephir files without writing any file
   stubs      Generates stubs that can be used in a PHP IDE
   test       Runs .zept (Zephir Test) files
 
@@ -659,6 +688,53 @@ function runZeptTests(string $path): int
     fwrite(STDOUT, sprintf('%d passed, %d failed, %d skipped', $passed, $failed, $skipped) . PHP_EOL);
 
     return $failed > 0 ? 1 : 0;
+}
+
+/**
+ * Checks the syntax of .zep files and prints a report like `php -l`.
+ *
+ * @param list<string> $paths Files and directories, or none for the sources of
+ *                            the project in the current directory.
+ *
+ * @return int Process exit code: 0 when every file parsed, 1 otherwise.
+ */
+function lintSources(array $paths): int
+{
+    global $compiler, $config, $parser;
+
+    $linter = new Linter($parser);
+    $broken = 0;
+
+    try {
+        $files = $linter->files([] === $paths ? [$compiler->sourceDirectory()] : $paths);
+
+        foreach ($files as $file) {
+            $error = $linter->lint($file);
+
+            if (null !== $error) {
+                $broken++;
+                fwrite(STDOUT, 'Parse error: ' . $error->getMessage() . PHP_EOL);
+            }
+        }
+    } catch (ExceptionInterface | Exception $e) {
+        fwrite(STDERR, $e->getMessage() . PHP_EOL);
+
+        return 1;
+    }
+
+    $total = count($files);
+
+    if ($broken > 0) {
+        fwrite(STDOUT, sprintf('Errors parsing %d of %d file%s', $broken, $total, 1 === $total ? '' : 's') . PHP_EOL);
+
+        return 1;
+    }
+
+    if (true !== $config->get('silent')) {
+        fwrite(STDOUT, 'No syntax errors detected in ' . (1 === $total ? $files[0] : "$total files") . PHP_EOL);
+    }
+
+    return 0;
 }
 
 function generate(bool $trace = false): bool

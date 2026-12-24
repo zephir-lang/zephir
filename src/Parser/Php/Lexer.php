@@ -15,11 +15,18 @@ namespace Zephir\Parser\Php;
 
 use function array_keys;
 use function count;
+use function ord;
 use function preg_match;
+use function sprintf;
+use function str_ends_with;
+use function str_starts_with;
+use function strcspn;
 use function strlen;
+use function strrpos;
 use function strspn;
 use function strtolower;
 use function substr;
+use function substr_count;
 
 /**
  * Hand-written port of the C extension's re2c lexer (`parser/scanner.re`) and
@@ -29,7 +36,10 @@ use function substr;
  *  - `activeLine`/`activeChar` arithmetic is reproduced *exactly*, including the
  *    intentionally non-uniform per-rule increments and the off-by-one between
  *    the first line (`activeChar` starts at 1) and later lines (reset to 0 on
- *    newline). This is what makes node positions byte-identical.
+ *    newline). This is what makes node positions byte-identical. The one
+ *    exception is a newline inside a string literal or right before the end of
+ *    a c-block: the C scanner did not count it, so every line after it was
+ *    reported too low (#1333).
  *  - Each emitted {@see Token} records `line`/`char` as the scanner state
  *    *immediately after* that token is consumed — i.e. the value the parser
  *    stamps when the token is the current lookahead.
@@ -215,8 +225,8 @@ final class Lexer
     private int $tOpcode = 0;
     private ?string $tValue = null;
 
-    private bool $scannerError = false;
-    private string $scannerErrorMessage = '';
+    /** What the scanner could not read, null when it reached the end of the input. */
+    private ?string $scannerError = null;
 
     public function __construct(string $code)
     {
@@ -243,6 +253,7 @@ final class Lexer
         $numberBrackets = 0;
 
         while (true) {
+            $start  = $this->cursor;
             $status = $this->getToken();
             if ($status < 0) {
                 $this->recordScannerError($status);
@@ -261,7 +272,7 @@ final class Lexer
             }
 
             if ($this->isEmitted($numberBrackets)) {
-                $tokens[] = $this->makeToken();
+                $tokens[] = $this->makeToken($start);
             }
         }
 
@@ -304,14 +315,66 @@ final class Lexer
             return;
         }
 
-        $rest                      = substr($this->code, $this->cursor);
-        $this->scannerError        = true;
-        $this->scannerErrorMessage = $rest !== ''
-            ? 'Scanner error: ' . $status . ' ' . $rest
-            : 'Scanner error: ' . $status;
+        $rest = substr($this->code, $this->cursor);
+        $char = $rest[0] ?? "\0";
+
+        if (preg_match('/^(?:"|\'|~")/', $rest, $quote)) {
+            $this->scannerError = 'unexpected string content' . $this->excerpt(substr($rest, strlen($quote[0])));
+
+            return;
+        }
+
+        $this->scannerError = match (true) {
+            str_starts_with($rest, '/*')  => 'unterminated comment starting line ' . $this->activeLine,
+            str_starts_with($rest, '%{')  => 'unterminated C block starting line ' . $this->activeLine,
+            $char > ' ' && $char < "\x7F" => 'unexpected character "' . $char . '"',
+            default                       => sprintf('unexpected character 0x%02X', ord($char)),
+        };
     }
 
-    private function makeToken(): Token
+    /**
+     * What a syntax error at $token met, in PHP's words: `unexpected token
+     * "return"`, `unexpected integer "2"`. At the end of the tokens it is what
+     * the scanner could not read, or the end of the file.
+     */
+    public function describeUnexpected(Token $token): string
+    {
+        if (0 === $token->opcode) {
+            return $this->scannerError ?? 'unexpected end of file';
+        }
+
+        $text = substr($this->code, $token->start, $token->end - $token->start);
+
+        return 'unexpected ' . match ($token->opcode) {
+            TokenType::T_IDENTIFIER,
+            TokenType::T_CONSTANT => 'identifier' . $this->excerpt($text),
+            TokenType::T_INTEGER  => 'integer' . $this->excerpt($text),
+            TokenType::T_DOUBLE   => 'floating-point number' . $this->excerpt($text),
+            TokenType::T_STRING   => 'double-quoted string' . $this->excerpt((string) $token->value),
+            TokenType::T_CHAR     => 'single-quoted string' . $this->excerpt((string) $token->value),
+            TokenType::T_ISTRING  => 'interned string' . $this->excerpt((string) $token->value),
+            TokenType::T_COMMENT  => 'doc comment' . $this->excerpt($text),
+            default               => 'token' . $this->excerpt($text),
+        };
+    }
+
+    /**
+     * $text in quotes, cut like PHP does to keep the message on one line: at
+     * the end of the line, then at 30 characters. Empty when it is not UTF-8,
+     * because the message is written to the JSON cache.
+     */
+    private function excerpt(string $text): string
+    {
+        $line = substr($text, 0, strcspn($text, "\r\n"));
+
+        if (1 !== preg_match('/^(?:.{30}(?=.{4})|.*)/u', $line, $match)) {
+            return '';
+        }
+
+        return ' "' . $match[0] . ($match[0] === $line ? '"' : '..."');
+    }
+
+    private function makeToken(int $start): Token
     {
         return new Token(
             $this->tOpcode,
@@ -321,28 +384,15 @@ final class Lexer
             $this->classLine,
             $this->classChar,
             $this->methodLine,
-            $this->methodChar
+            $this->methodChar,
+            $start,
+            $this->cursor
         );
     }
 
     public function hasScannerError(): bool
     {
-        return $this->scannerError;
-    }
-
-    public function getScannerErrorMessage(): string
-    {
-        return $this->scannerErrorMessage;
-    }
-
-    public function getActiveLine(): int
-    {
-        return $this->activeLine;
-    }
-
-    public function getActiveChar(): int
-    {
-        return $this->activeChar;
+        return null !== $this->scannerError;
     }
 
     /**
@@ -625,7 +675,12 @@ final class Lexer
         //   STRING  += innerLen          (omits both quotes)
         //   CHAR    += innerLen + 1      (omits opening quote only)
         //   ISTRING += innerLen + 1      (omits the ~ and opening quote)
-        if ($opcode === TokenType::T_STRING) {
+        // A literal that spans lines ends in the column after its last newline.
+        $newline = strrpos($this->tValue, "\n");
+        if (false !== $newline) {
+            $this->activeLine += substr_count($this->tValue, "\n");
+            $this->activeChar = $innerLen - $newline;
+        } elseif ($opcode === TokenType::T_STRING) {
             $this->activeChar += $innerLen;
         } else {
             $this->activeChar += $innerLen + 1;
@@ -721,6 +776,11 @@ final class Lexer
             } else {
                 $ch++;
             }
+        }
+        // The last byte closes a comment, but in a c-block it can be a newline.
+        if (str_ends_with($value, "\n")) {
+            $ch = 1;
+            $this->activeLine++;
         }
         $this->activeChar = $ch;
     }

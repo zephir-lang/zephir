@@ -6,8 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- Added `zephir lint` to check the syntax of the project's `.zep` files, or of the given files and directories, without writing any file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
+
 ### Changed
+- Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Changed parsing to always use the built-in parser, whether or not `ext-zephir_parser` is loaded and whatever its version [#2912](https://github.com/zephir-lang/zephir/issues/2912)
+
+### Fixed
+- Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

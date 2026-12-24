@@ -186,13 +186,11 @@ final class PhpParser
         $this->tokens = $lexer->tokenize();
         $this->pos    = 0;
 
-        if ($lexer->hasScannerError()) {
-            return $this->scannerErrorNode($lexer);
-        }
-
         try {
+            // The tokens end where the scanner stopped, so what comes before
+            // that point is parsed first and its own error wins, like in PHP.
             $statements = $this->parseTopStatementList();
-            if ($this->peekType() !== 0) {
+            if ($this->peekType() !== 0 || $lexer->hasScannerError()) {
                 $this->syntaxError();
             }
 
@@ -203,7 +201,7 @@ final class PhpParser
             // node instead. Keep that contract for every failure: the internal
             // SyntaxError signal and any other unexpected runtime error (this
             // includes the depth guard in parseExpr()).
-            return $this->syntaxErrorNode();
+            return $this->syntaxErrorNode($lexer);
         }
     }
 
@@ -318,27 +316,16 @@ final class PhpParser
         return $value;
     }
 
-    private function syntaxErrorNode(): array
+    private function syntaxErrorNode(Lexer $lexer): array
     {
         $tok = $this->tokens[$this->pos] ?? $this->tokens[count($this->tokens) - 1];
 
         return [
             'type'    => 'error',
-            'message' => $tok->opcode === 0 ? 'Unexpected EOF' : 'Syntax error',
+            'message' => 'Syntax error, ' . $lexer->describeUnexpected($tok),
             'file'    => $this->file,
             'line'    => $tok->line,
             'char'    => $tok->char,
-        ];
-    }
-
-    private function scannerErrorNode(Lexer $lexer): array
-    {
-        return [
-            'type'    => 'error',
-            'message' => $lexer->getScannerErrorMessage(),
-            'file'    => $this->file,
-            'line'    => $lexer->getActiveLine(),
-            'char'    => $lexer->getActiveChar(),
         ];
     }
 

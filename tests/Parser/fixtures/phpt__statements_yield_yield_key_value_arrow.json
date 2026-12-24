@@ -1,6 +1,6 @@
 {
     "type": "error",
-    "message": "Syntax error",
+    "message": "Syntax error, unexpected token \"=>\"",
     "file": "phpt__statements_yield_yield_key_value_arrow.zep",
     "line": 2,
     "char": 14

@@ -1200,7 +1200,7 @@ final class Compiler
         /**
          * Round 1. pre-compile all files in memory
          */
-        $this->recursivePreCompile(str_replace('\\', DIRECTORY_SEPARATOR, $namespace));
+        $this->recursivePreCompile($this->sourceDirectory());
         if (!count($this->files)) {
             throw new Exception(
                 "Zephir files to compile couldn't be found. Did you add a first class to the extension?"
@@ -2630,11 +2630,45 @@ final class Compiler
     }
 
     /**
-     * Checks if the current directory is a valid Zephir project.
+     * The directory with the project's sources, named after its namespace.
      *
      * @throws Exception
      */
-    private function checkDirectory(): string
+    public function sourceDirectory(): string
+    {
+        return str_replace('\\', DIRECTORY_SEPARATOR, $this->projectNamespace());
+    }
+
+    /**
+     * Every .zep file below a directory, in the order they are compiled.
+     *
+     * @return list<string>
+     */
+    public static function sourceFiles(string $directory): array
+    {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        $files = [];
+        foreach ($iterator as $item) {
+            if (!$item->isDir() && 'zep' === $item->getExtension()) {
+                $files[] = $item->getPathname();
+            }
+        }
+
+        sort($files, SORT_STRING);
+
+        return $files;
+    }
+
+    /**
+     * The namespace of the project in the current directory.
+     *
+     * @throws Exception
+     */
+    private function projectNamespace(): string
     {
         /**
          * Config silently falls back to its defaults without a config.json,
@@ -2664,6 +2698,19 @@ final class Compiler
         if (!is_string($namespace)) {
             throw new Exception('Extension namespace is invalid');
         }
+
+        return $namespace;
+    }
+
+    /**
+     * Checks if the current directory is a valid Zephir project and creates
+     * the cache for it.
+     *
+     * @throws Exception
+     */
+    private function checkDirectory(): string
+    {
+        $namespace = $this->projectNamespace();
 
         if (!$this->filesystem->isInitialized()) {
             $this->filesystem->initialize();
@@ -3221,23 +3268,7 @@ final class Compiler
             );
         }
 
-        /**
-         * Pre compile all files.
-         */
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($path),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
-
-        $files = [];
-        foreach ($iterator as $item) {
-            if (!$item->isDir()) {
-                $files[] = $item->getPathname();
-            }
-        }
-
-        sort($files, SORT_STRING);
-        foreach ($files as $file) {
+        foreach (self::sourceFiles($path) as $file) {
             $this->preCompile($file);
         }
     }
