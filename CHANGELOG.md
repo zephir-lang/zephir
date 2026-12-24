@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ### Added
 - Added `zephir lint` to check the syntax of the project's `.zep` files, or of the given files and directories, without writing any file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Added a namespace in any case, such as `AmaTeam`, a source directory in another case than the namespace, and hyphens in `extension-name`, such as `main-first` for `extension=main-first` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Added a sub namespace to `zephir init`, such as `zephir init 'Main\First'` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
 
 ### Changed
 - Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
@@ -20,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Fixed an `extension-name` that cannot be built, such as `main.first`, ending in a build without an extension instead of an error [#1626](https://github.com/zephir-lang/zephir/issues/1626)
 - Fixed `make install` skipping `php_<extension>.h` on a case-sensitive file system, `config.w32` naming a missing file for an extension named `zend`, and the "Add extension" hint after installing an extension that is loaded under its `extension-name` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Fixed two `--dev` builds loaded together on PHP 8.5 and later sharing one kernel, such as `Main\Second` returning a `Main\First\Generator`, by linking with `-Wl,-Bsymbolic` on Linux [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed a sub namespace in `external-dependencies`, such as `Main\First`, failing with a regular expression error [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed classes in a namespace such as `Main\Domain` of an extension `main` failing to compile, and their stubs landing in `Main\Do` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

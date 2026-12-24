@@ -844,20 +844,22 @@ function init(string $namespace): void
     global $backend, $config, $logger;
 
     $namespace = sanitizeNamespace($namespace);
+    $project   = str_replace('\\', '_', $namespace);
+    $sources   = $project . '/' . str_replace('\\', '/', $namespace);
 
     // Tell the user the name could be reserved by another extension
-    if (extension_loaded($namespace)) {
+    if (extension_loaded($project)) {
         $logger->warning('This extension can have conflicts with an existing loaded extension');
     }
 
     $config->set('namespace', $namespace);
-    $config->set('name', $namespace);
+    $config->set('name', $project);
 
-    if (!is_dir("{$namespace}/{$namespace}")) {
-        mkdir("{$namespace}/{$namespace}", 0755, true);
+    if (!is_dir($sources)) {
+        mkdir($sources, 0755, true);
     }
 
-    chdir($namespace);
+    chdir($project);
 
     // Create 'kernel'
     if (!is_dir('ext/kernel')) {
@@ -877,7 +879,11 @@ function sanitizeNamespace(string $namespace): string
         throw new RuntimeException('Not enough arguments (missing: "namespace").');
     }
 
-    $namespace = strtolower(preg_replace('/[^0-9a-zA-Z]/', '', $namespace));
+    $segments = array_map(
+        static fn (string $segment): string => strtolower(preg_replace('/[^0-9a-zA-Z]/', '', $segment)),
+        explode('\\', $namespace)
+    );
+    $namespace = implode('\\', array_filter($segments, static fn (string $segment): bool => '' !== $segment));
 
     // If sanitizing returns an empty string
     if (empty($namespace)) {

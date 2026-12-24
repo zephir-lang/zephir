@@ -38,10 +38,12 @@ use function ord;
 use function preg_match;
 use function realpath;
 use function sprintf;
-use function str_ireplace;
 use function str_replace;
 use function str_split;
+use function stripos;
+use function strlen;
 use function strtolower;
+use function substr;
 use function trim;
 use function ucfirst;
 
@@ -90,16 +92,7 @@ class Generator
             $source = $this->buildClass($class, $indent, $banner);
 
             $filename = ucfirst($class->getName()) . '.php';
-            $filePath = $path
-                . str_ireplace(
-                    $namespace,
-                    '',
-                    str_replace(
-                        $namespace . '\\\\',
-                        DIRECTORY_SEPARATOR,
-                        $class->getNamespace()
-                    )
-                );
+            $filePath = $path . $this->relativeNamespace($class->getNamespace(), $namespace);
             $filePath = str_replace('\\', DIRECTORY_SEPARATOR, $filePath);
             $filePath = str_replace(DIRECTORY_SEPARATOR . DIRECTORY_SEPARATOR, DIRECTORY_SEPARATOR, $filePath);
 
@@ -110,6 +103,20 @@ class Generator
             $filePath = realpath($filePath) . '/';
             file_put_contents($filePath . $filename, $source);
         }
+    }
+
+    /**
+     * The class namespace below the one of the extension.
+     *
+     * Only taken off the front: `main` is also a part of `Main\Domain`.
+     */
+    private function relativeNamespace(string $classNamespace, string $namespace): string
+    {
+        if (0 !== stripos($classNamespace . '\\', $namespace . '\\')) {
+            return $classNamespace;
+        }
+
+        return substr($classNamespace, strlen($namespace));
     }
 
     /**

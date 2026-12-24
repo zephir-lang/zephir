@@ -18,10 +18,8 @@ use PHPUnit\Framework\TestCase;
 use function escapeshellarg;
 use function file_get_contents;
 use function file_put_contents;
-use function getenv;
 use function json_encode;
 use function mkdir;
-use function putenv;
 use function shell_exec;
 use function sprintf;
 
@@ -39,17 +37,13 @@ final class Issue2895Test extends TestCase
 {
     use RunsZephirCommands;
 
-    private string $previousLdflags = '';
-
     protected function setUp(): void
     {
         $this->setUpZephirRunner();
-        $this->previousLdflags = (string) getenv('LDFLAGS');
     }
 
     protected function tearDown(): void
     {
-        putenv('' === $this->previousLdflags ? 'LDFLAGS' : 'LDFLAGS=' . $this->previousLdflags);
         $this->tearDownZephirRunner();
     }
 
@@ -78,19 +72,17 @@ final class Issue2895Test extends TestCase
     }
 
     /**
-     * `-Wl,-Bsymbolic` keeps one `zephir_generator_ce` per extension, as it
-     * has to be to load two Zephir extensions together on PHP 8.5. It is a
-     * GNU ld flag, so this runs on Linux only.
+     * `-Wl,-Bsymbolic` in config.m4 keeps one `zephir_generator_ce` per
+     * extension, as it has to be to load two Zephir extensions together on
+     * PHP 8.5. It is a flag of ELF linkers, so this runs on Linux only.
      *
      * @group slow
      */
     public function testTwoExtensionsSharingARootNamespaceEachKeepTheirOwnClasses(): void
     {
         if ('Linux' !== PHP_OS_FAMILY) {
-            $this->markTestSkipped('-Wl,-Bsymbolic is a GNU ld flag.');
+            $this->markTestSkipped('-Wl,-Bsymbolic is a flag of ELF linkers.');
         }
-
-        putenv('LDFLAGS=-Wl,-Bsymbolic');
 
         $one = $this->buildExtension('one', 'One', 1);
         $two = $this->buildExtension('two', 'Two', 3);

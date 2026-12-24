@@ -496,6 +496,11 @@ if test "$PHP_STUB" = "yes"; then
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do
 		PHP_ADD_BUILD_DIR([$ext_builddir/$dir])
 	done
+
+	dnl Every Zephir extension carries its own copy of the kernel. PHP 8.5 and
+	dnl later load extensions without RTLD_DEEPBIND, so a build that exports its
+	dnl symbols would call the kernel of the Zephir extension loaded first.
+	AS_CASE([$host_alias], [*linux*], [STUB_SHARED_LIBADD="$STUB_SHARED_LIBADD -Wl,-Bsymbolic"])
 	PHP_SUBST(STUB_SHARED_LIBADD)
 
 	old_CPPFLAGS=$CPPFLAGS

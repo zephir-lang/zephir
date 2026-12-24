@@ -1984,7 +1984,7 @@ final class Compiler
          * Try to autoload the class from an external dependency
          */
         foreach ($this->externalDependencies as $namespace => $location) {
-            if (preg_match('#^' . $namespace . '\\\\#i', $className)) {
+            if ($this->isBelowNamespace($className, $namespace)) {
                 return $this->loadExternalClass($className, $location);
             }
         }
@@ -2041,12 +2041,48 @@ final class Compiler
          * Try to autoload the class from an external dependency
          */
         foreach ($this->externalDependencies as $namespace => $location) {
-            if (preg_match('#^' . $namespace . '\\\\#i', $className)) {
+            if ($this->isBelowNamespace($className, $namespace)) {
                 return $this->loadExternalClass($className, $location);
             }
         }
 
         return false;
+    }
+
+    /**
+     * The directory under `ext/` the headers of an external class are
+     * installed in, which is named after the extension defining the class.
+     *
+     * The dependency's own config.json says what that is. Without one, the
+     * namespace given in `external-dependencies` is taken for its whole
+     * extension namespace.
+     *
+     * @throws Exception
+     */
+    public function getExternalExtension(string $namespace): string
+    {
+        foreach ($this->externalDependencies as $dependency => $location) {
+            if (!$this->isBelowNamespace($namespace . '\\', $dependency)) {
+                continue;
+            }
+
+            $configFile = $location . DIRECTORY_SEPARATOR . 'config.json';
+            $config     = is_file($configFile) ? json_decode((string) file_get_contents($configFile), true) : null;
+            $extension  = is_array($config) ? $config['namespace'] ?? null : null;
+
+            if (is_string($extension) && $this->isBelowNamespace($namespace . '\\', $extension)) {
+                return ExtensionName::of($extension, $config['extension-name'] ?? null)->symbol();
+            }
+
+            return ExtensionName::of($dependency)->symbol();
+        }
+
+        return explode('\\', $namespace)[0];
+    }
+
+    private function isBelowNamespace(string $className, string $namespace): bool
+    {
+        return '' !== $namespace && str_starts_with(strtolower($className), strtolower($namespace) . '\\');
     }
 
     /**
