@@ -360,13 +360,13 @@ PHP_METHOD(Stub_Bench, arrayFetchStringLoop)
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[3];
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long n, i, sum;
-	zval *arr_param = NULL, *n_param = NULL, _0$$3, _1$$3;
+	zend_long n, i, sum, _1$$3;
+	zval *arr_param = NULL, *n_param = NULL, _0$$3, _2$$3;
 	zval arr;
 
 	ZVAL_UNDEF(&arr);
 	ZVAL_UNDEF(&_0$$3);
-	ZVAL_UNDEF(&_1$$3);
+	ZVAL_UNDEF(&_2$$3);
 	ZEND_TLS zend_string *_zephir_interned[2];
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		ZEPHIR_Z_PARAM_ARRAY(arr, arr_param)
@@ -388,13 +388,14 @@ PHP_METHOD(Stub_Bench, arrayFetchStringLoop)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_OBS_NVAR(&_1$$3);
-		zephir_array_fetch_key(&_1$$3, &arr, ZEPHIR_INTERNED(_zephir_interned[1], "b"), PH_NOISY, "stub/bench.zep", 94);
+		_1$$3 = zephir_get_intval(&_0$$3);
+		ZEPHIR_OBS_NVAR(&_2$$3);
+		zephir_array_fetch_key(&_2$$3, &arr, ZEPHIR_INTERNED(_zephir_interned[1], "b"), PH_NOISY, "stub/bench.zep", 94);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		sum += (zephir_get_intval(&_0$$3) + zephir_get_intval(&_1$$3));
+		sum += (_1$$3 + zephir_get_intval(&_2$$3));
 		i++;
 	}
 	RETURN_MM_LONG(sum);

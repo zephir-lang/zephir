@@ -18,11 +18,12 @@ use Zephir\Branch;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception;
-use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Optimizers\EvalExpression;
 use Zephir\StatementsBlock;
 use Zephir\Variable\Variable;
 
+use function array_column;
 use function sprintf;
 
 /**
@@ -59,13 +60,16 @@ class SwitchStatement extends StatementAbstract
     public function compile(CompilationContext $compilationContext): void
     {
         $exprRaw     = $this->statement['expr'];
+        $clauses     = $this->statement['clauses'] ?? [];
         $codePrinter = $compilationContext->codePrinter;
 
-        $exprEval = new Expression($exprRaw);
-        $exprEval->setReadOnly(true);
-        $resolvedExpr = $exprEval->compile($compilationContext);
+        $resolvedExpr = EvaluationOrder::compileOperand(
+            $exprRaw,
+            array_column($clauses, 'expr'),
+            true,
+            $compilationContext
+        );
 
-        $clauses = $this->statement['clauses'] ?? [];
         if ([] === $clauses) {
             /**
              * `switch expr { }` evaluates the expression and does nothing else.

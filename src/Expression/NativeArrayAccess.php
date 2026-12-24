@@ -41,6 +41,10 @@ class NativeArrayAccess
      */
     public function compile($expression, CompilationContext $compilationContext)
     {
+        if (!$this->writeThrough) {
+            $expression = EvaluationOrder::runElementRead($expression, $compilationContext);
+        }
+
         /**
          * Resolve the left part of the expression.
          *
@@ -252,38 +256,15 @@ class NativeArrayAccess
          * They part only over the temp that stands in when the caller has no
          * variable of its own, which is what borrowedTempVariable() picks.
          */
-        $readOnly       = false;
         $borrowing      = $this->readOnly && $canBorrow;
         $symbolVariable = $this->expectingVariable;
 
         if ($this->expecting && $this->expectingVariable) {
-            /**
-             * If a variable is assigned once in the method, we try to promote it
-             * to a read only variable
-             */
             if ('return_value' !== $symbolVariable->getName()) {
-                $line = $compilationContext->symbolTable->getLastCallLine();
-                if ($canBorrow && (false === $line || ($line > 0 && $line < $expression['line']))) {
-                    $numberMutations = $compilationContext->symbolTable->getExpectedMutations(
-                        $symbolVariable->getName()
-                    );
-                    if (1 == $numberMutations && $symbolVariable->getNumberMutations() == $numberMutations) {
-                        $symbolVariable->setMemoryTracked(false);
-                        $readOnly = true;
-                    }
-                }
-            }
-
-            /**
-             * Variable is not read-only or it wasn't promoted
-             */
-            if (!$readOnly) {
-                if ('return_value' !== $symbolVariable->getName()) {
-                    $symbolVariable->observeVariant($compilationContext);
-                    $this->readOnly = false;
-                } else {
-                    $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
-                }
+                $symbolVariable->observeVariant($compilationContext);
+                $this->readOnly = false;
+            } else {
+                $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
             }
         } else {
             $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
@@ -313,7 +294,7 @@ class NativeArrayAccess
              */
             $symbolVariable->setIsWriteContextReference(true);
             $flags = $this->noisy ? 'PH_NOISY | PH_WRITE' : 'PH_WRITE';
-        } elseif ($canBorrow && ($this->readOnly || $readOnly)) {
+        } elseif ($canBorrow && $this->readOnly) {
             $flags = $this->noisy ? 'PH_NOISY | PH_READONLY' : 'PH_READONLY';
         } else {
             $flags = $this->noisy ? 'PH_NOISY' : '0';

@@ -19,6 +19,7 @@ use Zephir\Class\Method\Method;
 use Zephir\Class\Visibility;
 use Zephir\Detectors\ReadDetector;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Types\AbstractType;
 use Zephir\Types\ArrayType;
@@ -111,13 +112,25 @@ class MethodCall extends Call
          *
          * @see https://github.com/zephir-lang/zephir/issues/2788
          */
-        $argumentsHaveEffects = [] !== self::argumentsWithEffects($expression['parameters'] ?? []);
+        $arguments            = self::argumentsWithEffects($expression['parameters'] ?? []);
+        $argumentsHaveEffects = [] !== $arguments;
         $ownsReceiver         = $argumentsHaveEffects
             && in_array($expression['variable']['type'], self::BORROWED_RECEIVER_TYPES, true);
 
         $exprVariable = new Expression($expression['variable']);
         $exprVariable->setReadOnly(!$ownsReceiver);
         $exprCompiledVariable = $exprVariable->compile($compilationContext);
+
+        /**
+         * A type hint borrows the receiver it hints.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2921
+         */
+        if (!$ownsReceiver && EvaluationOrder::anyMayRunCode($arguments, $compilationContext)) {
+            $borrowed             = $exprCompiledVariable;
+            $exprCompiledVariable = EvaluationOrder::own($borrowed, $compilationContext);
+            $ownsReceiver         = $exprCompiledVariable !== $borrowed;
+        }
 
         $builtInType = false;
         switch ($exprCompiledVariable->getType()) {

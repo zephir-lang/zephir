@@ -185,7 +185,8 @@ PHP_METHOD(Stub_Fannkuch, process)
 						_13$$8 = 1;
 					}
 					i = _14$$8;
-					zephir_array_fetch_long(&temp, &perm, i, PH_NOISY | PH_READONLY, "stub/fannkuch.zep", 51);
+					ZEPHIR_OBS_NVAR(&temp);
+					zephir_array_fetch_long(&temp, &perm, i, PH_NOISY, "stub/fannkuch.zep", 51);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
@@ -231,7 +232,8 @@ PHP_METHOD(Stub_Fannkuch, process)
 				zephir_array_fast_append(return_value, &_17$$14);
 				RETURN_MM();
 			}
-			zephir_array_fetch_long(&perm0, &perm1, 0, PH_NOISY | PH_READONLY, "stub/fannkuch.zep", 75);
+			ZEPHIR_OBS_NVAR(&perm0);
+			zephir_array_fetch_long(&perm0, &perm1, 0, PH_NOISY, "stub/fannkuch.zep", 75);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;

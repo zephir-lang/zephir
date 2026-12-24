@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed a wrong argument for a parameter that had the strict type mark `!` to be converted or refused with a TypeError like in PHP instead of throwing `InvalidArgumentException`, and a negative `uint! a` to stay negative [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 
 ### Fixed
+- Fixed an expression, a `switch`, or a local assigned from a property or element, reading freed memory once a call or a later write replaced the value, and offsets such as `this->arr[this->f()]` running after their container was read [#2921](https://github.com/zephir-lang/zephir/issues/2921)
+- Fixed a call that throws in the offset of a call result, such as `let r[] = this->all()[this->f(i)]` in a loop, releasing a shared value twice and corrupting the heap [#2921](https://github.com/zephir-lang/zephir/issues/2921)
 - Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Fixed an `extension-name` that cannot be built, such as `main.first`, ending in a build without an extension instead of an error [#1626](https://github.com/zephir-lang/zephir/issues/1626)
 - Fixed `make install` skipping `php_<extension>.h` on a case-sensitive file system, `config.w32` naming a missing file for an extension named `zend`, and the "Add extension" hint after installing an extension that is loaded under its `extension-name` [#1626](https://github.com/zephir-lang/zephir/issues/1626)

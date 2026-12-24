@@ -256,6 +256,8 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2869directory.zep.c
 	stub/issue2890.zep.c
 	stub/issue2892.zep.c
+	stub/issue2921.zep.c
+	stub/issue2921locals.zep.c
 	stub/issue663.zep.c
 	stub/issue760.zep.c
 	stub/issue808.zep.c

@@ -150,7 +150,12 @@ class NativeArray
             }
 
             $exprKey         = new Expression($item['key']);
-            $resolvedExprKey = $exprKey->compile($compilationContext);
+            $resolvedExprKey = EvaluationOrder::settle(
+                $exprKey->compile($compilationContext),
+                $item['key'],
+                [$item['value']],
+                $compilationContext
+            );
             $resolvedExprKey = $this->resolveDeclarationKey($resolvedExprKey, $item['key'], $compilationContext)
                 ?? $compilationContext->backend->boxArrayKey($resolvedExprKey, $compilationContext);
 

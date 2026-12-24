@@ -351,12 +351,13 @@ PHP_METHOD(Stub_Issue2796, churn)
 			}
 		}
 	}
-	zephir_read_property_cached(&out, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 126, PH_NOISY_CC | PH_READONLY);
+	zephir_memory_observe(&out);
+	zephir_read_property_cached(&out, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 126, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&out);
+	RETURN_CCTOR(&out);
 }
 
 PHP_METHOD(Stub_Issue2796, setPub)
