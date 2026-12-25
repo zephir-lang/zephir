@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
 ### Added
 - Added `zephir lint` to check the syntax of the project's `.zep` files, or of the given files and directories, without writing any file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Added a namespace in any case, such as `AmaTeam`, a source directory in another case than the namespace, and hyphens in `extension-name`, such as `main-first` for `extension=main-first` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
