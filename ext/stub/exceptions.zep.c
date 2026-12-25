@@ -18,6 +18,7 @@
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
 #include "kernel/concat.h"
+#include "ext/spl/spl_exceptions.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Exceptions)
@@ -475,6 +476,79 @@ PHP_METHOD(Stub_Exceptions, doNoopException)
 {
 
 	ZEPHIR_THROW_EXCEPTION_DEBUG_STRW(zend_ce_exception, "I am exception", "stub/exceptions.zep", 140);
+	return;
+}
+
+PHP_METHOD(Stub_Exceptions, throwTypeError)
+{
+
+	ZEPHIR_THROW_EXCEPTION_DEBUG_STRW(zend_ce_type_error, "a type error", "stub/exceptions.zep", 145);
+	return;
+}
+
+PHP_METHOD(Stub_Exceptions, throwTypeErrorOfVariable)
+{
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[2];
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zval message_zv, _0;
+	zend_string *message = NULL;
+
+	ZVAL_UNDEF(&message_zv);
+	ZVAL_UNDEF(&_0);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(message)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
+	zephir_memory_observe(&message_zv);
+	ZVAL_STR_COPY(&message_zv, message);
+	ZEPHIR_INIT_VAR(&_0);
+	object_init_ex(&_0, zend_ce_type_error);
+	zephir_constructor_start(&_0);
+	ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "__construct", &_zephir_call_cache[0], &message_zv);
+	zephir_check_call_status();
+	zephir_constructor_finish(&_0);
+	zephir_throw_exception_debug(&_0, "stub/exceptions.zep", 150);
+	ZEPHIR_MM_RESTORE();
+	return;
+}
+
+PHP_METHOD(Stub_Exceptions, throwValueErrorWithCode)
+{
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[3];
+	zval _0, _1, _2;
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
+	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
+
+	ZEPHIR_INIT_VAR(&_0);
+	object_init_ex(&_0, zend_ce_value_error);
+	zephir_constructor_start(&_0);
+	ZEPHIR_INIT_VAR(&_1);
+	ZVAL_STRING(&_1, "a value error");
+	ZVAL_LONG(&_2, 5);
+	ZEPHIR_CALL_METHOD_CACHED(NULL, &_0, "__construct", &_zephir_call_cache[0], &_1, &_2);
+	zephir_check_call_status();
+	zephir_constructor_finish(&_0);
+	zephir_throw_exception_debug(&_0, "stub/exceptions.zep", 155);
+	ZEPHIR_MM_RESTORE();
+	return;
+}
+
+PHP_METHOD(Stub_Exceptions, throwRuntimeException)
+{
+
+	ZEPHIR_THROW_EXCEPTION_DEBUG_STRW(spl_ce_RuntimeException, "a runtime exception", "stub/exceptions.zep", 160);
 	return;
 }
 

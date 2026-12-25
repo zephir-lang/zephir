@@ -17,6 +17,10 @@ PHP_METHOD(Stub_Exceptions, testExceptionRethrow);
 PHP_METHOD(Stub_Exceptions, testMultiException);
 PHP_METHOD(Stub_Exceptions, issue1325);
 PHP_METHOD(Stub_Exceptions, doNoopException);
+PHP_METHOD(Stub_Exceptions, throwTypeError);
+PHP_METHOD(Stub_Exceptions, throwTypeErrorOfVariable);
+PHP_METHOD(Stub_Exceptions, throwValueErrorWithCode);
+PHP_METHOD(Stub_Exceptions, throwRuntimeException);
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_testexception1, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -66,6 +70,19 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_donoopexception, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_throwtypeerror, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_throwtypeerrorofvariable, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, message, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_throwvalueerrorwithcode, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_exceptions_throwruntimeexception, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
 ZEPHIR_INIT_FUNCS(stub_exceptions_method_entry) {
 PHP_ME(Stub_Exceptions, testException1, arginfo_stub_exceptions_testexception1, ZEND_ACC_PUBLIC)
 PHP_ME(Stub_Exceptions, testExceptionStringEscape, arginfo_stub_exceptions_testexceptionstringescape, ZEND_ACC_PUBLIC)
@@ -81,5 +98,9 @@ PHP_ME(Stub_Exceptions, testExceptionRethrow, arginfo_stub_exceptions_testexcept
 	PHP_ME(Stub_Exceptions, testMultiException, arginfo_stub_exceptions_testmultiexception, ZEND_ACC_PUBLIC)
 PHP_ME(Stub_Exceptions, issue1325, arginfo_stub_exceptions_issue1325, ZEND_ACC_PUBLIC)
 PHP_ME(Stub_Exceptions, doNoopException, arginfo_stub_exceptions_donoopexception, ZEND_ACC_PRIVATE)
+PHP_ME(Stub_Exceptions, throwTypeError, arginfo_stub_exceptions_throwtypeerror, ZEND_ACC_PUBLIC)
+	PHP_ME(Stub_Exceptions, throwTypeErrorOfVariable, arginfo_stub_exceptions_throwtypeerrorofvariable, ZEND_ACC_PUBLIC)
+PHP_ME(Stub_Exceptions, throwValueErrorWithCode, arginfo_stub_exceptions_throwvalueerrorwithcode, ZEND_ACC_PUBLIC)
+PHP_ME(Stub_Exceptions, throwRuntimeException, arginfo_stub_exceptions_throwruntimeexception, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
