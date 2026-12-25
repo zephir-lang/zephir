@@ -717,7 +717,8 @@ final class Definition extends AbstractDefinition
 
         $this->setupOptimizedMethods($compilationContext);
 
-        $namespace = str_replace('\\', '_', $compilationContext->config->get('namespace'));
+        // C symbols are lower case, whatever the case of the configured namespace.
+        $namespace = strtolower(str_replace('\\', '_', $compilationContext->config->get('namespace')));
 
         $flags = '0';
         if ($this->isAbstract()) {

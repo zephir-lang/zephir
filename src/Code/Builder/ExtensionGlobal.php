@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Zephir\Code\Builder;
 
+use Zephir\Exception;
 use Zephir\Exception\InvalidArgumentException;
+use Zephir\ExtensionName;
 use Zephir\Types\Types;
 
 use function addcslashes;
@@ -280,6 +282,9 @@ final class ExtensionGlobal
      * The macros expand with their own trailing comma, so the caller joins
      * these with a newline and nothing else.
      *
+     * @param string $namespace The extension name, as it prefixes the directive
+     *
+     * @throws Exception
      * @throws InvalidArgumentException
      */
     public function iniEntry(string $namespace): string
@@ -287,6 +292,8 @@ final class ExtensionGlobal
         if (!$this->isIniCapable()) {
             return '';
         }
+
+        $symbol = (new ExtensionName($namespace))->symbol();
 
         $macro = match ($this->definition['type']) {
             Types::T_BOOL, Types::T_BOOLEAN => 'STD_PHP_INI_BOOLEAN',
@@ -301,8 +308,8 @@ final class ExtensionGlobal
             $this->iniScope(),
             self::INI_HANDLERS[$this->definition['type']],
             $this->member,
-            $namespace,
-            $namespace,
+            $symbol,
+            $symbol,
         );
     }
 

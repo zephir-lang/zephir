@@ -1,7 +1,7 @@
 ARG_ENABLE("stub", "enable stub", "no");
 
 if (PHP_STUB != "no") {
-  EXTENSION("stub", "stub.c", null, "-I"+configure_module_dirname);
+  EXTENSION("stub", "stub.c", null, "-I"+configure_module_dirname, "php_stub.dll");
   ADD_SOURCES(configure_module_dirname + "/kernel", "main.c memory.c exception.c debug.c backtrace.c object.c array.c string.c fcall.c require.c file.c operators.c math.c concat.c variables.c filter.c iterator.c exit.c time.c generator.c buffer.c static.c", "stub");
   /* PCRE is always included on WIN32 */
   AC_DEFINE("ZEPHIR_USE_PHP_PCRE", 1, "Whether PHP pcre extension is present at compile time");
