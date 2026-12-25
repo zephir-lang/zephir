@@ -226,6 +226,14 @@ final class ModelBuilder
             $returnType = null;
         }
 
+        $throws = [];
+        foreach ($docblock->getAnnotationsByType('throws') as $tag) {
+            [$type, $text] = $this->splitType($tag->getString(), $scope);
+            if (null !== $type) {
+                $throws[] = ['type' => $type, 'description' => $text];
+            }
+        }
+
         [$docReturnType, $text] = $this->tagType($docblock, 'return', $scope);
 
         return new MethodModel(
@@ -237,6 +245,7 @@ final class ModelBuilder
             $returnType,
             $docReturnType,
             $text,
+            $throws,
             $docblock,
             $method->isShortcut(),
             $trait,

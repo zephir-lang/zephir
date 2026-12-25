@@ -14,17 +14,22 @@ declare(strict_types=1);
 namespace Zephir\Documentation\File;
 
 use Zephir\Documentation\FileInterface;
+use Zephir\Documentation\Model\ClassModel;
 use Zephir\Documentation\NamespaceAccessor;
 
 class IndexFile implements FileInterface
 {
-    public function __construct(protected NamespaceAccessor $namespaceAccessor)
+    /**
+     * @param array<string, ClassModel> $models every documented class, by name
+     */
+    public function __construct(protected NamespaceAccessor $namespaceAccessor, protected array $models)
     {
     }
 
     public function getData(): array
     {
         return [
+            'models'            => $this->models,
             'namespaceAccessor' => $this->namespaceAccessor,
             'namespacesTree'    => $this->namespaceAccessor->getNamespaceTree(),
             'namespaces'        => $this->namespaceAccessor->getByNamespace(),

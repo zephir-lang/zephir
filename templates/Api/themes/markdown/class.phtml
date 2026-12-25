@@ -1,0 +1,70 @@
+<?php
+/**
+ * @var \Zephir\Documentation\Model\ClassModel $class
+ */
+
+$links = fn (array $names): string => implode(', ', array_map(
+    fn (string $name): string => $this->type(new \Zephir\Documentation\Model\TypeModel($name, $name)),
+    $names
+));
+?>
+# <?= $this->escape($class->name) ?>
+
+
+<?= $this->partial('partials/deprecated.phtml', ['item' => $class]) ?>
+
+```php
+<?= implode("\n", [...$class->attributes, $class->getSignature()]) ?>
+
+```
+
+- Namespace: <?= $this->link($class->namespace, $this->url(Zephir\Documentation::namespaceUrl($class->namespace))) ?>
+
+<?php foreach (['Extends' => $class->extends, 'Implements' => $class->implements, 'Uses' => $class->traits] as $label => $names): ?>
+<?php if ([] !== $names): ?>
+- <?= $label ?>: <?= $links($names) ?>
+
+<?php endif; ?>
+<?php endforeach; ?>
+<?php if ($this->themeOption('github')): ?>
+- Source: <?= $this->link($class->file, rtrim($this->themeOption('github'), '/') . '/tree/master/' . $class->file) ?>
+
+<?php endif; ?>
+
+<?= $this->docText($class->docblock->getSummary()) ?>
+
+
+<?= $this->docText($class->docblock->getDescription()) ?>
+
+
+<?= $this->partial('partials/links.phtml', ['docblock' => $class->docblock]) ?>
+
+<?php if ([] !== $class->constants): ?>
+## Constants
+
+| Name | Value | Description |
+| --- | --- | --- |
+<?php foreach ($class->constants as $constant): ?>
+| <?= $this->code($constant->name) ?> | <?= $this->cell($this->code($constant->value->code)) ?> | <?= $this->cell($this->docText($constant->description)) ?> |
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php if ([] !== $class->properties): ?>
+## Properties
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+<?php foreach ($class->properties as $property): ?>
+<?php $modifiers = [$property->visibility, $property->isStatic ? 'static' : '', $property->isReadonly ? 'readonly' : '']; ?>
+| <?= implode(' ', array_filter($modifiers)) ?> <?= $this->code('$' . $property->name) ?> | <?= $this->cell($this->type($property->type, $property->docType)) ?> | <?= null === $property->default ? '' : $this->cell($this->code($property->default->code)) ?> | <?= $this->cell($this->docText($property->description)) ?> |
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php if ([] !== $class->methods): ?>
+## Methods
+
+<?php foreach ($class->methods as $method): ?>
+<?= $this->partial('partials/method.phtml', ['method' => $method]) ?>
+
+<?php endforeach; ?>
+<?php endif; ?>

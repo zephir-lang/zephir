@@ -1,0 +1,12 @@
+<?php
+/**
+ * @var \Zephir\Documentation\Model\ClassModel|\Zephir\Documentation\Model\MethodModel $item
+ */
+
+$tag  = $item->docblock->getAnnotationsByType('deprecated')[0] ?? null;
+$text = preg_replace('/\s+/', ' ', $tag?->getString() ?? '');
+?>
+<?php if ($item->isDeprecated): ?>
+> **Deprecated** <?= $this->docText($text) ?>
+
+<?php endif; ?>

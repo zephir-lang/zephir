@@ -1,0 +1,53 @@
+<?php
+/**
+ * @var \Zephir\Documentation\Model\MethodModel $method
+ */
+
+$return = $this->type($method->returnType, $method->docReturnType);
+
+// Only what the declaration above does not say.
+$hasReturn = '' !== $method->returnDescription
+    || str_replace(' ', '', $return) !== $this->escape((string) $method->returnType);
+?>
+### <?= $this->escape($method->name) ?>()
+
+<?= $this->partial('partials/deprecated.phtml', ['item' => $method]) ?>
+
+```php
+<?= implode("\n", [...$method->attributes, $method->getSignature()]) ?>
+
+```
+
+<?= $this->docText($method->docblock->getSummary()) ?>
+
+
+<?= $this->docText($method->docblock->getDescription()) ?>
+
+
+<?php if ([] !== $method->parameters): ?>
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+<?php foreach ($method->parameters as $parameter): ?>
+| <?= $this->code(($parameter->isVariadic ? '...' : '') . '$' . $parameter->name) ?> | <?= $this->cell($this->type($parameter->type, $parameter->docType)) ?> | <?= null === $parameter->default ? '' : $this->cell($this->code($parameter->default->code)) ?> | <?= $this->cell($this->docText($parameter->description)) ?> |
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php if ($hasReturn): ?>
+**Returns** <?= $return ?> <?= $this->docText($method->returnDescription) ?>
+
+
+<?php endif; ?>
+<?php if ([] !== $method->throws): ?>
+**Throws**
+
+<?php foreach ($method->throws as $throws): ?>
+- <?= $this->type($throws['type']) ?> <?= $this->docText($throws['description']) ?>
+
+<?php endforeach; ?>
+
+<?php endif; ?>
+<?php if (null !== $method->trait): ?>
+From <?= $this->type(new \Zephir\Documentation\Model\TypeModel($method->trait, $method->trait)) ?>.
+
+<?php endif; ?>
+<?= $this->partial('partials/links.phtml', ['docblock' => $method->docblock]) ?>

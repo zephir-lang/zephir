@@ -1,0 +1,21 @@
+<?php
+/**
+ * @var \Zephir\Documentation\NamespaceHelper[] $namespaces
+ * @var array<string, \Zephir\Documentation\Model\ClassModel> $models
+ */
+
+// A namespace before the ones below it.
+uksort($namespaces, static fn (string $a, string $b): int => strcmp(strtr($a, '\\', ' '), strtr($b, '\\', ' ')));
+?>
+# <?= $this->escape($this->projectConfig('name') ?: $this->projectConfig('namespace')) ?> <?= $this->projectConfig('version') ?>
+
+
+<?= $this->escape((string) $this->projectConfig('description')) ?>
+
+
+## Namespaces
+
+<?php foreach ($namespaces as $name => $namespace): ?>
+<?= str_repeat('  ', substr_count($name, '\\')) ?>- <?= $this->link($name, $this->url(Zephir\Documentation::namespaceUrl($name))) ?>
+
+<?php endforeach; ?>
