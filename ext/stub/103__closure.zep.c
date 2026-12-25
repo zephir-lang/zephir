@@ -12,27 +12,52 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
+#include "kernel/memory.h"
 #include "kernel/object.h"
+#include "kernel/array.h"
+#include "kernel/reference.h"
 
 
 ZEPHIR_INIT_CLASS(stub_103__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 103__closure, stub, 103__closure, stub_103__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
-	zend_declare_property_null(stub_103__closure_ce, SL("v"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_103__closure, __invoke)
 {
-	zval v;
-	zval *this_ptr = getThis();
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[5];
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zval *x_byref, x_byref_sub, x, _0, _1, _2;
 
-	ZVAL_UNDEF(&v);
-	ZEND_TLS zend_string *_zephir_interned[1];
-	zephir_read_property_fast(&v, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "v"), PH_NOISY_CC | PH_READONLY);
-
-	RETVAL_ZVAL(Z_REFVAL_P(&v), 1, 0);
-	return;
+	ZVAL_UNDEF(&x_byref_sub);
+	ZVAL_UNDEF(&x);
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(x_byref)
+	ZEND_PARSE_PARAMETERS_END();
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
+	zephir_memory_observe(&x);
+	zephir_make_local_reference(&x);
+	zephir_fetch_params(1, 1, 0, &x_byref);
+	zephir_reference_bind(&x, x_byref);
+	ZEPHIR_INIT_VAR(&_0);
+	ZEPHIR_INIT_VAR(&_1);
+	zephir_create_array(&_1, 1, 0);
+	ZEPHIR_INIT_VAR(&_2);
+	ZVAL_LONG(&_2, 5);
+	zephir_array_fast_append(&_1, &_2);
+	ZEPHIR_CPY_WRT(&_0, &_1);
+	zephir_reference_assign(&x, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_MM_RESTORE();
 }
 

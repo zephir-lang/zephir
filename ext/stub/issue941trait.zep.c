@@ -105,8 +105,8 @@ PHP_METHOD(Stub_Issue941Trait, traitClosure)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_109__closure_ce);
-	zephir_create_closure_bound(return_value, &_0, NULL, stub_109__closure_ce, SL("__invoke"));
+	object_init_ex(&_0, stub_110__closure_ce);
+	zephir_create_closure_bound(return_value, &_0, NULL, stub_110__closure_ce, SL("__invoke"));
 	RETURN_MM();
 }
 

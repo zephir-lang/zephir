@@ -18,6 +18,7 @@ use Zephir\Exception\CompilerException;
 use Zephir\Expression\Builder\BuilderFactory;
 use Zephir\Expression\Builder\Operators\BinaryOperator;
 use Zephir\StatementsBlock;
+use Zephir\Traits\VariablesTrait;
 use Zephir\Variable\Globals;
 
 use function array_merge;
@@ -28,6 +29,8 @@ use function count;
  */
 class TryCatchStatement extends StatementAbstract
 {
+    use VariablesTrait;
+
     public function compile(CompilationContext $compilationContext): void
     {
         $codePrinter = $compilationContext->codePrinter;
@@ -101,10 +104,11 @@ class TryCatchStatement extends StatementAbstract
                         $compilationContext,
                         $catch['variable']
                     );
+                    $this->checkVariableReadOnly($catch['variable']['value'], $variable, $catch['variable']);
                     if ('variable' != $variable->getType()) {
                         throw new CompilerException(
                             'Only dynamic variables can be used to catch exceptions',
-                            $catch['exception']
+                            $catch['variable']
                         );
                     }
                 } else {
@@ -132,7 +136,8 @@ class TryCatchStatement extends StatementAbstract
                 }
 
                 $assignExceptionVarStmt = $exprBuilder->statements()->rawC(
-                    'ZEPHIR_CPY_WRT(&' . $variable->getName() . ', &' . $exc_var->getName() . ');'
+                    'ZEPHIR_CPY_WRT(' . $compilationContext->backend->getVariableCode($variable)
+                    . ', &' . $exc_var->getName() . ');'
                 );
 
                 /**
@@ -140,6 +145,16 @@ class TryCatchStatement extends StatementAbstract
                  */
                 $variable->setIsInitialized(true, $compilationContext);
                 $variable->setMustInitNull(true);
+                /**
+                 * The copy above puts the variable into the memory frame, so
+                 * a later assignment must not do it again.
+                 */
+                $variable->increaseVariantIfNull();
+                /**
+                 * From here on it may hold the exception instead of an object
+                 * of the class it was declared with or assigned before.
+                 */
+                $variable->overrideClassTypes([]);
 
                 /**
                  * Check if any of the classes in the catch block match the thrown exception
