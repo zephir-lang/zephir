@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Fixed
+- Fixed constant folding of strings written with escapes, such as `"\x4" . "1"` and `"\n" == "\x0a"`, which worked on the source text instead of the string values
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

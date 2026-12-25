@@ -17,6 +17,7 @@ use Throwable;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception\CompilerException;
+use Zephir\Name;
 use Zephir\Operators\AbstractOperator;
 
 use function array_key_exists;
@@ -36,7 +37,6 @@ use function is_string;
 use function ord;
 use function range;
 use function sprintf;
-use function str_contains;
 use function strlen;
 use function var_export;
 
@@ -670,8 +670,7 @@ final class ConstantExpressionEvaluator
                 ? 'Undefined array key ' . $offset
                 : 'Undefined array key "' . $offset . '"';
         } elseif (is_string($container)) {
-            // A string still carries the escapes of its literal here
-            if (str_contains($container, '\\') || !is_numeric($offset) || (int) $offset != $offset) {
+            if (!is_numeric($offset) || (int) $offset != $offset) {
                 throw new CompilerException('Cannot read this string offset in a constant expression', $node);
             }
 
@@ -746,7 +745,7 @@ final class ConstantExpressionEvaluator
 
             case 'string':
             case 'istring':
-                return (string) $node['value'];
+                return Name::decodeSource((string) $node['value']);
 
             case 'char':
                 return $this->charValue($node);
@@ -849,7 +848,8 @@ final class ConstantExpressionEvaluator
         return match ($expression->getType()) {
             'int', 'uint', 'long', 'ulong' => AbstractOperator::literalToNumber((string) $code),
             'double', 'float'              => (float) $code,
-            'string', 'istring', 'char'    => (string) $code,
+            'string', 'istring'            => Name::decodeSource((string) $code),
+            'char'                         => (string) $code,
             'bool', 'boolean'              => 'false' !== $code && false !== $code && '0' !== $code,
             'null'                         => null,
             default                        => throw new CompilerException(
@@ -905,7 +905,7 @@ final class ConstantExpressionEvaluator
         }
 
         if (is_string($value)) {
-            return ['type' => 'string', 'value' => $value];
+            return ['type' => 'string', 'value' => Name::encodeSource($value)];
         }
 
         if (null === $value) {

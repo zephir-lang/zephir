@@ -56,6 +56,8 @@ final class ConstantExpressionEvaluatorTest extends TestCase
         // concat
         yield '"a" . "b"' => ['"a" . "b"', 'string', 'ab'];
         yield '"a" . 1'   => ['"a" . 1', 'string', 'a1'];
+        yield '"\x4" . "1"'  => ['"\x4" . "1"', 'string', '\0041'];
+        yield '"\1" . "23"'  => ['"\1" . "23"', 'string', '\00123'];
 
         // comparison and logical — PHP semantics, including loose equality
         yield '1 < 2'          => ['1 < 2', 'bool', 'true'];
@@ -66,6 +68,8 @@ final class ConstantExpressionEvaluatorTest extends TestCase
         yield '3 >= 3'         => ['3 >= 3', 'bool', 'true'];
         yield '3 <= 2'         => ['3 <= 2', 'bool', 'false'];
         yield '4 > 5'          => ['4 > 5', 'bool', 'false'];
+        yield '"\n" == "\x0a"' => ['"\n" == "\x0a"', 'bool', 'true'];
+        yield '"\x41" === "A"' => ['"\x41" === "A"', 'bool', 'true'];
         yield 'true && false'  => ['true && false', 'bool', 'false'];
         yield 'false || true'  => ['false || true', 'bool', 'true'];
         yield '!false'         => ['!false', 'bool', 'true'];
