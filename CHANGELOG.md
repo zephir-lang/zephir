@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Added PHP references: `let a = &b`, `&` parameters, `for &v in x`, `[&a]`, `function &f()` and `f(&x)` for a callee only known at run time [#609](https://github.com/zephir-lang/zephir/issues/609)
 
 ### Changed
-- Raised the minimum PHP version from 8.0 to 8.3
+- Raised the minimum PHP version for running Zephir from 8.0 to 8.3, while the generated C code still compiles with PHP 8.0 and later
 - Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
 - Changed parsing to always use the built-in parser, whether or not `ext-zephir_parser` is loaded and whatever its version [#2912](https://github.com/zephir-lang/zephir/issues/2912)
 - Changed the build to use the compiler in `CC`, then `cc`, then `gcc`, like `phpize`, and `sudo` only for a user other than root and where there is one, as on FreeBSD [#1323](https://github.com/zephir-lang/zephir/issues/1323)
