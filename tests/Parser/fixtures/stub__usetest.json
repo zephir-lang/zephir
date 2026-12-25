@@ -164,7 +164,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__usetest.zep",
                                 "line": 20,
                                 "char": 2

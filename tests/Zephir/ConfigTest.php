@@ -116,8 +116,7 @@ final class ConfigTest extends TestCase
     /**
      * A `warnings` block used to replace the defaults wholesale, so every key
      * it left out was deleted rather than defaulted, and the warning went
-     * dead. That is how `deprecated-strict-type` stopped working for any
-     * build run from this repo's own root.
+     * dead for any build run from this repo's own root.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2727
      */
@@ -131,7 +130,6 @@ final class ConfigTest extends TestCase
 
         /* What it does not mention keeps its default */
         $this->assertTrue($config->get('nonexistent-function', 'warnings'));
-        $this->assertTrue($config->get('deprecated-strict-type', 'warnings'));
         $this->assertFalse($config->get('missing-optimizer', 'warnings'));
     }
 

@@ -23,7 +23,7 @@ class Bench
      * For-over-array baseline: each element is fetched inline, without a call
      * (issue #2803).
      */
-    public function forOverArray(array! arr) -> long
+    public function forOverArray(array arr) -> long
     {
         var v;
         long sum = 0;
@@ -87,7 +87,7 @@ class Bench
      * Array fetch by string key in a hot loop. Exercises
      * zephir_array_fetch_string against precomputed-length char* keys.
      */
-    public function arrayFetchStringLoop(array! arr, long n) -> long
+    public function arrayFetchStringLoop(array arr, long n) -> long
     {
         long i = 0, sum = 0;
         while i < n {
@@ -118,7 +118,7 @@ class Bench
     /**
      * String concatenation in a hot loop. Exercises ZEPHIR_CONCAT_*.
      */
-    public function stringConcatLoop(string! base, long n) -> string
+    public function stringConcatLoop(string base, long n) -> string
     {
         var out;
         long i = 0;
@@ -404,7 +404,7 @@ class Bench
      * count() with a single argument (#2468). CountOptimizer inlines
      * zephir_fast_count_int, so no Zend function-table dispatch happens.
      */
-    public function countOptimizedLoop(array! arr, long n) -> long
+    public function countOptimizedLoop(array arr, long n) -> long
     {
         long i = 0, sum = 0;
         while i < n {
@@ -420,7 +420,7 @@ class Bench
      * this compiles to a runtime ZEPHIR_CALL_FUNCTION. The delta between the
      * two subjects is pure call-dispatch overhead.
      */
-    public function countUnoptimizedLoop(array! arr, long n) -> long
+    public function countUnoptimizedLoop(array arr, long n) -> long
     {
         long i = 0, sum = 0;
         while i < n {
@@ -434,7 +434,7 @@ class Bench
      * implode() with a glue argument (#2468): ImplodeOptimizer inlines
      * zephir_fast_join.
      */
-    public function implodeOptimizedLoop(array! arr, long n) -> string
+    public function implodeOptimizedLoop(array arr, long n) -> string
     {
         var out = "";
         long i = 0;
@@ -450,7 +450,7 @@ class Bench
      * implodeOptimizedLoop, but the optimizer requires exactly two parameters,
      * so this falls back to a runtime call.
      */
-    public function implodeUnoptimizedLoop(array! arr, long n) -> string
+    public function implodeUnoptimizedLoop(array arr, long n) -> string
     {
         var out = "";
         long i = 0;
@@ -561,7 +561,7 @@ class Bench
         return total;
     }
 
-    public function bufferSumOverArray(array! arr, long n) -> double
+    public function bufferSumOverArray(array arr, long n) -> double
     {
         double total = 0.0;
         long i = 0;

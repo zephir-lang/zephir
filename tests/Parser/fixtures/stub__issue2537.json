@@ -129,7 +129,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__issue2537.zep",
                                 "line": 34,
                                 "char": 5
@@ -185,7 +184,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2537.zep",
                                 "line": 39,
                                 "char": 5

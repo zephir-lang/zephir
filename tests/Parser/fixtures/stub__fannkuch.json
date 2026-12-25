@@ -32,7 +32,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fannkuch.zep",
                             "line": 14,

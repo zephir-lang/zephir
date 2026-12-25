@@ -15,8 +15,6 @@
 #include "kernel/operators.h"
 #include "kernel/memory.h"
 #include "kernel/object.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_Compare)
@@ -104,20 +102,12 @@ PHP_METHOD(Stub_Compare, testVarWithStringEquals)
 
 	ZVAL_UNDEF(&str);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(str_param)
+		ZEPHIR_Z_PARAM_STR(str_param)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &str_param);
-	if (UNEXPECTED(Z_TYPE_P(str_param) != IS_STRING && Z_TYPE_P(str_param) != IS_NULL)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'str' must be of the type string"));
-		RETURN_MM_NULL();
-	}
-	if (EXPECTED(Z_TYPE_P(str_param) == IS_STRING)) {
-		zephir_get_strval(&str, str_param);
-	} else {
-		ZEPHIR_INIT_VAR(&str);
-	}
+	zephir_get_strval(&str, str_param);
 	if (ZEPHIR_IS_STRING_IDENTICAL(&str, "wrong testing")) {
 		ZEPHIR_INIT_NVAR(&str);
 		ZVAL_STRING(&str, "NOK");

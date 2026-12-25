@@ -161,7 +161,7 @@ PHP_METHOD(Stub_Issue2691, pushAndReturn)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "prefixes", IS_ARRAY);
 }
@@ -231,7 +231,7 @@ PHP_METHOD(Stub_Issue2691, pushIntoDynamic)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "prefixes", IS_ARRAY);
 }
@@ -327,7 +327,7 @@ PHP_METHOD(Stub_Issue2691, pushIntoBracedLiteral)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "prefixes", IS_ARRAY);
 }
@@ -372,7 +372,7 @@ PHP_METHOD(Stub_Issue2691, pushIntoReadonly)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_2);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_2, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_2, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_BOOL(1);
 }
@@ -454,7 +454,7 @@ PHP_METHOD(Stub_Issue2691, pushThenCopy)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
 	zephir_check_call_status();
 	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 87, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
@@ -579,7 +579,7 @@ PHP_METHOD(Stub_Issue2691, pushStatic)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
 	zephir_check_call_status();
 	zephir_read_static_property_cached(&_6, stub_issue2691_ce, stub_issue2691_ce, SL("staticPrefixes"), &_zephir_sprop_cache[3], PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
@@ -660,7 +660,7 @@ PHP_METHOD(Stub_Issue2691, pushIntoLocalShared)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_1);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_1, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_1, &value_zv);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_update_key(return_value, ZEPHIR_INTERNED(_zephir_interned[0], "container"), &container, PH_COPY | PH_SEPARATE);
@@ -726,7 +726,7 @@ PHP_METHOD(Stub_Issue2691, retypeValue)
 	zephir_memory_observe(&_0);
 	_1 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "value"), 89, &_0);
 	ZEPHIR_MAKE_WRITE_REF(_1);
-	ZEPHIR_RETURN_CALL_FUNCTION("settype", NULL, 49, _1, &type_zv);
+	ZEPHIR_RETURN_CALL_FUNCTION("settype", NULL, 50, _1, &type_zv);
 	ZEPHIR_UNREF_WRITE(_1);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -771,7 +771,7 @@ PHP_METHOD(Stub_Issue2691, pushMissingKey)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_2);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_2, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_2, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "prefixes", IS_ARRAY);
 }
@@ -819,7 +819,7 @@ PHP_METHOD(Stub_Issue2691, pushIntoOverloaded)
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_2);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 48, &_2, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_2, &value_zv);
 	zephir_check_call_status();
 	RETURN_MM_BOOL(1);
 }

@@ -64,7 +64,7 @@ class Closures
 		};
 	}
 
-	public function issue1860(array! abc)
+	public function issue1860(array abc)
 	{
 		return function () use (abc) {
 			return abc["a"];

@@ -16,8 +16,6 @@
 #include "kernel/memory.h"
 #include "kernel/iterator.h"
 #include "kernel/operators.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 #include "ext/spl/spl_array.h"
 #include "kernel/fcall.h"
 #include "kernel/array.h"
@@ -101,7 +99,7 @@ PHP_METHOD(Stub_Bench, forOverArray)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &arr_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	sum = 0;
 	ZEPHIR_INIT_NVAR(&_0);
 	_1 = zephir_foreach_init(&_0, &arr, 0);
@@ -377,7 +375,7 @@ PHP_METHOD(Stub_Bench, arrayFetchStringLoop)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	i = 0;
 	sum = 0;
 	while (1) {
@@ -1469,7 +1467,7 @@ PHP_METHOD(Stub_Bench, countOptimizedLoop)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	i = 0;
 	sum = 0;
 	while (1) {
@@ -1509,7 +1507,7 @@ PHP_METHOD(Stub_Bench, countUnoptimizedLoop)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	i = 0;
 	sum = 0;
 	while (1) {
@@ -1547,7 +1545,7 @@ PHP_METHOD(Stub_Bench, implodeOptimizedLoop)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	ZEPHIR_INIT_VAR(&out);
 	ZVAL_STRING(&out, "");
 	i = 0;
@@ -1587,7 +1585,7 @@ PHP_METHOD(Stub_Bench, implodeUnoptimizedLoop)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	ZEPHIR_INIT_VAR(&out);
 	ZVAL_STRING(&out, "");
 	i = 0;
@@ -1821,7 +1819,7 @@ PHP_METHOD(Stub_Bench, bufferSumOverArray)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &arr_param, &n_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&arr, arr_param);
+	zephir_get_arrval(&arr, arr_param);
 	total =  (0.0);
 	i = 0;
 	while (1) {

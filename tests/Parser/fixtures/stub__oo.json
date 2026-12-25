@@ -1243,7 +1243,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__oo.zep",
                                 "line": 100,
                                 "char": 2

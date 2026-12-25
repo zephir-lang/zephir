@@ -51,7 +51,6 @@
                             "name": "path",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 10,
@@ -85,7 +84,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__requires.zep",
                                 "line": 11,
                                 "char": 2
@@ -113,7 +111,6 @@
                             "name": "path",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 15,
@@ -165,7 +162,6 @@
                             "name": "path",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 21,
@@ -306,7 +302,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__requires.zep",
                                 "line": 22,
                                 "char": 2
@@ -334,7 +329,6 @@
                             "name": "content",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 32,
@@ -391,22 +385,20 @@
                             "name": "templatePath",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 37,
-                            "char": 53
+                            "char": 52
                         },
                         {
                             "type": "parameter",
                             "name": "params",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 37,
-                            "char": 65
+                            "char": 64
                         }
                     ],
                     "statements": [
@@ -546,7 +538,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__requires.zep",
                                 "line": 38,
                                 "char": 2
@@ -574,7 +565,6 @@
                             "name": "path",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__requires.zep",
                             "line": 52,
@@ -608,7 +598,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__requires.zep",
                                 "line": 53,
                                 "char": 2

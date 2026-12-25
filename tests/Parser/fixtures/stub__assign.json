@@ -136,7 +136,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 17,
                                 "char": 2
@@ -217,7 +216,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 24,
                                 "char": 2
@@ -298,7 +296,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 31,
                                 "char": 2
@@ -378,7 +375,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 38,
                                 "char": 2
@@ -459,7 +455,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 45,
                                 "char": 2
@@ -540,7 +535,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 52,
                                 "char": 2
@@ -621,7 +615,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 59,
                                 "char": 2
@@ -702,7 +695,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 66,
                                 "char": 2
@@ -783,7 +775,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 73,
                                 "char": 2
@@ -863,7 +854,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 80,
                                 "char": 2
@@ -943,7 +933,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 87,
                                 "char": 2
@@ -1024,7 +1013,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 94,
                                 "char": 2
@@ -1105,7 +1093,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 101,
                                 "char": 2
@@ -1186,7 +1173,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 108,
                                 "char": 2
@@ -1267,7 +1253,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 115,
                                 "char": 2
@@ -1348,7 +1333,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 122,
                                 "char": 2
@@ -1429,7 +1413,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 129,
                                 "char": 2
@@ -1510,7 +1493,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 136,
                                 "char": 2
@@ -1591,7 +1573,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 143,
                                 "char": 2
@@ -1671,7 +1652,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 150,
                                 "char": 2
@@ -1773,7 +1753,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 157,
                                 "char": 2
@@ -1875,7 +1854,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 165,
                                 "char": 2
@@ -1977,7 +1955,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 173,
                                 "char": 2
@@ -2088,7 +2065,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 181,
                                 "char": 2
@@ -2199,7 +2175,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 190,
                                 "char": 2
@@ -2310,7 +2285,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 199,
                                 "char": 2
@@ -2421,7 +2395,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 208,
                                 "char": 2
@@ -2532,7 +2505,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 217,
                                 "char": 2
@@ -2643,7 +2615,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 226,
                                 "char": 2
@@ -2754,7 +2725,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 235,
                                 "char": 2
@@ -2865,7 +2835,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 244,
                                 "char": 2
@@ -2976,7 +2945,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 253,
                                 "char": 2
@@ -3087,7 +3055,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 262,
                                 "char": 2
@@ -3198,7 +3165,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 270,
                                 "char": 2
@@ -3309,7 +3275,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 278,
                                 "char": 2
@@ -3420,7 +3385,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 286,
                                 "char": 2
@@ -3889,7 +3853,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 294,
                                 "char": 2
@@ -3917,7 +3880,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 314,
@@ -3998,7 +3960,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 315,
                                 "char": 2
@@ -4180,7 +4141,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 322,
                                 "char": 2
@@ -4333,7 +4293,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 338,
                                 "char": 2
@@ -4361,7 +4320,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 354,
@@ -4451,7 +4409,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 355,
                                 "char": 2
@@ -4479,7 +4436,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 366,
@@ -4569,7 +4525,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 367,
                                 "char": 2
@@ -4597,7 +4552,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 375,
@@ -4686,7 +4640,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 376,
                                 "char": 2
@@ -4714,7 +4667,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 384,
@@ -4803,7 +4755,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__assign.zep",
                                 "line": 385,
                                 "char": 2
@@ -7132,7 +7083,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 540,
@@ -7436,7 +7386,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 553,
@@ -8500,7 +8449,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 594,
@@ -8893,7 +8841,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 608,
@@ -9286,7 +9233,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 622,
@@ -9679,7 +9625,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 636,
@@ -10049,7 +9994,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 649,
@@ -10574,7 +10518,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 666,
@@ -12727,7 +12670,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 761,
@@ -14005,7 +13947,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 814,
@@ -15155,7 +15096,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 860,
@@ -15166,7 +15106,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 860,
@@ -15274,7 +15213,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 868,
@@ -15285,7 +15223,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 868,
@@ -15393,7 +15330,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 876,
@@ -15404,7 +15340,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 876,
@@ -15512,7 +15447,6 @@
                             "name": "index",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 887,
@@ -15523,7 +15457,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 887,
@@ -15869,7 +15802,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 914,
@@ -15880,7 +15812,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__assign.zep",
                             "line": 914,

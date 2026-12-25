@@ -252,7 +252,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__properties_protectedproperties.zep",
                             "line": 66,

@@ -44,7 +44,7 @@ class OoDestruct
 	 */
 	protected width { get };
 
-	public function __construct(string! file, int width = null, int height = null)
+	public function __construct(string file, int width = null, int height = null)
 	{
 		var imageinfo;
 

@@ -22,17 +22,17 @@ class MethodArgs
 		let this->a = a;
 	}
 
-	public function setCallableStrict(callable! a)
+	public function setCallableStrict(callable a)
 	{
 		let this->a = a;
 	}
 
-	public function setObjectStrict(object! a)
+	public function setObjectStrict(object a)
 	{
 		let this->a = a;
 	}
 
-	public function setResourceStrict(resource! a)
+	public function setResourceStrict(resource a)
 	{
 		let this->a = a;
 	}

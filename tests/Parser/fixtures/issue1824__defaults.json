@@ -25,7 +25,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "add",
                                 "left": {
@@ -56,7 +55,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bitwise_or",
                                 "left": {
@@ -113,7 +111,6 @@
                             "name": "c",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "concat",
                                 "left": {
@@ -144,7 +141,6 @@
                             "name": "d",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "ternary",
                                 "left": {
@@ -195,7 +191,6 @@
                             "name": "e",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "coalesce",
                                 "left": {
@@ -252,7 +247,6 @@
                             "name": "f",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "array",
                                 "left": [
@@ -328,7 +322,6 @@
                             "name": "g",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "mul",
                                 "left": {
@@ -378,7 +371,6 @@
                             "name": "h",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "int",
                                 "value": "-1",
@@ -396,7 +388,6 @@
                             "name": "i",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "issue1824__defaults.zep",
@@ -420,7 +411,6 @@
                                         "name": "j",
                                         "const": 0,
                                         "data-type": "int",
-                                        "mandatory": 0,
                                         "default": {
                                             "type": "add",
                                             "left": {
@@ -451,7 +441,6 @@
                                         "name": "k",
                                         "const": 0,
                                         "data-type": "variable",
-                                        "mandatory": 0,
                                         "default": {
                                             "type": "static-constant-access",
                                             "left": {

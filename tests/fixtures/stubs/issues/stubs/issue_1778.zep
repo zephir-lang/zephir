@@ -44,7 +44,7 @@ class Issue_1778
      *
      * @return var|null
      */
-    public function getVar(string! key) -> var | null
+    public function getVar(string key) -> var | null
     {
         return null;
     }

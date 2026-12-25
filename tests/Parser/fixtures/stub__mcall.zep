@@ -160,7 +160,7 @@ class Mcall
 		return j;
 	}
 
-	public function optionalRequereString(string! param)
+	public function optionalRequereString(string param)
 	{
 		return param;
 	}
@@ -195,12 +195,12 @@ class Mcall
 		return param;
 	}
 
-	public function optionalParameterBoolean(boolean! start = true)
+	public function optionalParameterBoolean(boolean start = true)
 	{
 		return start;
 	}
 
-	public function optionalParameterBooleanNull(bool! value = null)
+	public function optionalParameterBooleanNull(bool value = null)
 	{
 		return value;
 	}

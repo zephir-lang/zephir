@@ -18,7 +18,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "int",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 2,
                                         "char": 29
@@ -58,7 +57,6 @@
                                     "name": "x",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 3,
@@ -71,7 +69,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "string",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 3,
                                         "char": 40
@@ -163,7 +160,6 @@
                                     "name": "x",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 5,
@@ -176,7 +172,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "array",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 5,
                                         "char": 39
@@ -216,7 +211,6 @@
                                     "name": "p",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 6,
@@ -229,7 +223,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "bool",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 6,
                                         "char": 31
@@ -269,7 +262,6 @@
                                     "name": "p",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 7,
@@ -282,7 +274,6 @@
                                     "name": "x",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 7,
@@ -295,7 +286,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "double",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 7,
                                         "char": 41
@@ -335,7 +325,6 @@
                                     "name": "p",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 8,
@@ -363,7 +352,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "int",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 8,
                                         "char": 29
@@ -371,7 +359,6 @@
                                     {
                                         "type": "return-type-parameter",
                                         "data-type": "string",
-                                        "mandatory": 0,
                                         "file": "phpt__functions_closures_closure_return_type.zep",
                                         "line": 8,
                                         "char": 37
@@ -411,7 +398,6 @@
                                     "name": "p",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 9,
@@ -438,7 +424,6 @@
                                     "name": "x",
                                     "const": 0,
                                     "data-type": "variable",
-                                    "mandatory": 0,
                                     "reference": 0,
                                     "file": "phpt__functions_closures_closure_return_type.zep",
                                     "line": 9,

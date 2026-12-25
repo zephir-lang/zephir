@@ -15,7 +15,6 @@
                 "name": "str",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "stub__fcall.zep",
                 "line": 8,
@@ -80,7 +79,6 @@
                 "name": "variable",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "cast": {
                     "type": "variable",
                     "value": "\\stdClass",
@@ -150,7 +148,6 @@
                 "name": "str",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "stub__fcall.zep",
                 "line": 28,
@@ -220,7 +217,6 @@
                 "name": "a",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "cast": {
                     "type": "variable",
                     "value": "PropertyAccess",
@@ -255,7 +251,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "bool",
-                    "mandatory": 0,
                     "file": "stub__fcall.zep",
                     "line": 34,
                     "char": 1
@@ -279,7 +274,6 @@
                 "name": "variable",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "cast": {
                     "type": "variable",
                     "value": "\\stdClass",
@@ -321,7 +315,6 @@
                 "name": "a",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "cast": {
                     "type": "variable",
                     "value": "\\Stub\\Oo\\PropertyAccess",
@@ -356,7 +349,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "bool",
-                    "mandatory": 0,
                     "file": "stub__fcall.zep",
                     "line": 44,
                     "char": 1
@@ -432,7 +424,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 51,
                                 "char": 2
@@ -510,7 +501,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 56,
                                 "char": 2
@@ -1212,7 +1202,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 99,
@@ -1223,7 +1212,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 99,
@@ -1343,7 +1331,6 @@
                             "name": "callback",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 114,
@@ -1354,7 +1341,6 @@
                             "name": "param1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__fcall.zep",
@@ -1414,7 +1400,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 119,
@@ -1425,7 +1410,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 119,
@@ -1609,7 +1593,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 127,
                                 "char": 2
@@ -1667,7 +1650,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 134,
                                 "char": 2
@@ -1695,7 +1677,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 138,
@@ -1750,7 +1731,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 139,
                                 "char": 2
@@ -1778,7 +1758,6 @@
                             "name": "param1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 143,
@@ -1789,7 +1768,6 @@
                             "name": "param2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 143,
@@ -1818,7 +1796,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 144,
                                 "char": 2
@@ -1862,7 +1839,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 149,
                                 "char": 2
@@ -1907,7 +1883,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 154,
                                 "char": 2
@@ -1935,7 +1910,6 @@
                             "name": "param1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 158,
@@ -1946,7 +1920,6 @@
                             "name": "param2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__fcall.zep",
                             "line": 158,
@@ -2029,7 +2002,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 159,
                                 "char": 2
@@ -2127,7 +2099,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 164,
                                 "char": 2
@@ -2226,7 +2197,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 169,
                                 "char": 2
@@ -2439,7 +2409,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__fcall.zep",
                                 "line": 174,
                                 "char": 2

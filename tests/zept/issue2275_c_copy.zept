@@ -1,0 +1,117 @@
+--TEST--
+Issue #2275: the C copy of a method with callable and assigned string parameters gives what PHP's call gives
+--CONFIG--
+{"optimizations": {"internal-call-transformation": true}}
+--INI--
+display_errors=stdout
+--FILE--
+namespace Stub;
+
+class Taker
+{
+	final public function take(callable a, callable b = null) -> string
+	{
+		return typeof a . " " . typeof b;
+	}
+
+	final public function text(string a, string b = null) -> string
+	{
+		let a = a . "!";
+
+		if b !== null {
+			let b = b . "?";
+		}
+
+		return json_encode([a, b]);
+	}
+
+	private function hidden()
+	{
+	}
+
+	public function viaTake(var a, var b) -> string
+	{
+		return this->take(a, b);
+	}
+
+	public function viaText(var a, var b) -> string
+	{
+		return this->text(a, b);
+	}
+}
+--USAGE--
+function outcome(callable $fn): string
+{
+    $notes = [];
+    set_error_handler(function (int $no, string $message) use (&$notes): bool {
+        $notes[] = $no . ':' . $message;
+
+        return true;
+    });
+
+    try {
+        $result = 'returned ' . var_export($fn(), true);
+    } catch (\Throwable $e) {
+        $result = get_class($e) . ': ' . $e->getMessage();
+    } finally {
+        restore_error_handler();
+    }
+
+    return $result . ($notes ? ' [' . implode(' | ', $notes) . ']' : '');
+}
+
+function same(string $label, callable $via, callable $direct): void
+{
+    for ($i = 0; $i < 2; $i++) {
+        $a = outcome($via);
+        $b = outcome($direct);
+        if ($a !== $b) {
+            echo $label, ": DIFF\n  via:    ", $a, "\n  direct: ", $b, "\n";
+
+            return;
+        }
+    }
+    echo $label, ": same, ", rtrim(explode(' ', $a)[0], ':'), "\n";
+}
+
+$o = new \Stub\Taker();
+$callables = [
+    'closure'        => [fn () => 1, fn () => 2],
+    'closure, null'  => [fn () => 1, null],
+    'function'       => ['strlen', 'trim'],
+    'private method' => [[$o, 'hidden'], null],
+    'null'           => [null, null],
+    'no function'    => ['no_function', null],
+    'wrong second'   => ['strlen', 5],
+    'object'         => [new \stdClass(), null],
+];
+foreach ($callables as $label => $arguments) {
+    same($label, fn () => $o->viaTake(...$arguments), fn () => $o->take(...$arguments));
+}
+
+$texts = [
+    'text'         => ['a', 'b'],
+    'text, null'   => ['a', null],
+    'int'          => [5, 6],
+    'null'         => [null, null],
+    'array'        => [[], null],
+    'array second' => ['a', []],
+];
+foreach ($texts as $label => $arguments) {
+    same($label, fn () => $o->viaText(...$arguments), fn () => $o->text(...$arguments));
+}
+--EXPECT--
+closure: same, returned
+closure, null: same, returned
+function: same, returned
+private method: same, returned
+null: same, TypeError
+no function: same, TypeError
+wrong second: same, TypeError
+object: same, TypeError
+text: same, returned
+text, null: same, returned
+int: same, returned
+null: same, returned
+array: same, TypeError
+array second: same, TypeError

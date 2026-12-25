@@ -55,7 +55,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 16,
                                 "char": 5
@@ -128,7 +127,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 24,
                                 "char": 5
@@ -179,7 +177,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 35,
                                 "char": 5
@@ -252,7 +249,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 43,
                                 "char": 5
@@ -324,7 +320,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 52,
                                 "char": 5
@@ -374,7 +369,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 61,
                                 "char": 5
@@ -446,7 +440,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 66,
                                 "char": 5
@@ -497,7 +490,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 75,
                                 "char": 5
@@ -570,7 +562,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 83,
                                 "char": 5
@@ -620,7 +611,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 89,
                                 "char": 5
@@ -670,7 +660,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 94,
                                 "char": 5
@@ -742,7 +731,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 99,
                                 "char": 5
@@ -814,7 +802,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 105,
                                 "char": 5
@@ -885,7 +872,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 111,
                                 "char": 5
@@ -935,7 +921,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 117,
                                 "char": 5
@@ -1023,7 +1008,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 122,
                                 "char": 5
@@ -1051,7 +1035,6 @@
                             "name": "a",
                             "const": 1,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 129,
@@ -1086,7 +1069,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 130,
                                 "char": 5
@@ -1135,7 +1117,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 135,
                                 "char": 5
@@ -1206,7 +1187,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 140,
                                 "char": 5
@@ -1255,7 +1235,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 146,
                                 "char": 5
@@ -1376,7 +1355,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 151,
                                 "char": 5
@@ -1475,7 +1453,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 157,
                                 "char": 5
@@ -1533,7 +1510,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 166,
                                 "char": 5
@@ -1623,7 +1599,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 175,
                                 "char": 5
@@ -1674,7 +1649,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 187,
                                 "char": 5
@@ -1747,7 +1721,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 195,
                                 "char": 5
@@ -1797,7 +1770,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 203,
                                 "char": 5
@@ -1869,7 +1841,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 208,
                                 "char": 5
@@ -1919,7 +1890,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 214,
                                 "char": 5
@@ -1969,7 +1939,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 219,
                                 "char": 5
@@ -2041,7 +2010,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 224,
                                 "char": 5
@@ -2113,7 +2081,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 230,
                                 "char": 5
@@ -2184,7 +2151,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 236,
                                 "char": 5
@@ -2233,7 +2199,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 242,
                                 "char": 5
@@ -2304,7 +2269,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 247,
                                 "char": 5
@@ -2353,7 +2317,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 253,
                                 "char": 5
@@ -2474,7 +2437,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 258,
                                 "char": 5
@@ -2573,7 +2535,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 264,
                                 "char": 5
@@ -2631,7 +2592,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 273,
                                 "char": 5
@@ -2721,7 +2681,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 282,
                                 "char": 5
@@ -2772,7 +2731,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 294,
                                 "char": 5
@@ -2845,7 +2803,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 302,
                                 "char": 5
@@ -2895,7 +2852,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 310,
                                 "char": 5
@@ -2945,7 +2901,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 315,
                                 "char": 5
@@ -2995,7 +2950,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 320,
                                 "char": 5
@@ -3084,7 +3038,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 325,
                                 "char": 5
@@ -3155,7 +3108,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 332,
                                 "char": 5
@@ -3276,7 +3228,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 338,
                                 "char": 5
@@ -3347,7 +3298,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 344,
                                 "char": 5
@@ -3398,7 +3348,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 353,
                                 "char": 5
@@ -3471,7 +3420,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 361,
                                 "char": 5
@@ -3521,7 +3469,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 369,
                                 "char": 5
@@ -3571,7 +3518,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 374,
                                 "char": 5
@@ -3621,7 +3567,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 379,
                                 "char": 5
@@ -3671,7 +3616,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 384,
                                 "char": 5
@@ -3720,7 +3664,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 389,
                                 "char": 5
@@ -3769,7 +3712,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 394,
                                 "char": 5
@@ -3868,7 +3810,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 399,
                                 "char": 5
@@ -3918,7 +3859,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 404,
                                 "char": 5
@@ -3968,7 +3908,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 409,
                                 "char": 5
@@ -4056,7 +3995,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 414,
                                 "char": 5
@@ -4106,7 +4044,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 422,
                                 "char": 5
@@ -4134,7 +4071,6 @@
                             "name": "fileName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 426,
@@ -4207,7 +4143,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 427,
                                 "char": 5
@@ -4339,7 +4274,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 438,
                                 "char": 5
@@ -4434,7 +4368,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 445,
                                 "char": 5
@@ -4529,7 +4462,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 452,
                                 "char": 5
@@ -4623,7 +4555,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 459,
                                 "char": 5
@@ -4718,7 +4649,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 466,
                                 "char": 5
@@ -4813,7 +4743,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 473,
                                 "char": 5
@@ -4908,7 +4837,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 480,
                                 "char": 5
@@ -5068,7 +4996,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 487,
                                 "char": 5
@@ -5425,7 +5352,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 497,
                                 "char": 5
@@ -5557,7 +5483,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 525,
                                 "char": 5
@@ -5585,7 +5510,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 542,
@@ -6205,7 +6129,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 543,
                                 "char": 5
@@ -6233,7 +6156,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 582,
@@ -6710,7 +6632,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 583,
                                 "char": 5
@@ -6738,7 +6659,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 615,
@@ -7321,7 +7241,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 616,
                                 "char": 5
@@ -7349,7 +7268,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 649,
@@ -7969,7 +7887,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 650,
                                 "char": 5
@@ -7997,7 +7914,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 688,
@@ -8696,7 +8612,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 689,
                                 "char": 5
@@ -8724,7 +8639,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 733,
@@ -9179,7 +9093,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 734,
                                 "char": 5
@@ -9207,7 +9120,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 765,
@@ -9718,7 +9630,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 766,
                                 "char": 5
@@ -9873,7 +9784,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 802,
                                 "char": 5
@@ -9901,7 +9811,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 814,
@@ -10314,7 +10223,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 815,
                                 "char": 5
@@ -10342,7 +10250,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 841,
@@ -10633,7 +10540,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 842,
                                 "char": 5
@@ -10661,7 +10567,6 @@
                             "name": "dyn",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 866,
@@ -11056,7 +10961,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 867,
                                 "char": 5
@@ -11084,7 +10988,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 895,
@@ -11231,7 +11134,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 896,
                                 "char": 5
@@ -11259,7 +11161,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 912,
@@ -11270,7 +11171,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__cast.zep",
                             "line": 912,
@@ -11701,7 +11601,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 913,
                                 "char": 5
@@ -11744,7 +11643,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__cast.zep",
                                 "line": 926,
                                 "char": 5

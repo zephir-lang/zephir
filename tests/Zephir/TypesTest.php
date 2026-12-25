@@ -42,19 +42,17 @@ final class TypesTest extends TestCase
     /**
      * Builds base object definition for return type.
      *
-     * @param array $types     - list of method return types
-     * @param int   $mandatory - is mandatory flag
+     * @param array $types - list of method return types
      *
      * @return array
      */
-    private function baseReturnTypeDefinition(array $types, int $mandatory = 0): array
+    private function baseReturnTypeDefinition(array $types): array
     {
         return array_map(
-            function ($type) use ($mandatory) {
+            function ($type) {
                 return [
                     'type' => 'return-type-parameter',
                     'data-type' => $type,
-                    'mandatory' => $mandatory,
                     'file' => 'stubs.zep',
                     'line' => 1,
                     'char' => 42,

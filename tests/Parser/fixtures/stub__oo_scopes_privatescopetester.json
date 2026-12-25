@@ -58,7 +58,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_privatescopetester.zep",
                                 "line": 6,
                                 "char": 5
@@ -86,7 +85,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 13,
@@ -97,7 +95,6 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 13,
@@ -108,7 +105,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 13,
@@ -174,7 +170,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_privatescopetester.zep",
                                 "line": 14,
                                 "char": 5
@@ -202,7 +197,6 @@
                             "name": "className",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 23,
@@ -213,7 +207,6 @@
                             "name": "property",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 23,
@@ -224,7 +217,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 23,
@@ -330,7 +322,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_privatescopetester.zep",
                                 "line": 24,
                                 "char": 5
@@ -358,7 +349,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 36,
@@ -402,7 +392,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_privatescopetester.zep",
                                 "line": 37,
                                 "char": 5
@@ -430,7 +419,6 @@
                             "name": "className",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_scopes_privatescopetester.zep",
                             "line": 44,
@@ -496,7 +484,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_scopes_privatescopetester.zep",
                                 "line": 45,
                                 "char": 5

@@ -23,7 +23,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__interfaces_interfaceint.zep",
                             "line": 5,
@@ -54,7 +53,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__interfaces_interfaceint.zep",
                                 "line": 7,
                                 "char": 33

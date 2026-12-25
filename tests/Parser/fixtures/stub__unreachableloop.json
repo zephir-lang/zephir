@@ -33,7 +33,6 @@
                             "name": "properties",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__unreachableloop.zep",
                             "line": 8,
@@ -425,7 +424,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__unreachableloop.zep",
                                 "line": 9,
                                 "char": 5

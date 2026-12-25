@@ -59,7 +59,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__builtin_charmethods.zep",
                             "line": 11,

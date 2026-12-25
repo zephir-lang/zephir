@@ -59,10 +59,10 @@ PHP_METHOD(stub_8__closure, __invoke)
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, Z_REFVAL_P(&outer));
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_104__closure_ce);
+	object_init_ex(&_0, stub_106__closure_ce);
 	ZEPHIR_INIT_VAR(&_1);
 	ZEPHIR_INIT_NVAR(&_1);
-	zephir_create_closure_bound(&_1, &_0, NULL, stub_104__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&_1, &_0, NULL, stub_106__closure_ce, SL("__invoke"));
 	zephir_array_fast_append(return_value, &_1);
 	RETURN_MM();
 }

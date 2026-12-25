@@ -40,7 +40,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1628abstract.zep",
                                 "line": 6,
                                 "char": 5
@@ -69,7 +68,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1628abstract.zep",
                                 "line": 10,
                                 "char": 55

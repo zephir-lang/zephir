@@ -289,7 +289,6 @@
                             "name": "parameter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "ReflectionParameter",
@@ -437,7 +436,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__reflection.zep",
                                 "line": 36,
                                 "char": 5

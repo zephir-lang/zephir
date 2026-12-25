@@ -17,8 +17,6 @@
 #include "kernel/array.h"
 #include "kernel/object.h"
 #include "kernel/operators.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_ArrayAccessTest)
@@ -371,7 +369,7 @@ PHP_METHOD(Stub_ArrayAccessTest, issue1086Strict)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &params_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&params, params_param);
+	zephir_get_arrval(&params, params_param);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_LONG(&_0, 1234);
 	zephir_array_update_key(&params, ZEPHIR_INTERNED(_zephir_interned[0], "test2"), &_0, PH_COPY | PH_SEPARATE);

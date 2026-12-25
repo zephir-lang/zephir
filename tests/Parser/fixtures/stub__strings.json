@@ -25,7 +25,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 6,
@@ -36,7 +35,6 @@
                             "name": "delimiter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -108,7 +106,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 11,
@@ -119,7 +116,6 @@
                             "name": "delimiter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -191,7 +187,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 16,
@@ -245,7 +240,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 21,
@@ -299,7 +293,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 26,
@@ -353,7 +346,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 31,
@@ -364,7 +356,6 @@
                             "name": "charlist",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 31,
@@ -430,7 +421,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 36,
@@ -441,7 +431,6 @@
                             "name": "charlist",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 36,
@@ -507,7 +496,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 41,
@@ -518,7 +506,6 @@
                             "name": "charlist",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 41,
@@ -584,7 +571,6 @@
                             "name": "glue",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 46,
@@ -595,7 +581,6 @@
                             "name": "pieces",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 46,
@@ -661,7 +646,6 @@
                             "name": "haystack",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 51,
@@ -672,7 +656,6 @@
                             "name": "needle",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 51,
@@ -738,7 +721,6 @@
                             "name": "haystack",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 56,
@@ -749,7 +731,6 @@
                             "name": "needle",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 56,
@@ -760,7 +741,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 56,
@@ -838,7 +818,6 @@
                             "name": "delimiter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 61,
@@ -849,7 +828,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 61,
@@ -915,7 +893,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 66,
@@ -981,7 +958,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 71,
@@ -992,7 +968,6 @@
                             "name": "limit",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 71,
@@ -1070,7 +1045,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 76,
@@ -1081,7 +1055,6 @@
                             "name": "from",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 76,
@@ -1092,7 +1065,6 @@
                             "name": "len",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 76,
@@ -1170,7 +1142,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 81,
@@ -1181,7 +1152,6 @@
                             "name": "from",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 81,
@@ -1247,7 +1217,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 86,
@@ -1313,7 +1282,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 91,
@@ -1391,7 +1359,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 96,
@@ -1445,7 +1412,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 101,
@@ -1499,7 +1465,6 @@
                             "name": "str",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 106,
@@ -1542,7 +1507,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 107,
                                 "char": 2
@@ -1570,7 +1534,6 @@
                             "name": "str1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 111,
@@ -1581,7 +1544,6 @@
                             "name": "str2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 111,
@@ -1636,7 +1598,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 112,
                                 "char": 2
@@ -1860,7 +1821,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 154,
@@ -2055,7 +2015,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 155,
                                 "char": 2
@@ -2083,7 +2042,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 165,
@@ -2399,7 +2357,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -2445,7 +2402,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 175,
                                 "char": 2
@@ -2473,7 +2429,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -2535,7 +2490,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 180,
                                 "char": 2
@@ -2563,7 +2517,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -2619,7 +2572,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 189,
                                 "char": 2
@@ -2647,7 +2599,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -2703,7 +2654,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 194,
                                 "char": 2
@@ -2731,7 +2681,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -2838,7 +2787,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 199,
                                 "char": 5
@@ -2866,17 +2814,16 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
                                 "line": 212,
-                                "char": 55
+                                "char": 54
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 212,
-                            "char": 55
+                            "char": 54
                         }
                     ],
                     "statements": [
@@ -2913,7 +2860,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 213,
                                 "char": 5
@@ -2941,17 +2887,16 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
                                 "line": 220,
-                                "char": 61
+                                "char": 60
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 220,
-                            "char": 61
+                            "char": 60
                         }
                     ],
                     "statements": [
@@ -3009,17 +2954,16 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
                                 "line": 228,
-                                "char": 63
+                                "char": 62
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 228,
-                            "char": 63
+                            "char": 62
                         }
                     ],
                     "statements": [
@@ -3055,17 +2999,16 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
                                 "line": 236,
-                                "char": 64
+                                "char": 63
                             },
                             "reference": 0,
                             "file": "stub__strings.zep",
                             "line": 236,
-                            "char": 64
+                            "char": 63
                         }
                     ],
                     "statements": [
@@ -3135,15 +3078,13 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 236,
-                                "char": 76
+                                "char": 75
                             },
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 237,
                                 "char": 5
@@ -3171,7 +3112,6 @@
                             "name": "roleName",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__strings.zep",
@@ -3245,7 +3185,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 248,
                                 "char": 88
@@ -3253,7 +3192,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__strings.zep",
                                 "line": 249,
                                 "char": 5

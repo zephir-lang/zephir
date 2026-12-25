@@ -446,7 +446,7 @@ PHP_METHOD(Stub_Issue2804, jsonDecode)
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, &decoded);
-	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 55);
+	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 56);
 	zephir_check_call_status();
 	zephir_array_fast_append(return_value, &_0);
 	RETURN_MM();
@@ -473,7 +473,7 @@ PHP_METHOD(Stub_Issue2804, jsonDecodeOne)
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, &decoded);
-	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 55);
+	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 56);
 	zephir_check_call_status();
 	zephir_array_fast_append(return_value, &_0);
 	RETURN_MM();
@@ -500,11 +500,11 @@ PHP_METHOD(Stub_Issue2804, jsonEncode)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_fetch_params(1, 3, 0, &value, &flags, &depth);
-	ZEPHIR_CALL_FUNCTION(&encoded, "json_encode", NULL, 56, value, flags, depth);
+	ZEPHIR_CALL_FUNCTION(&encoded, "json_encode", NULL, 57, value, flags, depth);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, &encoded);
-	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 55);
+	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 56);
 	zephir_check_call_status();
 	zephir_array_fast_append(return_value, &_0);
 	RETURN_MM();
@@ -527,11 +527,11 @@ PHP_METHOD(Stub_Issue2804, jsonEncodeOne)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &value);
-	ZEPHIR_CALL_FUNCTION(&encoded, "json_encode", NULL, 56, value);
+	ZEPHIR_CALL_FUNCTION(&encoded, "json_encode", NULL, 57, value);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
 	zephir_array_fast_append(return_value, &encoded);
-	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 55);
+	ZEPHIR_CALL_FUNCTION(&_0, "json_last_error", NULL, 56);
 	zephir_check_call_status();
 	zephir_array_fast_append(return_value, &_0);
 	RETURN_MM();
@@ -566,7 +566,7 @@ PHP_METHOD(Stub_Issue2804, microtimeExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &a, &b);
-	ZEPHIR_RETURN_CALL_FUNCTION("microtime", NULL, 57, a, b);
+	ZEPHIR_RETURN_CALL_FUNCTION("microtime", NULL, 58, a, b);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -592,7 +592,7 @@ PHP_METHOD(Stub_Issue2804, roundExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 4, 0, &a, &b, &c, &d);
-	ZEPHIR_RETURN_CALL_FUNCTION("round", NULL, 58, a, b, c, d);
+	ZEPHIR_RETURN_CALL_FUNCTION("round", NULL, 59, a, b, c, d);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -618,7 +618,7 @@ PHP_METHOD(Stub_Issue2804, strposExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 4, 0, &a, &b, &c, &d);
-	ZEPHIR_RETURN_CALL_FUNCTION("strpos", NULL, 59, a, b, c, d);
+	ZEPHIR_RETURN_CALL_FUNCTION("strpos", NULL, 60, a, b, c, d);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -644,7 +644,7 @@ PHP_METHOD(Stub_Issue2804, explodeExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 4, 0, &a, &b, &c, &d);
-	ZEPHIR_RETURN_CALL_FUNCTION("explode", NULL, 60, a, b, c, d);
+	ZEPHIR_RETURN_CALL_FUNCTION("explode", NULL, 61, a, b, c, d);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -668,7 +668,7 @@ PHP_METHOD(Stub_Issue2804, classExistsExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 3, 0, &a, &b, &c);
-	ZEPHIR_RETURN_CALL_FUNCTION("class_exists", NULL, 61, a, b, c);
+	ZEPHIR_RETURN_CALL_FUNCTION("class_exists", NULL, 62, a, b, c);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -692,7 +692,7 @@ PHP_METHOD(Stub_Issue2804, interfaceExistsExtra)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 3, 0, &a, &b, &c);
-	ZEPHIR_RETURN_CALL_FUNCTION("interface_exists", NULL, 62, a, b, c);
+	ZEPHIR_RETURN_CALL_FUNCTION("interface_exists", NULL, 63, a, b, c);
 	zephir_check_call_status();
 	RETURN_MM();
 }

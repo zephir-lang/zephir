@@ -26,7 +26,6 @@
                             "name": "f",
                             "const": 0,
                             "data-type": "callable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcall_caller.zep",
                             "line": 5,
@@ -55,7 +54,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__mcall_caller.zep",
                                 "line": 6,
                                 "char": 2
@@ -99,7 +97,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__mcall_caller.zep",
                                 "line": 11,
                                 "char": 2

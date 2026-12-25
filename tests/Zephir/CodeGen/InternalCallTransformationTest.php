@@ -228,6 +228,46 @@ final class InternalCallTransformationTest extends TestCase
     }
 
     /**
+     * Whether a value is callable depends on the method that takes it, so only
+     * a closure, callable from everywhere, goes to the copy.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2275
+     */
+    public function testCallableParameterTakesTheCopyForAClosureOnly(): void
+    {
+        $c = $this->compileZep(
+            'CallableStep',
+            <<<'ZEP'
+                namespace Stub\Issue2021;
+
+                class CallableStep
+                {
+                    final public function step(callable a, callable b = null) -> string
+                    {
+                        return "step";
+                    }
+
+                    public function run(var a, var b) -> string
+                    {
+                        return this->step(a, b);
+                    }
+                }
+                ZEP
+        );
+
+        $run = $this->methodBody($c, 'PHP_METHOD(Stub_Issue2021_CallableStep, run)');
+        foreach (
+            [
+                '(Z_TYPE_P(a) == IS_OBJECT && Z_OBJCE_P(a) == zend_ce_closure)',
+                '((Z_TYPE_P(b) == IS_OBJECT && Z_OBJCE_P(b) == zend_ce_closure) || Z_TYPE_P(b) == IS_NULL)',
+                'step_zephir_internal_call',
+            ] as $expected
+        ) {
+            $this->assertStringContainsString($expected, $run, "Missing in the emitted body:\n" . $run);
+        }
+    }
+
+    /**
      * A union parameter is checked by its own arginfo, which the copy has no
      * frame for, so the call stays PHP's.
      */

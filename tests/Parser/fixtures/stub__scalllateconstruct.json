@@ -94,7 +94,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalllateconstruct.zep",
                                 "line": 17,
                                 "char": 2
@@ -190,7 +189,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scalllateconstruct.zep",
                                 "line": 27,
                                 "char": 5

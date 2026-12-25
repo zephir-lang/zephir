@@ -34,7 +34,7 @@ class Requires
 		let this->content = content;
 	}
 
-	public function renderTemplate(string! templatePath, var params) -> var
+	public function renderTemplate(string templatePath, var params) -> var
 	{
 		create_symbol_table();
 

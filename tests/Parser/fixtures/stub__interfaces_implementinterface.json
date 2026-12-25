@@ -46,7 +46,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "InterfaceInt",
@@ -89,7 +88,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__interfaces_implementinterface.zep",
                                 "line": 8,
                                 "char": 5
@@ -117,7 +115,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "cast": {
                                 "type": "variable",
                                 "value": "InterfaceInt",

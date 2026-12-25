@@ -95,7 +95,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 8,
                                 "char": 2
@@ -213,7 +212,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 15,
                                 "char": 2
@@ -331,7 +329,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 22,
                                 "char": 2
@@ -449,7 +446,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 29,
                                 "char": 2
@@ -564,7 +560,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 36,
                                 "char": 2
@@ -682,7 +677,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 43,
                                 "char": 2
@@ -880,7 +874,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 50,
                                 "char": 2
@@ -1078,7 +1071,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 58,
                                 "char": 2
@@ -1276,7 +1268,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 66,
                                 "char": 2
@@ -1474,7 +1465,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 74,
                                 "char": 2
@@ -1712,7 +1702,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 82,
                                 "char": 2
@@ -1914,7 +1903,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 91,
                                 "char": 2
@@ -2053,7 +2041,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 100,
                                 "char": 2
@@ -2192,7 +2179,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 107,
                                 "char": 2
@@ -2331,7 +2317,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 114,
                                 "char": 2
@@ -2470,7 +2455,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 121,
                                 "char": 2
@@ -2606,7 +2590,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 128,
                                 "char": 2
@@ -2745,7 +2728,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 135,
                                 "char": 2
@@ -2884,7 +2866,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 142,
                                 "char": 2
@@ -3023,7 +3004,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 149,
                                 "char": 2
@@ -3159,7 +3139,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 156,
                                 "char": 2
@@ -3298,7 +3277,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 163,
                                 "char": 2
@@ -3467,7 +3445,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 170,
                                 "char": 2
@@ -3636,7 +3613,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 179,
                                 "char": 2
@@ -3805,7 +3781,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 188,
                                 "char": 2
@@ -3973,7 +3948,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 197,
                                 "char": 2
@@ -4142,7 +4116,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 206,
                                 "char": 2
@@ -4311,7 +4284,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 215,
                                 "char": 2
@@ -4442,7 +4414,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 224,
                                 "char": 2
@@ -4573,7 +4544,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 233,
                                 "char": 2
@@ -4725,7 +4695,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 242,
                                 "char": 2
@@ -4898,7 +4867,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 251,
                                 "char": 2
@@ -5080,7 +5048,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 261,
                                 "char": 2
@@ -5283,7 +5250,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 273,
                                 "char": 2
@@ -5477,7 +5443,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 285,
                                 "char": 2
@@ -5676,7 +5641,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 296,
                                 "char": 2
@@ -5863,7 +5827,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 306,
                                 "char": 2
@@ -6029,7 +5992,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 316,
                                 "char": 2
@@ -6221,7 +6183,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 326,
                                 "char": 2
@@ -6413,7 +6374,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 336,
                                 "char": 2
@@ -6633,7 +6593,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 346,
                                 "char": 2
@@ -6775,7 +6734,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 356,
                                 "char": 2
@@ -6947,7 +6905,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 363,
                                 "char": 2
@@ -7158,7 +7115,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 372,
                                 "char": 2
@@ -7321,7 +7277,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 383,
                                 "char": 2
@@ -7622,7 +7577,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 390,
                                 "char": 2
@@ -7828,7 +7782,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 400,
                                 "char": 2
@@ -8166,7 +8119,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 407,
                                 "char": 2
@@ -8276,7 +8228,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 414,
                                 "char": 2
@@ -8393,7 +8344,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 423,
                                 "char": 2
@@ -8503,7 +8453,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 432,
                                 "char": 2
@@ -8620,7 +8569,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 441,
                                 "char": 2
@@ -8737,7 +8685,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 450,
                                 "char": 2
@@ -8854,7 +8801,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 459,
                                 "char": 2
@@ -9010,7 +8956,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 468,
                                 "char": 2
@@ -9182,7 +9127,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 479,
                                 "char": 2
@@ -9354,7 +9298,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 491,
                                 "char": 2
@@ -9533,7 +9476,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 503,
                                 "char": 2
@@ -9669,7 +9611,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 515,
                                 "char": 2
@@ -9825,7 +9766,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 524,
                                 "char": 2
@@ -10234,7 +10174,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 533,
                                 "char": 2
@@ -10365,7 +10304,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 547,
                                 "char": 2
@@ -10525,7 +10463,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 554,
                                 "char": 2
@@ -10877,7 +10814,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 561,
                                 "char": 2
@@ -10905,7 +10841,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 571,
@@ -10948,7 +10883,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 572,
                                 "char": 2
@@ -10976,7 +10910,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 576,
@@ -11046,7 +10979,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 577,
                                 "char": 2
@@ -11342,7 +11274,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 585,
                                 "char": 2
@@ -11370,7 +11301,6 @@
                             "name": "tokens",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 591,
@@ -11429,7 +11359,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 592,
                                 "char": 2
@@ -11457,7 +11386,6 @@
                             "name": "current743a",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 596,
@@ -11524,7 +11452,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 597,
                                 "char": 2
@@ -11552,7 +11479,6 @@
                             "name": "current",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 602,
@@ -11619,7 +11545,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 603,
                                 "char": 2
@@ -11647,7 +11572,6 @@
                             "name": "current",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 608,
@@ -11752,7 +11676,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 609,
                                 "char": 2
@@ -12059,7 +11982,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__nativearray.zep",
                                 "line": 620,
                                 "char": 2
@@ -12087,7 +12009,6 @@
                             "name": "prefix",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 634,
@@ -12098,7 +12019,6 @@
                             "name": "baseDir",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__nativearray.zep",
                             "line": 634,

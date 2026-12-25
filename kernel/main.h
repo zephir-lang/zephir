@@ -464,6 +464,8 @@ int zephir_fast_count_ev(zval *array);
 int zephir_fast_count_int(zval *value);
 
 int zephir_is_callable(zval *var);
+int zephir_verify_callable_arg(zval *arg, uint32_t arg_num, bool nullable);
+int zephir_verify_type_arg(zval *arg, uint32_t arg_num, int type, bool nullable);
 int zephir_is_scalar(zval *var);
 
 int zephir_function_exists(const zval *function_name);
@@ -648,6 +650,7 @@ zend_property_info *zephir_declare_typed_property_union(zend_class_entry *ce, co
  * it in place the way the engine checks a PHP parameter. Throws the argument
  * TypeError and returns 0 when it does not fit. */
 int zephir_verify_union_arg(zval *arg, uint32_t arg_num);
+int zephir_verify_variadic_args(uint32_t skip, int type);
 
 /* Four of PHP's own attributes get their behaviour from a compile-time
  * validator in Zend/zend_attributes.c, which only runs while the engine
@@ -862,6 +865,41 @@ void zephir_globals_release_hash(HashTable **member);
  */
 #define ZEPHIR_Z_PARAM_ARRAY(dest, dest_ptr)              Z_PARAM_ARRAY(dest_ptr)
 #define ZEPHIR_Z_PARAM_ARRAY_OR_NULL(dest, dest_ptr)      Z_PARAM_ARRAY_OR_NULL(dest_ptr)
+
+/**
+ * Z_PARAM_STR for a parameter the method reads from its zval, because its body
+ * assigns the parameter or its default is a class constant. The argument is
+ * checked and converted in place, as PHP does it.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+#define ZEPHIR_Z_PARAM_STR_EX(dest_ptr, check_null) \
+	{ \
+		zend_string *_zephir_str; \
+		Z_PARAM_STR_EX(_zephir_str, check_null, 0) \
+		dest_ptr = _arg; \
+	}
+
+#define ZEPHIR_Z_PARAM_STR(dest_ptr)          ZEPHIR_Z_PARAM_STR_EX(dest_ptr, 0)
+#define ZEPHIR_Z_PARAM_STR_OR_NULL(dest_ptr)  ZEPHIR_Z_PARAM_STR_EX(dest_ptr, 1)
+
+/**
+ * Checks a `callable` parameter as PHP checks one, see
+ * zephir_verify_callable_arg(). Z_PARAM_FUNC is for PHP's own functions, which
+ * judge the callable from the code that calls them and word the error
+ * differently.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+#define ZEPHIR_Z_PARAM_CALLABLE_EX(dest, check_null) \
+	Z_PARAM_ZVAL_EX2(dest, check_null, 0, 0) \
+	if (dest && UNEXPECTED(!zephir_verify_callable_arg(dest, _i, check_null))) { \
+		_error_code = ZPP_ERROR_FAILURE; \
+		break; \
+	}
+
+#define ZEPHIR_Z_PARAM_CALLABLE(dest)          ZEPHIR_Z_PARAM_CALLABLE_EX(dest, 0)
+#define ZEPHIR_Z_PARAM_CALLABLE_OR_NULL(dest)  ZEPHIR_Z_PARAM_CALLABLE_EX(dest, 1)
 
 /**
  * Runs the body of a Zephir function the way PHP runs a function: in no class.

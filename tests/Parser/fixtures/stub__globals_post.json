@@ -25,7 +25,6 @@
                             "name": "name",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__globals_post.zep",
                             "line": 11,
@@ -73,7 +72,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__globals_post.zep",
                                 "line": 12,
                                 "char": 2

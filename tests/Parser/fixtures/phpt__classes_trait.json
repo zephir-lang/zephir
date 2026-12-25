@@ -42,7 +42,6 @@
                             "name": "name",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "phpt__classes_trait.zep",
                             "line": 9,
@@ -109,7 +108,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "phpt__classes_trait.zep",
                                 "line": 10,
                                 "char": 2
@@ -153,7 +151,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "phpt__classes_trait.zep",
                                 "line": 15,
                                 "char": 2
@@ -182,7 +179,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "phpt__classes_trait.zep",
                                 "line": 19,
                                 "char": 44

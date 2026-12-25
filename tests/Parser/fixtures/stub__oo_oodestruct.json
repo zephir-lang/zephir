@@ -180,45 +180,42 @@
                             "name": "file",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__oo_oodestruct.zep",
                             "line": 47,
-                            "char": 42
+                            "char": 41
                         },
                         {
                             "type": "parameter",
                             "name": "width",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__oo_oodestruct.zep",
                                 "line": 47,
-                                "char": 60
+                                "char": 59
                             },
                             "reference": 0,
                             "file": "stub__oo_oodestruct.zep",
                             "line": 47,
-                            "char": 60
+                            "char": 59
                         },
                         {
                             "type": "parameter",
                             "name": "height",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__oo_oodestruct.zep",
                                 "line": 47,
-                                "char": 79
+                                "char": 78
                             },
                             "reference": 0,
                             "file": "stub__oo_oodestruct.zep",
                             "line": 47,
-                            "char": 79
+                            "char": 78
                         }
                     ],
                     "statements": [
@@ -2045,7 +2042,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__oo_oodestruct.zep",
                                 "line": 136,
                                 "char": 2
@@ -2404,7 +2400,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_oodestruct.zep",
                                 "line": 165,
                                 "char": 2

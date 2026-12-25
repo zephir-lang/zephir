@@ -76,7 +76,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 21,
                                 "char": 2
@@ -104,7 +103,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 27,
                                 "char": 2
@@ -132,7 +130,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 31,
                                 "char": 2
@@ -196,7 +193,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 43,
                                 "char": 2
@@ -238,7 +234,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 49,
                                 "char": 2
@@ -300,7 +295,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 58,
                                 "char": 2
@@ -328,7 +322,6 @@
                             "name": "position",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 63,
@@ -393,7 +386,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 73,
@@ -406,7 +398,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 74,
                                 "char": 2
@@ -434,7 +425,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 77,
@@ -458,7 +448,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 81,
@@ -469,7 +458,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 81,
@@ -493,7 +481,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 85,
@@ -517,7 +504,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 91,
                                 "char": 2
@@ -545,7 +531,6 @@
                             "name": "serialized",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 94,
@@ -590,7 +575,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__oo_oonativeimplements.zep",
                                 "line": 99,
                                 "char": 2
@@ -618,7 +602,6 @@
                             "name": "data",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_oonativeimplements.zep",
                             "line": 103,

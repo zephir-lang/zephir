@@ -51,7 +51,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2063.zep",
                             "line": 11,
@@ -108,7 +107,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2063.zep",
                             "line": 16,
@@ -287,7 +285,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2063.zep",
                                 "line": 28,
                                 "char": 5

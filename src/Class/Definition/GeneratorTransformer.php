@@ -114,7 +114,6 @@ final class GeneratorTransformer
             'name'      => self::GEN_PARAM,
             'const'     => 0,
             'data-type' => 'variable',
-            'mandatory' => 0,
             'reference' => 0,
         ];
 

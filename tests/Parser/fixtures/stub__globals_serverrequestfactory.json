@@ -25,7 +25,6 @@
                             "name": "server",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__globals_serverrequestfactory.zep",
@@ -42,7 +41,6 @@
                             "name": "get",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__globals_serverrequestfactory.zep",
@@ -59,7 +57,6 @@
                             "name": "post",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__globals_serverrequestfactory.zep",
@@ -76,7 +73,6 @@
                             "name": "cookies",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__globals_serverrequestfactory.zep",
@@ -93,7 +89,6 @@
                             "name": "files",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__globals_serverrequestfactory.zep",
@@ -796,7 +791,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__globals_serverrequestfactory.zep",
                                 "line": 14,
                                 "char": 16
@@ -824,7 +818,6 @@
                             "name": "source",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__globals_serverrequestfactory.zep",
                             "line": 63,
@@ -835,7 +828,6 @@
                             "name": "super",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__globals_serverrequestfactory.zep",
                             "line": 63,
@@ -910,7 +902,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__globals_serverrequestfactory.zep",
                                 "line": 64,
                                 "char": 5

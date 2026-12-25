@@ -1278,7 +1278,6 @@ final class CompilerFile implements FileInterface
                     'type'       => 'return-type-parameter',
                     'cast'       => $member['cast'],
                     'collection' => 0,
-                    'mandatory'  => false,
                 ];
                 continue;
             }
@@ -1286,7 +1285,6 @@ final class CompilerFile implements FileInterface
             $list[] = [
                 'type'      => $annotated ? 'return-type-annotation' : 'return-type-parameter',
                 'data-type' => 'mixed' === $member['data-type'] ? 'variable' : $member['data-type'],
-                'mandatory' => false,
             ];
         }
 
@@ -1582,7 +1580,6 @@ final class CompilerFile implements FileInterface
             'name'      => $name,
             'const'     => 0,
             'data-type' => 'variable',
-            'mandatory' => 0,
         ];
 
         if (1 === count($typeMembers)) {

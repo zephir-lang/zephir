@@ -156,7 +156,7 @@ PHP_METHOD(Stub_Oo_OoNativeImplements, unserialize)
 
 	ZVAL_UNDEF(&serialized);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(serialized_param)
+		ZEPHIR_Z_PARAM_STR(serialized_param)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);

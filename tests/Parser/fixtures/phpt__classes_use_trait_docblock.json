@@ -40,7 +40,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "phpt__classes_use_trait_docblock.zep",
                                 "line": 11,
                                 "char": 2

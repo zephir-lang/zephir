@@ -29,14 +29,14 @@ class ArrayAccessTest
 		return arr["two"];
 	}
 
-	public function unsetByKeyFromArray(string! key, array data) -> array
+	public function unsetByKeyFromArray(string key, array data) -> array
 	{
 	    unset data[key];
 
 	    return data;
 	}
 
-	public function unsetByKeyFromProperty(string! key, array dataFromProperty) -> array
+	public function unsetByKeyFromProperty(string key, array dataFromProperty) -> array
 	{
 	    let this->assigedFromMethod = dataFromProperty;
 
@@ -117,7 +117,7 @@ class ArrayAccessTest
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/1086
      */
-    public static function issue1086Strict(array! params)
+    public static function issue1086Strict(array params)
     {
         let params["test2"] = 1234;
     }

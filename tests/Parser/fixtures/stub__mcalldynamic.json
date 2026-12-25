@@ -127,7 +127,6 @@
                             "name": "method",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcalldynamic.zep",
                             "line": 23,
@@ -138,7 +137,6 @@
                             "name": "arguments",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcalldynamic.zep",
                             "line": 23,
@@ -325,7 +323,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__mcalldynamic.zep",
                                 "line": 34,
                                 "char": 2

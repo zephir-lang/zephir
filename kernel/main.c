@@ -373,6 +373,62 @@ int zephir_is_callable(zval *var)
 }
 
 /**
+ * Checks the argument of a `callable` parameter and throws PHP's TypeError.
+ * PHP judges it from inside the method that takes it, so a private method of
+ * the calling class does not pass and "self::name" means the method's class.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_callable_arg(zval *arg, uint32_t arg_num, bool nullable)
+{
+	if (EXPECTED(zephir_is_callable(arg))) {
+		/* The deprecation of "self::name" (PHP 8.2) may have thrown. */
+		return EG(exception) == NULL;
+	}
+
+	if (EG(exception) == NULL) {
+		zend_argument_type_error(arg_num, "must be of type %s, %s given", nullable ? "?callable" : "callable",
+#if PHP_VERSION_ID >= 80300
+			zend_zval_value_name(arg)
+#else
+			zend_zval_type_name(arg)
+#endif
+		);
+	}
+
+	return 0;
+}
+
+/**
+ * Checks an argument against a type its arg_info does not name: IS_CALLABLE,
+ * IS_OBJECT or IS_RESOURCE.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_type_arg(zval *arg, uint32_t arg_num, int type, bool nullable)
+{
+	if (Z_TYPE_P(arg) == type || (nullable && Z_TYPE_P(arg) == IS_NULL)) {
+		return 1;
+	}
+
+	if (type == IS_CALLABLE) {
+		return zephir_verify_callable_arg(arg, arg_num, nullable);
+	}
+
+	zend_argument_type_error(arg_num, "must be of type %s%s, %s given",
+		nullable ? "?" : "",
+		type == IS_OBJECT ? "object" : "resource",
+#if PHP_VERSION_ID >= 80300
+		zend_zval_value_name(arg)
+#else
+		zend_zval_type_name(arg)
+#endif
+	);
+
+	return 0;
+}
+
+/**
  * Checks whether a variable has a scalar type
  */
 int zephir_is_scalar(zval *var)
@@ -838,11 +894,14 @@ int zephir_verify_union_arg(zval *arg, uint32_t arg_num)
 	zend_reference *ref = NULL;
 	uint32_t type_mask;
 
-	if (arg_num > func->common.num_args) {
+	if (arg_num <= func->common.num_args) {
+		arg_info = &func->common.arg_info[arg_num - 1];
+	} else if (func->common.fn_flags & ZEND_ACC_VARIADIC) {
+		arg_info = &func->common.arg_info[func->common.num_args];
+	} else {
 		return 1;
 	}
 
-	arg_info = &func->common.arg_info[arg_num - 1];
 	if (!ZEND_TYPE_IS_SET(arg_info->type)) {
 		return 1;
 	}
@@ -894,6 +953,41 @@ int zephir_verify_union_arg(zval *arg, uint32_t arg_num)
 	zend_string_release(type_str);
 
 	return 0;
+}
+
+/**
+ * Checks what a typed variadic parameter collects: the arguments after the
+ * first `skip`, and the named ones the method has no parameter for, which PHP
+ * counts as the argument after them. `type` is one arg_info does not name, or
+ * IS_UNDEF.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_variadic_args(uint32_t skip, int type)
+{
+	zend_execute_data *ex = EG(current_execute_data);
+	uint32_t arg_num      = skip + 1;
+	zval *arg;
+
+#define ZEPHIR_VERIFY_VARIADIC_ARG() \
+	if (UNEXPECTED(!(type == IS_UNDEF ? zephir_verify_union_arg(arg, arg_num) : zephir_verify_type_arg(arg, arg_num, type, 0)))) { \
+		return 0; \
+	}
+
+	for (; arg_num <= ZEND_CALL_NUM_ARGS(ex); ++arg_num) {
+		arg = ZEND_CALL_ARG(ex, arg_num);
+		ZEPHIR_VERIFY_VARIADIC_ARG();
+	}
+
+	if (ZEND_CALL_INFO(ex) & ZEND_CALL_HAS_EXTRA_NAMED_PARAMS) {
+		ZEND_HASH_FOREACH_VAL(ex->extra_named_params, arg) {
+			ZEPHIR_VERIFY_VARIADIC_ARG();
+		} ZEND_HASH_FOREACH_END();
+	}
+
+#undef ZEPHIR_VERIFY_VARIADIC_ARG
+
+	return 1;
 }
 
 zend_property_info *zephir_declare_typed_property_union(zend_class_entry *ce, const char *name, size_t name_length, zval *value, int access_type, uint32_t type_mask, const char **class_names, uint32_t num_classes)

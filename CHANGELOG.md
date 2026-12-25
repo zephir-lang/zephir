@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed the build to use the compiler in `CC`, then `cc`, then `gcc`, like `phpize`, and `sudo` only for a user other than root and where there is one, as on FreeBSD [#1323](https://github.com/zephir-lang/zephir/issues/1323)
 - Changed the folder of the generated stubs and the classes behind `yield` and `kernel-classes.buffer` to be spelled like the namespace in the sources, such as `AmaTeam` instead of `Amateam` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
 - Changed the default of a parameter that reads a constant to name it in Reflection like PHP, and to read a constant of a class outside the extension when the method runs instead of when it is built [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Changed a `callable` parameter to throw PHP's TypeError for a value that cannot be called instead of accepting anything [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed a typed variadic parameter, such as `int ...a`, to convert or refuse each argument like PHP instead of accepting anything, and to show its class or union type in Reflection [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed a wrong argument for a parameter that had the strict type mark `!` to be converted or refused with a TypeError like in PHP instead of throwing `InvalidArgumentException`, and a negative `uint! a` to stay negative [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 
 ### Fixed
 - Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
@@ -42,9 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed the GitHub links of `zephir api` having backslashes on Windows [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 - Fixed a comment above `namespace`, such as a licence, becoming the docblock of the class in stubs and `zephir api`, unlike PHP [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 - Fixed `zephir api` failing with a PHP TypeError when the theme is not in the first directory of `theme-directories`, or in none [#1798](https://github.com/zephir-lang/zephir/issues/1798)
+- Fixed a `string` parameter that the method assigns, or whose default is a class constant, not being checked like in PHP, such as an array becoming "Array" [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Fixed `object a = null`, `callable a = null`, `resource a = null` and a default of a `mixed` parameter failing to compile [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)
+- Removed the strict type mark `!` from parameter and return types, such as `int! a`, which is now a syntax error, with the `deprecated-strict-type` warning and the `mandatory` key of the parser's output [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 
 ## [1.12.0] - 2026-12-23
 

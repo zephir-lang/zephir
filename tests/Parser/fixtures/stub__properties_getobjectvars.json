@@ -109,7 +109,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__properties_getobjectvars.zep",
                                 "line": 14,
                                 "char": 5

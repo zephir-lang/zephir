@@ -113,7 +113,7 @@ PHP_METHOD(Stub_Issue2746, doublevalOf)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &a);
-	ZEPHIR_RETURN_CALL_FUNCTION("doubleval", NULL, 50, a);
+	ZEPHIR_RETURN_CALL_FUNCTION("doubleval", NULL, 51, a);
 	zephir_check_call_status();
 	RETURN_MM();
 }

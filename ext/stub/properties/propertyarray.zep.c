@@ -176,7 +176,7 @@ PHP_METHOD(Stub_Properties_PropertyArray, testIssues1831)
 		zephir_check_call_status();
 		ZEPHIR_INIT_NVAR(&_3$$3);
 		ZVAL_STRING(&_3$$3, "header");
-		ZEPHIR_CALL_FUNCTION(&_4$$3, "stripos", &_5, 84, &info, &_3$$3);
+		ZEPHIR_CALL_FUNCTION(&_4$$3, "stripos", &_5, 85, &info, &_3$$3);
 		zephir_check_call_status();
 		if (!ZEPHIR_IS_FALSE_IDENTICAL(&_4$$3)) {
 			zephir_array_append(&headers, &info, PH_SEPARATE, "stub/properties/propertyarray.zep", 51);
@@ -189,7 +189,7 @@ PHP_METHOD(Stub_Properties_PropertyArray, testIssues1831)
 			ZEPHIR_OBS_NVAR(&_6$$5);
 			_7$$5 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "otherArray"), 162, &_6$$5);
 			ZEPHIR_MAKE_WRITE_REF(_7$$5);
-			ZEPHIR_CALL_FUNCTION(NULL, "array_unshift", &_8, 70, _7$$5, &info);
+			ZEPHIR_CALL_FUNCTION(NULL, "array_unshift", &_8, 71, _7$$5, &info);
 			ZEPHIR_UNREF_WRITE(_7$$5);
 			zephir_check_call_status();
 			break;

@@ -23,7 +23,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "false",
-                    "mandatory": 0,
                     "file": "phpt__functions_return_types_false.zep",
                     "line": 1,
                     "char": 35
@@ -62,7 +61,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "int",
-                    "mandatory": 0,
                     "file": "phpt__functions_return_types_false.zep",
                     "line": 3,
                     "char": 31
@@ -70,7 +68,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "false",
-                    "mandatory": 0,
                     "file": "phpt__functions_return_types_false.zep",
                     "line": 3,
                     "char": 39

@@ -42,7 +42,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 11,
                                 "char": 2
@@ -84,7 +83,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 16,
                                 "char": 2
@@ -127,7 +125,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 21,
                                 "char": 2
@@ -170,7 +167,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 26,
                                 "char": 2
@@ -213,7 +209,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 31,
                                 "char": 2
@@ -256,7 +251,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 36,
                                 "char": 2
@@ -298,7 +292,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 41,
                                 "char": 2
@@ -326,7 +319,6 @@
                             "name": "diff",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "false",
@@ -396,7 +388,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 46,
                                 "char": 2
@@ -439,7 +430,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 54,
                                 "char": 58
@@ -447,7 +437,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 54,
                                 "char": 64
@@ -455,7 +444,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 55,
                                 "char": 5
@@ -483,7 +471,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 64,
@@ -523,7 +510,6 @@
                             "name": "val1",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 69,
@@ -534,7 +520,6 @@
                             "name": "val2",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 69,
@@ -598,7 +583,6 @@
                             "name": "intVal",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 74,
@@ -609,7 +593,6 @@
                             "name": "stringVal",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 74,
@@ -620,7 +603,6 @@
                             "name": "mixedVal",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 74,
@@ -696,7 +678,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 83,
@@ -725,7 +706,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 84,
                                 "char": 6
@@ -753,7 +733,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 88,
@@ -788,7 +767,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 89,
                                 "char": 6
@@ -816,7 +794,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 93,
@@ -874,7 +851,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 94,
                                 "char": 6
@@ -902,7 +878,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 100,
@@ -937,7 +912,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 101,
                                 "char": 6
@@ -965,7 +939,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 105,
@@ -1023,7 +996,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 106,
                                 "char": 6
@@ -1051,7 +1023,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 112,
@@ -1086,7 +1057,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 113,
                                 "char": 6
@@ -1114,7 +1084,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 117,
@@ -1172,7 +1141,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 118,
                                 "char": 6
@@ -1200,7 +1168,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 124,
@@ -1235,7 +1202,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 125,
                                 "char": 6
@@ -1263,7 +1229,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 129,
@@ -1321,7 +1286,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__types_mixedtype.zep",
                                 "line": 130,
                                 "char": 6
@@ -1349,7 +1313,6 @@
                             "name": "val",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__types_mixedtype.zep",
                             "line": 139,

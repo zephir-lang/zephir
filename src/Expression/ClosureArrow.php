@@ -44,7 +44,6 @@ class ClosureArrow extends Closure
                 'name'      => $expression['left']['value'],
                 'const'     => 0,
                 'data-type' => 'variable',
-                'mandatory' => 0,
                 'reference' => 0,
                 'file'      => $expression['left']['file'],
                 'line'      => $expression['left']['line'],

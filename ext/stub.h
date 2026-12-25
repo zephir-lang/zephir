@@ -25,6 +25,7 @@
 #include "stub/issue1824base.zep.h"
 #include "stub/issue1824interface.zep.h"
 #include "stub/issue2165/issueinterface.zep.h"
+#include "stub/issue2275base.zep.h"
 #include "stub/issue2324.zep.h"
 #include "stub/issue2505.zep.h"
 #include "stub/issue2537.zep.h"
@@ -151,6 +152,7 @@
 #include "stub/issue2063.zep.h"
 #include "stub/issue2165/issue.zep.h"
 #include "stub/issue2167.zep.h"
+#include "stub/issue2275.zep.h"
 #include "stub/issue2324extended.zep.h"
 #include "stub/issue2385.zep.h"
 #include "stub/issue2394.zep.h"
@@ -497,5 +499,7 @@
 #include "stub/102__closure.zep.h"
 #include "stub/103__closure.zep.h"
 #include "stub/104__closure.zep.h"
+#include "stub/105__closure.zep.h"
+#include "stub/106__closure.zep.h"
 
 #endif

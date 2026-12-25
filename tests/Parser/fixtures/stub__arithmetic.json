@@ -7984,7 +7984,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 674,
@@ -15952,7 +15951,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1345,
@@ -16098,7 +16096,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1360,
@@ -16392,7 +16389,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1391,
@@ -16444,7 +16440,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1396,
@@ -16644,7 +16639,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1417,
@@ -16696,7 +16690,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1422,
@@ -16860,7 +16853,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1443,
@@ -16944,7 +16936,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1450,
@@ -17178,11 +17169,10 @@
                             "name": "val",
                             "const": 1,
                             "data-type": "uint",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1471,
-                            "char": 42
+                            "char": 41
                         }
                     ],
                     "statements": [
@@ -17207,7 +17197,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "uint",
-                                "mandatory": 0,
                                 "file": "stub__arithmetic.zep",
                                 "line": 1472,
                                 "char": 2
@@ -17235,7 +17224,6 @@
                             "name": "val",
                             "const": 1,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1476,
@@ -17263,7 +17251,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__arithmetic.zep",
                                 "line": 1477,
                                 "char": 2
@@ -17291,7 +17278,6 @@
                             "name": "val",
                             "const": 1,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1481,
@@ -17319,7 +17305,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__arithmetic.zep",
                                 "line": 1482,
                                 "char": 2
@@ -17347,7 +17332,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1491,
@@ -17461,7 +17445,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1499,
@@ -17502,7 +17485,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__arithmetic.zep",
                                 "line": 1500,
                                 "char": 2
@@ -17530,7 +17512,6 @@
                             "name": "hmac",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1508,
@@ -17541,7 +17522,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arithmetic.zep",
                             "line": 1508,
@@ -17866,7 +17846,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__arithmetic.zep",
                                 "line": 1509,
                                 "char": 2

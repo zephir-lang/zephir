@@ -182,12 +182,12 @@ class Strings
         return output;
     }
 
-    public function issue2234Strict(string! val = null) -> bool
+    public function issue2234Strict(string val = null) -> bool
     {
         return val === null;
     }
 
-    public function nullableStringReturnType(string! val = null) -> string | null
+    public function nullableStringReturnType(string val = null) -> string | null
     {
         if (val !== null) {
             return val;

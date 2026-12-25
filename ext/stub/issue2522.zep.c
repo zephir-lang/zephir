@@ -39,7 +39,7 @@ PHP_METHOD(Stub_Issue2522, inlineClosureIsCallable)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&call);
-	zephir_create_closure_ex(&call, NULL, stub_83__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&call, NULL, stub_85__closure_ce, SL("__invoke"));
 	RETURN_MM_BOOL(zephir_is_callable(&call));
 }
 
@@ -55,7 +55,7 @@ PHP_METHOD(Stub_Issue2522, inlineClosureReturnsClosureInstance)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&call);
-	zephir_create_closure_ex(&call, NULL, stub_84__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&call, NULL, stub_86__closure_ce, SL("__invoke"));
 	RETURN_MM_BOOL((zephir_is_instance_of(&call, SL("Closure"))));
 }
 
@@ -71,7 +71,7 @@ PHP_METHOD(Stub_Issue2522, inlineFnKeywordIsCallable)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&call);
-	zephir_create_closure_ex(&call, NULL, stub_85__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&call, NULL, stub_87__closure_ce, SL("__invoke"));
 	RETURN_MM_BOOL(zephir_is_callable(&call));
 }
 
@@ -87,7 +87,7 @@ PHP_METHOD(Stub_Issue2522, twoStepClosureIsCallable)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	ZEPHIR_INIT_VAR(&call);
-	zephir_create_closure_ex(&call, NULL, stub_86__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&call, NULL, stub_88__closure_ce, SL("__invoke"));
 	RETURN_MM_BOOL(zephir_is_callable(&call));
 }
 

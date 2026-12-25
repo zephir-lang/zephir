@@ -42,7 +42,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_abstractstatic.zep",
                                 "line": 6,
                                 "char": 2

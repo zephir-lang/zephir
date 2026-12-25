@@ -18,7 +18,6 @@
                             "name": "LU",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "phpt__statements_all_caps_var.zep",
                             "line": 3,

@@ -14,11 +14,9 @@
 #include "kernel/main.h"
 #include "kernel/object.h"
 #include "kernel/memory.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
+#include "kernel/operators.h"
 #include "kernel/array.h"
 #include "kernel/fcall.h"
-#include "kernel/operators.h"
 #include "kernel/string.h"
 #include "kernel/concat.h"
 #include "kernel/iterator.h"
@@ -126,7 +124,7 @@ PHP_METHOD(Stub_Closures, issue1860)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &abc_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&abc, abc_param);
+	zephir_get_arrval(&abc, abc_param);
 	ZEPHIR_INIT_VAR(&_0);
 	object_init_ex(&_0, stub_21__closure_ce);
 	zephir_update_property_zval_cached(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "abc"), 0, &abc);
@@ -192,7 +190,7 @@ PHP_METHOD(Stub_Closures, issue1036SetFunction)
 	ZVAL_UNDEF(&func_sub);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(func)
+		ZEPHIR_Z_PARAM_CALLABLE(func)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &func);
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_function"), 36, func);
@@ -689,7 +687,7 @@ PHP_METHOD(Stub_Closures, issue2638StringParamMutatedUse)
 	ZVAL_UNDEF(&_1);
 	ZEND_TLS zend_string *_zephir_interned[1];
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(name_param)
+		ZEPHIR_Z_PARAM_STR(name_param)
 	ZEND_PARSE_PARAMETERS_END();
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);

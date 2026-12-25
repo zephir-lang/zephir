@@ -312,11 +312,10 @@ final class Definition extends AbstractDefinition
                     'name'      => $row->getName(),
                     'const'     => 0,
                     'data-type' => 'variable',
-                    'mandatory' => !$row->isOptional(),
                     'variadic'  => $row->isVariadic(),
                 ];
 
-                if (!$params['mandatory']) {
+                if ($row->isOptional()) {
                     try {
                         $params['default'] = $row->getDefaultValue();
                     } catch (ReflectionException $e) {

@@ -135,7 +135,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arraymanipulation.zep",
                                 "line": 11,
                                 "char": 5
@@ -272,7 +271,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__arraymanipulation.zep",
                                 "line": 21,
                                 "char": 5

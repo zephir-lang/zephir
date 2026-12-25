@@ -27,7 +27,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "phpt__classes_all_caps_interface__1.zep",
                                 "line": 3,
                                 "char": 30

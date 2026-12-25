@@ -8,7 +8,6 @@
                 "name": "params",
                 "const": 0,
                 "data-type": "string",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "phpt__functions_parameter_types_variadic_typed.zep",
                 "line": 1,

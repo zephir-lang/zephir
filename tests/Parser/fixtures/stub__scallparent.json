@@ -48,7 +48,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scallparent.zep",
                                 "line": 11,
                                 "char": 2
@@ -92,7 +91,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scallparent.zep",
                                 "line": 16,
                                 "char": 2
@@ -139,7 +137,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scallparent.zep",
                                 "line": 21,
                                 "char": 2
@@ -183,7 +180,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__scallparent.zep",
                                 "line": 26,
                                 "char": 2

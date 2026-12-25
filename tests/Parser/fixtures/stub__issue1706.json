@@ -149,7 +149,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue1706.zep",
                                 "line": 11,
                                 "char": 5
@@ -177,7 +176,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1706.zep",
                             "line": 24,
@@ -284,7 +282,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue1706.zep",
                                 "line": 25,
                                 "char": 5
@@ -312,7 +309,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1706.zep",
                             "line": 36,
@@ -406,7 +402,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1706.zep",
                                 "line": 37,
                                 "char": 5

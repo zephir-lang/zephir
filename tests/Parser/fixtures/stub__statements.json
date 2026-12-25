@@ -497,7 +497,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 34,
@@ -663,7 +662,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 47,
@@ -822,7 +820,6 @@
                             "name": "num",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 60,
@@ -833,7 +830,6 @@
                             "name": "total",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 60,
@@ -970,11 +966,10 @@
                             "name": "step",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 71,
-                            "char": 43
+                            "char": 42
                         }
                     ],
                     "statements": [
@@ -1529,11 +1524,10 @@
                             "name": "step",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__statements.zep",
                             "line": 86,
-                            "char": 55
+                            "char": 54
                         }
                     ],
                     "statements": [

@@ -26,7 +26,6 @@
                             "name": "dsn",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_extendpdoclass.zep",
                             "line": 6,
@@ -37,7 +36,6 @@
                             "name": "username",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__oo_extendpdoclass.zep",
@@ -54,7 +52,6 @@
                             "name": "password",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__oo_extendpdoclass.zep",
@@ -71,7 +68,6 @@
                             "name": "attrs",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "empty-array",
                                 "file": "stub__oo_extendpdoclass.zep",

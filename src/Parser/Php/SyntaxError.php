@@ -18,7 +18,8 @@ use RuntimeException;
 /**
  * Internal control-flow exception used by {@see PhpParser} to unwind to the
  * top-level parse() call, which converts it into the C extension's
- * "return an error node, never throw" contract.
+ * "return an error node, never throw" contract. A message is a hint added to
+ * the one of the node.
  */
 final class SyntaxError extends RuntimeException
 {
