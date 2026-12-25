@@ -22,7 +22,6 @@ use Zephir\Expression\NativeArray;
 use Zephir\Expression\NativeArrayAccess;
 use Zephir\Expression\PropertyAccess;
 use Zephir\Expression\PropertyDynamicAccess;
-use Zephir\Expression\Reference;
 use Zephir\Expression\StaticConstantAccess;
 use Zephir\Expression\StaticPropertyAccess;
 use Zephir\Operators\Arithmetical\AddOperator;
@@ -87,6 +86,8 @@ class Expression
     protected bool      $noisy             = true;
     protected bool      $readOnly          = false;
     protected bool      $writeThrough      = false;
+    protected bool      $offsetWrite       = false;
+    protected bool      $byReference       = false;
 
     public function __construct(protected array $expression)
     {
@@ -178,13 +179,15 @@ class Expression
             case 'array-access':
                 $compilableExpression = new NativeArrayAccess();
                 $compilableExpression->setNoisy($this->isNoisy());
-                $compilableExpression->setWriteThrough($this->isWriteThrough());
+                $compilableExpression->setWriteThrough($this->isWriteThrough() || $this->byReference);
                 break;
 
             case 'property-access':
                 $compilableExpression = new PropertyAccess();
                 $compilableExpression->setNoisy($this->isNoisy());
                 $compilableExpression->setWriteThrough($this->isWriteThrough());
+                $compilableExpression->setOffsetWrite($this->offsetWrite);
+                $compilableExpression->setByReference($this->byReference);
                 break;
 
             case 'property-string-access':
@@ -192,6 +195,8 @@ class Expression
                 $compilableExpression = new PropertyDynamicAccess();
                 $compilableExpression->setNoisy($this->isNoisy());
                 $compilableExpression->setWriteThrough($this->isWriteThrough());
+                $compilableExpression->setOffsetWrite($this->offsetWrite);
+                $compilableExpression->setByReference($this->byReference);
                 break;
 
             case 'static-constant-access':
@@ -202,6 +207,8 @@ class Expression
                 $compilableExpression = new StaticPropertyAccess();
                 $compilableExpression->setNoisy($this->isNoisy());
                 $compilableExpression->setWriteThrough($this->isWriteThrough());
+                $compilableExpression->setOffsetWrite($this->offsetWrite);
+                $compilableExpression->setByReference($this->byReference);
                 break;
 
             case 'fcall':
@@ -463,8 +470,10 @@ class Expression
                 break;
 
             case 'reference':
-                $compilableExpression = new Reference();
-                break;
+                throw new CompilerException(
+                    "A reference can only be assigned with 'let', put into an array or passed to a call",
+                    $expression
+                );
 
             default:
                 throw new CompilerException('Unknown expression: ' . $type, $expression);
@@ -613,6 +622,31 @@ class Expression
     public function setWriteThrough(bool $writeThrough): void
     {
         $this->writeThrough = $writeThrough;
+    }
+
+    /**
+     * Sets whether the caller writes an offset of the property this fetches.
+     */
+    public function setOffsetWrite(bool $offsetWrite): void
+    {
+        $this->offsetWrite = $offsetWrite;
+    }
+
+    /**
+     * Sets whether the caller takes a reference to the property or the element
+     * this fetches: the temp it gives holds a reference, and holds it alone
+     * for a value the container did not hand out by reference.
+     *
+     * @see \Zephir\Expression\Reference
+     */
+    public function setByReference(bool $byReference): void
+    {
+        $this->byReference = $byReference;
+    }
+
+    public function isByReference(): bool
+    {
+        return $this->byReference;
     }
 
     /**

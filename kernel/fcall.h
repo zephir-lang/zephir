@@ -191,6 +191,18 @@ static zend_always_inline zval *zephir_internal_arg(zval *slot, zval *arg)
 	return slot;
 }
 
+/** The slot of a parameter taken by reference (#609). */
+static zend_always_inline zval *zephir_internal_ref_arg(zval *slot, zval *arg)
+{
+	if (arg == NULL) {
+		return NULL;
+	}
+
+	ZVAL_COPY(slot, arg);
+
+	return slot;
+}
+
 static zend_always_inline void zephir_internal_arg_release(zval *slot)
 {
 	if (slot != NULL) {
@@ -204,13 +216,24 @@ static zend_always_inline void zephir_internal_arg_release(zval *slot)
  */
 #if defined(_MSC_VER)
 #define ZEPHIR_PASS_CALL_PARAMS(x) x + 1
-#define ZEPHIR_CALL_NUM_PARAMS(x) ((sizeof(x) - sizeof(x[0]))/sizeof(x[0]))
+#define ZEPHIR_CALL_NUM_PARAMS(x) (((sizeof(x) - sizeof(x[0]))/sizeof(x[0])) | zephir_call_flags)
 #define ZEPHIR_FETCH_VA_ARGS NULL,
 #else
 #define ZEPHIR_PASS_CALL_PARAMS(x) x
-#define ZEPHIR_CALL_NUM_PARAMS(x) sizeof(x)/sizeof(zval*)
+#define ZEPHIR_CALL_NUM_PARAMS(x) ((sizeof(x)/sizeof(zval*)) | zephir_call_flags)
 #define ZEPHIR_FETCH_VA_ARGS
 #endif
+
+/**
+ * A bit of the argument count of a call: its result keeps the reference a
+ * `function &f()` returned. Code that binds the result, as `let x = &f()`
+ * does, hides `zephir_call_flags` by one of its own around the call.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+#define ZEPHIR_KEEP_REFERENCE (1 << 30)
+
+enum { zephir_call_flags = 0 };
 
 #define ZEPHIR_CALL_FUNCTION(return_value_ptr, func_name, cache, cache_slot, ...) \
 	do { \

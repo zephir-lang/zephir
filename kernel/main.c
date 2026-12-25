@@ -407,6 +407,8 @@ int zephir_verify_callable_arg(zval *arg, uint32_t arg_num, bool nullable)
  */
 int zephir_verify_type_arg(zval *arg, uint32_t arg_num, int type, bool nullable)
 {
+	ZVAL_DEREF(arg);
+
 	if (Z_TYPE_P(arg) == type || (nullable && Z_TYPE_P(arg) == IS_NULL)) {
 		return 1;
 	}
@@ -1467,7 +1469,11 @@ void zephir_get_args(zval *return_value)
 	}
 }
 
-void zephir_get_args_from(zval *return_value, uint32_t skip)
+/**
+ * The arguments from `skip` on, for a variadic parameter. `&...args` keeps
+ * those passed as references.
+ */
+static void zephir_collect_args_from(zval *return_value, uint32_t skip, int by_reference)
 {
 	zend_execute_data *ex = EG(current_execute_data);
 	uint32_t arg_count    = ZEND_CALL_NUM_ARGS(ex);
@@ -1485,7 +1491,9 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 					zval *q = p;
 
 					if (Z_TYPE_P(q) != IS_UNDEF) {
-						ZVAL_DEREF(q);
+						if (!by_reference) {
+							ZVAL_DEREF(q);
+						}
 						Z_TRY_ADDREF_P(q);
 						zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), q);
 					}
@@ -1503,7 +1511,9 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 				zval *q = p;
 
 				if (Z_TYPE_P(q) != IS_UNDEF) {
-					ZVAL_DEREF(q);
+					if (!by_reference) {
+						ZVAL_DEREF(q);
+					}
 					Z_TRY_ADDREF_P(q);
 					zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), q);
 				}
@@ -1525,11 +1535,23 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 		zval *value;
 
 		ZEND_HASH_FOREACH_STR_KEY_VAL(ex->extra_named_params, name, value) {
-			ZVAL_DEREF(value);
+			if (!by_reference) {
+				ZVAL_DEREF(value);
+			}
 			Z_TRY_ADDREF_P(value);
 			zend_hash_add_new(Z_ARRVAL_P(return_value), name, value);
 		} ZEND_HASH_FOREACH_END();
 	}
+}
+
+void zephir_get_args_from(zval *return_value, uint32_t skip)
+{
+	zephir_collect_args_from(return_value, skip, 0);
+}
+
+void zephir_get_reference_args_from(zval *return_value, uint32_t skip)
+{
+	zephir_collect_args_from(return_value, skip, 1);
 }
 
 void zephir_get_arg(zval *return_value, zend_long idx)

@@ -70,11 +70,13 @@ class Destructure
             );
 
             /**
-             * A superglobal is assigned to the global, as `let` assigns it.
+             * A superglobal is assigned to the global and a reference to what
+             * it refers to, as `let` assigns them.
              *
+             * @see https://github.com/zephir-lang/zephir/issues/609
              * @see https://github.com/zephir-lang/zephir/issues/2856
              */
-            if ($target->isSuperGlobal()) {
+            if ($target->isSuperGlobal() || $compilationContext->symbolTable->isAliased($target)) {
                 (new LetStatement(['assignments' => [$statement]]))->compile($compilationContext);
                 continue;
             }

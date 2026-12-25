@@ -85,6 +85,21 @@ class EvalExpression
      */
     public function optimize($exprRaw, CompilationContext $compilationContext)
     {
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $mark        = $temporaries->mark();
+
+        return $temporaries->releaseAfter(
+            $this->evaluate($exprRaw, $compilationContext),
+            $mark,
+            $compilationContext
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function evaluate(array $exprRaw, CompilationContext $compilationContext): bool|string
+    {
         $conditions = $this->optimizeNot($exprRaw, $compilationContext);
 
         if (null !== $conditions) {
@@ -299,7 +314,7 @@ class EvalExpression
          * Compile the expression negating the evaluated expression
          */
         if ('not' == $expr['type']) {
-            $conditions = $this->optimize($expr['left'], $compilationContext);
+            $conditions = $this->evaluate($expr['left'], $compilationContext);
             if (false !== $conditions) {
                 if (null !== $this->unreachable) {
                     $this->unreachable = !$this->unreachable;

@@ -13,8 +13,8 @@
 
 #include "kernel/main.h"
 #include "kernel/fcall.h"
-#include "kernel/array.h"
 #include "kernel/memory.h"
+#include "kernel/array.h"
 #include "kernel/operators.h"
 #include "kernel/object.h"
 #include "math.h"
@@ -59,7 +59,8 @@ PHP_METHOD(Stub_Geometry, run)
 		if (!(i < count)) {
 			break;
 		}
-		zephir_array_fetch_long(&_0$$3, &list, i, PH_NOISY | PH_READONLY, "stub/geometry.zep", 11);
+		ZEPHIR_OBS_NVAR(&_0$$3);
+		zephir_array_fetch_long(&_0$$3, &list, i, PH_NOISY, "stub/geometry.zep", 11);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -70,7 +71,8 @@ PHP_METHOD(Stub_Geometry, run)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_array_fetch_long(&_2$$3, &list, i, PH_NOISY | PH_READONLY, "stub/geometry.zep", 11);
+		ZEPHIR_OBS_NVAR(&_2$$3);
+		zephir_array_fetch_long(&_2$$3, &list, i, PH_NOISY, "stub/geometry.zep", 11);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -81,7 +83,8 @@ PHP_METHOD(Stub_Geometry, run)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_array_fetch_long(&_4$$3, &list, i, PH_NOISY | PH_READONLY, "stub/geometry.zep", 11);
+		ZEPHIR_OBS_NVAR(&_4$$3);
+		zephir_array_fetch_long(&_4$$3, &list, i, PH_NOISY, "stub/geometry.zep", 11);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -92,7 +95,8 @@ PHP_METHOD(Stub_Geometry, run)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_array_fetch_long(&_6$$3, &list, i, PH_NOISY | PH_READONLY, "stub/geometry.zep", 11);
+		ZEPHIR_OBS_NVAR(&_6$$3);
+		zephir_array_fetch_long(&_6$$3, &list, i, PH_NOISY, "stub/geometry.zep", 11);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

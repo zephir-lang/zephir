@@ -12,8 +12,9 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/concat.h"
 #include "kernel/memory.h"
+#include "kernel/concat.h"
+#include "kernel/reference.h"
 #include "kernel/object.h"
 
 
@@ -41,12 +42,17 @@ PHP_METHOD(stub_83__closure, __invoke)
 	zephir_read_property_fast(&a, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), PH_NOISY_CC | PH_READONLY);
 
 	ZEPHIR_INIT_VAR(&_0);
+	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_CONCAT_VS(&_0, Z_REFVAL_P(&a), "!");
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_CPY_WRT(Z_REFVAL_P(&a), &_0);
+	zephir_reference_assign(&a, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_MM_RESTORE();
 }
 

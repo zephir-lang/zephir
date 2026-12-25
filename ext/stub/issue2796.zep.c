@@ -15,6 +15,7 @@
 #include "kernel/object.h"
 #include "kernel/memory.h"
 #include "kernel/array.h"
+#include "kernel/reference.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
 
@@ -204,7 +205,7 @@ PHP_METHOD(Stub_Issue2796, shift)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[1];
-	zval _0, *_1;
+	zval _0;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long ZEPHIR_LAST_CALL_STATUS;
 	zval *this_ptr = getThis();
@@ -215,10 +216,14 @@ PHP_METHOD(Stub_Issue2796, shift)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 126, &_0);
-	ZEPHIR_MAKE_WRITE_REF(_1);
-	ZEPHIR_RETURN_CALL_FUNCTION("array_shift", NULL, 3, _1);
-	ZEPHIR_UNREF_WRITE(_1);
+	zephir_property_reference_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "priv"), 126);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_MAKE_WRITE_REF(&_0);
+	ZEPHIR_RETURN_CALL_FUNCTION("array_shift", NULL, 3, &_0);
+	zephir_reference_release(&_0);
 	zephir_check_call_status();
 	RETURN_MM();
 }

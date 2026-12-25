@@ -64,6 +64,22 @@ typedef struct _zephir_foreach_cursor {
  */
 HashPosition zephir_foreach_init(zval *state, zval *source, int flags);
 
+/**
+ * `for k, &v in source`, PHP's FE_RESET_RW and FE_FETCH_RW. The state is an
+ * object that holds the source, a reference to the variable it is in, and an
+ * iterator that follows what the body does to it:
+ *
+ *     zephir_foreach_init_reference(&state, source);
+ *     while ((value = zephir_foreach_next_reference(&state, &key))) { bind; body }
+ *
+ * The value is the element itself, made a reference, or NULL at the end and
+ * once an exception is pending.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+void zephir_foreach_init_reference(zval *state, zval *source);
+zval *zephir_foreach_next_reference(zval *state, zval *key);
+
 /** The object half of zephir_foreach_next(): PHP's FE_FETCH_R on an object. */
 zval *zephir_foreach_object_next(zval *state, zval *key);
 

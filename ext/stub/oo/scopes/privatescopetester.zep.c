@@ -139,7 +139,7 @@ PHP_METHOD(Stub_Oo_Scopes_PrivateScopeTester, getObjVars)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &obj);
-	ZEPHIR_RETURN_CALL_FUNCTION("get_object_vars", NULL, 82, obj);
+	ZEPHIR_RETURN_CALL_FUNCTION("get_object_vars", NULL, 88, obj);
 	zephir_check_call_status();
 	RETURN_MM();
 }

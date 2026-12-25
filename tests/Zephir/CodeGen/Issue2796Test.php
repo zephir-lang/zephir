@@ -167,7 +167,7 @@ ZEP;
             'offset unset'      => ['unsetOffset', 'zephir_unset_property_array_cached'],
             'nested unset'      => ['unsetNested', 'zephir_fetch_property_write_cached'],
             'compound offset'   => ['concatOffset', 'zephir_fetch_property_rw_cached'],
-            'by-reference'      => ['byReference', 'zephir_fetch_property_write_cached'],
+            'by-reference'      => ['byReference', 'zephir_property_reference_cached'],
             'unset'             => ['unsetWhole', 'zephir_unset_property_cached'],
             'unset brace'       => ['unsetBrace', 'zephir_unset_property_cached'],
             'isset'             => ['issetWhole', 'zephir_isset_property_cached'],
@@ -184,7 +184,7 @@ ZEP;
 
         $this->assertNotSame('0', $slot, 'A read of this->items should be cached');
         $this->assertMatchesRegularExpression(
-            '/' . preg_quote($function, '/') . '\(this_ptr, ' . $this->interned('items') . ', ' . $slot . '[,)]/',
+            '/' . preg_quote($function, '/') . '\((?:&\w+, )?this_ptr, ' . $this->interned('items') . ', ' . $slot . '[,)]/',
             $this->method($method),
             "$function should get the slot the read of this->items uses"
         );

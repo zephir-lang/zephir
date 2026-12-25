@@ -13,125 +13,144 @@ declare(strict_types=1);
 
 namespace Zephir\Expression;
 
-use ReflectionException;
 use Zephir\CompilationContext;
-use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Variable\Variable;
 
 use function in_array;
+use function sprintf;
 
 /**
- * Expression Reference
+ * What `&e` refers to: the zval of a local, an element or a property, made a
+ * reference as PHP makes one of it, or the reference a `function &f()` returns.
  *
- * Resolves expressions that create arrays.
+ * @see https://github.com/zephir-lang/zephir/issues/609
  */
-class Reference
+final class Reference
 {
     /**
-     * Expecting the value
+     * The temp that holds the reference, to be let go once it is bound, or null
+     * for a local, which holds its own.
      */
-    protected bool $expecting = true;
-    /**
-     * Expecting variable
-     */
-    protected ?Variable $expectingVariable = null;
-    /**
-     * Result of the evaluated expression is read only or not
-     */
-    protected bool $readOnly   = false;
-    private array  $validTypes = [
-        'variable',
-        'string',
-        'object',
-        'array',
-        'callable',
-    ];
+    private ?Variable $temp = null;
 
     /**
-     * Compiles a reference to a value.
+     * Whether an expression is a call, which may return a reference.
+     */
+    public static function isCall(array $expression): bool
+    {
+        return in_array($expression['type'], ['fcall', 'mcall', 'scall'], true);
+    }
+
+    /**
+     * Emits what makes the reference and returns the C code of its zval. That
+     * of a call is no reference when the callee returned none, which what binds
+     * it reports as PHP does.
+     *
+     * @param array $expression the operand of `&`
      *
      * @throws Exception
-     * @throws ReflectionException
      */
-    public function compile(array $expression, CompilationContext $compilationContext): CompiledExpression
+    public function take(array $expression, CompilationContext $context): string
     {
-        /**
-         * Resolves the symbol that expects the value
-         */
-        if ($this->expecting) {
-            if ($this->expectingVariable) {
-                $symbolVariable = $this->expectingVariable;
-                if ('variable' !== $symbolVariable->getType()) {
-                    throw CompilerException::cannotUseVariableTypeAs(
-                        $symbolVariable,
-                        'to store a reference',
-                        $expression
-                    );
-                }
-            } else {
-                $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                    'variable',
-                    $compilationContext,
+        switch ($expression['type']) {
+            case 'variable':
+                return $this->takeLocal($expression, $context);
+
+            case 'fcall':
+            case 'mcall':
+            case 'scall':
+                return $this->takeResult($expression, $context);
+
+            case 'array-access':
+            case 'property-access':
+            case 'property-string-access':
+            case 'property-dynamic-access':
+            case 'static-property-access':
+                return $this->takeStorage($expression, $context);
+
+            default:
+                throw new CompilerException(
+                    'Only a variable, an array element or a property can be referenced with &',
                     $expression
                 );
-            }
-        } else {
-            $symbolVariable = $compilationContext->symbolTable->getTempVariableForWrite(
-                'variable',
-                $compilationContext,
+        }
+    }
+
+    /**
+     * Lets go of the reference, once something else holds it.
+     */
+    public function release(CompilationContext $context): void
+    {
+        if (null !== $this->temp) {
+            $context->headersManager->add('kernel/reference');
+            $context->codePrinter->output(
+                'zephir_reference_release(' . $context->backend->getVariableCode($this->temp) . ');'
+            );
+            $this->temp->setIdle(true);
+            $this->temp = null;
+        }
+    }
+
+    private function takeLocal(array $expression, CompilationContext $context): string
+    {
+        $name = $expression['value'];
+        if ('this' === $name) {
+            throw new CompilerException("Cannot take a reference to 'this'", $expression);
+        }
+
+        /* A local PHP makes a reference of need not have a value yet. */
+        $variable = $context->symbolTable->getVariableForWrite($name, $context, $expression);
+        if ($variable->isSuperGlobal()) {
+            throw new CompilerException(
+                sprintf("A reference to the superglobal '%s' is not supported (#609)", $name),
                 $expression
             );
         }
 
-        $leftExpr = new Expression($expression['left']);
-        $leftExpr->setReadOnly($this->readOnly);
-        $left = $leftExpr->compile($compilationContext);
+        $variable->setIsInitialized(true, $context);
+        $variable->setDynamicTypes('undefined');
+        $variable->increaseMutates();
+        $variable->increaseUses();
 
-        if (!in_array($left->getType(), $this->validTypes)) {
-            throw new CompilerException('Cannot obtain a reference from type: ' . $left->getType(), $expression);
+        return '&' . $variable->getName();
+    }
+
+    private function takeResult(array $expression, CompilationContext $context): string
+    {
+        $call = new Expression($expression);
+        $call->setExpectReturn(true);
+        $call->setByReference(true);
+
+        $result = $call->compile($context);
+        if ('variable' !== $result->getType()) {
+            throw new CompilerException('Cannot use result of built-in function in write context', $expression);
         }
 
-        $leftVariable = $compilationContext->symbolTable->getVariableForRead(
-            $left->getCode(),
-            $compilationContext,
+        $this->temp = $context->symbolTable->getVariableForWrite($result->getCode(), $context, $expression);
+
+        return $context->backend->getVariableCode($this->temp);
+    }
+
+    private function takeStorage(array $expression, CompilationContext $context): string
+    {
+        $fetch = new Expression($expression);
+        $fetch->setByReference(true);
+        $this->temp = $context->symbolTable->getVariableForRead(
+            $fetch->compile($context)->getCode(),
+            $context,
             $expression
         );
-        if (!in_array($leftVariable->getType(), $this->validTypes)) {
-            throw new CompilerException(
-                'Cannot obtain reference from variable type: ' . $leftVariable->getType(),
-                $expression
-            );
+
+        $code = $context->backend->getVariableCode($this->temp);
+        if ('array-access' === $expression['type']) {
+            /* What offsetGet() returned by value belongs to nothing else. */
+            $context->codePrinter->output('ZEPHIR_MAKE_WRITE_REF(' . $code . ');');
+            $context->emitExceptionCheck();
         }
 
-        $symbolVariable->setMustInitNull(true);
-        $compilationContext->symbolTable->mustGrownStack(true);
-
-        $symbolVariable->increaseVariantIfNull();
-        $compilationContext->codePrinter->output(
-            'ZEPHIR_MAKE_REFERENCE(' . $symbolVariable->getName() . ', ' . $leftVariable->getName() . ');'
-        );
-
-        return new CompiledExpression('reference', $symbolVariable->getRealName(), $expression);
-    }
-
-    /**
-     * Sets if the variable must be resolved into a direct variable symbol
-     * create a temporary value or ignore the return value.
-     */
-    public function setExpectReturn(bool $expecting, ?Variable $expectingVariable = null): void
-    {
-        $this->expecting         = $expecting;
-        $this->expectingVariable = $expectingVariable;
-    }
-
-    /**
-     * Sets if the result of the evaluated expression is read only.
-     */
-    public function setReadOnly(bool $readOnly): void
-    {
-        $this->readOnly = $readOnly;
+        return $code;
     }
 }

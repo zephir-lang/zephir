@@ -259,6 +259,27 @@
                         "description": ""
                     },
                     {
+                        "name": "optionsOf",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "seen",
+                                "type": "array",
+                                "default": null
+                            },
+                            {
+                                "name": "rest",
+                                "type": "mixed",
+                                "default": null
+                            }
+                        ],
+                        "returnType": "array",
+                        "description": "The options, to change in place."
+                    },
+                    {
                         "name": "find",
                         "modifiers": [
                             "public"

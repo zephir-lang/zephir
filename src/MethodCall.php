@@ -102,7 +102,9 @@ class MethodCall extends Call
      */
     public function compile(Expression $expr, CompilationContext $compilationContext): mixed
     {
-        $expression = $expr->getExpression();
+        $this->expression = $expr;
+        $expression       = $expr->getExpression();
+        $this->startCall($compilationContext);
 
         /**
          * A read-only read of a property or an element borrows it from its
@@ -709,12 +711,21 @@ class MethodCall extends Call
         $params = [];
         $named  = null;
         if (isset($expression['parameters'])) {
+            $this->startArguments($compilationContext);
+            $callee = $this->reflection ?? (1 === ($numberPoly ?? 0) ? $resolvedMethod : null);
+            $this->setCallee($callee, $expression['parameters']);
+            if (null === $callee && 'mcall' === ($expression['type'] ?? null)) {
+                $this->byReferenceArguments += $compilationContext->currentMethod
+                    ?->knownCallee($compilationContext)
+                    ->writtenArguments($expression) ?? [];
+            }
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
                 $namedBinding,
             );
+            $params = $this->passReferences($params, null !== $callee, $compilationContext);
 
             [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
@@ -868,6 +879,8 @@ class MethodCall extends Call
             $symbolVariable->trackVariant($compilationContext);
         }
 
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
+
         // Generate the code according to the call type
         if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
             $twin = null;
@@ -1007,7 +1020,7 @@ class MethodCall extends Call
             }
         }
 
-        $this->releaseNamedArguments($compilationContext);
+        $this->releaseArguments($compilationContext);
         $this->releaseHeldVariables($compilationContext);
 
         // Temporary variables must be copied if they have more than one reference

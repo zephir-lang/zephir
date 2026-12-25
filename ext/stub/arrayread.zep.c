@@ -78,12 +78,13 @@ PHP_METHOD(Stub_ArrayRead, readFromArray)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &a_param, &k);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch(&_0, &a, k, PH_NOISY | PH_READONLY, "stub/arrayread.zep", 20);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch(&_0, &a, k, PH_NOISY, "stub/arrayread.zep", 20);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_ArrayRead, readStringLiteral)

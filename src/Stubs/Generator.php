@@ -333,7 +333,8 @@ class Generator
                     }
                 }
 
-                $paramStr .= (!empty($parameter['variadic']) ? '...' : '') . '$' . $parameter['name'];
+                $paramStr .= (empty($parameter['reference']) ? '' : '&')
+                    . (empty($parameter['variadic']) ? '' : '...') . '$' . $parameter['name'];
 
                 if (isset($parameter['default'])) {
                     $paramStr .= ' = ' . $this->wrapPHPValue($parameter);
@@ -401,7 +402,7 @@ class Generator
         }
 
         $function   = trim($modifier . ' function', ' ') . ' ';
-        $methodBody = $indent . $function . $method->getName() . '(' . implode(', ', $parameters) . ')' . $return;
+        $methodBody = $indent . $function . ($method->returnsReference() ? '&' : '') . $method->getName() . '(' . implode(', ', $parameters) . ')' . $return;
 
         if ($isInterface || $method->isAbstract()) {
             $methodBody .= ';';

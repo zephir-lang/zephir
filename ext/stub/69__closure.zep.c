@@ -42,7 +42,7 @@ PHP_METHOD(stub_69__closure, __invoke)
 
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_LONG(&_0, 1);
-	zephir_array_append(Z_REFVAL_P(&items), &_0, PH_SEPARATE, "stub/closures.zep", 820);
+	zephir_array_append(&items, &_0, PH_SEPARATE, "stub/closures.zep", 820);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Added `zephir api --format=json`, or `"format": "json"` under `api` in `config.json`, to write the API to one `api.json` that phalcon/quill 0.6.0 reads (its model version 7) [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 - Added the class docblock, constants and properties to the pages of `zephir api` [#1799](https://github.com/zephir-lang/zephir/issues/1799)
 - Added `zephir api --format=markdown`, or `"format": "markdown"` under `api` in `config.json`, to write the API as Markdown pages from a built-in theme or from one with `"extends": "markdown"` in its `theme.json` [#1798](https://github.com/zephir-lang/zephir/issues/1798)
+- Added PHP references: `let a = &b`, `&` parameters, `for &v in x`, `[&a]`, `function &f()` and `f(&x)` for a callee only known at run time [#609](https://github.com/zephir-lang/zephir/issues/609)
 
 ### Changed
 - Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Changed a `callable` parameter to throw PHP's TypeError for a value that cannot be called instead of accepting anything [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 - Changed a typed variadic parameter, such as `int ...a`, to convert or refuse each argument like PHP instead of accepting anything, and to show its class or union type in Reflection [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 - Changed a wrong argument for a parameter that had the strict type mark `!` to be converted or refused with a TypeError like in PHP instead of throwing `InvalidArgumentException`, and a negative `uint! a` to stay negative [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed passing the result of a call to a PHP function by reference, such as `end(this->items())`, to give PHP's notice, or to pass the reference a function returned [#609](https://github.com/zephir-lang/zephir/issues/609)
 
 ### Fixed
 - Fixed an expression, a `switch`, or a local assigned from a property or element, reading freed memory once a call or a later write replaced the value, and offsets such as `this->arr[this->f()]` running after their container was read [#2921](https://github.com/zephir-lang/zephir/issues/2921)
@@ -49,6 +51,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `zephir api` failing with a PHP TypeError when the theme is not in the first directory of `theme-directories`, or in none [#1798](https://github.com/zephir-lang/zephir/issues/1798)
 - Fixed a `string` parameter that the method assigns, or whose default is a class constant, not being checked like in PHP, such as an array becoming "Array" [#2275](https://github.com/zephir-lang/zephir/issues/2275)
 - Fixed `object a = null`, `callable a = null`, `resource a = null` and a default of a `mixed` parameter failing to compile [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Fixed what a function taking a reference writes being lost or crashing for `int` and `double` variables, `sscanf()` arguments and superglobal elements, and breaking the type of a typed property [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed the result of a function that returns a reference being tied to its variable, or lost for `&offsetGet()` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when a function keeps a reference it was given [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed copies of an array changing with it after a function wrote a nested element, such as `sort(a["x"]["y"])`, and an argument changing with a later one, such as `f(a, sort(a))` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a variable that only a function taking a reference writes, such as `preg_match()`, being undefined instead of null when that call does not run [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when an offset frees the one before it, such as `let a[this->k][this->next()] = 1`, also with `[]`, `.=` and `unset` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when `offsetUnset()` replaces the object it was called on, such as in `unset this->p["k"]`, or `p["k"]->m()` the element of an `array` parameter through a reference [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a memory leak when a function writes an element of a parameter whose default is null, such as `settype(a["k"], "array")` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed `.=`, `+=` and `++` on a typed property of a lazy proxy storing a value of another type [#609](https://github.com/zephir-lang/zephir/issues/609)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

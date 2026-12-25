@@ -117,6 +117,19 @@ final public static function merge(mixed ...$shapes): Acme\Shape\Circle[]|array
 
 **Returns** [Acme\Shape\Circle](../../../class/Acme/Shape/Circle.md)[] | array
 
+### optionsOf()
+
+```php
+public function &optionsOf(array &$seen, mixed &...$rest): array
+```
+
+The options, to change in place.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `&$seen` | array |  | the names read |
+| `&...$rest` | mixed |  |  |
+
 ### find()
 
 ```php

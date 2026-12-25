@@ -20,6 +20,7 @@
 #include "kernel/operators.h"
 #include "kernel/string.h"
 #include "kernel/iterator.h"
+#include "kernel/reference.h"
 #include "kernel/exception.h"
 #include "ext/spl/spl_array.h"
 
@@ -3352,6 +3353,7 @@ PHP_METHOD(Stub_Issue2921, localElement)
 	zephir_array_update_key(&a, ZEPHIR_INTERNED(_zephir_interned[0], "l"), &_0, PH_COPY | PH_SEPARATE);
 	ZEPHIR_INIT_VAR(&_5);
 	zephir_memory_observe(&_6);
+	ZEPHIR_OBSERVE_IF_UNDEF(&a);
 	zephir_array_fetch_key(&_6, &a, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY | PH_WRITE, "stub/issue2921.zep", 384);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -3361,6 +3363,7 @@ PHP_METHOD(Stub_Issue2921, localElement)
 	ZVAL_STRING(&_1, "int");
 	ZEPHIR_MAKE_WRITE_REF(&_6);
 	ZEPHIR_CALL_FUNCTION(&_3, "settype", NULL, 50, &_6, &_1);
+	zephir_reference_release(&_6);
 	zephir_check_call_status();
 	if (zephir_is_true(&_3)) {
 		ZEPHIR_INIT_NVAR(&_5);
@@ -3369,7 +3372,8 @@ PHP_METHOD(Stub_Issue2921, localElement)
 		ZEPHIR_INIT_NVAR(&_5);
 		ZVAL_LONG(&_5, 1);
 	}
-	zephir_array_fetch_key(&_7, &a, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY | PH_READONLY, "stub/issue2921.zep", 384);
+	zephir_memory_observe(&_7);
+	zephir_array_fetch_key(&_7, &a, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY, "stub/issue2921.zep", 384);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -3401,6 +3405,7 @@ PHP_METHOD(Stub_Issue2921, localElement)
 		return;
 	}
 	zephir_memory_observe(&_12);
+	ZEPHIR_OBSERVE_IF_UNDEF(&a);
 	zephir_array_fetch_key(&_12, &a, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY | PH_WRITE, "stub/issue2921.zep", 386);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
@@ -3410,6 +3415,7 @@ PHP_METHOD(Stub_Issue2921, localElement)
 	ZVAL_STRING(&_1, "int");
 	ZEPHIR_MAKE_WRITE_REF(&_12);
 	ZEPHIR_CALL_FUNCTION(&_10, "settype", NULL, 50, &_12, &_1);
+	zephir_reference_release(&_12);
 	zephir_check_call_status();
 	ZEPHIR_INIT_VAR(&_13);
 	ZEPHIR_CONCAT_VV(&_13, &_11, &_10);
@@ -3690,7 +3696,8 @@ PHP_METHOD(Stub_Issue2921, referenceInOffset)
 		ZEPHIR_INIT_NVAR(&_0);
 		ZVAL_LONG(&_0, 1);
 	}
-	zephir_array_fetch_key(&_3, &p, ZEPHIR_INTERNED(_zephir_interned[0], "k"), PH_NOISY | PH_READONLY, "stub/issue2921.zep", 439);
+	zephir_memory_observe(&_3);
+	zephir_array_fetch_key(&_3, &p, ZEPHIR_INTERNED(_zephir_interned[0], "k"), PH_NOISY, "stub/issue2921.zep", 439);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -3734,7 +3741,8 @@ PHP_METHOD(Stub_Issue2921, referenceInLoop)
 	zephir_get_arrval(&p, p_param);
 	ZEPHIR_INIT_VAR(&r);
 	array_init(&r);
-	zephir_array_fetch_key(&_0, &p, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY | PH_READONLY, "stub/issue2921.zep", 446);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_key(&_0, &p, ZEPHIR_INTERNED(_zephir_interned[0], "l"), PH_NOISY, "stub/issue2921.zep", 446);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

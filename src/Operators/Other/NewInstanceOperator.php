@@ -307,7 +307,7 @@ class NewInstanceOperator extends AbstractOperator
             $this->callConstructor($callExpr, $symbolVariable, $compilationContext);
             $codePrinter->decreaseLevel();
 
-            $parameters = $expression['parameters'] ?? [];
+            $parameters = Call::withoutReferenceOperators($expression['parameters'] ?? []);
             if ($this->hasArgumentsToRun($parameters)) {
                 $codePrinter->output('} else {');
                 $codePrinter->increaseLevel();

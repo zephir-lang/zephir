@@ -39,8 +39,6 @@ class StaticPropertyAccess
     protected bool      $expecting         = true;
     protected ?Variable $expectingVariable = null;
     protected bool      $readOnly          = false;
-    protected bool      $writeThrough      = false;
-    protected bool      $readWrite         = false;
     protected bool      $noisy             = true;
 
     /**
@@ -63,11 +61,23 @@ class StaticPropertyAccess
             return $this->absent($expression, $compilationContext);
         }
 
+        if ($this->byReference) {
+            $reference = $this->referenceTemp($compilationContext);
+            $compilationContext->backend->takeStaticPropertyReference(
+                $reference,
+                $this->classEntryOf($expression, $classDefinition, $compilationContext),
+                $property,
+                $compilationContext
+            );
+
+            return new CompiledExpression('variable', $reference->getRealName(), $expression);
+        }
+
         /**
          * A write context takes the slot the static property lives in rather
          * than a copy of it, for the same reasons an instance property does.
          *
-         * @see \Zephir\Expression\PropertyAccess::setWriteThrough()
+         * @see \Zephir\Traits\WriteContextSlotTrait
          */
         if ($this->writeThrough) {
             [$slot, $fallback] = $this->writeContextSlot($compilationContext);
@@ -300,21 +310,5 @@ class StaticPropertyAccess
     public function setReadOnly(bool $readOnly): void
     {
         $this->readOnly = $readOnly;
-    }
-
-    /**
-     * Sets whether the caller will write through the property instead of only
-     * reading it, which is what a by-reference call argument does.
-     *
-     * `readWrite` asks for the slot a compound assignment reads and then
-     * writes, which PHP fetches read-write.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2691
-     * @see https://github.com/zephir-lang/zephir/issues/2747
-     */
-    public function setWriteThrough(bool $writeThrough, bool $readWrite = false): void
-    {
-        $this->writeThrough = $writeThrough;
-        $this->readWrite    = $readWrite;
     }
 }

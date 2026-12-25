@@ -10,7 +10,7 @@ foreach ($class->methods[strtolower($method->getName())]->parameters as $paramet
     $parameters[] = '<span class="param-data-type">'
         . $this->type($parameter->type, $parameter->docType)
         . '</span> <span class="variable param-name">'
-        . ($parameter->isVariadic ? '...' : '') . '$' . $parameter->name
+        . $this->escape($parameter->getVariable())
         . '</span>'
         . (null === $parameter->default ? '' : ' = ' . $this->escape($parameter->default->code));
 }

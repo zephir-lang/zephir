@@ -313,6 +313,7 @@ final class Definition extends AbstractDefinition
                     'const'     => 0,
                     'data-type' => 'variable',
                     'variadic'  => $row->isVariadic(),
+                    'reference' => $row->isPassedByReference(),
                 ];
 
                 if ($row->isOptional()) {

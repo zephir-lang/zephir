@@ -1750,14 +1750,15 @@ PHP_METHOD(Stub_Issue2706, keyDoubleRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &k_param, &a_param);
 	zephir_get_arrval(&a, a_param);
+	zephir_memory_observe(&_0);
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_DOUBLE(&_1, k);
-	zephir_array_fetch(&_0, &a, &_1, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 305);
+	zephir_array_fetch(&_0, &a, &_1, PH_NOISY, "stub/issue2706.zep", 305);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyBoolRead)
@@ -1780,14 +1781,15 @@ PHP_METHOD(Stub_Issue2706, keyBoolRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &k_param, &a_param);
 	zephir_get_arrval(&a, a_param);
+	zephir_memory_observe(&_0);
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_BOOL(&_1, k);
-	zephir_array_fetch(&_0, &a, &_1, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 310);
+	zephir_array_fetch(&_0, &a, &_1, PH_NOISY, "stub/issue2706.zep", 310);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyLiteralDoubleRead)
@@ -1808,14 +1810,15 @@ PHP_METHOD(Stub_Issue2706, keyLiteralDoubleRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	zephir_get_arrval(&a, a_param);
+	zephir_memory_observe(&_0);
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_DOUBLE(&_1, 1.5);
-	zephir_array_fetch(&_0, &a, &_1, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 315);
+	zephir_array_fetch(&_0, &a, &_1, PH_NOISY, "stub/issue2706.zep", 315);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyLiteralTrueRead)
@@ -1836,14 +1839,15 @@ PHP_METHOD(Stub_Issue2706, keyLiteralTrueRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	zephir_get_arrval(&a, a_param);
+	zephir_memory_observe(&_0);
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_BOOL(&_1, 1);
-	zephir_array_fetch(&_0, &a, &_1, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 320);
+	zephir_array_fetch(&_0, &a, &_1, PH_NOISY, "stub/issue2706.zep", 320);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyDoubleIsset)
@@ -3342,14 +3346,15 @@ PHP_METHOD(Stub_Issue2706, keyLiteralNullRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	zephir_get_arrval(&a, a_param);
+	zephir_memory_observe(&_0);
 	ZEPHIR_INIT_VAR(&_1);
 	ZVAL_NULL(&_1);
-	zephir_array_fetch(&_0, &a, &_1, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 605);
+	zephir_array_fetch(&_0, &a, &_1, PH_NOISY, "stub/issue2706.zep", 605);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyLiteralNullIsset)
@@ -4143,12 +4148,13 @@ PHP_METHOD(Stub_Issue2706, keyMixedRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	zephir_fetch_params(1, 2, 0, &k, &a_param);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch(&_0, &a, k, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 772);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch(&_0, &a, k, PH_NOISY, "stub/issue2706.zep", 772);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyUintRead)
@@ -4170,12 +4176,13 @@ PHP_METHOD(Stub_Issue2706, keyUintRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &k_param, &a_param);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch_long(&_0, &a, k, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 777);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_long(&_0, &a, k, PH_NOISY, "stub/issue2706.zep", 777);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyUlongRead)
@@ -4197,12 +4204,13 @@ PHP_METHOD(Stub_Issue2706, keyUlongRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &k_param, &a_param);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch_long(&_0, &a, k, PH_NOISY | PH_READONLY, "stub/issue2706.zep", 782);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_long(&_0, &a, k, PH_NOISY, "stub/issue2706.zep", 782);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 PHP_METHOD(Stub_Issue2706, keyMixedIsset)

@@ -19,6 +19,7 @@
 #include "kernel/concat.h"
 #include "kernel/fcall.h"
 #include "kernel/string.h"
+#include "kernel/reference.h"
 
 
 /**
@@ -615,7 +616,8 @@ PHP_METHOD(Stub_Issue2747, concatOwnElement)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch_key(&_0, &a, ZEPHIR_INTERNED(_zephir_interned[0], "k"), PH_NOISY | PH_READONLY, "stub/issue2747.zep", 154);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_key(&_0, &a, ZEPHIR_INTERNED(_zephir_interned[0], "k"), PH_NOISY, "stub/issue2747.zep", 154);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1830,44 +1832,6 @@ PHP_METHOD(Stub_Issue2747, orderStringOffset)
 PHP_METHOD(Stub_Issue2747, orderVariableIndex)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[5];
-	zval i, f, b, _0, _1;
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
-
-	ZVAL_UNDEF(&i);
-	ZVAL_UNDEF(&f);
-	ZVAL_UNDEF(&b);
-	ZVAL_UNDEF(&_0);
-	ZVAL_UNDEF(&_1);
-	ZEND_TLS zend_string *_zephir_interned[1];
-	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
-	zephir_memory_observe(&i);
-	zephir_make_local_reference(&i);
-
-	ZEPHIR_INIT_VAR(&b);
-	array_init(&b);
-	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&i));
-	ZVAL_LONG(Z_REFVAL_P(&i), 0);
-	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_91__closure_ce);
-	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
-	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_bound(&f, &_0, NULL, stub_91__closure_ce, SL("__invoke"));
-	ZEPHIR_CALL_ZVAL_FUNCTION(&_1, &f, NULL, 0);
-	zephir_check_call_status();
-	zephir_array_update_zval(&b, Z_REFVAL_P(&i), &_1, PH_COPY | PH_SEPARATE);
-	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
-		return;
-	}
-	RETURN_CCTOR(&b);
-}
-
-PHP_METHOD(Stub_Issue2747, orderVariableExpressionIndex)
-{
-	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
 	zval *ZEPHIR_METHOD_SLOTS[6];
 	zval i, f, b, _0, _1, _2;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
@@ -1887,22 +1851,104 @@ PHP_METHOD(Stub_Issue2747, orderVariableExpressionIndex)
 
 	ZEPHIR_INIT_VAR(&b);
 	array_init(&b);
-	ZEPHIR_INIT_NVAR(Z_REFVAL_P(&i));
-	ZVAL_LONG(Z_REFVAL_P(&i), 0);
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_92__closure_ce);
-	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
-	ZEPHIR_INIT_VAR(&f);
-	zephir_create_closure_bound(&f, &_0, NULL, stub_92__closure_ce, SL("__invoke"));
+	ZEPHIR_INIT_NVAR(&_0);
+	ZVAL_LONG(&_0, 0);
+	zephir_reference_assign(&i, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_release_temporaries(1, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	ZEPHIR_INIT_VAR(&_1);
-	zephir_add_zval_long(&_1, Z_REFVAL_P(&i), 1);
+	object_init_ex(&_1, stub_91__closure_ce);
+	zephir_update_property_reference_fast(&_1, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
+	ZEPHIR_INIT_VAR(&f);
+	zephir_create_closure_bound(&f, &_1, NULL, stub_91__closure_ce, SL("__invoke"));
+	zephir_release_temporaries(1, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_CALL_ZVAL_FUNCTION(&_2, &f, NULL, 0);
 	zephir_check_call_status();
-	zephir_array_update_zval(&b, &_1, &_2, PH_COPY | PH_SEPARATE);
+	zephir_array_update_zval(&b, Z_REFVAL_P(&i), &_2, PH_COPY | PH_SEPARATE);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_release_temporaries(1, &_2);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	RETURN_CCTOR(&b);
+}
+
+PHP_METHOD(Stub_Issue2747, orderVariableExpressionIndex)
+{
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[7];
+	zval i, f, b, _0, _1, _2, _3;
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+	zend_long ZEPHIR_LAST_CALL_STATUS;
+
+	ZVAL_UNDEF(&i);
+	ZVAL_UNDEF(&f);
+	ZVAL_UNDEF(&b);
+	ZVAL_UNDEF(&_0);
+	ZVAL_UNDEF(&_1);
+	ZVAL_UNDEF(&_2);
+	ZVAL_UNDEF(&_3);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 7, __func__);
+	zephir_memory_observe(&i);
+	zephir_make_local_reference(&i);
+
+	ZEPHIR_INIT_VAR(&b);
+	array_init(&b);
+	ZEPHIR_INIT_VAR(&_0);
+	ZEPHIR_INIT_NVAR(&_0);
+	ZVAL_LONG(&_0, 0);
+	zephir_reference_assign(&i, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_release_temporaries(1, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_INIT_VAR(&_1);
+	object_init_ex(&_1, stub_92__closure_ce);
+	zephir_update_property_reference_fast(&_1, ZEPHIR_INTERNED(_zephir_interned[0], "i"), &i);
+	ZEPHIR_INIT_VAR(&f);
+	zephir_create_closure_bound(&f, &_1, NULL, stub_92__closure_ce, SL("__invoke"));
+	zephir_release_temporaries(1, &_1);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_INIT_VAR(&_2);
+	zephir_add_zval_long(&_2, Z_REFVAL_P(&i), 1);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	ZEPHIR_CALL_ZVAL_FUNCTION(&_3, &f, NULL, 0);
+	zephir_check_call_status();
+	zephir_array_update_zval(&b, &_2, &_3, PH_COPY | PH_SEPARATE);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	zephir_release_temporaries(2, &_2, &_3);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

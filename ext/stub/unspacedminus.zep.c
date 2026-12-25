@@ -113,7 +113,8 @@ PHP_METHOD(Stub_UnspacedMinus, arrayIndex)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &a_param);
 	zephir_get_arrval(&a, a_param);
-	zephir_array_fetch_long(&_0, &a, 0, PH_NOISY | PH_READONLY, "stub/unspacedminus.zep", 29);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_long(&_0, &a, 0, PH_NOISY, "stub/unspacedminus.zep", 29);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

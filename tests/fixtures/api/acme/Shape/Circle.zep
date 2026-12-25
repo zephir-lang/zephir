@@ -106,6 +106,16 @@ abstract class Circle implements ShapeInterface
     }
 
     /**
+     * The options, to change in place.
+     *
+     * @param array &$seen the names read
+     */
+    public function &optionsOf(array &seen, var &...rest) -> array
+    {
+        return this->options;
+    }
+
+    /**
      * Finds one.
      *
      * @return Label|false

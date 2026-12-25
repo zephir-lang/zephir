@@ -19,6 +19,7 @@
 #include "kernel/main.h"
 #include "kernel/string.h"
 #include "kernel/fcall.h"
+#include "kernel/reference.h"
 
 
 ZEPHIR_INIT_CLASS(Stub_NativeArray)
@@ -2278,7 +2279,7 @@ PHP_METHOD(Stub_NativeArray, issue709)
 			ZVAL_LONG(&_3$$3, 2);
 			zephir_array_fast_append(&arr, &_3$$3);
 			ZEPHIR_OBS_NVAR(&_4$$3);
-			ZEPHIR_CALL_FUNCTION(&_5$$3, "array_rand", &_6, 76, &arr);
+			ZEPHIR_CALL_FUNCTION(&_5$$3, "array_rand", &_6, 82, &arr);
 			zephir_check_call_status();
 			zephir_array_fetch(&_4$$3, &arr, &_5$$3, PH_NOISY, "stub/nativearray.zep", 626);
 			if (UNEXPECTED(EG(exception))) {
@@ -2326,7 +2327,7 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 	ZVAL_STR_COPY(&prefix_zv, prefix);
 	zephir_memory_observe(&baseDir_zv);
 	ZVAL_STR_COPY(&baseDir_zv, baseDir);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 152, PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 169, PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -2339,14 +2340,18 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 	if (!(_1)) {
 		ZEPHIR_INIT_VAR(&_2$$3);
 		array_init(&_2$$3);
-		zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 152, &prefix_zv, &_2$$3);
+		zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 169, &prefix_zv, &_2$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	}
 	zephir_memory_observe(&_3);
-	_4 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 152, &_3);
+	_4 = zephir_fetch_property_dim_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "prefixes"), 169, &_3);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_memory_observe(&_5);
 	zephir_array_fetch(&_5, _4, &prefix_zv, PH_NOISY | PH_WRITE, "stub/nativearray.zep", 639);
 	if (UNEXPECTED(EG(exception))) {
@@ -2355,6 +2360,7 @@ PHP_METHOD(Stub_NativeArray, Issue1140)
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
 	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &baseDir_zv);
+	zephir_reference_release(&_5);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER(getThis(), "prefixes");
 }

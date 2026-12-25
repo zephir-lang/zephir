@@ -63,6 +63,9 @@ class SwitchStatement extends StatementAbstract
         $clauses     = $this->statement['clauses'] ?? [];
         $codePrinter = $compilationContext->codePrinter;
 
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $mark        = $temporaries->mark();
+
         $resolvedExpr = EvaluationOrder::compileOperand(
             $exprRaw,
             array_column($clauses, 'expr'),
@@ -81,6 +84,7 @@ class SwitchStatement extends StatementAbstract
         $endLabel = sprintf('zephir_switch_%d_end', $labelId);
 
         $scrutinee = $this->resolveScrutinee($resolvedExpr, $exprRaw, $compilationContext);
+        $temporaries->releaseAndCheck($mark, $compilationContext, [$scrutinee]);
         $left      = ['type' => 'variable', 'value' => $scrutinee->getRealName()];
 
         $evalExpr     = new EvalExpression();

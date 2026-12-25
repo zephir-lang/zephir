@@ -14,17 +14,22 @@ declare(strict_types=1);
 namespace Zephir\Statements;
 
 use ReflectionException;
+use Zephir\Call;
 use Zephir\Class\Definition\GeneratorTransformer;
 use Zephir\Class\Visibility;
 use Zephir\CompilationContext;
+use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\InvalidTypeException;
 use Zephir\Expression;
+use Zephir\Expression\Reference;
 use Zephir\Name;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Types\Types;
 
+use function in_array;
+use function is_array;
 use function sprintf;
 
 /**
@@ -89,6 +94,12 @@ final class ReturnStatement extends StatementAbstract
                     "Method is marked as 'void' and it must not return any value",
                     $statement['expr']
                 );
+            }
+
+            if ($currentMethod->returnsReference()) {
+                $this->compileReference($compilationContext);
+
+                return;
             }
 
             /**
@@ -173,103 +184,7 @@ final class ReturnStatement extends StatementAbstract
             $expr->setReadOnly(true);
             $resolvedExpr = $expr->compile($compilationContext);
 
-            /**
-             * Here we check if the variable returns a compatible type according to its type hints
-             */
-            if ($currentMethod->hasReturnTypes()) {
-                switch ($resolvedExpr->getType()) {
-                    case Types::T_NULL:
-                        if (!$currentMethod->areReturnTypesNullCompatible() && !$currentMethod->isMixed()) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_INT:
-                    case Types::T_UINT:
-                    case Types::T_LONG:
-                    case Types::T_ULONG:
-                    case Types::T_CHAR:
-                    case Types::T_UCHAR:
-                        if (!$currentMethod->areReturnTypesIntCompatible() && !$currentMethod->isMixed()) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_BOOL:
-                        if (
-                            !$currentMethod->areReturnTypesBoolCompatible() &&
-                            !$currentMethod->isMixed() &&
-                            !$currentMethod->areReturnTypesFalseCompatible()
-                        ) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_FALSE:
-                        if (!$currentMethod->areReturnTypesFalseCompatible() && !$currentMethod->isMixed()) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_DOUBLE:
-                        if (!$currentMethod->areReturnTypesDoubleCompatible() && !$currentMethod->isMixed()) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_STRING:
-                    case Types::T_ISTRING:
-                        if (!$currentMethod->areReturnTypesStringCompatible() && !$currentMethod->isMixed()) {
-                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                        }
-                        break;
-
-                    case Types::T_VARIABLE:
-                    case Types::T_MIXED:
-                        $symbolVariable = $compilationContext->symbolTable->getVariableForRead(
-                            $resolvedExpr->getCode(),
-                            $compilationContext,
-                            $statement['expr']
-                        );
-
-                        switch ($symbolVariable->getType()) {
-                            case Types::T_INT:
-                            case Types::T_UINT:
-                            case Types::T_LONG:
-                            case Types::T_ULONG:
-                            case Types::T_CHAR:
-                            case Types::T_UCHAR:
-                                if (!$currentMethod->areReturnTypesIntCompatible() && !$currentMethod->isMixed()) {
-                                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                                }
-                                break;
-
-                            case Types::T_DOUBLE:
-                                if (!$currentMethod->areReturnTypesDoubleCompatible() && !$currentMethod->isMixed()) {
-                                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                                }
-                                break;
-
-                            case Types::T_STRING:
-                            case Types::T_ISTRING:
-                                if (!$currentMethod->areReturnTypesStringCompatible() && !$currentMethod->isMixed()) {
-                                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                                }
-                                break;
-
-                            case Types::T_BOOL:
-                                if (!$currentMethod->areReturnTypesBoolCompatible() && !$currentMethod->isMixed()) {
-                                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
-                                }
-                                break;
-
-                            case Types::T_VARIABLE:
-                            case Types::T_MIXED:
-                                break;
-                        }
-                        break;
-                }
-            }
+            $this->checkReturnType($resolvedExpr, $compilationContext);
 
             switch ($resolvedExpr->getType()) {
                 case Types::T_NULL:
@@ -464,10 +379,245 @@ final class ReturnStatement extends StatementAbstract
             return;
         }
 
+        if (true === $compilationContext->currentMethod?->returnsReference()) {
+            $this->compileReference($compilationContext);
+
+            return;
+        }
+
         /**
          * Return without an expression
          */
         $codePrinter->output('RETURN_MM_NULL();');
+    }
+
+    /**
+     * Checks a returned value whose type is known against the return types.
+     *
+     * @throws Exception
+     */
+    private function checkReturnType(CompiledExpression $resolvedExpr, CompilationContext $compilationContext): void
+    {
+        $statement     = $this->statement;
+        $currentMethod = $compilationContext->currentMethod;
+        if (!$currentMethod->hasReturnTypes()) {
+            return;
+        }
+
+        switch ($resolvedExpr->getType()) {
+            case Types::T_NULL:
+                if (!$currentMethod->areReturnTypesNullCompatible() && !$currentMethod->isMixed()) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_INT:
+            case Types::T_UINT:
+            case Types::T_LONG:
+            case Types::T_ULONG:
+            case Types::T_CHAR:
+            case Types::T_UCHAR:
+                if (!$currentMethod->areReturnTypesIntCompatible() && !$currentMethod->isMixed()) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_BOOL:
+                if (
+                    !$currentMethod->areReturnTypesBoolCompatible() &&
+                    !$currentMethod->isMixed() &&
+                    !$currentMethod->areReturnTypesFalseCompatible()
+                ) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_FALSE:
+                if (!$currentMethod->areReturnTypesFalseCompatible() && !$currentMethod->isMixed()) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_DOUBLE:
+                if (!$currentMethod->areReturnTypesDoubleCompatible() && !$currentMethod->isMixed()) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_STRING:
+            case Types::T_ISTRING:
+                if (!$currentMethod->areReturnTypesStringCompatible() && !$currentMethod->isMixed()) {
+                    throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                }
+                break;
+
+            case Types::T_VARIABLE:
+            case Types::T_MIXED:
+                $symbolVariable = $compilationContext->symbolTable->getVariableForRead(
+                    $resolvedExpr->getCode(),
+                    $compilationContext,
+                    $statement['expr']
+                );
+
+                switch ($symbolVariable->getType()) {
+                    case Types::T_INT:
+                    case Types::T_UINT:
+                    case Types::T_LONG:
+                    case Types::T_ULONG:
+                    case Types::T_CHAR:
+                    case Types::T_UCHAR:
+                        if (!$currentMethod->areReturnTypesIntCompatible() && !$currentMethod->isMixed()) {
+                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                        }
+                        break;
+
+                    case Types::T_DOUBLE:
+                        if (!$currentMethod->areReturnTypesDoubleCompatible() && !$currentMethod->isMixed()) {
+                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                        }
+                        break;
+
+                    case Types::T_STRING:
+                    case Types::T_ISTRING:
+                        if (!$currentMethod->areReturnTypesStringCompatible() && !$currentMethod->isMixed()) {
+                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                        }
+                        break;
+
+                    case Types::T_BOOL:
+                        if (!$currentMethod->areReturnTypesBoolCompatible() && !$currentMethod->isMixed()) {
+                            throw new InvalidTypeException($resolvedExpr->getType(), $statement['expr']);
+                        }
+                        break;
+
+                    case Types::T_VARIABLE:
+                    case Types::T_MIXED:
+                        break;
+                }
+                break;
+        }
+    }
+
+    /**
+     * The statements of a `function &f()`, in which `return x` takes the
+     * reference `return &x` would, so that each pass finds it. PHP lets a value
+     * be returned too, with a notice.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public static function byReference(array $statements): array
+    {
+        if (in_array($statements['type'] ?? null, ['closure', 'closure-arrow'], true)) {
+            return $statements;
+        }
+
+        if ('return' === ($statements['type'] ?? null) && isset($statements['expr'])) {
+            $expression = Call::withoutParentheses($statements['expr']);
+            if (Call::isReferenceable($expression) || Reference::isCall($expression)) {
+                $statements['by-reference'] = true;
+                $statements['expr']         = ['type' => 'reference', 'left' => $expression] + $statements['expr'];
+            }
+
+            return $statements;
+        }
+
+        foreach ($statements as $key => $statement) {
+            if (is_array($statement)) {
+                $statements[$key] = self::byReference($statement);
+            }
+        }
+
+        return $statements;
+    }
+
+    /**
+     * `return x` in a `function &f()`, PHP's ZEND_RETURN_BY_REF.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    private function compileReference(CompilationContext $compilationContext): void
+    {
+        $codePrinter = $compilationContext->codePrinter;
+        $expression  = $this->statement['expr'] ?? null;
+        $reference   = new Reference();
+
+        if ('reference' === ($expression['type'] ?? null) && empty($this->statement['by-reference'])) {
+            throw new CompilerException(
+                "'return' takes no '&', a function named with one returns a reference already",
+                $expression
+            );
+        }
+
+        $compilationContext->headersManager->add('kernel/reference');
+        $compilationContext->symbolTable->mustGrownStack(true);
+
+        if (!empty($this->statement['by-reference'])) {
+            $code = $reference->take($expression['left'], $compilationContext);
+            $this->checkReturnedReference($expression['left'], $code, $compilationContext);
+        } elseif ('variable' === ($expression['type'] ?? null) && 'this' === $expression['value']) {
+            $codePrinter->output(sprintf(
+                'zephir_return_this_reference(return_value, %s);',
+                $compilationContext->backend->getVariableCode($compilationContext->symbolTable->getVariable('this'))
+            ));
+            $codePrinter->output(self::RETURN_RETURN);
+
+            return;
+        } else {
+            $code = null === $expression ? 'NULL' : $this->valueCode($expression, $compilationContext);
+        }
+
+        $codePrinter->output('zephir_return_reference(return_value, ' . $code . ');');
+        $reference->release($compilationContext);
+        $codePrinter->output(self::RETURN_RETURN);
+    }
+
+    /**
+     * The code of a zval with a value that is no variable.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    private function valueCode(array $expression, CompilationContext $compilationContext): string
+    {
+        $type = 'empty-array' === $expression['type'] ? 'array' : $expression['type'];
+        $this->checkReturnType(new CompiledExpression($type, null, $expression), $compilationContext);
+
+        $value = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $value->setDynamicTypes('undefined');
+
+        (new LetStatement([
+            'type'        => 'let',
+            'assignments' => [[
+                'assign-type' => 'variable',
+                'operator'    => 'assign',
+                'variable'    => $value->getName(),
+                'expr'        => $expression,
+            ] + $this->statement],
+        ]))->compile($compilationContext);
+
+        return $compilationContext->backend->getVariableCode($value);
+    }
+
+    /**
+     * What RETURN_MM_MEMBER_TYPED() checks for a property returned by value.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1991
+     */
+    private function checkReturnedReference(array $expression, string $code, CompilationContext $compilationContext): void
+    {
+        $expectedType = $this->resolveStrictScalarReturnTypeConst($compilationContext->currentMethod);
+        if (null === $expectedType || 'property-access' !== $expression['type']) {
+            return;
+        }
+
+        $codePrinter = $compilationContext->codePrinter;
+        $codePrinter->output(sprintf('if (UNEXPECTED(Z_TYPE_P(Z_REFVAL_P(%s)) != %s)) {', $code, $expectedType));
+        $codePrinter->increaseLevel();
+        $codePrinter->output(sprintf('zephir_throw_return_type_error(%s, Z_REFVAL_P(%s));', $expectedType, $code));
+        $compilationContext->emitExceptionExit();
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
     }
 
     /**

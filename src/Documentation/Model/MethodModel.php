@@ -33,6 +33,7 @@ final class MethodModel
      * @param string                        $returnDescription the text of its `@return`
      * @param list<array{type: TypeModel, description: string}> $throws its `@throws` tags
      * @param bool                          $isShortcut        whether a property shortcut declares it
+     * @param bool                          $returnsReference  whether it is declared `function &name()`
      * @param string|null                   $trait             the trait it comes from
      * @param list<string>                  $attributes        PHP source of each `#[...]`
      */
@@ -48,6 +49,7 @@ final class MethodModel
         public array $throws,
         public Docblock $docblock,
         public bool $isShortcut,
+        public bool $returnsReference,
         public ?string $trait,
         public array $attributes,
     ) {
@@ -75,7 +77,8 @@ final class MethodModel
             $this->visibility,
             in_array('static', $this->modifiers, true) ? 'static' : null,
             'function',
-            $this->name . '(' . $list . ')' . (null === $this->returnType ? '' : ': ' . $this->returnType),
+            ($this->returnsReference ? '&' : '') . $this->name . '(' . $list . ')'
+                . (null === $this->returnType ? '' : ': ' . $this->returnType),
         ]));
     }
 }

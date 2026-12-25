@@ -102,7 +102,10 @@ class CallGathererPass
             case 'static-constant-access':
             case 'closure':
             case 'closure-arrow':
+                break;
+
             case 'reference':
+                $this->passExpression($expression['left']);
                 break;
 
             case 'sub':

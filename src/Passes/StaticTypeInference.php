@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\StatementsBlock;
 
 use function in_array;
@@ -261,6 +262,8 @@ class StaticTypeInference
             case 'reference':
                 if ('variable' == $expression['left']['type']) {
                     $this->markVariable($expression['left']['value'], 'variable');
+                } else {
+                    $this->passExpression($expression['left']);
                 }
 
                 return 'variable';
@@ -617,7 +620,7 @@ class StaticTypeInference
 
                 case 'for':
                     if (isset($statement['expr'])) {
-                        $this->passExpression($statement['expr']);
+                        $this->passExpression(ReferenceDetector::loopSource($statement));
                     }
                     if (isset($statement['value'])) {
                         $this->markVariableIfUnknown($statement['value'], 'undefined');

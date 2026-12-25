@@ -170,6 +170,7 @@ phpt__statements_yield_yield_key_value_variables
 phpt__statements_yield_yield_value
 phpt__unicode_bug56
 phpt__unicode_bug62
+references
 stub__args_single_integer
 stub__args_single_str
 stub__args_single_strmixed

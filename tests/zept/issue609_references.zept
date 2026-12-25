@@ -1,0 +1,78 @@
+--TEST--
+References of functions, and what they leave at the end of a request (issue #609)
+--FILE--
+namespace Stub;
+
+function add(var &list, var value)
+{
+    let list[] = value;
+}
+
+function &counter()
+{
+    static n = 0;
+
+    return n;
+}
+
+function double_all(array &items)
+{
+    var item;
+
+    for &item in items {
+        let item = item * 2;
+    }
+}
+
+function keep(var &target)
+{
+    return function (var value) use (&target) {
+        let target = value;
+    };
+}
+
+class Holder
+{
+    public items = [];
+
+    public function &items()
+    {
+        return this->items;
+    }
+
+    public function share(<Holder> other) -> void
+    {
+        let other->items = &this->items;
+    }
+}
+--USAGE--
+$list = [];
+Stub\add($list, 1);
+Stub\add($list['k'], 2);
+echo json_encode($list), PHP_EOL;
+
+$n = &Stub\counter();
+$n += 5;
+echo Stub\counter(), PHP_EOL;
+
+$items = [1, 2, 3];
+$copy  = $items;
+Stub\double_all($items);
+echo json_encode([$items, $copy]), PHP_EOL;
+
+$set = Stub\keep($list);
+$set($set);
+var_dump($list === $set);
+
+$one = new Stub\Holder();
+$two = new Stub\Holder();
+$one->share($two);
+$ref   = &$two->items();
+$ref[] = $one;
+echo count($one->items), PHP_EOL;
+--EXPECT--
+{"0":1,"k":[2]}
+5
+[[2,4,6],[1,2,3]]
+bool(true)
+1

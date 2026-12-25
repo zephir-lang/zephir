@@ -36,16 +36,17 @@ class ArgInfoDefinition
 {
     private string      $booleanDefinition = '_IS_BOOL';
     private ?Parameters $parameters;
+    private bool        $returnByRef;
     private bool        $richFormat        = true;
 
     public function __construct(
         private string $name,
         private Method $functionLike,
         private Printer $codePrinter,
-        private CompilationContext $compilationContext,
-        private bool $returnByRef = false
+        private CompilationContext $compilationContext
     ) {
-        $this->parameters = $this->functionLike->getParameters();
+        $this->parameters  = $this->functionLike->getParameters();
+        $this->returnByRef = $this->functionLike->returnsReference();
     }
 
     /**
@@ -94,7 +95,7 @@ class ArgInfoDefinition
                 );
             } else {
                 $this->codePrinter->output(
-                    sprintf('ZEND_BEGIN_ARG_INFO_EX(%s, 0, 0, 0)', $this->name)
+                    sprintf('ZEND_BEGIN_ARG_INFO_EX(%s, 0, %d, 0)', $this->name, (int)$this->returnByRef)
                 );
             }
 
@@ -576,7 +577,7 @@ class ArgInfoDefinition
         $implementedInterfaces = $classDefinition !== null ? $classDefinition->getImplementedInterfaces() : [];
         $extendsClass          = $classDefinition?->getExtendsClass();
 
-        if (empty($implementedInterfaces) && $extendsClass === null) {
+        if ($this->returnByRef || (empty($implementedInterfaces) && $extendsClass === null)) {
             return false;
         }
 

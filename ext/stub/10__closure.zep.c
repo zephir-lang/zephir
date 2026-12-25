@@ -38,7 +38,7 @@ PHP_METHOD(stub_10__closure, __invoke)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_read_property_fast(&items, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "items"), PH_NOISY_CC | PH_READONLY);
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
-	zephir_array_append(Z_REFVAL_P(&items), value, PH_SEPARATE, "stub/issue941.zep", 499);
+	zephir_array_append(&items, value, PH_SEPARATE, "stub/issue941.zep", 499);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

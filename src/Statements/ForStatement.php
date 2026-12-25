@@ -17,10 +17,12 @@ use ReflectionException;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Expression\Builder\BuilderFactory;
+use Zephir\Expression\Reference;
 use Zephir\FunctionCall;
 use Zephir\Name;
 use Zephir\Optimizers\EvalExpression;
@@ -29,6 +31,7 @@ use Zephir\Variable\Globals;
 use Zephir\Variable\Variable;
 
 use function count;
+use function in_array;
 
 class ForStatement extends StatementAbstract
 {
@@ -38,9 +41,15 @@ class ForStatement extends StatementAbstract
      */
     public function compile(CompilationContext $compilationContext): void
     {
-        $this->bindSuperGlobals($compilationContext);
+        $byReference = !empty($this->statement['reference']);
+        $this->bindGlobalsAndReferences($compilationContext, $byReference ? ['key'] : ['value', 'key']);
 
         $exprRaw = $this->statement['expr'];
+        if ($byReference) {
+            $this->compileByReference(ReferenceDetector::loopSource($this->statement), $compilationContext);
+
+            return;
+        }
 
         /*
          * TODO: implement optimizers here
@@ -95,6 +104,9 @@ class ForStatement extends StatementAbstract
             }
         }
 
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $mark        = $temporaries->mark();
+
         $expr = new Expression($exprRaw);
         $expr->setReadOnly(true);
         $expression = $expr->compile($compilationContext);
@@ -117,6 +129,7 @@ class ForStatement extends StatementAbstract
             $compilationContext,
             $this->statement['expr'],
         );
+        $temporaries->releaseAndCheck($mark, $compilationContext, [$exprVariable]);
         switch ($exprVariable->getType()) {
             case 'variable':
             case 'array':
@@ -158,11 +171,15 @@ class ForStatement extends StatementAbstract
      * `for k, _GET in a`: a superglobal key or value is assigned to the global
      * on each iteration, as PHP's foreach assigns `$_GET`. The loop writes a
      * temporary instead, and the body starts by assigning it with `let`, which
-     * writes the global (the superglobal's local only borrows it).
+     * writes the global (the superglobal's local only borrows it). So is a
+     * reference, which may be one to what the loop reads or to a typed property.
      *
+     * @param list<string> $positions PHP assigns the value before the key
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
      * @see https://github.com/zephir-lang/zephir/issues/2856
      */
-    private function bindSuperGlobals(CompilationContext $compilationContext): void
+    private function bindGlobalsAndReferences(CompilationContext $compilationContext, array $positions): void
     {
         $globals     = new Globals();
         $symbolTable = $compilationContext->symbolTable;
@@ -173,16 +190,15 @@ class ForStatement extends StatementAbstract
         ];
         $assignments = [];
 
-        foreach (['key', 'value'] as $position) {
-            $name = $this->statement[$position] ?? '_';
-            if (!$globals->isSuperGlobal($name)) {
-                continue;
-            }
+        foreach ($positions as $position) {
+            $name  = $this->statement[$position] ?? '_';
+            $local = $symbolTable->hasVariable($name) ? $symbolTable->getVariable($name) : null;
 
             /**
-             * A local declared with the name is an ordinary variable.
+             * A local declared with the name of a superglobal is an ordinary variable.
              */
-            if ($symbolTable->hasVariable($name) && !$symbolTable->getVariable($name)->isSuperGlobal()) {
+            $isSuperGlobal = $globals->isSuperGlobal($name) && false !== $local?->isSuperGlobal();
+            if (!$isSuperGlobal && (null === $local || !$symbolTable->isAliased($local))) {
                 continue;
             }
 
@@ -204,6 +220,85 @@ class ForStatement extends StatementAbstract
                 $this->statement['statements'] ?? []
             );
         }
+    }
+
+    /**
+     * `for k, &v in x`: `v` is each element of `x` itself, as PHP's
+     * `foreach ($x as $k => &$v)` binds it.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    private function compileByReference(array $source, CompilationContext $compilationContext): void
+    {
+        $symbolTable = $compilationContext->symbolTable;
+        $name        = $this->statement['value'];
+
+        if (!empty($this->statement['reverse'])) {
+            throw new CompilerException('A reversed loop cannot take its values by reference (#609)', $this->statement);
+        }
+
+        if ('fcall' === $source['type'] && 'iterator' === $source['name']) {
+            throw new CompilerException('iterator() gives no values by reference (#609)', $source);
+        }
+
+        if ('_' === $name) {
+            throw new CompilerException('A loop by reference needs a variable for its value', $this->statement);
+        }
+
+        $value = $symbolTable->getVariableForWrite($name, $compilationContext, $this->statement);
+        if ($value->isSuperGlobal()) {
+            throw new CompilerException(
+                "A reference to the superglobal '" . $name . "' is not supported (#609)",
+                $this->statement
+            );
+        }
+
+        if ($value->isReadOnly()) {
+            throw new CompilerException(
+                "Cannot mutate variable '" . $name . "' because it is read only",
+                $this->statement
+            );
+        }
+
+        $reference = new Reference();
+        if ('reference' === $source['type']) {
+            $sourceCode = $reference->take($source['left'], $compilationContext);
+        } elseif (Reference::isCall($source)) {
+            $sourceCode = $reference->take($source, $compilationContext);
+        } else {
+            $compiled = (new Expression($source))->compile($compilationContext);
+            if (!in_array($compiled->getType(), ['variable', 'array'], true)) {
+                throw new CompilerException('Cannot loop by reference over type: ' . $compiled->getType(), $source);
+            }
+
+            $variable = $symbolTable->getVariableForRead($compiled->getCode(), $compilationContext, $source);
+            if (!in_array($variable->getType(), ['variable', 'array'], true)) {
+                throw new CompilerException('Cannot loop by reference over type: ' . $variable->getType(), $source);
+            }
+
+            $sourceCode = $compilationContext->backend->getVariableCode($variable);
+        }
+
+        $value->setIsInitialized(true, $compilationContext);
+        $value->setDynamicTypes('undefined');
+        $keyVariable = $this->loopVariable('key', $compilationContext);
+
+        ++$compilationContext->insideCycle;
+
+        $compilationContext->backend->forReferenceStatement(
+            $sourceCode,
+            $reference,
+            $keyVariable,
+            $value,
+            $this->statement,
+            isset($this->statement['statements']) ? new StatementsBlock($this->statement['statements']) : null,
+            $compilationContext
+        );
+
+        --$compilationContext->insideCycle;
     }
 
     /**

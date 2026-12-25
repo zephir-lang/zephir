@@ -15,7 +15,7 @@ $returnType = $this->type($doc->returnType, $doc->docReturnType);
             <!-- method-summary -->
             <!-- Do not remove comments below. It's a trick to remove the spaces. -->
             <span class="method-name">
-                <a href="#method-details-<?= $method->getName() ?>"><?= $method->getName() ?></a><!--
+                <a href="#method-details-<?= $method->getName() ?>"><?= $doc->returnsReference ? '&amp;' : '' ?><?= $method->getName() ?></a><!--
             --></span><!--
             -->(<?= $this->partial('partials/class/method-summary-params.phtml') ?>)<!--
             --><?php if ('' !== $returnType): ?><span class="method-return">
