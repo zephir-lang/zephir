@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Fixed `.=`, `+=` and `++` on a typed property of a lazy proxy storing a value of another type [#609](https://github.com/zephir-lang/zephir/issues/609)
 - Fixed a memory leak in each `preg_match()` and `preg_match_all()` whose matches variable is declared without a value, such as `var matches;` [#2932](https://github.com/zephir-lang/zephir/issues/2932)
 - Fixed throwing an `Error`, such as `throw new \TypeError("text")`, adding a second error as its previous one, naming the file and line of the caller and leaking a string [#2933](https://github.com/zephir-lang/zephir/issues/2933)
+- Fixed a memory leak of the static variables at the top level of an included file or of `eval` on PHP 8.1 and later [#2934](https://github.com/zephir-lang/zephir/issues/2934)
 
 ### Removed
 - Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)

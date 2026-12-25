@@ -22,6 +22,7 @@
 #include "kernel/memory.h"
 #include "kernel/operators.h"
 #include "kernel/exception.h"
+#include "kernel/require.h"
 #include "kernel/backtrace.h"
 #include "kernel/variables.h"
 
@@ -3105,7 +3106,6 @@ void zephir_eval_php(zval *str, zval *retval_ptr, char *context)
 			ZVAL_NULL(retval_ptr);
 		}
 
-		destroy_op_array(new_op_array);
-		efree_size(new_op_array, sizeof(zend_op_array));
+		zephir_release_op_array(new_op_array);
 	}
 }

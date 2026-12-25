@@ -94,6 +94,25 @@ final class RequiresTest extends TestCase
     }
 
     /**
+     * The static variables of the file itself were never released since PHP 8.1.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2934
+     */
+    public function testStaticVariablesOfTheFileAreReleased(): void
+    {
+        $calls = function (int $times): int {
+            for ($i = 0; $i < $times; ++$i) {
+                $this->assertSame(1, $this->test->requireExternal1(__DIR__.'/../fixtures/require-static.php'));
+            }
+
+            return memory_get_usage();
+        };
+
+        $before = $calls(10);
+        $this->assertLessThan(10000, $calls(1000) - $before);
+    }
+
+    /**
      * A require from inside a tracing-JIT trace must leave EG(jit_trace_num) as
      * it found it, or the trace's next side exit crashes (SIGSEGV in
      * zend_jit_trace_exit) or resumes the wrong code.
