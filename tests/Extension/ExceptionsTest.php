@@ -14,8 +14,12 @@ declare(strict_types=1);
 namespace Extension;
 
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Stub\Exception;
 use Stub\Exceptions;
+use Throwable;
+use TypeError;
+use ValueError;
 
 final class ExceptionsTest extends TestCase
 {
@@ -161,5 +165,52 @@ final class ExceptionsTest extends TestCase
     {
         $res = $this->test->issue1325();
         $this->assertSame(1, $res);
+    }
+
+    /**
+     * The file and the line of an Error were written as those of an Exception,
+     * which PHP refuses: the error came with a second one as its previous.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2933
+     *
+     * @dataProvider thrown
+     */
+    public function testNothingIsAddedToWhatIsThrown(string $class, string $message, int $code, string $method, mixed ...$arguments): void
+    {
+        try {
+            $this->test->$method(...$arguments);
+            $this->fail('Nothing was thrown');
+        } catch (Throwable $thrown) {
+            $this->assertSame($class, $thrown::class);
+            $this->assertSame($message, $thrown->getMessage());
+            $this->assertSame($code, $thrown->getCode());
+            $this->assertNull($thrown->getPrevious());
+        }
+    }
+
+    public static function thrown(): array
+    {
+        return [
+            'TypeError'               => [TypeError::class, 'a type error', 0, 'throwTypeError'],
+            'TypeError of a variable' => [TypeError::class, 'given', 0, 'throwTypeErrorOfVariable', 'given'],
+            'ValueError with a code'  => [ValueError::class, 'a value error', 5, 'throwValueErrorWithCode'],
+            'RuntimeException'        => [RuntimeException::class, 'a runtime exception', 0, 'throwRuntimeException'],
+        ];
+    }
+
+    /**
+     * @issue https://github.com/zephir-lang/zephir/issues/2933
+     */
+    public function testErrorHasThePositionInZephirCodeLikeAnException(): void
+    {
+        foreach (['throwTypeError' => 145, 'throwRuntimeException' => 160] as $method => $line) {
+            try {
+                $this->test->$method();
+                $this->fail('Nothing was thrown');
+            } catch (Throwable $thrown) {
+                $this->assertStringEndsWith('exceptions.zep', $thrown->getFile());
+                $this->assertSame($line, $thrown->getLine());
+            }
+        }
     }
 }

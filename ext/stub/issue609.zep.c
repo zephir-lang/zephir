@@ -3042,6 +3042,7 @@ PHP_METHOD(Stub_Issue609, optimizers)
 	ZEPHIR_CALL_FUNCTION(&last, "end", NULL, 75, &a);
 	ZEPHIR_UNREF(&a);
 	zephir_check_call_status();
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_NVAR(&_2);
 	ZEPHIR_INIT_NVAR(&_3);
 	ZVAL_INTERNED_STR(&_3, ZEPHIR_INTERNED(_zephir_interned[0], "/b/"));

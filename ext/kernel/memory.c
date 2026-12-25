@@ -112,6 +112,11 @@ if (EXPECTED(!CG(unclean_shutdown))) {
 				return;
 			}
 #endif
+			/* An included file binds the variables of the calling code to this
+			 * table. They move back into it, or nothing would release them.
+			 *
+			 * @see https://github.com/zephir-lang/zephir/issues/2936 */
+			zend_detach_symbol_table(ex);
 			zend_hash_destroy(ex->symbol_table);
 			efree(ex->symbol_table);
 			ex->symbol_table = active_symbol_table->symbol_table;

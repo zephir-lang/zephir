@@ -65,6 +65,24 @@ final class RequiresTest extends TestCase
     }
 
     /**
+     * The template binds its variables to those of this method, and what they
+     * held after that was never released.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2936
+     */
+    public function testShouldReleaseVariablesNamedLikeThoseOfTheCaller(): void
+    {
+        $a        = new \ArrayObject();
+        $released = \WeakReference::create($a);
+
+        $this->assertSame($a, $this->test->renderTemplate(__DIR__.'/../fixtures/template.php', ['a' => $a]));
+        $this->assertInstanceOf(\ArrayObject::class, $a);
+
+        unset($a);
+        $this->assertNull($released->get());
+    }
+
+    /**
      * @issue https://github.com/zephir-lang/zephir/issues/1713
      */
     public function testShouldRequirePhar(): void
@@ -91,6 +109,25 @@ final class RequiresTest extends TestCase
         $this->assertTrue(\defined('REQUIRE_ONCE_ME'));
         $this->test->requireOnce(__DIR__.'/../fixtures/require-me-once.php');
         $this->assertTrue(\defined('REQUIRE_ONCE_ME'));
+    }
+
+    /**
+     * The static variables of the file itself were never released since PHP 8.1.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2934
+     */
+    public function testStaticVariablesOfTheFileAreReleased(): void
+    {
+        $calls = function (int $times): int {
+            for ($i = 0; $i < $times; ++$i) {
+                $this->assertSame(1, $this->test->requireExternal1(__DIR__.'/../fixtures/require-static.php'));
+            }
+
+            return memory_get_usage();
+        };
+
+        $before = $calls(10);
+        $this->assertLessThan(10000, $calls(1000) - $before);
     }
 
     /**

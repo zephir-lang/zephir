@@ -83,6 +83,7 @@ PHP_METHOD(Stub_Issue2804, matchCaptures)
 	zephir_fetch_params(1, 2, 0, &pattern, &subject);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&result);
 	zephir_preg_match(&result, pattern, subject, &matches, 0, NULL, NULL);
 	if (UNEXPECTED(EG(exception))) {
@@ -117,6 +118,7 @@ PHP_METHOD(Stub_Issue2804, matchFlags)
 	zephir_fetch_params(1, 3, 0, &pattern, &subject, &flags);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&result);
 	zephir_preg_match(&result, pattern, subject, &matches, 0, flags, NULL);
 	if (UNEXPECTED(EG(exception))) {
@@ -153,6 +155,7 @@ PHP_METHOD(Stub_Issue2804, matchOffset)
 	zephir_fetch_params(1, 4, 0, &pattern, &subject, &flags, &offset);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&result);
 	zephir_preg_match(&result, pattern, subject, &matches, 0, flags, offset);
 	if (UNEXPECTED(EG(exception))) {
@@ -187,6 +190,7 @@ PHP_METHOD(Stub_Issue2804, matchAll)
 	zephir_fetch_params(1, 3, 0, &pattern, &subject, &flags);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&result);
 	zephir_preg_match(&result, pattern, subject, &matches, 1, flags, NULL);
 	if (UNEXPECTED(EG(exception))) {
@@ -220,6 +224,7 @@ PHP_METHOD(Stub_Issue2804, matchAllSetOrder)
 	zephir_fetch_params(1, 1, 0, &subject);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "/(a)(b)?/"));
 	ZVAL_LONG(&_1, 2);
@@ -255,6 +260,7 @@ PHP_METHOD(Stub_Issue2804, matchLiteral)
 	zephir_fetch_params(1, 1, 0, &subject);
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_STRING(&matches, "untouched");
+	ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 	ZEPHIR_INIT_VAR(&_0);
 	ZVAL_INTERNED_STR(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "/^issue(\\d+)$/"));
 	ZEPHIR_INIT_VAR(&result);

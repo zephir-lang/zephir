@@ -292,6 +292,7 @@ PHP_METHOD(Stub_RegexDNA, process)
 		ZVAL_COPY_DEREF(&regex, _5);
 			zend_print_zval(&regex, 0);
 			php_printf("%s", " ");
+			ZEPHIR_OBSERVE_IF_UNDEF(&discard);
 			ZEPHIR_INIT_NVAR(&_7$$3);
 			ZEPHIR_INIT_NVAR(&_8$$3);
 			ZEPHIR_CONCAT_SVS(&_8$$3, "/", &regex, "/iS");

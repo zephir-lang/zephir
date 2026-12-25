@@ -237,6 +237,14 @@ class PregMatchOptimizer extends OptimizerAbstract
             if (false == $variable->isInitialized()) {
                 $variable->initVariant($context);
                 $variable->setIsInitialized(true, $context);
+            } else {
+                /**
+                 * `var matches;` is not registered yet, and the captures would
+                 * never be released.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/2932
+                 */
+                $context->backend->observeLocal($variable, $context);
             }
         } else {
             $variable = $context->symbolTable->addTemp('variable', $context);
