@@ -14,11 +14,8 @@ declare(strict_types=1);
 namespace Zephir\Test\BlackBox;
 
 use PHPUnit\Framework\TestCase;
-use Zephir\Parser\Manager;
 
 use function file_get_contents;
-use function phpversion;
-use function putenv;
 use function str_replace;
 
 /**
@@ -159,7 +156,6 @@ final class Issue2824AllCapsTest extends TestCase
     protected function tearDown(): void
     {
         $this->tearDownZephirRunner();
-        putenv('ZEPHIR_FORCE_PHP_PARSER');
     }
 
     public function testAllCapsClassNameCompilesEverywhere(): void
@@ -186,21 +182,6 @@ final class Issue2824AllCapsTest extends TestCase
         $qualified = (string) file_get_contents($this->projectDir . '/ext/stub/user.zep.c');
 
         $this->assertSame($qualified, $allCaps);
-    }
-
-    public function testExtensionParserAgrees(): void
-    {
-        $version = phpversion('zephir_parser');
-        if (!Manager::isExtensionUsable($version === false ? null : $version)) {
-            $this->markTestSkipped('Needs ext-zephir_parser >= ' . Manager::MINIMUM_PARSER_VERSION . '.');
-        }
-
-        [, $fromExtension] = $this->generateUser();
-
-        putenv('ZEPHIR_FORCE_PHP_PARSER=1');
-        [, $fromPurePhp] = $this->generateUser();
-
-        $this->assertSame($fromPurePhp, $fromExtension);
     }
 
     /**

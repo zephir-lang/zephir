@@ -29,7 +29,7 @@ function _zephir_completion() {
 
   local cur="${COMP_WORDS[COMP_CWORD]}"
   local commands="api build clean compile fullclean generate help"
-  commands+=" init install list stubs"
+  commands+=" init install lint list stubs test"
 
   if [[ $COMP_CWORD -gt 1 ]]
   then
@@ -50,6 +50,9 @@ function _zephir_completion() {
           COMPREPLY=( $( compgen -W "${opts}" -- "${cur}" ) )
         fi
       done
+    elif [[ "$first" == "lint" || "$first" == "test" ]]
+    then
+      COMPREPLY=( $( compgen -f -- "${cur}" ) )
     else
       COMPREPLY+=( $( compgen -W "namespace" -- "${cur}" ) )
     fi

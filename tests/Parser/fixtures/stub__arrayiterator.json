@@ -259,7 +259,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__arrayiterator.zep",
                                 "line": 24,
                                 "char": 2
@@ -315,7 +314,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__arrayiterator.zep",
                                 "line": 29,
                                 "char": 2
@@ -439,7 +437,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayiterator.zep",
                                 "line": 39,
                                 "char": 2

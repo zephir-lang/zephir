@@ -73,7 +73,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 15,
@@ -84,7 +83,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 15,
@@ -108,7 +106,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 20,
@@ -119,7 +116,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 20,
@@ -673,7 +669,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 57,
@@ -684,7 +679,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__mcallinternal.zep",
                             "line": 57,
@@ -725,7 +719,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__mcallinternal.zep",
                                 "line": 58,
                                 "char": 2
@@ -933,7 +926,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__mcallinternal.zep",
                                 "line": 63,
                                 "char": 2

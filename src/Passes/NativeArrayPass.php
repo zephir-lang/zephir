@@ -13,8 +13,11 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Zephir\Call;
 use Zephir\StatementsBlock;
 
+use function array_column;
+use function array_fill_keys;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -100,6 +103,14 @@ final class NativeArrayPass
     private array $tainted = [];
 
     /**
+     * Names whose array may have an element that is a reference, by name. An
+     * array from somewhere else, such as a parameter, may bring one along.
+     *
+     * @var array<string, true>
+     */
+    private array $shared = [];
+
+    /**
      * Whether every value this local can hold is a native array.
      *
      * A defaulted `array p = null` parameter is reported as proven and can be
@@ -112,6 +123,18 @@ final class NativeArrayPass
     public function isProvenNativeArray(string $name): bool
     {
         return isset($this->proven[$name]) && !isset($this->tainted[$name]);
+    }
+
+    /**
+     * Whether a read may borrow an element of this local. A write through a
+     * reference replaces the element in place and frees what was borrowed, even
+     * while it is used: `m()` in `a["k"]->m()` may do so.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function ownsElements(string $name): bool
+    {
+        return $this->isProvenNativeArray($name) && !isset($this->shared[$name]);
     }
 
     public function pass(StatementsBlock $block): void
@@ -138,11 +161,22 @@ final class NativeArrayPass
 
             if ('array' === ($parameter['data-type'] ?? null) && empty($parameter['reference'])) {
                 $this->proven[$name] = true;
+                $this->shared[$name] = true;
                 continue;
             }
 
             $this->tainted[$name] = true;
         }
+    }
+
+    /**
+     * @param list<string> $written the locals a reference to an element is taken of
+     *
+     * @see \Zephir\Detectors\ReferenceDetector::detectWritten()
+     */
+    public function passReferences(array $written): void
+    {
+        $this->shared += array_fill_keys($written, true);
     }
 
     /**
@@ -157,6 +191,18 @@ final class NativeArrayPass
             'list'                 => is_array($expr['left'] ?? null) && $this->isArrayExpression($expr['left']),
             default                => false,
         };
+    }
+
+    /**
+     * Whether an array expression may give an array with an element that is a
+     * reference: a cast, or a literal with `&x` in it.
+     */
+    private function mayHoldReferences(array $expr): bool
+    {
+        $expr = Call::withoutParentheses($expr);
+
+        return 'cast' === $expr['type']
+            || in_array('reference', array_column(array_column($expr['left'] ?? [], 'value'), 'type'), true);
     }
 
     private function proven(string $name): void
@@ -178,6 +224,9 @@ final class NativeArrayPass
     {
         if (null !== $expr && $this->isArrayExpression($expr)) {
             $this->proven($name);
+            if ($this->mayHoldReferences($expr)) {
+                $this->shared[$name] = true;
+            }
 
             return;
         }
@@ -293,11 +342,16 @@ final class NativeArrayPass
                 continue;
             }
 
+            $name = $assignment['variable'] ?? null;
             if (in_array($assignType, self::UPDATES_THROUGH, true)) {
+                /* `let x[] = &y;` */
+                if ('reference' === ($assignment['expr']['type'] ?? null) && is_string($name)) {
+                    $this->shared[$name] = true;
+                }
+
                 continue;
             }
 
-            $name = $assignment['variable'] ?? null;
             if (!is_string($name)) {
                 continue;
             }

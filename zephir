@@ -23,6 +23,7 @@ use Zephir\Exception\ExceptionInterface;
 use Zephir\Exception\FileSystemException;
 use Zephir\Exception\NotImplementedException;
 use Zephir\FileSystem\HardDisk;
+use Zephir\Linter;
 use Zephir\Logger\Formatter\CompilerFormatter;
 use Zephir\Os;
 use Zephir\Parser\Manager;
@@ -207,7 +208,7 @@ switch ($command) {
         if ($showHelp) {
             fwrite(STDOUT, <<<HELP
 Description:
-  Generates an HTML API based on the classes exposed in the extension.
+  Generates the API documentation of the classes exposed in the extension.
 
   Common flags are:
     -f([a-z0-9\-]+)    Enables compiler optimizations
@@ -219,6 +220,9 @@ Usage:
   api [options]
 
 Options:
+      --format=FORMAT    What to write: "html", "markdown", or "json" for one
+                         api.json, the model document of phalcon/quill.
+                         Without it the theme decides, HTML by default
   -p, --path=PATH        The API theme to be used
   -o, --output=OUTPUT    Output directory to generate theme
       --options=OPTIONS  Theme options
@@ -230,6 +234,7 @@ HELP);
         }
 
         $defaultOptions = [
+            'format'  => null,
             'path'    => null,
             'output'  => $config->get('path', 'api'),
             'options' => null,
@@ -514,6 +519,33 @@ EOT);
 
         break;
 
+    case 'lint':
+        if ($showHelp) {
+            fwrite(STDOUT, <<<HELP
+Description:
+  Checks the syntax of Zephir files without generating C code or writing any
+  file. Prints the first syntax error of every file, in the format of "php -l",
+  and exits with 1 when there is one.
+
+Usage:
+  lint [options] [<path>...]
+
+Arguments:
+  path   A file, or a directory that is searched for *.zep files. Defaults to
+         the sources of the project in the current directory
+
+Options:
+  -h, --help     Print this help message
+  -q, --quiet    Print nothing when there are no syntax errors
+
+HELP);
+            exit(0);
+        }
+
+        $paths = array_filter($params, 'is_int', ARRAY_FILTER_USE_KEY);
+
+        exit(lintSources(array_map('strval', array_slice($paths, 1))));
+
     case 'stubs':
         if ($showHelp) {
             fwrite(STDOUT, 'Generates stubs that can be used in a PHP IDE' . PHP_EOL);
@@ -589,6 +621,7 @@ Available commands:
   help       Display help for a command
   init       Initializes a Zephir extension
   install    Installs the extension in the extension directory (may require root password)
+  lint       Checks the syntax of Zephir files without writing any file
   stubs      Generates stubs that can be used in a PHP IDE
   test       Runs .zept (Zephir Test) files
 
@@ -661,6 +694,53 @@ function runZeptTests(string $path): int
     return $failed > 0 ? 1 : 0;
 }
 
+/**
+ * Checks the syntax of .zep files and prints a report like `php -l`.
+ *
+ * @param list<string> $paths Files and directories, or none for the sources of
+ *                            the project in the current directory.
+ *
+ * @return int Process exit code: 0 when every file parsed, 1 otherwise.
+ */
+function lintSources(array $paths): int
+{
+    global $compiler, $config, $parser;
+
+    $linter = new Linter($parser);
+    $broken = 0;
+
+    try {
+        $files = $linter->files([] === $paths ? [$compiler->sourceDirectory()] : $paths);
+
+        foreach ($files as $file) {
+            $error = $linter->lint($file);
+
+            if (null !== $error) {
+                $broken++;
+                fwrite(STDOUT, 'Parse error: ' . $error->getMessage() . PHP_EOL);
+            }
+        }
+    } catch (ExceptionInterface | Exception $e) {
+        fwrite(STDERR, $e->getMessage() . PHP_EOL);
+
+        return 1;
+    }
+
+    $total = count($files);
+
+    if ($broken > 0) {
+        fwrite(STDOUT, sprintf('Errors parsing %d of %d file%s', $broken, $total, 1 === $total ? '' : 's') . PHP_EOL);
+
+        return 1;
+    }
+
+    if (true !== $config->get('silent')) {
+        fwrite(STDOUT, 'No syntax errors detected in ' . (1 === $total ? $files[0] : "$total files") . PHP_EOL);
+    }
+
+    return 0;
+}
+
 function generate(bool $trace = false): bool
 {
     global $compiler;
@@ -727,7 +807,7 @@ function compile(bool $development = false, ?int $jobs = null, mixed $phpConfig 
 
 function install(bool $development = false, ?int $jobs = null): bool
 {
-    global $compiler, $config;
+    global $compiler;
 
     try {
         $installedInto = $compiler->install($development, $jobs);
@@ -751,9 +831,9 @@ function install(bool $development = false, ?int $jobs = null): bool
             : sprintf('Extension installed into %s', $installedInto),
     ];
 
-    if (!extension_loaded($config->get('namespace'))) {
-        // The installed file is named after `extension-name` where the project
-        // configures one, which is not necessarily the namespace.
+    // The extension is named after `extension-name` where the project
+    // configures one, which is not necessarily the namespace.
+    if (!extension_loaded($compiler->getExtensionFileName())) {
         $success[] = sprintf('Add "extension=%s.so" to your php.ini', $compiler->getExtensionFileName());
     }
 
@@ -768,20 +848,22 @@ function init(string $namespace): void
     global $backend, $config, $logger;
 
     $namespace = sanitizeNamespace($namespace);
+    $project   = str_replace('\\', '_', $namespace);
+    $sources   = $project . '/' . str_replace('\\', '/', $namespace);
 
     // Tell the user the name could be reserved by another extension
-    if (extension_loaded($namespace)) {
+    if (extension_loaded($project)) {
         $logger->warning('This extension can have conflicts with an existing loaded extension');
     }
 
     $config->set('namespace', $namespace);
-    $config->set('name', $namespace);
+    $config->set('name', $project);
 
-    if (!is_dir("{$namespace}/{$namespace}")) {
-        mkdir("{$namespace}/{$namespace}", 0755, true);
+    if (!is_dir($sources)) {
+        mkdir($sources, 0755, true);
     }
 
-    chdir($namespace);
+    chdir($project);
 
     // Create 'kernel'
     if (!is_dir('ext/kernel')) {
@@ -801,7 +883,11 @@ function sanitizeNamespace(string $namespace): string
         throw new RuntimeException('Not enough arguments (missing: "namespace").');
     }
 
-    $namespace = strtolower(preg_replace('/[^0-9a-zA-Z]/', '', $namespace));
+    $segments = array_map(
+        static fn (string $segment): string => strtolower(preg_replace('/[^0-9a-zA-Z]/', '', $segment)),
+        explode('\\', $namespace)
+    );
+    $namespace = implode('\\', array_filter($segments, static fn (string $segment): bool => '' !== $segment));
 
     // If sanitizing returns an empty string
     if (empty($namespace)) {

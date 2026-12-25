@@ -19,6 +19,7 @@
 #include "kernel/object.h"
 #include "kernel/fcall.h"
 #include "kernel/operators.h"
+#include "kernel/reference.h"
 
 
 /**
@@ -37,10 +38,8 @@
  *     zephir_array_isset_string_fetch(&value, container, SL("namespace"), 1)
  *     zephir_array_fetch_string(&value, container, SL("namespace"), PH_NOISY | PH_READONLY, ...)
  *
- * so if a change to those heuristics stops the promotion firing on the buggy
- * kernel, these methods stop testing anything. nativeArrayStaysReadOnly() is
- * the other side: its container is provably an array, so it must keep the
- * shortcut, and Zephir\Test\CodeGen\ReadOnlyArrayAccessTest pins that in C.
+ * No local is promoted any more (#2921), only an operand borrows, and
+ * Zephir\Test\CodeGen\ReadOnlyArrayAccessTest pins in C when it may.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2682
  */
@@ -104,7 +103,7 @@ PHP_METHOD(Stub_Issue2682, fetchReleasedEarly)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
 	if (Z_TYPE_P(container) == IS_NULL) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 52);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 50);
 		return;
 	}
 	zephir_memory_observe(&value);
@@ -150,7 +149,7 @@ PHP_METHOD(Stub_Issue2682, fetchOnly)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
 	if (Z_TYPE_P(container) == IS_NULL) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 74);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 72);
 		return;
 	}
 	zephir_memory_observe(&value);
@@ -187,11 +186,11 @@ PHP_METHOD(Stub_Issue2682, readReleasedEarly)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 4, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
 	if (Z_TYPE_P(container) == IS_NULL) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 92);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 90);
 		return;
 	}
 	zephir_memory_observe(&value);
-	zephir_array_fetch_key(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY, "stub/issue2682.zep", 95);
+	zephir_array_fetch_key(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY, "stub/issue2682.zep", 93);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -225,11 +224,11 @@ PHP_METHOD(Stub_Issue2682, plainRead)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &container);
 	if (Z_TYPE_P(container) == IS_NULL) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 107);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 105);
 		return;
 	}
 	zephir_memory_observe(&value);
-	zephir_array_fetch_key(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY, "stub/issue2682.zep", 110);
+	zephir_array_fetch_key(&value, container, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY, "stub/issue2682.zep", 108);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -328,7 +327,7 @@ PHP_METHOD(Stub_Issue2682, leakProbeControl)
 		ZVAL_LONG(&_2$$3, 64);
 		ZEPHIR_CALL_FUNCTION(&_3$$3, "str_repeat", &_4, 25, &_1$$3, &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 78, &_3$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 83, &_3$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -368,18 +367,19 @@ PHP_METHOD(Stub_Issue2682, nativeArrayStaysReadOnly)
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 1, 0, &mode_param);
 	if (mode < 0) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "Not reachable, it only moves the last call line", "stub/issue2682.zep", 173);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "Not reachable, it only moves the last call line", "stub/issue2682.zep", 171);
 		return;
 	}
 	ZEPHIR_INIT_VAR(&table);
 	zephir_create_array(&table, 1, 0);
 	zephir_array_add_key_stringl(&table, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), SL("kept"));
-	zephir_array_fetch_key(&value, &table, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY | PH_READONLY, "stub/issue2682.zep", 177);
+	zephir_memory_observe(&value);
+	zephir_array_fetch_key(&value, &table, ZEPHIR_INTERNED(_zephir_interned[0], "namespace"), PH_NOISY, "stub/issue2682.zep", 175);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&value);
+	RETURN_CCTOR(&value);
 }
 
 /**
@@ -427,48 +427,53 @@ PHP_METHOD(Stub_Issue2682, pushShared)
 	ZVAL_STR_COPY(&value_zv, value);
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 79, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_INIT_VAR(&_1);
 	array_init(&_1);
-	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 79, &key_zv, &_1);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, &key_zv, &_1);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_read_property_cached(&_2, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 79, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_2, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&alias);
-	zephir_array_fetch(&alias, &_2, &key_zv, PH_NOISY, "stub/issue2682.zep", 200);
+	zephir_array_fetch(&alias, &_2, &key_zv, PH_NOISY, "stub/issue2682.zep", 198);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_3);
-	_4 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 79, &_3);
+	_4 = zephir_fetch_property_dim_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, &_3);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_memory_observe(&_5);
-	zephir_array_fetch(&_5, _4, &key_zv, PH_NOISY | PH_WRITE, "stub/issue2682.zep", 202);
+	zephir_array_fetch(&_5, _4, &key_zv, PH_NOISY | PH_WRITE, "stub/issue2682.zep", 200);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_5);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 47, &_5, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_5, &value_zv);
+	zephir_reference_release(&_5);
 	zephir_check_call_status();
 	zephir_create_array(return_value, 2, 0);
-	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 79, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_6, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "shelf"), 84, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	zephir_memory_observe(&_7);
-	zephir_array_fetch(&_7, &_6, &key_zv, PH_NOISY, "stub/issue2682.zep", 204);
+	zephir_array_fetch(&_7, &_6, &key_zv, PH_NOISY, "stub/issue2682.zep", 202);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -506,15 +511,20 @@ PHP_METHOD(Stub_Issue2682, pushIntoDefault)
 	zephir_memory_observe(&value_zv);
 	ZVAL_STR_COPY(&value_zv, value);
 	zephir_memory_observe(&_0);
-	_1 = zephir_fetch_property_write_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "defaults"), 80, &_0);
+	_1 = zephir_fetch_property_dim_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "defaults"), 85, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_memory_observe(&_2);
-	zephir_array_fetch_key(&_2, _1, ZEPHIR_INTERNED(_zephir_interned[1], "bucket"), PH_NOISY | PH_WRITE, "stub/issue2682.zep", 215);
+	zephir_array_fetch_key(&_2, _1, ZEPHIR_INTERNED(_zephir_interned[1], "bucket"), PH_NOISY | PH_WRITE, "stub/issue2682.zep", 213);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_2);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 47, &_2, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_2, &value_zv);
+	zephir_reference_release(&_2);
 	zephir_check_call_status();
 	RETURN_MM_MEMBER_TYPED(getThis(), "defaults", IS_ARRAY);
 }
@@ -548,17 +558,18 @@ PHP_METHOD(Stub_Issue2682, pushIntoContainer)
 	zephir_memory_observe(&value_zv);
 	ZVAL_STR_COPY(&value_zv, value);
 	if (Z_TYPE_P(container) == IS_NULL) {
-		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 229);
+		ZEPHIR_THROW_EXCEPTION_DEBUG_STR(spl_ce_RuntimeException, "A container is required", "stub/issue2682.zep", 227);
 		return;
 	}
 	zephir_memory_observe(&_0);
-	zephir_array_fetch_key(&_0, container, ZEPHIR_INTERNED(_zephir_interned[0], "bucket"), PH_NOISY | PH_WRITE, "stub/issue2682.zep", 232);
+	zephir_array_fetch_key(&_0, container, ZEPHIR_INTERNED(_zephir_interned[0], "bucket"), PH_NOISY | PH_WRITE, "stub/issue2682.zep", 230);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZEPHIR_MAKE_WRITE_REF(&_0);
-	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 47, &_0, &value_zv);
+	ZEPHIR_CALL_FUNCTION(NULL, "array_push", NULL, 49, &_0, &value_zv);
+	zephir_reference_release(&_0);
 	zephir_check_call_status();
 	RETURN_MM_BOOL(1);
 }

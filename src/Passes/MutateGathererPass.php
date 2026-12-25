@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Zephir\Passes;
 
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\StatementsBlock;
 
 use const PHP_EOL;
@@ -132,7 +133,14 @@ class MutateGathererPass
             case 'static-constant-access':
             case 'closure':
             case 'closure-arrow':
+                break;
+
             case 'reference':
+                if ('variable' === $expression['left']['type']) {
+                    $this->increaseMutations($expression['left']['value']);
+                } else {
+                    $this->passExpression($expression['left']);
+                }
                 break;
 
             case 'sub':
@@ -158,6 +166,7 @@ class MutateGathererPass
             case 'bitwise_shiftright':
             case 'irange':
             case 'erange':
+            case 'coalesce':
                 $this->passExpression($expression['left']);
                 $this->passExpression($expression['right']);
                 break;
@@ -196,9 +205,18 @@ class MutateGathererPass
             case 'clone':
             case 'likely':
             case 'unlikely':
-            case 'ternary':
-                /* do special pass later */
                 $this->passExpression($expression['left']);
+                break;
+
+            case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+                break;
+
+            case 'short-ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
                 break;
 
             case 'fetch':
@@ -242,9 +260,7 @@ class MutateGathererPass
 
             /**
              * Destructuring (`let [a, b] = expr;`) mutates every slot of its
-             * `variables` list instead of a single `variable`. The counts matter:
-             * an array fetch is promoted to a non-tracked read-only value only
-             * when the target is mutated exactly once.
+             * `variables` list instead of a single `variable`.
              *
              * @see https://github.com/zephir-lang/zephir/issues/2496
              */
@@ -259,6 +275,14 @@ class MutateGathererPass
             }
 
             $this->increaseMutations($assignment['variable']);
+
+            /**
+             * `let x ??= v;` also keeps the value `x` had, so it is never the
+             * only write, which may borrow what it assigns.
+             */
+            if ('coalesce-assign' === ($assignment['operator'] ?? null)) {
+                $this->increaseMutations($assignment['variable']);
+            }
         }
     }
 
@@ -356,7 +380,7 @@ class MutateGathererPass
 
                 case 'for':
                     if (isset($statement['expr'])) {
-                        $this->passExpression($statement['expr']);
+                        $this->passExpression(ReferenceDetector::loopSource($statement));
                     }
                     if (isset($statement['value'])) {
                         $this->increaseMutations($statement['value']);

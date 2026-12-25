@@ -32,7 +32,6 @@
                             "name": "flag",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 12,
@@ -80,7 +79,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 12,
                                 "char": 51
@@ -88,7 +86,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 13,
                                 "char": 5
@@ -116,7 +113,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 17,
@@ -144,7 +140,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 17,
                                 "char": 55
@@ -152,7 +147,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 17,
                                 "char": 64
@@ -160,7 +154,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 18,
                                 "char": 5
@@ -188,7 +181,6 @@
                             "name": "flag",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 22,
@@ -286,7 +278,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 27,
@@ -375,7 +366,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 28,
                                 "char": 5
@@ -403,7 +393,6 @@
                             "name": "flag",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 32,
@@ -466,7 +455,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 33,
                                 "char": 5
@@ -494,7 +482,6 @@
                             "name": "flag",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 37,
@@ -542,7 +529,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 37,
                                 "char": 55
@@ -550,7 +536,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "object",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 38,
                                 "char": 5
@@ -578,7 +563,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2428.zep",
                             "line": 47,
@@ -607,7 +591,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 47,
                                 "char": 53
@@ -615,7 +598,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2428.zep",
                                 "line": 48,
                                 "char": 5

@@ -29,8 +29,8 @@ use function in_array;
  *
  * Every non-skipped slot is compiled as the equivalent indexed read
  * (`let a = source[0];`), which emits one `zephir_array_fetch_long()` per slot
- * and inherits type coercion, memory tracking and read-only promotion from the
- * regular array-access path.
+ * and inherits type coercion and memory tracking from the regular array-access
+ * path.
  *
  * The right-hand side is compiled once by LetStatement and only referenced from
  * here, so it is evaluated exactly once no matter how many slots there are.
@@ -70,11 +70,13 @@ class Destructure
             );
 
             /**
-             * A superglobal is assigned to the global, as `let` assigns it.
+             * A superglobal is assigned to the global and a reference to what
+             * it refers to, as `let` assigns them.
              *
+             * @see https://github.com/zephir-lang/zephir/issues/609
              * @see https://github.com/zephir-lang/zephir/issues/2856
              */
-            if ($target->isSuperGlobal()) {
+            if ($target->isSuperGlobal() || $compilationContext->symbolTable->isAliased($target)) {
                 (new LetStatement(['assignments' => [$statement]]))->compile($compilationContext);
                 continue;
             }

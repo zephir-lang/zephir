@@ -61,11 +61,15 @@ trait TypeRenderer
                 : $node['cast']['value'];
         }
 
-        if (!isset($node['data-type'])) {
-            return null;
-        }
+        return isset($node['data-type']) ? $this->phpTypeName($node['data-type']) : null;
+    }
 
-        switch ($node['data-type']) {
+    /**
+     * The PHP spelling of a Zephir type keyword, or null when it has none.
+     */
+    private function phpTypeName(string $dataType): ?string
+    {
+        switch ($dataType) {
             case 'array':
                 return 'array';
             case 'object':

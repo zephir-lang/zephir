@@ -54,7 +54,6 @@
                             "name": "cipher",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -85,7 +84,6 @@
                             "name": "rounds",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "static-constant-access",
                                 "left": {
@@ -207,7 +205,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__constantparameterdefault.zep",
                                 "line": 28,
                                 "char": 5
@@ -263,7 +260,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__constantparameterdefault.zep",
                                 "line": 33,
                                 "char": 5

@@ -38,14 +38,16 @@ use Zephir\StatementsBlock;
 use function array_filter;
 use function array_values;
 use function count;
-use function explode;
 use function gettype;
 use function ltrim;
 use function metaphone;
 use function method_exists;
 use function sprintf;
 use function str_replace;
+use function str_starts_with;
+use function strlen;
 use function strtolower;
+use function substr;
 
 use const DIRECTORY_SEPARATOR;
 use const PHP_VERSION_ID;
@@ -310,11 +312,11 @@ final class Definition extends AbstractDefinition
                     'name'      => $row->getName(),
                     'const'     => 0,
                     'data-type' => 'variable',
-                    'mandatory' => !$row->isOptional(),
                     'variadic'  => $row->isVariadic(),
+                    'reference' => $row->isPassedByReference(),
                 ];
 
-                if (!$params['mandatory']) {
+                if ($row->isOptional()) {
                     try {
                         $params['default'] = $row->getDefaultValue();
                     } catch (ReflectionException $e) {
@@ -717,7 +719,8 @@ final class Definition extends AbstractDefinition
 
         $this->setupOptimizedMethods($compilationContext);
 
-        $namespace = str_replace('\\', '_', $compilationContext->config->get('namespace'));
+        // C symbols are lower case, whatever the case of the configured namespace.
+        $namespace = strtolower(str_replace('\\', '_', $compilationContext->config->get('namespace')));
 
         $flags = '0';
         if ($this->isAbstract()) {
@@ -1174,7 +1177,10 @@ final class Definition extends AbstractDefinition
             /**
              * Automatically add the external header
              */
-            $compilationContext->headersManager->add($this->getExternalHeader(), HeadersManager::POSITION_LAST);
+            $compilationContext->headersManager->add(
+                $this->getExternalHeader($this->compiler->getExternalExtension($this->namespace)),
+                HeadersManager::POSITION_LAST
+            );
         }
 
         return strtolower(str_replace('\\', '_', $this->namespace) . '_' . $this->name) . '_ce';
@@ -1276,14 +1282,15 @@ final class Definition extends AbstractDefinition
     }
 
     /**
-     * Returns an absolute location to the class header.
+     * Returns the location of the class header, as the extension defining the
+     * class installs it.
+     *
+     * @param string $extension The directory its headers are installed in
      */
-    public function getExternalHeader(): string
+    public function getExternalHeader(string $extension): string
     {
-        $parts = explode('\\', $this->namespace);
-
         return 'ext/' . strtolower(
-            $parts[0] . DIRECTORY_SEPARATOR . str_replace(
+            $extension . DIRECTORY_SEPARATOR . str_replace(
                 '\\',
                 DIRECTORY_SEPARATOR,
                 $this->namespace
@@ -1479,11 +1486,11 @@ final class Definition extends AbstractDefinition
      */
     public function getSCName(string $namespace): string
     {
-        return str_replace(
-            $namespace . '_',
-            '',
-            strtolower(str_replace('\\', '_', $this->namespace) . '_' . $this->name)
-        );
+        $name   = strtolower($this->getCNamespace() . '_' . $this->name);
+        $prefix = $namespace . '_';
+
+        // Only in front: `main_` is also a part of `main_domain_x`.
+        return str_starts_with($name, $prefix) ? substr($name, strlen($prefix)) : $name;
     }
 
     /**

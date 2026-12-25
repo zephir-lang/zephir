@@ -117,11 +117,6 @@ final class Issue2857Test extends TestCase
             {
                 return ratio;
             }
-
-            public function strictBool(bool! flag = true) -> bool
-            {
-                return flag;
-            }
         }
         ZEP;
 
@@ -185,19 +180,6 @@ final class Issue2857Test extends TestCase
         string $default
     ): void {
         $this->assertStringNotContainsString('if (!' . $name . '_param)', $this->methodBody($method));
-    }
-
-    public function testStrictOptionalScalarIsDeclaredWithItsDefault(): void
-    {
-        $this->assertMatchesRegularExpression('/^\tzend_bool [^;]*\bflag = 1[,;]/m', $this->methodBody('strictBool'));
-    }
-
-    public function testStrictOptionalScalarKeepsItsTypeCheck(): void
-    {
-        $this->assertStringContainsString(
-            'Z_TYPE_P(flag_param) != IS_TRUE',
-            $this->methodBody('strictBool'),
-        );
     }
 
     /**

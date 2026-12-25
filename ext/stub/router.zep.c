@@ -150,12 +150,12 @@ PHP_METHOD(Stub_Router, __construct)
 	}
 	ZEPHIR_INIT_VAR(&_5);
 	array_init(&_5);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_params"), 171, &_5);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_params"), 204, &_5);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_routes"), 172, &routes);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_routes"), 205, &routes);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -179,7 +179,7 @@ PHP_METHOD(Stub_Router, setDI)
 		Z_PARAM_OBJECT_OF_CLASS(dependencyInjector, stub_diinterface_ce)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &dependencyInjector);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_dependencyInjector"), 173, dependencyInjector);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_dependencyInjector"), 206, dependencyInjector);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -222,7 +222,7 @@ PHP_METHOD(Stub_Router, getRewriteUri)
 	zephir_get_global_fast(&_SERVER, ZEPHIR_INTERNED(_zephir_interned[4], "_SERVER"));
 	zephir_get_global_fast(&_GET, ZEPHIR_INTERNED(_zephir_interned[3], "_GET"));
 
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_uriSource"), 174, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_uriSource"), 207, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -288,7 +288,7 @@ PHP_METHOD(Stub_Router, setUriSource)
 		Z_PARAM_ZVAL(uriSource)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &uriSource);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_uriSource"), 174, uriSource);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_uriSource"), 207, uriSource);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -312,7 +312,7 @@ PHP_METHOD(Stub_Router, removeExtraSlashes)
 		Z_PARAM_ZVAL(remove)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &remove);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_removeExtraSlashes"), 175, remove);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_removeExtraSlashes"), 208, remove);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -336,7 +336,7 @@ PHP_METHOD(Stub_Router, setDefaultNamespace)
 		Z_PARAM_ZVAL(namespaceName)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &namespaceName);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultNamespace"), 176, namespaceName);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultNamespace"), 209, namespaceName);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -360,7 +360,7 @@ PHP_METHOD(Stub_Router, setDefaultModule)
 		Z_PARAM_ZVAL(moduleName)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &moduleName);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultModule"), 177, moduleName);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultModule"), 210, moduleName);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -384,7 +384,7 @@ PHP_METHOD(Stub_Router, setDefaultController)
 		Z_PARAM_ZVAL(controllerName)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &controllerName);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultController"), 178, controllerName);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultController"), 211, controllerName);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -408,7 +408,7 @@ PHP_METHOD(Stub_Router, setDefaultAction)
 		Z_PARAM_ZVAL(actionName)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &actionName);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultAction"), 179, actionName);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_defaultAction"), 212, actionName);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -462,7 +462,7 @@ PHP_METHOD(Stub_Router, setDefaults)
 		return;
 	}
 	if (_0) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_defaultNamespace"), 176, &namespaceName);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_defaultNamespace"), 209, &namespaceName);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -475,7 +475,7 @@ PHP_METHOD(Stub_Router, setDefaults)
 		return;
 	}
 	if (_1) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_defaultModule"), 177, &module);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_defaultModule"), 210, &module);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -488,7 +488,7 @@ PHP_METHOD(Stub_Router, setDefaults)
 		return;
 	}
 	if (_2) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "_defaultController"), 178, &controller);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "_defaultController"), 211, &controller);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -501,7 +501,7 @@ PHP_METHOD(Stub_Router, setDefaults)
 		return;
 	}
 	if (_3) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[7], "_defaultAction"), 179, &action);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[7], "_defaultAction"), 212, &action);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -514,7 +514,7 @@ PHP_METHOD(Stub_Router, setDefaults)
 		return;
 	}
 	if (_4) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultParams"), 180, &params);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultParams"), 213, &params);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -636,7 +636,7 @@ PHP_METHOD(Stub_Router, handle)
 	} else {
 		ZEPHIR_CPY_WRT(&realUri, uri);
 	}
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_removeExtraSlashes"), 175, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_removeExtraSlashes"), 208, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -660,24 +660,24 @@ PHP_METHOD(Stub_Router, handle)
 	ZEPHIR_INIT_VAR(&matches);
 	ZVAL_NULL(&matches);
 	if (0) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$true);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$true);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} else {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$false);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$false);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "_matchedRoute"), 182, &__$null);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "_matchedRoute"), 215, &__$null);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_routes"), 172, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_1, this_ptr, ZEPHIR_INTERNED(_zephir_interned[3], "_routes"), 205, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -700,7 +700,7 @@ PHP_METHOD(Stub_Router, handle)
 			zephir_check_call_status();
 			if (Z_TYPE_P(&methods) != IS_NULL) {
 				if (Z_TYPE_P(&request) == IS_NULL) {
-					zephir_read_property_cached(&_6$$9, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_dependencyInjector"), 173, PH_NOISY_CC | PH_READONLY);
+					zephir_read_property_cached(&_6$$9, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_dependencyInjector"), 206, PH_NOISY_CC | PH_READONLY);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
@@ -726,7 +726,7 @@ PHP_METHOD(Stub_Router, handle)
 			if (Z_TYPE_P(&hostname) != IS_NULL) {
 				if (Z_TYPE_P(&request) == IS_NULL) {
 					ZEPHIR_OBS_NVAR(&dependencyInjector);
-					zephir_read_property_cached(&dependencyInjector, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_dependencyInjector"), 173, PH_NOISY_CC);
+					zephir_read_property_cached(&dependencyInjector, this_ptr, ZEPHIR_INTERNED(_zephir_interned[4], "_dependencyInjector"), 206, PH_NOISY_CC);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
@@ -781,6 +781,7 @@ PHP_METHOD(Stub_Router, handle)
 			ZEPHIR_CALL_METHOD_CACHED(&pattern, &route, "getCompiledPattern", &_zephir_call_cache[8]);
 			zephir_check_call_status();
 			if (zephir_memnstr_str(&pattern, SL("^"), "stub/router.zep", 399)) {
+				ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 				ZEPHIR_INIT_NVAR(&routeFound);
 				zephir_preg_match(&routeFound, &pattern, &handledUri, &matches, 0, NULL, NULL);
 				if (UNEXPECTED(EG(exception))) {
@@ -868,13 +869,13 @@ PHP_METHOD(Stub_Router, handle)
 						ZEPHIR_MM_RESTORE();
 						return;
 					}
-					zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "_matches"), 183, &matches);
+					zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[5], "_matches"), 216, &matches);
 					if (UNEXPECTED(EG(exception))) {
 						ZEPHIR_MM_RESTORE();
 						return;
 					}
 				}
-				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "_matchedRoute"), 182, &route);
+				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[2], "_matchedRoute"), 215, &route);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -889,13 +890,13 @@ PHP_METHOD(Stub_Router, handle)
 	}
 	if (zephir_is_true(&routeFound)) {
 		if (1) {
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$true);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$true);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 		} else {
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$false);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$false);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -903,13 +904,13 @@ PHP_METHOD(Stub_Router, handle)
 		}
 	} else {
 		if (0) {
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$true);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$true);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
 		} else {
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 181, &__$false);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "_wasMatched"), 214, &__$false);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -918,7 +919,7 @@ PHP_METHOD(Stub_Router, handle)
 	}
 	if (!(zephir_is_true(&routeFound))) {
 		zephir_memory_observe(&notFoundPaths);
-		zephir_read_property_cached(&notFoundPaths, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "_notFoundPaths"), 184, PH_NOISY_CC);
+		zephir_read_property_cached(&notFoundPaths, this_ptr, ZEPHIR_INTERNED(_zephir_interned[6], "_notFoundPaths"), 217, PH_NOISY_CC);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -938,7 +939,7 @@ PHP_METHOD(Stub_Router, handle)
 		}
 		if (_21$$39) {
 			if (!(zephir_is_numeric(&vnamespace))) {
-				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 185, &vnamespace);
+				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 218, &vnamespace);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -950,12 +951,12 @@ PHP_METHOD(Stub_Router, handle)
 				return;
 			}
 		} else {
-			zephir_read_property_cached(&_22$$42, this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultNamespace"), 176, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_22$$42, this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultNamespace"), 209, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 185, &_22$$42);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 218, &_22$$42);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -969,7 +970,7 @@ PHP_METHOD(Stub_Router, handle)
 		}
 		if (_23$$39) {
 			if (!(zephir_is_numeric(&module))) {
-				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 186, &module);
+				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 219, &module);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -981,12 +982,12 @@ PHP_METHOD(Stub_Router, handle)
 				return;
 			}
 		} else {
-			zephir_read_property_cached(&_24$$45, this_ptr, ZEPHIR_INTERNED(_zephir_interned[12], "_defaultModule"), 177, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_24$$45, this_ptr, ZEPHIR_INTERNED(_zephir_interned[12], "_defaultModule"), 210, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 186, &_24$$45);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 219, &_24$$45);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -1000,7 +1001,7 @@ PHP_METHOD(Stub_Router, handle)
 		}
 		if (_25$$39) {
 			if (!(zephir_is_numeric(&controller))) {
-				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 187, &controller);
+				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 220, &controller);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -1012,12 +1013,12 @@ PHP_METHOD(Stub_Router, handle)
 				return;
 			}
 		} else {
-			zephir_read_property_cached(&_26$$48, this_ptr, ZEPHIR_INTERNED(_zephir_interned[15], "_defaultController"), 178, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_26$$48, this_ptr, ZEPHIR_INTERNED(_zephir_interned[15], "_defaultController"), 211, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 187, &_26$$48);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 220, &_26$$48);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -1031,7 +1032,7 @@ PHP_METHOD(Stub_Router, handle)
 		}
 		if (_27$$39) {
 			if (!(zephir_is_numeric(&action))) {
-				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 188, &action);
+				zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 221, &action);
 				if (UNEXPECTED(EG(exception))) {
 					ZEPHIR_MM_RESTORE();
 					return;
@@ -1043,12 +1044,12 @@ PHP_METHOD(Stub_Router, handle)
 				return;
 			}
 		} else {
-			zephir_read_property_cached(&_28$$51, this_ptr, ZEPHIR_INTERNED(_zephir_interned[18], "_defaultAction"), 179, PH_NOISY_CC | PH_READONLY);
+			zephir_read_property_cached(&_28$$51, this_ptr, ZEPHIR_INTERNED(_zephir_interned[18], "_defaultAction"), 212, PH_NOISY_CC | PH_READONLY);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
 			}
-			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 188, &_28$$51);
+			zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 221, &_28$$51);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;
@@ -1083,58 +1084,58 @@ PHP_METHOD(Stub_Router, handle)
 		} else {
 			ZEPHIR_CPY_WRT(&paramsMerge, &parts);
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[20], "_params"), 171, &paramsMerge);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[20], "_params"), 204, &paramsMerge);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} else {
-		zephir_read_property_cached(&_30$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultNamespace"), 176, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_30$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[9], "_defaultNamespace"), 209, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 185, &_30$$56);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[8], "_namespace"), 218, &_30$$56);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_31$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[12], "_defaultModule"), 177, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_31$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[12], "_defaultModule"), 210, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 186, &_31$$56);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[11], "_module"), 219, &_31$$56);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_32$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[15], "_defaultController"), 178, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_32$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[15], "_defaultController"), 211, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 187, &_32$$56);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[14], "_controller"), 220, &_32$$56);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_33$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[18], "_defaultAction"), 179, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_33$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[18], "_defaultAction"), 212, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 188, &_33$$56);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[17], "_action"), 221, &_33$$56);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_read_property_cached(&_34$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[21], "_defaultParams"), 180, PH_NOISY_CC | PH_READONLY);
+		zephir_read_property_cached(&_34$$56, this_ptr, ZEPHIR_INTERNED(_zephir_interned[21], "_defaultParams"), 213, PH_NOISY_CC | PH_READONLY);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[20], "_params"), 171, &_34$$56);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[20], "_params"), 204, &_34$$56);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -1198,7 +1199,7 @@ PHP_METHOD(Stub_Router, add)
 	zephir_constructor_finish(&_0);
 	ZEPHIR_CPY_WRT(&route, &_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, &route);
+	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, &route);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1590,7 +1591,7 @@ PHP_METHOD(Stub_Router, mount)
 		}
 	}
 	zephir_memory_observe(&routes);
-	zephir_read_property_cached(&routes, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, PH_NOISY_CC);
+	zephir_read_property_cached(&routes, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, PH_NOISY_CC);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1598,13 +1599,13 @@ PHP_METHOD(Stub_Router, mount)
 	if (Z_TYPE_P(&routes) == IS_ARRAY) {
 		ZEPHIR_INIT_VAR(&_8$$9);
 		zephir_fast_array_merge(&_8$$9, &routes, &groupRoutes);
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, &_8$$9);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, &_8$$9);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
 	} else {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, &groupRoutes);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, &groupRoutes);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;
@@ -1636,7 +1637,7 @@ PHP_METHOD(Stub_Router, notFound)
 			return;
 		}
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_notFoundPaths"), 184, paths);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_notFoundPaths"), 217, paths);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -1661,7 +1662,7 @@ PHP_METHOD(Stub_Router, clear)
 
 	ZEPHIR_INIT_VAR(&_0);
 	array_init(&_0);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, &_0);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, &_0);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1799,7 +1800,7 @@ PHP_METHOD(Stub_Router, getRouteById)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_fetch_params(1, 1, 0, &id);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
@@ -1868,7 +1869,7 @@ PHP_METHOD(Stub_Router, getRouteByName)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 5, __func__);
 	zephir_fetch_params(1, 1, 0, &name);
-	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 172, PH_NOISY_CC | PH_READONLY);
+	zephir_read_property_cached(&_0, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "_routes"), 205, PH_NOISY_CC | PH_READONLY);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

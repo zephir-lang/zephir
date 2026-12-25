@@ -48,7 +48,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1628.zep",
                                 "line": 9,
                                 "char": 5

@@ -42,12 +42,12 @@ class OoParams
 		return someList;
 	}
 
-	public function setStrictAge(int! age)
+	public function setStrictAge(int age)
 	{
 		return age;
 	}
 
-	public function setStrictAverage(double! average)
+	public function setStrictAverage(double average)
 	{
 		return average;
 	}
@@ -57,7 +57,7 @@ class OoParams
 		return this->setStrictName(12345);
 	}
 
-	public function setStrictName(string! name) -> string
+	public function setStrictName(string name) -> string
 	{
 		return name;
 	}
@@ -67,7 +67,7 @@ class OoParams
 		return enabled;
 	}
 
-	public function setStrictList(array! someList)
+	public function setStrictList(array someList)
 	{
 		return someList;
 	}

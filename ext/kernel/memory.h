@@ -77,6 +77,8 @@ void zephir_create_symbol_table(zephir_method_globals *g);
 
 #define ZEPHIR_CREATE_SYMBOL_TABLE() zephir_create_symbol_table(ZEPHIR_METHOD_GLOBALS_PTR);
 
+void zephir_read_symbol(zval *return_value, zval *key_name);
+void zephir_read_symbol_key(zval *return_value, zend_string *name);
 int zephir_set_symbol(zval *key_name, zval *value);
 int zephir_set_symbol_str(const char *key_name, size_t key_length, zval *value);
 int zephir_set_symbol_op(zval *key_name, zval *value, binary_op_type op);
@@ -133,8 +135,8 @@ int zephir_set_symbol_key_op(zend_string *name, zval *value, binary_op_type op);
 			Z_DELREF_P(z); \
 		} else {\
 			zval_ptr_dtor(z); \
-			ZVAL_NULL(z); \
 		} \
+		ZVAL_NULL(z); \
 	} else { \
 		zephir_memory_observe(z); \
 	}

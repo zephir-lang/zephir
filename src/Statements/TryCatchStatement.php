@@ -18,6 +18,7 @@ use Zephir\Exception\CompilerException;
 use Zephir\Expression\Builder\BuilderFactory;
 use Zephir\Expression\Builder\Operators\BinaryOperator;
 use Zephir\StatementsBlock;
+use Zephir\Traits\VariablesTrait;
 use Zephir\Variable\Globals;
 
 use function array_merge;
@@ -28,6 +29,8 @@ use function count;
  */
 class TryCatchStatement extends StatementAbstract
 {
+    use VariablesTrait;
+
     public function compile(CompilationContext $compilationContext): void
     {
         $codePrinter = $compilationContext->codePrinter;
@@ -46,6 +49,9 @@ class TryCatchStatement extends StatementAbstract
         $codePrinter->outputBlankLine();
         $codePrinter->output('/* try_start_' . $currentTryCatch . ': */');
         $codePrinter->outputBlankLine();
+
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $mark        = $temporaries->mark();
 
         if (isset($this->statement['statements'])) {
             $st = new StatementsBlock($this->statement['statements']);
@@ -69,6 +75,7 @@ class TryCatchStatement extends StatementAbstract
              */
             $codePrinter->output('if (EG(exception)) {');
             $codePrinter->increaseLevel();
+            $temporaries->releaseAll($mark, $compilationContext);
 
             $exc_var = $compilationContext->symbolTable->getTempVariableForWrite(
                 'variable',
@@ -97,10 +104,11 @@ class TryCatchStatement extends StatementAbstract
                         $compilationContext,
                         $catch['variable']
                     );
+                    $this->checkVariableReadOnly($catch['variable']['value'], $variable, $catch['variable']);
                     if ('variable' != $variable->getType()) {
                         throw new CompilerException(
                             'Only dynamic variables can be used to catch exceptions',
-                            $catch['exception']
+                            $catch['variable']
                         );
                     }
                 } else {
@@ -111,8 +119,25 @@ class TryCatchStatement extends StatementAbstract
                     );
                 }
 
+                /**
+                 * A reference is assigned as `let` assigns it.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/609
+                 */
+                $assignReferenceStmt = [];
+                if ($compilationContext->symbolTable->isAliased($variable)) {
+                    $variable              = $compilationContext->symbolTable->addTemp('variable', $compilationContext);
+                    $assignReferenceStmt[] = $exprBuilder->statements()->let([
+                        $exprBuilder->operators()->assignVariable(
+                            $catch['variable']['value'],
+                            $exprBuilder->variable($variable->getName())
+                        ),
+                    ]);
+                }
+
                 $assignExceptionVarStmt = $exprBuilder->statements()->rawC(
-                    'ZEPHIR_CPY_WRT(&' . $variable->getName() . ', &' . $exc_var->getName() . ');'
+                    'ZEPHIR_CPY_WRT(' . $compilationContext->backend->getVariableCode($variable)
+                    . ', &' . $exc_var->getName() . ');'
                 );
 
                 /**
@@ -120,6 +145,16 @@ class TryCatchStatement extends StatementAbstract
                  */
                 $variable->setIsInitialized(true, $compilationContext);
                 $variable->setMustInitNull(true);
+                /**
+                 * The copy above puts the variable into the memory frame, so
+                 * a later assignment must not do it again.
+                 */
+                $variable->increaseVariantIfNull();
+                /**
+                 * From here on it may hold the exception instead of an object
+                 * of the class it was declared with or assigned before.
+                 */
+                $variable->overrideClassTypes([]);
 
                 /**
                  * Check if any of the classes in the catch block match the thrown exception
@@ -140,6 +175,7 @@ class TryCatchStatement extends StatementAbstract
                                                          $exprBuilder->statements()->rawC('zend_clear_exception();'),
                                                          $assignExceptionVarStmt,
                                                      ],
+                                                     $assignReferenceStmt,
                                                      $catch['statements'] ?? []
                                                  )
                                              )

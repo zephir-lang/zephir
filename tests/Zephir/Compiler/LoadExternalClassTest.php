@@ -90,6 +90,57 @@ final class LoadExternalClassTest extends TestCase
         $this->assertTrue($compiler->isClass('acme\support\externalthing'));
     }
 
+    /**
+     * The namespace went into a regular expression as it is, where `\S` stands
+     * for a character class and `\F` is an error.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1883
+     */
+    public function testResolvesADependencyOnASubNamespace(): void
+    {
+        $compiler = $this->createCompiler();
+        $compiler->addExternalDependency('Acme\Support', $this->externalLocation());
+        $compiler->addExternalDependency('Acme\First', $this->externalLocation());
+
+        $this->assertTrue($compiler->isClass('Acme\Support\ExternalThing'));
+        $this->assertFalse($compiler->isInterface('Acme\First\DoesNotExist'));
+        $this->assertFalse($compiler->isClass('Acme\Supported\ExternalThing'));
+    }
+
+    /**
+     * The headers of an extension are installed in a directory named after it.
+     *
+     * @dataProvider externalExtensionProvider
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1883
+     */
+    public function testFindsTheExtensionOfAnExternalClass(string $dependency, ?array $config, string $expected): void
+    {
+        if (null !== $config) {
+            file_put_contents($this->outputBase . '/config.json', json_encode($config));
+        }
+
+        $compiler = $this->createCompiler();
+        $compiler->addExternalDependency($dependency, $this->outputBase);
+
+        $this->assertSame($expected, $compiler->getExternalExtension('Main\First\Domain'));
+    }
+
+    public static function externalExtensionProvider(): array
+    {
+        return [
+            'one segment, no config.json'  => ['Main', null, 'main'],
+            'sub namespace, no config.json' => ['Main\First', null, 'main_first'],
+            'from its config.json'         => ['Main', ['namespace' => 'main\first'], 'main_first'],
+            'its extension name'           => [
+                'Main\First',
+                ['namespace' => 'Main\First', 'extension-name' => 'main-one'],
+                'main_one',
+            ],
+            'config.json of something else' => ['Main\First', ['namespace' => 'other'], 'main_first'],
+        ];
+    }
+
     private function createCompiler(): Compiler
     {
         $logger          = new TestLogger();

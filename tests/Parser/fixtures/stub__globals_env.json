@@ -25,7 +25,6 @@
                             "name": "name",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__globals_env.zep",
                             "line": 6,
@@ -105,7 +104,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__globals_env.zep",
                                 "line": 7,
                                 "char": 2

@@ -96,4 +96,20 @@ final class DocblockTest extends TestCase
 
         $this->assertSame($expected, $this->docblock->__toString());
     }
+
+    public function testShouldGenerateEveryLine(): void
+    {
+        $this->docblock->setSummary("One\ntwo.");
+        $this->docblock->setDescription("Three:\n    four");
+        $this->docblock->addAnnotation(new Annotation('return', "int\nthe number"));
+
+        $this->assertSame(
+            str_replace(
+                "\n",
+                PHP_EOL,
+                "**\n * One\n * two.\n *\n *\n * Three:\n *     four\n *\n * @return int\n * the number\n *"
+            ),
+            $this->docblock->generate()
+        );
+    }
 }

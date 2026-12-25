@@ -32,7 +32,6 @@
                             "name": "path",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__regexdna.zep",
                             "line": 11,

@@ -5,7 +5,7 @@ namespace Stub;
 
 class DynamicSymbolExport
 {
-	public function renderWithLiteralName(string! templatePath, var value) -> var
+	public function renderWithLiteralName(string templatePath, var value) -> var
 	{
 		create_symbol_table();
 
@@ -14,7 +14,7 @@ class DynamicSymbolExport
 		return require templatePath;
 	}
 
-	public function renderWithVariableName(string! templatePath, var name, var value) -> var
+	public function renderWithVariableName(string templatePath, var name, var value) -> var
 	{
 		create_symbol_table();
 

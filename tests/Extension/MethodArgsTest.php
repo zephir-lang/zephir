@@ -36,7 +36,8 @@ final class MethodArgsTest extends TestCase
         $this->test->setCallableStrict($callback);
         $this->assertSame($callback, $this->test->a);
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('must be of type callable, ');
 
         $this->test->setCallableStrict(true);
     }
@@ -61,11 +62,7 @@ final class MethodArgsTest extends TestCase
         $this->test->setResourceStrict(STDIN);
         $this->assertSame(STDIN, $this->test->a);
 
-        if (version_compare(PHP_VERSION, '8.0.0', '>=')) {
-            $this->expectException(\TypeError::class);
-        } else {
-            $this->expectException(\InvalidArgumentException::class);
-        }
+        $this->expectException(\TypeError::class);
 
         $this->test->setResourceStrict(true);
     }

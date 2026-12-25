@@ -16,6 +16,7 @@
 #include "kernel/memory.h"
 #include "kernel/object.h"
 #include "kernel/array.h"
+#include "kernel/reference.h"
 #include "kernel/fcall.h"
 
 
@@ -345,10 +346,15 @@ PHP_METHOD(Stub_Issue2800, byReference)
 	zephir_fetch_params(1, 1, 0, &a_byref);
 	ZVAL_COPY_DEREF(Z_REFVAL_P(&a), a_byref);
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_88__closure_ce);
+	object_init_ex(&_0, stub_94__closure_ce);
 	zephir_update_property_reference_fast(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "a"), &a);
 	ZEPHIR_INIT_VAR(&bump);
-	zephir_create_closure_bound(&bump, &_0, NULL, stub_88__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&bump, &_0, NULL, stub_94__closure_ce, SL("__invoke"));
+	zephir_release_temporaries(1, &_0);
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
 	zephir_create_array(return_value, 2, 0);
 	ZEPHIR_CALL_ZVAL_FUNCTION(&_1, &bump, NULL, 0);
 	zephir_check_call_status();

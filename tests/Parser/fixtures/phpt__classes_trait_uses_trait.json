@@ -38,7 +38,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "phpt__classes_trait_uses_trait.zep",
                                 "line": 6,
                                 "char": 2
@@ -116,7 +115,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "phpt__classes_trait_uses_trait.zep",
                                 "line": 16,
                                 "char": 2

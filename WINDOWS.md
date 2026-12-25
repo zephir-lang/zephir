@@ -39,20 +39,6 @@ cd c:\path-to-zephir
 composer install
 ```
 
-## Installation of Zephir Parser
-
-1. Download [Zephir Parser for Windows](https://github.com/zephir-lang/php-zephir-parser/releases/latest)
-2. Extract the DLL file and copy it to your PHP extensions directory
-3. Edit your `php.ini` file and add this line:
-   ```ini
-   [Zephir Parser]
-   ; You can use here absolute path to your custom modules dir
-   ; or relative to the PHP modules dir
-   extension=zephir_parser.dll
-   ```
-
-**NOTE**: Also you can [compile it yourself.](https://github.com/zephir-lang/php-zephir-parser/blob/master/README.WIN32-BUILD-SYSTEM)
-
 ## Usage of Zephir
 
 - [**PHP7 or later**] Open the Visual Studio 2015 Command Prompt

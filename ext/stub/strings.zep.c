@@ -492,7 +492,7 @@ PHP_METHOD(Stub_Strings, strToHex)
 			ZEPHIR_MM_RESTORE();
 			return;
 		}
-		ZEPHIR_CALL_FUNCTION(&_3$$3, "ord", &_4, 90, &_2$$3);
+		ZEPHIR_CALL_FUNCTION(&_3$$3, "ord", &_4, 97, &_2$$3);
 		zephir_check_call_status();
 		ZEPHIR_CALL_FUNCTION(&_5$$3, "dechex", &_6, 14, &_3$$3);
 		zephir_check_call_status();
@@ -553,13 +553,13 @@ PHP_METHOD(Stub_Strings, issue1267)
 	zephir_check_call_status();
 	ZEPHIR_CPY_WRT(value, &_4);
 	ZEPHIR_INIT_NVAR(&_0);
-	ZEPHIR_CALL_FUNCTION(&_4, "strip_tags", &_5, 91, value);
+	ZEPHIR_CALL_FUNCTION(&_4, "strip_tags", &_5, 98, value);
 	zephir_check_call_status();
 	zephir_stripslashes(&_0, &_4);
 	ZEPHIR_INIT_VAR(&x);
 	zephir_fast_trim(&x, &_0, NULL , ZEPHIR_TRIM_BOTH);
 	ZEPHIR_INIT_VAR(&_6);
-	ZEPHIR_CALL_FUNCTION(&_7, "strip_tags", &_5, 91, value);
+	ZEPHIR_CALL_FUNCTION(&_7, "strip_tags", &_5, 98, value);
 	zephir_check_call_status();
 	zephir_stripcslashes(&_6, &_7);
 	zephir_fast_trim(return_value, &_6, NULL , ZEPHIR_TRIM_BOTH);
@@ -723,7 +723,7 @@ PHP_METHOD(Stub_Strings, issue2234Strict)
 	if (!val) {
 		ZVAL_NULL(&val_zv);
 	} else {
-	ZVAL_STR(&val_zv, val);
+		ZVAL_STR(&val_zv, val);
 	}
 	RETURN_BOOL(Z_TYPE_P(&val_zv) == IS_NULL);
 }
@@ -753,7 +753,7 @@ PHP_METHOD(Stub_Strings, issue2234StrictParent)
 	if (!val) {
 		ZVAL_NULL(&val_zv);
 	} else {
-	zephir_memory_observe(&val_zv);
+		zephir_memory_observe(&val_zv);
 	ZVAL_STR_COPY(&val_zv, val);
 	}
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(this_ptr, "issue2234StrictChild", &_zephir_call_cache[0], &val_zv);
@@ -778,7 +778,7 @@ PHP_METHOD(Stub_Strings, issue2234StrictChild)
 	if (!val) {
 		ZVAL_NULL(&val_zv);
 	} else {
-	ZVAL_STR(&val_zv, val);
+		ZVAL_STR(&val_zv, val);
 	}
 	if (val) {
 		RETURN_STR(zend_string_copy(val));
@@ -803,7 +803,7 @@ PHP_METHOD(Stub_Strings, nullableStringReturnType)
 	if (!val) {
 		ZVAL_NULL(&val_zv);
 	} else {
-	ZVAL_STR(&val_zv, val);
+		ZVAL_STR(&val_zv, val);
 	}
 	if (Z_TYPE_P(&val_zv) != IS_NULL) {
 		if (val) {

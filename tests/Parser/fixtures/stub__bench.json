@@ -129,11 +129,10 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 26,
-                            "char": 44
+                            "char": 43
                         }
                     ],
                     "statements": [
@@ -242,7 +241,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 27,
                                 "char": 5
@@ -535,7 +533,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 41,
                                 "char": 5
@@ -911,7 +908,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 59,
                                 "char": 5
@@ -939,7 +935,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 76,
@@ -1089,7 +1084,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 77,
                                 "char": 5
@@ -1117,22 +1111,20 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 90,
-                            "char": 52
+                            "char": 51
                         },
                         {
                             "type": "parameter",
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 90,
-                            "char": 60
+                            "char": 59
                         }
                     ],
                     "statements": [
@@ -1311,7 +1303,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 91,
                                 "char": 5
@@ -1339,7 +1330,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 103,
@@ -1477,7 +1467,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 104,
                                 "char": 5
@@ -1520,7 +1509,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 114,
                                 "char": 5
@@ -1548,22 +1536,20 @@
                             "name": "base",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 121,
-                            "char": 50
+                            "char": 49
                         },
                         {
                             "type": "parameter",
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 121,
-                            "char": 58
+                            "char": 57
                         }
                     ],
                     "statements": [
@@ -1727,7 +1713,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 122,
                                 "char": 5
@@ -1755,7 +1740,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 136,
@@ -1932,7 +1916,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 137,
                                 "char": 5
@@ -1960,7 +1943,6 @@
                             "name": "numbers",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 152,
@@ -2074,7 +2056,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 153,
                                 "char": 5
@@ -2102,7 +2083,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 166,
@@ -2302,7 +2282,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 167,
                                 "char": 5
@@ -2330,7 +2309,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 180,
@@ -2650,7 +2628,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 181,
                                 "char": 5
@@ -2678,7 +2655,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 195,
@@ -2689,7 +2665,6 @@
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 195,
@@ -2700,7 +2675,6 @@
                             "name": "c",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 195,
@@ -2711,7 +2685,6 @@
                             "name": "d",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 195,
@@ -2722,7 +2695,6 @@
                             "name": "e",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 195,
@@ -2865,7 +2837,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 196,
                                 "char": 5
@@ -2893,7 +2864,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 206,
@@ -3092,7 +3062,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 207,
                                 "char": 5
@@ -3137,7 +3106,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 223,
                                 "char": 5
@@ -3181,7 +3149,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 228,
                                 "char": 5
@@ -3209,7 +3176,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 232,
@@ -3346,7 +3312,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 233,
                                 "char": 5
@@ -3374,7 +3339,6 @@
                             "name": "n",
                             "const": 0,
                             "data-type": "long",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__bench.zep",
                             "line": 242,
@@ -3506,7 +3470,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "long",
-                                "mandatory": 0,
                                 "file": "stub__bench.zep",
                                 "line": 243,
                                 "char": 5

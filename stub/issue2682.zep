@@ -15,10 +15,8 @@
  *     zephir_array_isset_string_fetch(&value, container, SL("namespace"), 1)
  *     zephir_array_fetch_string(&value, container, SL("namespace"), PH_NOISY | PH_READONLY, ...)
  *
- * so if a change to those heuristics stops the promotion firing on the buggy
- * kernel, these methods stop testing anything. nativeArrayStaysReadOnly() is
- * the other side: its container is provably an array, so it must keep the
- * shortcut, and Zephir\Test\CodeGen\ReadOnlyArrayAccessTest pins that in C.
+ * No local is promoted any more (#2921), only an operand borrows, and
+ * Zephir\Test\CodeGen\ReadOnlyArrayAccessTest pins in C when it may.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2682
  */

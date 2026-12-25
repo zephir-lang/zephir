@@ -373,6 +373,64 @@ int zephir_is_callable(zval *var)
 }
 
 /**
+ * Checks the argument of a `callable` parameter and throws PHP's TypeError.
+ * PHP judges it from inside the method that takes it, so a private method of
+ * the calling class does not pass and "self::name" means the method's class.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_callable_arg(zval *arg, uint32_t arg_num, bool nullable)
+{
+	if (EXPECTED(zephir_is_callable(arg))) {
+		/* The deprecation of "self::name" (PHP 8.2) may have thrown. */
+		return EG(exception) == NULL;
+	}
+
+	if (EG(exception) == NULL) {
+		zend_argument_type_error(arg_num, "must be of type %s, %s given", nullable ? "?callable" : "callable",
+#if PHP_VERSION_ID >= 80300
+			zend_zval_value_name(arg)
+#else
+			zend_zval_type_name(arg)
+#endif
+		);
+	}
+
+	return 0;
+}
+
+/**
+ * Checks an argument against a type its arg_info does not name: IS_CALLABLE,
+ * IS_OBJECT or IS_RESOURCE.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_type_arg(zval *arg, uint32_t arg_num, int type, bool nullable)
+{
+	ZVAL_DEREF(arg);
+
+	if (Z_TYPE_P(arg) == type || (nullable && Z_TYPE_P(arg) == IS_NULL)) {
+		return 1;
+	}
+
+	if (type == IS_CALLABLE) {
+		return zephir_verify_callable_arg(arg, arg_num, nullable);
+	}
+
+	zend_argument_type_error(arg_num, "must be of type %s%s, %s given",
+		nullable ? "?" : "",
+		type == IS_OBJECT ? "object" : "resource",
+#if PHP_VERSION_ID >= 80300
+		zend_zval_value_name(arg)
+#else
+		zend_zval_type_name(arg)
+#endif
+	);
+
+	return 0;
+}
+
+/**
  * Checks whether a variable has a scalar type
  */
 int zephir_is_scalar(zval *var)
@@ -838,11 +896,14 @@ int zephir_verify_union_arg(zval *arg, uint32_t arg_num)
 	zend_reference *ref = NULL;
 	uint32_t type_mask;
 
-	if (arg_num > func->common.num_args) {
+	if (arg_num <= func->common.num_args) {
+		arg_info = &func->common.arg_info[arg_num - 1];
+	} else if (func->common.fn_flags & ZEND_ACC_VARIADIC) {
+		arg_info = &func->common.arg_info[func->common.num_args];
+	} else {
 		return 1;
 	}
 
-	arg_info = &func->common.arg_info[arg_num - 1];
 	if (!ZEND_TYPE_IS_SET(arg_info->type)) {
 		return 1;
 	}
@@ -894,6 +955,41 @@ int zephir_verify_union_arg(zval *arg, uint32_t arg_num)
 	zend_string_release(type_str);
 
 	return 0;
+}
+
+/**
+ * Checks what a typed variadic parameter collects: the arguments after the
+ * first `skip`, and the named ones the method has no parameter for, which PHP
+ * counts as the argument after them. `type` is one arg_info does not name, or
+ * IS_UNDEF.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+int zephir_verify_variadic_args(uint32_t skip, int type)
+{
+	zend_execute_data *ex = EG(current_execute_data);
+	uint32_t arg_num      = skip + 1;
+	zval *arg;
+
+#define ZEPHIR_VERIFY_VARIADIC_ARG() \
+	if (UNEXPECTED(!(type == IS_UNDEF ? zephir_verify_union_arg(arg, arg_num) : zephir_verify_type_arg(arg, arg_num, type, 0)))) { \
+		return 0; \
+	}
+
+	for (; arg_num <= ZEND_CALL_NUM_ARGS(ex); ++arg_num) {
+		arg = ZEND_CALL_ARG(ex, arg_num);
+		ZEPHIR_VERIFY_VARIADIC_ARG();
+	}
+
+	if (ZEND_CALL_INFO(ex) & ZEND_CALL_HAS_EXTRA_NAMED_PARAMS) {
+		ZEND_HASH_FOREACH_VAL(ex->extra_named_params, arg) {
+			ZEPHIR_VERIFY_VARIADIC_ARG();
+		} ZEND_HASH_FOREACH_END();
+	}
+
+#undef ZEPHIR_VERIFY_VARIADIC_ARG
+
+	return 1;
 }
 
 zend_property_info *zephir_declare_typed_property_union(zend_class_entry *ce, const char *name, size_t name_length, zval *value, int access_type, uint32_t type_mask, const char **class_names, uint32_t num_classes)
@@ -1373,7 +1469,11 @@ void zephir_get_args(zval *return_value)
 	}
 }
 
-void zephir_get_args_from(zval *return_value, uint32_t skip)
+/**
+ * The arguments from `skip` on, for a variadic parameter. `&...args` keeps
+ * those passed as references.
+ */
+static void zephir_collect_args_from(zval *return_value, uint32_t skip, int by_reference)
 {
 	zend_execute_data *ex = EG(current_execute_data);
 	uint32_t arg_count    = ZEND_CALL_NUM_ARGS(ex);
@@ -1391,7 +1491,9 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 					zval *q = p;
 
 					if (Z_TYPE_P(q) != IS_UNDEF) {
-						ZVAL_DEREF(q);
+						if (!by_reference) {
+							ZVAL_DEREF(q);
+						}
 						Z_TRY_ADDREF_P(q);
 						zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), q);
 					}
@@ -1409,7 +1511,9 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 				zval *q = p;
 
 				if (Z_TYPE_P(q) != IS_UNDEF) {
-					ZVAL_DEREF(q);
+					if (!by_reference) {
+						ZVAL_DEREF(q);
+					}
 					Z_TRY_ADDREF_P(q);
 					zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), q);
 				}
@@ -1431,11 +1535,23 @@ void zephir_get_args_from(zval *return_value, uint32_t skip)
 		zval *value;
 
 		ZEND_HASH_FOREACH_STR_KEY_VAL(ex->extra_named_params, name, value) {
-			ZVAL_DEREF(value);
+			if (!by_reference) {
+				ZVAL_DEREF(value);
+			}
 			Z_TRY_ADDREF_P(value);
 			zend_hash_add_new(Z_ARRVAL_P(return_value), name, value);
 		} ZEND_HASH_FOREACH_END();
 	}
+}
+
+void zephir_get_args_from(zval *return_value, uint32_t skip)
+{
+	zephir_collect_args_from(return_value, skip, 0);
+}
+
+void zephir_get_reference_args_from(zval *return_value, uint32_t skip)
+{
+	zephir_collect_args_from(return_value, skip, 1);
 }
 
 void zephir_get_arg(zval *return_value, zend_long idx)
@@ -1645,4 +1761,91 @@ void zephir_globals_release_hash(HashTable **member)
 	if (previous) {
 		zend_array_release(previous);
 	}
+}
+
+/**
+ * What the engine makes of the source of a default in arg_info: a value, or a
+ * constant expression to evaluate in the scope of the class.
+ */
+static zend_result zephir_parse_default_value(zval *value, const char *code)
+{
+	zend_result status;
+#if PHP_VERSION_ID >= 80600
+	zend_arg_info arg_info;
+
+	memset(&arg_info, 0, sizeof(zend_arg_info));
+	arg_info.default_value = zend_string_init(code, strlen(code), 0);
+	status = zend_get_default_from_internal_arg_info(value, &arg_info);
+	zend_string_release(arg_info.default_value);
+#else
+	zend_internal_arg_info arg_info;
+# if PHP_VERSION_ID < 80100
+	/* PHP 8.0 asks the function being compiled whether the class `self` names
+	 * is known, and there is none. In a closure it is not known. */
+	zend_op_array *active_op_array = CG(active_op_array);
+	zend_op_array closure;
+
+	memset(&closure, 0, sizeof(zend_op_array));
+	closure.fn_flags    = ZEND_ACC_CLOSURE;
+	CG(active_op_array) = &closure;
+# endif
+
+	memset(&arg_info, 0, sizeof(zend_internal_arg_info));
+	arg_info.default_value = code;
+	status = zend_get_default_from_internal_arg_info(value, &arg_info);
+
+# if PHP_VERSION_ID < 80100
+	CG(active_op_array) = active_op_array;
+# endif
+#endif
+
+	return status;
+}
+
+/**
+ * Evaluates the default of a parameter whose value only the running PHP
+ * knows, such as a constant of a class outside the extension.
+ *
+ * `code` is the PHP source arg_info has for it and `scope` the class `self`
+ * names there: a call with named arguments that skips the parameter gets its
+ * value from the engine the same way. `type` is a mask of the types the
+ * parameter takes, and the value is converted to one as an argument is.
+ * FAILURE leaves an exception, and `result` as it was.
+ */
+zend_result zephir_default_value(zval *result, const char *code, zend_class_entry *scope, uint32_t type, uint32_t arg_num)
+{
+	zval value;
+
+	if (UNEXPECTED(zephir_parse_default_value(&value, code) == FAILURE)) {
+		return FAILURE;
+	}
+
+	if (Z_TYPE(value) == IS_CONSTANT_AST && UNEXPECTED(zval_update_constant_ex(&value, scope) == FAILURE)) {
+		zval_ptr_dtor(&value);
+		return FAILURE;
+	}
+
+	if (UNEXPECTED(!(type & (1u << Z_TYPE(value))))
+		&& !zend_verify_scalar_type_hint(type, &value, ZEND_ARG_USES_STRICT_TYPES(), 0)) {
+		if (!EG(exception)) {
+			zend_string *expected = zend_type_to_string((zend_type) ZEND_TYPE_INIT_MASK(type));
+
+			zend_argument_type_error(arg_num, "must be of type %s, %s given",
+				ZSTR_VAL(expected),
+#if PHP_VERSION_ID >= 80300
+				zend_zval_value_name(&value)
+#else
+				zend_zval_type_name(&value)
+#endif
+			);
+			zend_string_release(expected);
+		}
+
+		zval_ptr_dtor(&value);
+		return FAILURE;
+	}
+
+	ZVAL_COPY_VALUE(result, &value);
+
+	return SUCCESS;
 }

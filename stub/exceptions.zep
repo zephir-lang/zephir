@@ -139,4 +139,24 @@ class Exceptions
 	{
 		throw new \Exception("I am exception");
 	}
+
+	public function throwTypeError()
+	{
+		throw new \TypeError("a type error");
+	}
+
+	public function throwTypeErrorOfVariable(string message)
+	{
+		throw new \TypeError(message);
+	}
+
+	public function throwValueErrorWithCode()
+	{
+		throw new \ValueError("a value error", 5);
+	}
+
+	public function throwRuntimeException()
+	{
+		throw new \RuntimeException("a runtime exception");
+	}
 }

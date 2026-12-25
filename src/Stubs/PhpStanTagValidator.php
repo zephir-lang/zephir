@@ -23,12 +23,15 @@ use PHPStan\PhpDocParser\ParserConfig;
 use function class_exists;
 use function in_array;
 use function str_ends_with;
+use function substr;
 use function trim;
 
 /**
  * Validates the value portion of type-bearing PHPStan/Psalm docblock tags
  * (e.g. @phpstan-return, @phpstan-param). Delegates parsing to
  * phpstan/phpdoc-parser so the accepted grammar matches PHPStan exactly.
+ *
+ * A type ends with its line, so text on the next line is a description.
  *
  * Tags listed in TYPE_BEARING_TAGS are validated. Other tags (templates,
  * extends/implements, plain @param/@return, etc.) are out of scope for
@@ -131,12 +134,33 @@ final class PhpStanTagValidator
         }
     }
 
+    /**
+     * Splits a tag value such as `array<string, int> $map the map` into its
+     * type and the rest. The type is null when the value starts with none.
+     *
+     * @return array{0: string|null, 1: string}
+     */
+    public function splitType(string $tagValue): array
+    {
+        $value = trim($tagValue);
+
+        try {
+            $tokens = new TokenIterator($this->lexer->tokenize($value));
+            $this->typeParser->parse($tokens);
+            $offset = $tokens->currentTokenOffset();
+        } catch (ParserException) {
+            return [null, $value];
+        }
+
+        return [trim(substr($value, 0, $offset)), trim(substr($value, $offset))];
+    }
+
     private function parseTypeOnly(string $value): void
     {
         $tokens = new TokenIterator($this->lexer->tokenize($value));
         $this->typeParser->parse($tokens);
 
-        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END)) {
+        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END, Lexer::TOKEN_PHPDOC_EOL)) {
             throw new ParserException(
                 $tokens->currentTokenValue(),
                 $tokens->currentTokenType(),
@@ -168,7 +192,7 @@ final class PhpStanTagValidator
         // Then a type expression.
         $this->typeParser->parse($tokens);
 
-        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END)) {
+        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END, Lexer::TOKEN_PHPDOC_EOL)) {
             throw new ParserException(
                 $tokens->currentTokenValue(),
                 $tokens->currentTokenType(),
@@ -256,7 +280,7 @@ final class PhpStanTagValidator
             $tokens->next();
         }
 
-        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END)) {
+        if (!$tokens->isCurrentTokenType(Lexer::TOKEN_END, Lexer::TOKEN_PHPDOC_EOL)) {
             throw new ParserException(
                 $tokens->currentTokenValue(),
                 $tokens->currentTokenType(),

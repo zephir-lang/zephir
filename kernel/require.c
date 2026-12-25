@@ -41,6 +41,22 @@ static void zephir_require_execute(zend_op_array *op_array, zval *retval)
 }
 
 /**
+ * Releases the code of a required file or of an eval(), once it has run. Its
+ * static variables are not part of the op_array for destroy_op_array() since
+ * PHP 8.1, and PHP releases them itself too.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2934
+ */
+void zephir_release_op_array(zend_op_array *op_array)
+{
+#if PHP_VERSION_ID >= 80100
+	zend_destroy_static_vars(op_array);
+#endif
+	destroy_op_array(op_array);
+	efree_size(op_array, sizeof(zend_op_array));
+}
+
+/**
  * Do an internal require to a plain php file taking care of the value returned by the file
  */
 int zephir_require_ret(zval *return_value_ptr, const char *require_path)
@@ -99,8 +115,7 @@ int zephir_require_ret(zval *return_value_ptr, const char *require_path)
 			zval_ptr_dtor(&local_retval);
 		}
 
-		destroy_op_array(new_op_array);
-		efree_size(new_op_array, sizeof(zend_op_array));
+		zephir_release_op_array(new_op_array);
 
 		if (EG(exception)) {
 			ret = FAILURE;
@@ -190,8 +205,7 @@ int zephir_require_once_ret(zval *return_value_ptr, const char *require_path)
 			zval_ptr_dtor(&local_retval);
 		}
 
-		destroy_op_array(new_op_array);
-		efree_size(new_op_array, sizeof(zend_op_array));
+		zephir_release_op_array(new_op_array);
 
 		if (EG(exception)) {
 			ret = FAILURE;

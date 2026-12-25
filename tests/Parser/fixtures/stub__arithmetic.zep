@@ -1468,7 +1468,7 @@ class Arithmetic
     /**
      * @issue https://github.com/zephir-lang/zephir/issues/812
      */
-	public function absParam(const uint! val) -> uint
+	public function absParam(const uint val) -> uint
 	{
 	    return val;
 	}

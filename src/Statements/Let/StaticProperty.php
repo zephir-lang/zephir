@@ -18,6 +18,7 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\Reference;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Variable\Variable;
 
@@ -44,11 +45,68 @@ class StaticProperty
         CompilationContext $compilationContext,
         array $statement
     ): void {
+        $classEntry = $this->classEntry($className, $property, $compilationContext, $statement);
+        if (null === $classEntry) {
+            return;
+        }
+
+        if (PropertyOperator::handles($statement)) {
+            (new PropertyOperator())->assignStatic($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
+
+            return;
+        }
+
+        $operator = $statement['operator'] ?? 'assign';
+        if ('assign' !== $operator) {
+            throw new CompilerException("Operator '" . $operator . "' is not supported for a static property", $statement);
+        }
+
+        $this->assignValue($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
+    }
+
+    /**
+     * `X::p = &e`.
+     *
+     * @throws CompilerException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function bind(Reference $reference, CompilationContext $compilationContext, array $statement): void
+    {
+        $classEntry = $this->classEntry(
+            $statement['variable'],
+            $statement['property'],
+            $compilationContext,
+            $statement
+        );
+
+        if (null !== $classEntry) {
+            $compilationContext->backend->bindStaticProperty(
+                $classEntry,
+                $statement['property'],
+                $reference->take($statement['expr']['left'], $compilationContext),
+                $compilationContext
+            );
+        }
+    }
+
+    /**
+     * The C class entry `X::p` is assigned on, or null when the class is one
+     * the code already throws PHP's Error for.
+     *
+     * @throws CompilerException
+     */
+    private function classEntry(
+        string $className,
+        string $property,
+        CompilationContext $compilationContext,
+        array $statement
+    ): ?string {
         if (
             in_array($className, ['self', 'static', 'parent'], true)
             && null === $compilationContext->classScope($className, $statement)
         ) {
-            return;
+            return null;
         }
 
         $classDefinition = 'parent' === $className
@@ -88,23 +146,10 @@ class StaticProperty
         $compilationContext->headersManager->add('kernel/object');
 
         try {
-            $classEntry = $classDefinition->getClassEntry($compilationContext);
+            return $classDefinition->getClassEntry($compilationContext);
         } catch (Exception $e) {
             throw new CompilerException($e->getMessage(), $statement, $e->getCode(), $e);
         }
-
-        if (PropertyOperator::handles($statement)) {
-            (new PropertyOperator())->assignStatic($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
-
-            return;
-        }
-
-        $operator = $statement['operator'] ?? 'assign';
-        if ('assign' !== $operator) {
-            throw new CompilerException("Operator '" . $operator . "' is not supported for a static property", $statement);
-        }
-
-        $this->assignValue($classEntry, $property, $resolvedExpr, $compilationContext, $statement);
     }
 
     /**

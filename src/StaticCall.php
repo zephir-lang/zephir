@@ -44,7 +44,7 @@ class StaticCall extends Call
      * `dynamic` of a call whose method name is held in a variable,
      * `X::{name}()`. A `X::{"name"}()` string is 2 and an identifier 0.
      */
-    private const METHOD_NAME_VARIABLE = 1;
+    public const METHOD_NAME_VARIABLE = 1;
 
     /**
      * Compiles a static method call.
@@ -54,7 +54,9 @@ class StaticCall extends Call
      */
     public function compile(Expression $expr, CompilationContext $compilationContext): CompiledExpression
     {
-        $expression = $expr->getExpression();
+        $this->expression = $expr;
+        $expression       = $expr->getExpression();
+        $this->startCall($compilationContext);
 
         /**
          * The lowered name is the key every compile time lookup uses, since a
@@ -494,17 +496,13 @@ class StaticCall extends Call
 
         $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
 
-        $params = [];
-        if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams(
-                $expression['parameters'],
-                $compilationContext,
-                $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
-            );
-        }
-
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
 
         $paramCount = count($params);
         $paramsStr  = $paramCount ? ', ' . implode(', ', $params) : '';
@@ -517,7 +515,6 @@ class StaticCall extends Call
                 $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
-            $this->releaseNamedArguments($compilationContext);
         } elseif (!$isInternal) {
             /**
              * The site's own inline cache, keyed by the class the call resolves
@@ -567,6 +564,8 @@ class StaticCall extends Call
         } else {
             $this->emitSelfInternalCall($method, $params, $symbolVariable, $isExpecting, $compilationContext);
         }
+
+        $this->releaseArguments($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -658,17 +657,13 @@ class StaticCall extends Call
 
         $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
 
-        $params = [];
-        if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams(
-                $expression['parameters'],
-                $compilationContext,
-                $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
-            );
-        }
-
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
 
         $paramCount = count($params);
         $paramsStr  = $paramCount ? ', ' . implode(', ', $params) : '';
@@ -731,6 +726,8 @@ class StaticCall extends Call
             }
         }
 
+        $this->releaseArguments($compilationContext);
+
         /**
          * Temporary variables must be copied if they have more than one reference
          */
@@ -780,6 +777,7 @@ class StaticCall extends Call
             $this->namedBinding($expression, 'CLASS_METHOD_CACHED', $macro, $leading, '"' . $callName . '", ' . $cachePointer)
         );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
 
         $paramsStr = count($params) ? ', ' . implode(', ', $params) : '';
 
@@ -794,6 +792,8 @@ class StaticCall extends Call
             $named,
             $cachePointer
         );
+
+        $this->releaseArguments($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -976,6 +976,7 @@ class StaticCall extends Call
         ?string $named = null
     ): void {
         $backend = $compilationContext->backend;
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
 
         if (null !== $named) {
             $backend->emitCall(
@@ -987,7 +988,7 @@ class StaticCall extends Call
                 )),
                 $compilationContext
             );
-            $this->releaseNamedArguments($compilationContext);
+            $this->releaseArguments($compilationContext);
 
             foreach ($this->getMustCheckForCopyVariables() as $checkVariable) {
                 $compilationContext->codePrinter->output('zephir_check_temp_parameter(' . $checkVariable . ');');
@@ -1012,6 +1013,8 @@ class StaticCall extends Call
         }
 
         $compilationContext->codePrinter->output($call);
+
+        $this->releaseArguments($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -1113,17 +1116,13 @@ class StaticCall extends Call
 
         $cachePointer = $this->namedCallCache($expression, $cachePointer, $compilationContext);
 
-        $params = [];
-        if (isset($expression['parameters']) && count($expression['parameters'])) {
-            $params = $this->getResolvedParams(
-                $expression['parameters'],
-                $compilationContext,
-                $expression,
-                $this->namedBinding($expression, 'CLASS_METHOD_CACHED', 'PARENT_CACHED', $leading, '"' . $callName . '", ' . $cachePointer)
-            );
-        }
-
+        $params           = $this->resolveStaticParams(
+            $expression,
+            $compilationContext,
+            $this->namedBinding($expression, 'CLASS_METHOD_CACHED', 'PARENT_CACHED', $leading, '"' . $callName . '", ' . $cachePointer)
+        );
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
 
         $paramsStr = count($params) ? ', ' . implode(', ', $params) : '';
         if (null !== $named) {
@@ -1134,7 +1133,7 @@ class StaticCall extends Call
                 . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
-            $this->releaseNamedArguments($compilationContext);
+            $this->releaseArguments($compilationContext);
 
             foreach ($this->getMustCheckForCopyVariables() as $checkVariable) {
                 $codePrinter->output('zephir_check_temp_parameter(' . $checkVariable . ');');
@@ -1158,6 +1157,8 @@ class StaticCall extends Call
                 . $compilationContext->backend->getVariableCode($symbolVariable) . ', ' . $target . ');'
             );
         }
+
+        $this->releaseArguments($compilationContext);
 
         /**
          * Temporary variables must be copied if they have more than one reference
@@ -1196,7 +1197,6 @@ class StaticCall extends Call
                 $this->namedCallScope($macro, $leading) . ', "' . $callName . '", ' . $cachePointer . ', ' . $named . $paramsStr,
                 $compilationContext
             );
-            $this->releaseNamedArguments($compilationContext);
 
             return;
         }
@@ -1323,7 +1323,13 @@ class StaticCall extends Call
             return [];
         }
 
-        return $this->getResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding);
+        $this->setCallee($this->reflection, $expression['parameters']);
+
+        return $this->passReferences(
+            $this->getResolvedParams($expression['parameters'], $compilationContext, $expression, $namedBinding),
+            null !== $this->reflection,
+            $compilationContext
+        );
     }
 
     /**

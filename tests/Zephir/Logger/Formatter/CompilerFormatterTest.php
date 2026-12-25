@@ -46,7 +46,6 @@ final class CompilerFormatterTest extends TestCase
                     'name' => 'param1',
                     'const' => 0,
                     'data-type' => 'variable',
-                    'mandatory' => 0,
                     'reference' => 0,
                     'file' => realpath(\constant('FIXTURES_PATH').'/logger/closures.zep'),
                     'line' => 7,

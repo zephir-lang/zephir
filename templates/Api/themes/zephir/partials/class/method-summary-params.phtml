@@ -1,20 +1,18 @@
 <?php
 /**
- * @var $method \Zephir\Class\Method\Method
+ * @var \Zephir\Class\Method\Method $method
+ * @var \Zephir\Documentation\Model\ClassModel $class
  */
 
-if ($method->getParameters()) {
-    $i = 0;
-    $parameters = [];
+$parameters = [];
 
-    foreach ($method->getParameters() as $param) {
-        if ($param['data-type']) {
-            $parameters[$i] = '<span class="param-data-type">'.$param['data-type'].'</span> ';
-        }
-        $parameters[$i] .= '<span class="variable param-name">$'.$param['name'].'</span>';
-
-        $i++;
-    }
-
-    echo trim(implode(', ', $parameters));
+foreach ($class->methods[strtolower($method->getName())]->parameters as $parameter) {
+    $parameters[] = '<span class="param-data-type">'
+        . $this->type($parameter->type, $parameter->docType)
+        . '</span> <span class="variable param-name">'
+        . $this->escape($parameter->getVariable())
+        . '</span>'
+        . (null === $parameter->default ? '' : ' = ' . $this->escape($parameter->default->code));
 }
+
+echo implode(', ', $parameters);

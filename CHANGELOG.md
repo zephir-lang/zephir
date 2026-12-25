@@ -6,6 +6,74 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
+### Added
+- Added `zephir lint` to check the syntax of the project's `.zep` files, or of the given files and directories, without writing any file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
+- Added a namespace in any case, such as `AmaTeam`, a source directory in another case than the namespace, and hyphens in `extension-name`, such as `main-first` for `extension=main-first` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Added a sub namespace to `zephir init`, such as `zephir init 'Main\First'` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Added PHP's null coalescing operators, `a ?? b` and `let a ??= b`, also in constants and parameter defaults [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Added constant expressions as the default of a parameter, such as `int flags = self::A | self::B` or `string path = "a" . "b"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Added `zephir api --format=json`, or `"format": "json"` under `api` in `config.json`, to write the API to one `api.json` that phalcon/quill 0.6.0 reads (its model version 7) [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Added the class docblock, constants and properties to the pages of `zephir api` [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Added `zephir api --format=markdown`, or `"format": "markdown"` under `api` in `config.json`, to write the API as Markdown pages from a built-in theme or from one with `"extends": "markdown"` in its `theme.json` [#1798](https://github.com/zephir-lang/zephir/issues/1798)
+- Added PHP references: `let a = &b`, `&` parameters, `for &v in x`, `[&a]`, `function &f()` and `f(&x)` for a callee only known at run time [#609](https://github.com/zephir-lang/zephir/issues/609)
+
+### Changed
+- Raised the minimum PHP version for running Zephir from 8.0 to 8.3, while the generated C code still compiles with PHP 8.0 and later
+- Changed syntax errors to name the unexpected token like PHP, such as `Syntax error, unexpected token "return"`, instead of only "Syntax error" or the rest of the source file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
+- Changed parsing to always use the built-in parser, whether or not `ext-zephir_parser` is loaded and whatever its version [#2912](https://github.com/zephir-lang/zephir/issues/2912)
+- Changed the build to use the compiler in `CC`, then `cc`, then `gcc`, like `phpize`, and `sudo` only for a user other than root and where there is one, as on FreeBSD [#1323](https://github.com/zephir-lang/zephir/issues/1323)
+- Changed the folder of the generated stubs and the classes behind `yield` and `kernel-classes.buffer` to be spelled like the namespace in the sources, such as `AmaTeam` instead of `Amateam` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Changed the default of a parameter that reads a constant to name it in Reflection like PHP, and to read a constant of a class outside the extension when the method runs instead of when it is built [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Changed a `callable` parameter to throw PHP's TypeError for a value that cannot be called instead of accepting anything [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed a typed variadic parameter, such as `int ...a`, to convert or refuse each argument like PHP instead of accepting anything, and to show its class or union type in Reflection [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed a wrong argument for a parameter that had the strict type mark `!` to be converted or refused with a TypeError like in PHP instead of throwing `InvalidArgumentException`, and a negative `uint! a` to stay negative [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Changed passing the result of a call to a PHP function by reference, such as `end(this->items())`, to give PHP's notice, or to pass the reference a function returned [#609](https://github.com/zephir-lang/zephir/issues/609)
+
+### Fixed
+- Fixed an expression, a `switch`, or a local assigned from a property or element, reading freed memory once a call or a later write replaced the value, and offsets such as `this->arr[this->f()]` running after their container was read [#2921](https://github.com/zephir-lang/zephir/issues/2921)
+- Fixed a call that throws in the offset of a call result, such as `let r[] = this->all()[this->f(i)]` in a loop, releasing a shared value twice and corrupting the heap [#2921](https://github.com/zephir-lang/zephir/issues/2921)
+- Fixed a catch variable freeing its value twice when assigned later, and a parameter, static, captured, class-typed or number variable as the catch variable, which did not compile, lost the exception or corrupted the heap [#2924](https://github.com/zephir-lang/zephir/issues/2924)
+- Fixed an assignment in a `catch` body to a local that held a number or a bool before, such as `let x = 2.5` after `let x = 1`, being converted to the old type [#2924](https://github.com/zephir-lang/zephir/issues/2924)
+- Fixed wrong line numbers after a multi-line string or C block, and an unclosed string or unknown character hiding an earlier syntax error of the file [#1333](https://github.com/zephir-lang/zephir/issues/1333)
+- Fixed an `extension-name` that cannot be built, such as `main.first`, ending in a build without an extension instead of an error [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Fixed `make install` skipping `php_<extension>.h` on a case-sensitive file system, `config.w32` naming a missing file for an extension named `zend`, and the "Add extension" hint after installing an extension that is loaded under its `extension-name` [#1626](https://github.com/zephir-lang/zephir/issues/1626)
+- Fixed two `--dev` builds loaded together on PHP 8.5 and later sharing one kernel, such as `Main\Second` returning a `Main\First\Generator`, by linking with `-Wl,-Bsymbolic` on Linux [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed a sub namespace in `external-dependencies`, such as `Main\First`, failing with a regular expression error [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed classes in a namespace such as `Main\Domain` of an extension `main` failing to compile, and their stubs landing in `Main\Do` [#1883](https://github.com/zephir-lang/zephir/issues/1883)
+- Fixed `a ?: b` and `a ? b : c` used twice in one expression, such as `max(a ?: 1, b ?: 2)`, or as the list of a `for`, giving a wrong value [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset`, `empty` and `fetch` of a nested offset of an `ArrayAccess` object not calling `offsetExists()` first, and ignoring an offset of an illegal type instead of throwing a TypeError like PHP [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset (a["x"])["y"]` warning about a missing `x` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed `isset` of a static property that does not exist or is declared in a subclass, and of an offset of it, failing to compile or being false [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed an offset of an array constant, such as `self::ARR[k]`, failing to compile [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed a variable that every branch of an `if` assigns being reset before a branch reads it, such as `let x = x . "a"` [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed a variable assigned in only some branches being 0, 0.0 or false instead of null when read after them, and `isset` of its offset warning about it [#1824](https://github.com/zephir-lang/zephir/issues/1824)
+- Fixed the pages of `zephir api` showing `variable` for a parameter with no type or a union, `void` for a method with no return type and "Class" for an interface or trait, and listing methods PHP does not see [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed `zephir api` dropping every `*` of a docblock and cutting its text at an `@` inside a line or a code sample [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed the GitHub links of `zephir api` having backslashes on Windows [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed a comment above `namespace`, such as a licence, becoming the docblock of the class in stubs and `zephir api`, unlike PHP [#1799](https://github.com/zephir-lang/zephir/issues/1799)
+- Fixed `zephir api` failing with a PHP TypeError when the theme is not in the first directory of `theme-directories`, or in none [#1798](https://github.com/zephir-lang/zephir/issues/1798)
+- Fixed a `string` parameter that the method assigns, or whose default is a class constant, not being checked like in PHP, such as an array becoming "Array" [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Fixed `object a = null`, `callable a = null`, `resource a = null` and a default of a `mixed` parameter failing to compile [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+- Fixed what a function taking a reference writes being lost or crashing for `int` and `double` variables, `sscanf()` arguments and superglobal elements, and breaking the type of a typed property [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed the result of a function that returns a reference being tied to its variable, or lost for `&offsetGet()` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when a function keeps a reference it was given [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed copies of an array changing with it after a function wrote a nested element, such as `sort(a["x"]["y"])`, and an argument changing with a later one, such as `f(a, sort(a))` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a variable that only a function taking a reference writes, such as `preg_match()`, being undefined instead of null when that call does not run [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when an offset frees the one before it, such as `let a[this->k][this->next()] = 1`, also with `[]`, `.=` and `unset` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a crash when `offsetUnset()` replaces the object it was called on, such as in `unset this->p["k"]`, or `p["k"]->m()` the element of an `array` parameter through a reference [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a memory leak when a function writes an element of a parameter whose default is null, such as `settype(a["k"], "array")` [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed `.=`, `+=` and `++` on a typed property of a lazy proxy storing a value of another type [#609](https://github.com/zephir-lang/zephir/issues/609)
+- Fixed a memory leak in each `preg_match()` and `preg_match_all()` whose matches variable is declared without a value, such as `var matches;` [#2932](https://github.com/zephir-lang/zephir/issues/2932)
+- Fixed throwing an `Error`, such as `throw new \TypeError("text")`, adding a second error as its previous one, naming the file and line of the caller and leaking a string [#2933](https://github.com/zephir-lang/zephir/issues/2933)
+- Fixed a memory leak of the static variables at the top level of an included file or of `eval` on PHP 8.1 and later [#2934](https://github.com/zephir-lang/zephir/issues/2934)
+- Fixed a memory leak of a variable exported after `create_symbol_table()` to an included file when the calling PHP code has a variable of the same name [#2936](https://github.com/zephir-lang/zephir/issues/2936)
+
+### Removed
+- Removed the `ZEPHIR_FORCE_PHP_PARSER` environment variable, `ext-zephir_parser` from the `suggest` list of `composer.json`, `Zephir\Parser\Parser::getVersion()`, `isExtensionLoaded()`, `isAvailable()` and `FORCE_PHP_ENV`, and `Zephir\Parser\Manager::isExtensionUsable()`, `isAvailable()`, `requirements()`, `MINIMUM_PARSER_VERSION` and `PARSER_HOME_PAGE` [#2912](https://github.com/zephir-lang/zephir/issues/2912)
+- Removed the strict type mark `!` from parameter and return types, such as `int! a`, which is now a syntax error, with the `deprecated-strict-type` warning and the `mandatory` key of the parser's output [#2275](https://github.com/zephir-lang/zephir/issues/2275)
+
 ## [1.12.0] - 2026-12-23
 
 ### Added

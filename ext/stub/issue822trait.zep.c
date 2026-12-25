@@ -45,7 +45,7 @@ PHP_METHOD(Stub_Issue822Trait, isSelf)
 PHP_METHOD(Stub_Issue822Trait, closureIsSelf)
 {
 
-	zephir_create_closure_ex(return_value, NULL, stub_92__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(return_value, NULL, stub_108__closure_ce, SL("__invoke"));
 	return;
 }
 

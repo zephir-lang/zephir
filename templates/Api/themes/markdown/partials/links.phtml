@@ -1,0 +1,21 @@
+<?php
+/**
+ * The `@see` and `@link` tags of a docblock.
+ *
+ * @var \Zephir\Documentation\Docblock $docblock
+ */
+
+$tags = [...$docblock->getAnnotationsByType('see'), ...$docblock->getAnnotationsByType('link')];
+?>
+<?php if ([] !== $tags): ?>
+**See also**
+
+<?php foreach ($tags as $tag): ?>
+<?php [$target, $text] = preg_split('/\s+/', $tag->getString(), 2) + [1 => '']; ?>
+- <?= preg_match('#^https?://#', $target)
+    ? $this->link($text ?: $target, $target)
+    : trim($this->code($target) . ' ' . $this->docText($text)) ?>
+
+<?php endforeach; ?>
+
+<?php endif; ?>

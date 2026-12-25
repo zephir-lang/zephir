@@ -2,7 +2,7 @@ namespace Stub;
 
 class Vars
 {
-    public function testParam(array! config)
+    public function testParam(array config)
     {
         var k, v;
         for k, v in config["dir"] {
@@ -43,7 +43,7 @@ class Vars
         return ret;
     }
 
-    public function test88Issue(string! param1, string param2 = null)
+    public function test88Issue(string param1, string param2 = null)
     {
         var_dump(param1);
         var_dump(param2);
@@ -52,7 +52,7 @@ class Vars
         var_export(param2);
     }
 
-    public function test88IssueParam2InitString(string! param1, string param2 = "test string")
+    public function test88IssueParam2InitString(string param1, string param2 = "test string")
     {
         var_export(param2);
     }

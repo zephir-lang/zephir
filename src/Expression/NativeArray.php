@@ -137,6 +137,12 @@ class NativeArray
             );
         }
         foreach ($expression['left'] as $item) {
+            if ('reference' === $item['value']['type']) {
+                $this->bindItem($symbolVariable, $item, $compilationContext);
+
+                continue;
+            }
+
             if (!isset($item['key'])) {
                 $expr         = new Expression($item['value']);
                 $resolvedExpr = $expr->compile($compilationContext);
@@ -150,7 +156,12 @@ class NativeArray
             }
 
             $exprKey         = new Expression($item['key']);
-            $resolvedExprKey = $exprKey->compile($compilationContext);
+            $resolvedExprKey = EvaluationOrder::settle(
+                $exprKey->compile($compilationContext),
+                $item['key'],
+                [$item['value']],
+                $compilationContext
+            );
             $resolvedExprKey = $this->resolveDeclarationKey($resolvedExprKey, $item['key'], $compilationContext)
                 ?? $compilationContext->backend->boxArrayKey($resolvedExprKey, $compilationContext);
 
@@ -341,6 +352,34 @@ class NativeArray
         }
 
         return new CompiledExpression('array', $symbolVariable->getRealName(), $expression);
+    }
+
+    /**
+     * `[&x]` and `[k: &x]`, an item that shares the variable.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    private function bindItem(Variable $array, array $item, CompilationContext $compilationContext): void
+    {
+        $offset = 'a';
+        if (isset($item['key'])) {
+            $key    = (new Expression($item['key']))->compile($compilationContext);
+            $offset = $compilationContext->backend->boxArrayKey($key, $compilationContext);
+        }
+
+        if (Reference::isCall($item['value']['left'])) {
+            throw new CompilerException('Cannot put the result of a call into an array by reference', $item['value']);
+        }
+
+        $reference = new Reference();
+        $compilationContext->backend->bindElement(
+            $compilationContext->backend->getVariableCode($array),
+            $reference->take($item['value']['left'], $compilationContext),
+            [$offset],
+            $compilationContext
+        );
+        $reference->release($compilationContext);
+        $compilationContext->emitExceptionCheck();
     }
 
     /**

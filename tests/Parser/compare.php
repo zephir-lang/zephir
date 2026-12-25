@@ -2,8 +2,8 @@
 
 /**
  * Dev harness: run the pure-PHP parser over every golden fixture and report
- * byte-identical parity vs the C extension's dump. Not a committed test — used
- * to drive the slice toward parity. Usage:
+ * byte-identical parity vs the committed dump. Not a committed test — used
+ * to inspect what a parser change does to the IR. Usage:
  *   php tests/Parser/compare.php [--show=N] [filter]
  */
 

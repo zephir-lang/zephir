@@ -25,5 +25,5 @@ final class Zephir
 
 
 ASCII;
-    public const VERSION = '1.12.0-$Id$';
+    public const VERSION = '2.0.0-$Id$';
 }

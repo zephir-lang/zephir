@@ -2,10 +2,11 @@
 /**
  * @var string $fullName
  * @var string $className
- * @var array $methods
+ * @var \Zephir\Class\Method\Method[] $methods
  * @var string[] $namespacePieces
  * @var \Zephir\Class\Definition\Definition $classDefinition
  * @var Zephir\CompilerFile $compilerFile
+ * @var \Zephir\Documentation\Model\ClassModel $class
  */
 
 $items = [
@@ -22,14 +23,14 @@ $items = [
         <a class="zep-button" href="<?= $this->url(Zephir\Documentation::sourceUrl($classDefinition)) ?>">Source</a>
         <?php if ($this->themeOption('github')) { ?>
         <a class="zep-button"
-           href="<?= rtrim($this->themeOption('github'), '/') . "/tree/master/{$compilerFile->getFilePath()}" ?>">
+           href="<?= rtrim($this->themeOption('github'), '/') . '/tree/master/' . $class->file ?>">
             GitHub
         </a>
         <?php } ?>
     </div>
 
     <div class="class-full-name">
-        <span class="class-type">Class</span>
+        <span class="class-type"><?= ucfirst($class->kind) ?></span>
 
         <?php foreach ($namespacePieces as $nsname => $nspath) { ?>
         <span class="namespace-piece">
@@ -43,6 +44,37 @@ $items = [
     </div>
 </div>
 
+<?php if ('' !== $class->docblock->getSummary() || '' !== $class->docblock->getDescription()): ?>
+<div class="method-details class-details">
+    <div class="method-doc">
+        <?= $this->docText($class->docblock->getSummary()) ?>
+        <?= $this->docText($class->docblock->getDescription()) ?>
+
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ([] !== $class->constants): ?>
+<div class="hidden-anchor" id="constants"></div>
+<div class="methods-summary standard-bandeau">Constants</div>
+
+<ul class="method-summary-list">
+    <?php foreach ($class->constants as $constant): ?>
+        <?= $this->partial('partials/class/constant-summary.phtml', ['constant' => $constant]) ?>
+    <?php endforeach; ?>
+</ul>
+<?php endif; ?>
+
+<?php if ([] !== $class->properties): ?>
+<div class="hidden-anchor" id="properties"></div>
+<div class="methods-summary standard-bandeau">Properties</div>
+
+<ul class="method-summary-list">
+    <?php foreach ($class->properties as $property): ?>
+        <?= $this->partial('partials/class/property-summary.phtml', ['property' => $property]) ?>
+    <?php endforeach; ?>
+</ul>
+<?php endif; ?>
 
 <div class="hidden-anchor"  id="methods"></div>
 <div class="methods-summary standard-bandeau">Methods</div>

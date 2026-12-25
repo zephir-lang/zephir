@@ -1,0 +1,570 @@
+[
+    {
+        "type": "namespace",
+        "name": "Stub",
+        "file": "issue1824__coalesce.zep",
+        "line": 3,
+        "char": 5
+    },
+    {
+        "type": "class",
+        "name": "Coalesce",
+        "abstract": 0,
+        "final": 0,
+        "definition": {
+            "properties": [
+                {
+                    "visibility": [
+                        "protected"
+                    ],
+                    "type": "property",
+                    "name": "p",
+                    "default": {
+                        "type": "coalesce",
+                        "left": {
+                            "type": "static-constant-access",
+                            "left": {
+                                "type": "variable",
+                                "value": "self",
+                                "file": "issue1824__coalesce.zep",
+                                "line": 7,
+                                "char": 33
+                            },
+                            "right": {
+                                "type": "variable",
+                                "value": "FOLDED",
+                                "file": "issue1824__coalesce.zep",
+                                "line": 7,
+                                "char": 33
+                            },
+                            "file": "issue1824__coalesce.zep",
+                            "line": 7,
+                            "char": 33
+                        },
+                        "right": {
+                            "type": "int",
+                            "value": "1",
+                            "file": "issue1824__coalesce.zep",
+                            "line": 7,
+                            "char": 36
+                        },
+                        "file": "issue1824__coalesce.zep",
+                        "line": 7,
+                        "char": 36
+                    },
+                    "file": "issue1824__coalesce.zep",
+                    "line": 9,
+                    "char": 10
+                }
+            ],
+            "methods": [
+                {
+                    "visibility": [
+                        "public"
+                    ],
+                    "type": "method",
+                    "name": "run",
+                    "parameters": [
+                        {
+                            "type": "parameter",
+                            "name": "a",
+                            "const": 0,
+                            "data-type": "variable",
+                            "reference": 0,
+                            "file": "issue1824__coalesce.zep",
+                            "line": 9,
+                            "char": 30
+                        },
+                        {
+                            "type": "parameter",
+                            "name": "b",
+                            "const": 0,
+                            "data-type": "variable",
+                            "reference": 0,
+                            "file": "issue1824__coalesce.zep",
+                            "line": 9,
+                            "char": 37
+                        }
+                    ],
+                    "statements": [
+                        {
+                            "type": "declare",
+                            "data-type": "variable",
+                            "variables": [
+                                {
+                                    "variable": "c",
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 11,
+                                    "char": 14
+                                }
+                            ],
+                            "file": "issue1824__coalesce.zep",
+                            "line": 13,
+                            "char": 11
+                        },
+                        {
+                            "type": "let",
+                            "assignments": [
+                                {
+                                    "assign-type": "variable",
+                                    "operator": "assign",
+                                    "variable": "c",
+                                    "expr": {
+                                        "type": "coalesce",
+                                        "left": {
+                                            "type": "array-access",
+                                            "left": {
+                                                "type": "variable",
+                                                "value": "a",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 13,
+                                                "char": 18
+                                            },
+                                            "right": {
+                                                "type": "string",
+                                                "value": "x",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 13,
+                                                "char": 20
+                                            },
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 13,
+                                            "char": 23
+                                        },
+                                        "right": {
+                                            "type": "coalesce",
+                                            "left": {
+                                                "type": "property-access",
+                                                "left": {
+                                                    "type": "variable",
+                                                    "value": "b",
+                                                    "file": "issue1824__coalesce.zep",
+                                                    "line": 13,
+                                                    "char": 27
+                                                },
+                                                "right": {
+                                                    "type": "variable",
+                                                    "value": "y",
+                                                    "file": "issue1824__coalesce.zep",
+                                                    "line": 13,
+                                                    "char": 31
+                                                },
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 13,
+                                                "char": 31
+                                            },
+                                            "right": {
+                                                "type": "coalesce",
+                                                "left": {
+                                                    "type": "static-property-access",
+                                                    "left": {
+                                                        "type": "variable",
+                                                        "value": "self",
+                                                        "file": "issue1824__coalesce.zep",
+                                                        "line": 13,
+                                                        "char": 42
+                                                    },
+                                                    "right": {
+                                                        "type": "variable",
+                                                        "value": "p",
+                                                        "file": "issue1824__coalesce.zep",
+                                                        "line": 13,
+                                                        "char": 42
+                                                    },
+                                                    "file": "issue1824__coalesce.zep",
+                                                    "line": 13,
+                                                    "char": 42
+                                                },
+                                                "right": {
+                                                    "type": "int",
+                                                    "value": "1",
+                                                    "file": "issue1824__coalesce.zep",
+                                                    "line": 13,
+                                                    "char": 45
+                                                },
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 13,
+                                                "char": 45
+                                            },
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 13,
+                                            "char": 45
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 13,
+                                        "char": 45
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 13,
+                                    "char": 45
+                                }
+                            ],
+                            "file": "issue1824__coalesce.zep",
+                            "line": 14,
+                            "char": 11
+                        },
+                        {
+                            "type": "let",
+                            "assignments": [
+                                {
+                                    "assign-type": "variable",
+                                    "operator": "coalesce-assign",
+                                    "variable": "c",
+                                    "expr": {
+                                        "type": "ternary",
+                                        "left": {
+                                            "type": "coalesce",
+                                            "left": {
+                                                "type": "variable",
+                                                "value": "a",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 14,
+                                                "char": 20
+                                            },
+                                            "right": {
+                                                "type": "variable",
+                                                "value": "b",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 14,
+                                                "char": 24
+                                            },
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 14,
+                                            "char": 24
+                                        },
+                                        "right": {
+                                            "type": "int",
+                                            "value": "1",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 14,
+                                            "char": 28
+                                        },
+                                        "extra": {
+                                            "type": "int",
+                                            "value": "2",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 14,
+                                            "char": 31
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 14,
+                                        "char": 31
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 14,
+                                    "char": 31
+                                },
+                                {
+                                    "assign-type": "array-index",
+                                    "operator": "coalesce-assign",
+                                    "variable": "a",
+                                    "index-expr": [
+                                        {
+                                            "type": "string",
+                                            "value": "k",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 15,
+                                            "char": 16
+                                        },
+                                        {
+                                            "type": "variable",
+                                            "value": "b",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 15,
+                                            "char": 19
+                                        }
+                                    ],
+                                    "expr": {
+                                        "type": "coalesce",
+                                        "left": {
+                                            "type": "concat",
+                                            "left": {
+                                                "type": "variable",
+                                                "value": "c",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 15,
+                                                "char": 25
+                                            },
+                                            "right": {
+                                                "type": "string",
+                                                "value": "x",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 15,
+                                                "char": 30
+                                            },
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 15,
+                                            "char": 30
+                                        },
+                                        "right": {
+                                            "type": "variable",
+                                            "value": "b",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 15,
+                                            "char": 33
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 15,
+                                        "char": 33
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 15,
+                                    "char": 33
+                                },
+                                {
+                                    "assign-type": "object-property",
+                                    "operator": "coalesce-assign",
+                                    "variable": "b",
+                                    "property": "y",
+                                    "expr": {
+                                        "type": "int",
+                                        "value": "1",
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 16,
+                                        "char": 21
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 16,
+                                    "char": 21
+                                },
+                                {
+                                    "assign-type": "object-property-array-index",
+                                    "operator": "coalesce-assign",
+                                    "variable": "this",
+                                    "property": "p",
+                                    "index-expr": [
+                                        {
+                                            "type": "string",
+                                            "value": "k",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 17,
+                                            "char": 22
+                                        }
+                                    ],
+                                    "expr": {
+                                        "type": "array",
+                                        "left": [
+                                            {
+                                                "value": {
+                                                    "type": "coalesce",
+                                                    "left": {
+                                                        "type": "variable",
+                                                        "value": "a",
+                                                        "file": "issue1824__coalesce.zep",
+                                                        "line": 17,
+                                                        "char": 30
+                                                    },
+                                                    "right": {
+                                                        "type": "int",
+                                                        "value": "1",
+                                                        "file": "issue1824__coalesce.zep",
+                                                        "line": 17,
+                                                        "char": 33
+                                                    },
+                                                    "file": "issue1824__coalesce.zep",
+                                                    "line": 17,
+                                                    "char": 33
+                                                },
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 17,
+                                                "char": 33
+                                            }
+                                        ],
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 17,
+                                        "char": 34
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 17,
+                                    "char": 34
+                                },
+                                {
+                                    "assign-type": "static-property",
+                                    "operator": "coalesce-assign",
+                                    "variable": "self",
+                                    "property": "p",
+                                    "expr": {
+                                        "type": "short-ternary",
+                                        "left": {
+                                            "type": "variable",
+                                            "value": "a",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 18,
+                                            "char": 25
+                                        },
+                                        "extra": {
+                                            "type": "coalesce",
+                                            "left": {
+                                                "type": "variable",
+                                                "value": "b",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 18,
+                                                "char": 31
+                                            },
+                                            "right": {
+                                                "type": "variable",
+                                                "value": "c",
+                                                "file": "issue1824__coalesce.zep",
+                                                "line": 18,
+                                                "char": 34
+                                            },
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 18,
+                                            "char": 34
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 18,
+                                        "char": 34
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 18,
+                                    "char": 34
+                                }
+                            ],
+                            "file": "issue1824__coalesce.zep",
+                            "line": 20,
+                            "char": 10
+                        },
+                        {
+                            "type": "if",
+                            "expr": {
+                                "type": "coalesce",
+                                "left": {
+                                    "type": "variable",
+                                    "value": "a",
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 20,
+                                    "char": 15
+                                },
+                                "right": {
+                                    "type": "variable",
+                                    "value": "b",
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 20,
+                                    "char": 19
+                                },
+                                "file": "issue1824__coalesce.zep",
+                                "line": 20,
+                                "char": 19
+                            },
+                            "statements": [
+                                {
+                                    "type": "return",
+                                    "expr": {
+                                        "type": "coalesce",
+                                        "left": {
+                                            "type": "variable",
+                                            "value": "c",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 21,
+                                            "char": 23
+                                        },
+                                        "right": {
+                                            "type": "variable",
+                                            "value": "a",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 22,
+                                            "char": 18
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 22,
+                                        "char": 18
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 23,
+                                    "char": 9
+                                }
+                            ],
+                            "file": "issue1824__coalesce.zep",
+                            "line": 25,
+                            "char": 14
+                        },
+                        {
+                            "type": "return",
+                            "expr": {
+                                "type": "coalesce",
+                                "left": {
+                                    "type": "list",
+                                    "left": {
+                                        "type": "coalesce",
+                                        "left": {
+                                            "type": "variable",
+                                            "value": "a",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 25,
+                                            "char": 20
+                                        },
+                                        "right": {
+                                            "type": "variable",
+                                            "value": "b",
+                                            "file": "issue1824__coalesce.zep",
+                                            "line": 25,
+                                            "char": 23
+                                        },
+                                        "file": "issue1824__coalesce.zep",
+                                        "line": 25,
+                                        "char": 23
+                                    },
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 25,
+                                    "char": 26
+                                },
+                                "right": {
+                                    "type": "variable",
+                                    "value": "c",
+                                    "file": "issue1824__coalesce.zep",
+                                    "line": 25,
+                                    "char": 29
+                                },
+                                "file": "issue1824__coalesce.zep",
+                                "line": 25,
+                                "char": 29
+                            },
+                            "file": "issue1824__coalesce.zep",
+                            "line": 26,
+                            "char": 5
+                        }
+                    ],
+                    "file": "issue1824__coalesce.zep",
+                    "line": 9,
+                    "last-line": 27,
+                    "char": 19
+                }
+            ],
+            "constants": [
+                {
+                    "type": "const",
+                    "name": "FOLDED",
+                    "default": {
+                        "type": "coalesce",
+                        "left": {
+                            "type": "null",
+                            "file": "issue1824__coalesce.zep",
+                            "line": 5,
+                            "char": 26
+                        },
+                        "right": {
+                            "type": "string",
+                            "value": "a",
+                            "file": "issue1824__coalesce.zep",
+                            "line": 5,
+                            "char": 29
+                        },
+                        "file": "issue1824__coalesce.zep",
+                        "line": 5,
+                        "char": 29
+                    },
+                    "file": "issue1824__coalesce.zep",
+                    "line": 7,
+                    "char": 13
+                }
+            ],
+            "file": "issue1824__coalesce.zep",
+            "line": 3,
+            "char": 5
+        },
+        "file": "issue1824__coalesce.zep",
+        "line": 3,
+        "char": 5
+    }
+]

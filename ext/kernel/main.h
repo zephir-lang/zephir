@@ -464,6 +464,8 @@ int zephir_fast_count_ev(zval *array);
 int zephir_fast_count_int(zval *value);
 
 int zephir_is_callable(zval *var);
+int zephir_verify_callable_arg(zval *arg, uint32_t arg_num, bool nullable);
+int zephir_verify_type_arg(zval *arg, uint32_t arg_num, int type, bool nullable);
 int zephir_is_scalar(zval *var);
 
 int zephir_function_exists(const zval *function_name);
@@ -534,50 +536,28 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
 		object_properties_init(object, class_type); \
 	}
 
+/**
+ * Makes a reference of a local for the length of a call. A callee that kept a
+ * hold of it, a bound parameter for one, keeps the reference; the local goes
+ * back to a plain value either way (#609).
+ */
 #define ZEPHIR_MAKE_REF(obj) ZVAL_NEW_REF(obj, obj);
-#define ZEPHIR_UNREF(obj) ZVAL_UNREF(obj);
+#define ZEPHIR_UNREF(obj) do { \
+		if (Z_ISREF_P(obj)) { \
+			zend_unwrap_reference(obj); \
+		} \
+	} while (0)
 
 /**
- * Hands a PH_WRITE subscript to a by-reference parameter.
- *
- * The fetch already returned a reference when the container was a native array,
- * and the plain owned offsetGet() result when it was an ArrayAccess object. The
- * callee needs a reference either way, and only the second case has to be
- * wrapped.
- *
- * There is deliberately no matching unref. The memory frame owns the argument,
- * so releasing it releases the reference, whereas ZEPHIR_UNREF() would efree a
- * zend_reference the container is still pointing at.
+ * Makes a reference of what a PH_WRITE fetch or `&o->p` gave, which already is
+ * one unless an ArrayAccess object returned it by value. The temporary owns it
+ * either way, and zephir_reference_release() lets go of it.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2682
  */
 #define ZEPHIR_MAKE_WRITE_REF(obj) do { \
 		if (!Z_ISREF_P(obj)) { \
 			ZVAL_NEW_REF(obj, obj); \
-		} \
-	} while (0)
-
-/**
- * Unwraps a write-context slot once the callee is done with it.
- *
- * PHP leaves a property it sent by reference as a reference and relies on every
- * read dereferencing. Zephir's property reads deliberately do not, because a
- * `use (&x)` closure capture is stored in a property as a reference and has to
- * come back as one, so the slot is unwrapped again here instead.
- *
- * The refcount test is PHP's own, from the overloaded-element branch of
- * `zend_fetch_dimension_address()`: a reference the callee kept a hold of is
- * left alone, and the storage stays shared with whatever kept it.
- *
- * Only ever applied to a slot, never to a value fetched out of a container:
- * there the reference belongs to the container, and ZVAL_UNREF() would efree
- * what it is still pointing at.
- *
- * @see https://github.com/zephir-lang/zephir/issues/2691
- */
-#define ZEPHIR_UNREF_WRITE(obj) do { \
-		if (Z_ISREF_P(obj) && Z_REFCOUNT_P(obj) == 1) { \
-			ZVAL_UNREF(obj); \
 		} \
 	} while (0)
 
@@ -592,6 +572,8 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
 	    ZVAL_COPY(return_value, _constant_ptr); \
 	} \
 } while(0)
+
+zend_result zephir_default_value(zval *result, const char *code, zend_class_entry *scope, uint32_t type, uint32_t arg_num);
 
 /**
  * A string owned by the module for the life of the process: persistent,
@@ -646,6 +628,7 @@ zend_property_info *zephir_declare_typed_property_union(zend_class_entry *ce, co
  * it in place the way the engine checks a PHP parameter. Throws the argument
  * TypeError and returns 0 when it does not fit. */
 int zephir_verify_union_arg(zval *arg, uint32_t arg_num);
+int zephir_verify_variadic_args(uint32_t skip, int type);
 
 /* Four of PHP's own attributes get their behaviour from a compile-time
  * validator in Zend/zend_attributes.c, which only runs while the engine
@@ -736,6 +719,7 @@ void zephir_get_arg(zval* return_value, zend_long idx);
  * Used to populate the array of a variadic parameter from the trailing
  * arguments that follow the fixed (declared) parameters. */
 void zephir_get_args_from(zval* return_value, uint32_t skip);
+void zephir_get_reference_args_from(zval* return_value, uint32_t skip);
 
 void zephir_module_init();
 void zephir_module_shutdown(void);
@@ -860,6 +844,41 @@ void zephir_globals_release_hash(HashTable **member);
  */
 #define ZEPHIR_Z_PARAM_ARRAY(dest, dest_ptr)              Z_PARAM_ARRAY(dest_ptr)
 #define ZEPHIR_Z_PARAM_ARRAY_OR_NULL(dest, dest_ptr)      Z_PARAM_ARRAY_OR_NULL(dest_ptr)
+
+/**
+ * Z_PARAM_STR for a parameter the method reads from its zval, because its body
+ * assigns the parameter or its default is a class constant. The argument is
+ * checked and converted in place, as PHP does it.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+#define ZEPHIR_Z_PARAM_STR_EX(dest_ptr, check_null) \
+	{ \
+		zend_string *_zephir_str; \
+		Z_PARAM_STR_EX(_zephir_str, check_null, 0) \
+		dest_ptr = _arg; \
+	}
+
+#define ZEPHIR_Z_PARAM_STR(dest_ptr)          ZEPHIR_Z_PARAM_STR_EX(dest_ptr, 0)
+#define ZEPHIR_Z_PARAM_STR_OR_NULL(dest_ptr)  ZEPHIR_Z_PARAM_STR_EX(dest_ptr, 1)
+
+/**
+ * Checks a `callable` parameter as PHP checks one, see
+ * zephir_verify_callable_arg(). Z_PARAM_FUNC is for PHP's own functions, which
+ * judge the callable from the code that calls them and word the error
+ * differently.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2275
+ */
+#define ZEPHIR_Z_PARAM_CALLABLE_EX(dest, check_null) \
+	Z_PARAM_ZVAL_EX2(dest, check_null, 0, 0) \
+	if (dest && UNEXPECTED(!zephir_verify_callable_arg(dest, _i, check_null))) { \
+		_error_code = ZPP_ERROR_FAILURE; \
+		break; \
+	}
+
+#define ZEPHIR_Z_PARAM_CALLABLE(dest)          ZEPHIR_Z_PARAM_CALLABLE_EX(dest, 0)
+#define ZEPHIR_Z_PARAM_CALLABLE_OR_NULL(dest)  ZEPHIR_Z_PARAM_CALLABLE_EX(dest, 1)
 
 /**
  * Runs the body of a Zephir function the way PHP runs a function: in no class.

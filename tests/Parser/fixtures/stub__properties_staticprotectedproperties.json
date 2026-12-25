@@ -220,7 +220,6 @@
                             "name": "param",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__properties_staticprotectedproperties.zep",
                             "line": 48,
@@ -640,7 +639,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__properties_staticprotectedproperties.zep",
                                 "line": 87,
                                 "char": 5

@@ -77,7 +77,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 7,
                                 "char": 2
@@ -157,7 +156,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 13,
                                 "char": 5
@@ -237,7 +235,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 19,
                                 "char": 5
@@ -317,7 +314,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 25,
                                 "char": 5
@@ -396,7 +392,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 31,
                                 "char": 5
@@ -476,7 +471,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 37,
                                 "char": 5
@@ -504,7 +498,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__optimizers_IsScalar.zep",
                             "line": 42,
@@ -547,7 +540,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__optimizers_IsScalar.zep",
                                 "line": 43,
                                 "char": 5

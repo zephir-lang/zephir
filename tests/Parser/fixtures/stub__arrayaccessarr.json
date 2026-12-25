@@ -141,7 +141,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessarr.zep",
                             "line": 16,
@@ -152,7 +151,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessarr.zep",
                             "line": 16,
@@ -274,7 +272,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessarr.zep",
                             "line": 25,
@@ -334,7 +331,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccessarr.zep",
                                 "line": 26,
                                 "char": 2
@@ -362,7 +358,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessarr.zep",
                             "line": 30,
@@ -434,7 +429,6 @@
                             "name": "offset",
                             "const": 0,
                             "data-type": "mixed",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arrayaccessarr.zep",
                             "line": 35,
@@ -539,7 +533,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "mixed",
-                                "mandatory": 0,
                                 "file": "stub__arrayaccessarr.zep",
                                 "line": 36,
                                 "char": 2

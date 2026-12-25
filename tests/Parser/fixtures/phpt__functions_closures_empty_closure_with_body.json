@@ -127,7 +127,6 @@
                                         "name": "abc",
                                         "const": 0,
                                         "data-type": "variable",
-                                        "mandatory": 0,
                                         "reference": 1,
                                         "file": "phpt__functions_closures_empty_closure_with_body.zep",
                                         "line": 9,

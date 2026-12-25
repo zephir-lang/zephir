@@ -17,14 +17,16 @@ use Zephir\Class\Definition\Definition;
 use Zephir\CompilerFile;
 use Zephir\Documentation;
 use Zephir\Documentation\FileInterface;
+use Zephir\Documentation\Model\ClassModel;
 
+use function array_intersect_key;
 use function explode;
 
 class ClassFile implements FileInterface
 {
     protected Definition $class;
 
-    public function __construct(protected CompilerFile $compilerFile)
+    public function __construct(protected CompilerFile $compilerFile, protected ClassModel $model)
     {
         $this->class = $compilerFile->getClassDefinition();
     }
@@ -45,12 +47,13 @@ class ClassFile implements FileInterface
         }
 
         return [
+            'class'           => $this->model,
             'classDefinition' => $this->class,
             'compilerFile'    => $this->compilerFile,
             'className'       => $this->class->getName(),
             'classNamespace'  => $this->class->getNamespace(),
             'fullName'        => $this->class->getCompleteName(),
-            'methods'         => $this->class->getMethods(),
+            'methods'         => array_intersect_key($this->class->getMethods(), $this->model->methods),
             'namespacePieces' => $nsPatches,
         ];
     }

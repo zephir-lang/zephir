@@ -14,16 +14,18 @@ declare(strict_types=1);
 namespace Zephir\Class\Method;
 
 use ReflectionException;
+use ReflectionFunction;
 use Zephir\Branch;
 use Zephir\BranchManager;
 use Zephir\Cache\Manager;
+use Zephir\Call;
 use Zephir\Class\Attribute;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\GeneratorTransformer;
 use Zephir\Class\Entry as ClassEntry;
 use Zephir\Code\Printer;
 use Zephir\CompilationContext;
-use Zephir\CompiledExpression;
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\Detectors\StaticVariableDetector;
 use Zephir\Detectors\WriteDetector;
 use Zephir\Detectors\YieldDetector;
@@ -33,22 +35,27 @@ use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Expression\Closure;
-use Zephir\Expression\ConstantExpressionEvaluator;
-use Zephir\Expression\StaticConstantAccess;
+use Zephir\Expression\EngineConstants;
+use Zephir\KnownCallee;
 use Zephir\Name;
 use Zephir\Passes\CallGathererPass;
 use Zephir\Passes\DefiniteAssignmentPass;
 use Zephir\Passes\LocalContextPass;
 use Zephir\Passes\NativeArrayPass;
 use Zephir\Passes\StaticTypeInference;
+use Zephir\Statements\ReturnStatement;
 use Zephir\StatementsBlock;
 use Zephir\SymbolTable;
+use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
+use function array_column;
 use function array_diff;
+use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_search;
+use function array_unique;
 use function array_values;
 use function count;
 use function implode;
@@ -248,6 +255,24 @@ class Method
      */
     private array    $scalarCaptures = [];
     /**
+     * By-value captures the body takes a reference to, keyed by name.
+     */
+    private array    $referencedCaptures = [];
+    /**
+     * The locals bound to a reference, see referencedNames(). Null until they
+     * are asked for.
+     *
+     * @var null|list<string>
+     */
+    private ?array   $referencedNames = null;
+    /**
+     * The declared types of the locals and parameters, by name. Null until
+     * they are asked for.
+     *
+     * @var null|array<string, string>
+     */
+    private ?array   $declaredLocalTypes = null;
+    /**
      * Static Type Inference Pass.
      */
     protected ?StaticTypeInference $typeInference = null;
@@ -303,6 +328,32 @@ class Method
 
         $this->checkVisibility($visibility, $name, $expression);
         $this->setReturnTypes($returnType);
+
+        if ($this->returnsReference()) {
+            if ($this->isInternal()) {
+                throw new CompilerException(
+                    "The internal method '" . $name . "' cannot return by reference (#609)",
+                    $expression
+                );
+            }
+
+            if (null !== $statements) {
+                $this->statements = new StatementsBlock(
+                    ReturnStatement::byReference($statements->getStatements())
+                );
+            }
+        }
+    }
+
+    /**
+     * Whether it is a `function &name()`, whose result refers to what it
+     * returns.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function returnsReference(): bool
+    {
+        return !empty($this->expression['reference']);
     }
 
     /**
@@ -416,11 +467,20 @@ class Method
             }
         }
 
+        EngineConstants::addNodeHeaders($parameter['default'], $compilationContext);
+
         $oldCodePrinter = $compilationContext->codePrinter;
         $codePrinter    = new Printer();
         $codePrinter->increaseLevel();
         $codePrinter->increaseLevel();
         $compilationContext->codePrinter = $codePrinter;
+
+        if (ParameterDefaults::RUN_TIME === $parameter['default']['type']) {
+            $this->evaluateDefault($parameter, $compilationContext);
+            $compilationContext->codePrinter = $oldCodePrinter;
+
+            return $codePrinter->getOutput();
+        }
 
         $paramVariable = $compilationContext->symbolTable->getVariableForWrite($parameter['name'], $compilationContext);
 
@@ -433,7 +493,7 @@ class Method
             case 'double':
             case 'bool':
                 $codePrinter->output(
-                    $parameter['name'] . ' = ' . $this->scalarDefaultValue($parameter, $compilationContext) . ';'
+                    $parameter['name'] . ' = ' . $this->scalarDefaultValue($parameter) . ';'
                 );
                 break;
 
@@ -490,14 +550,6 @@ class Method
                 $compilationContext->headersManager->add('kernel/memory');
 
                 switch ($parameter['default']['type']) {
-                    case 'static-constant-access':
-                        return $this->processStaticConstantAccess(
-                            $compilationContext,
-                            $parameter,
-                            $oldCodePrinter,
-                            'string'
-                        );
-
                     case 'null':
                         $compilationContext->backend->initVar($paramVariable, $compilationContext);
                         $compilationContext->backend->assignString($paramVariable, null, $compilationContext);
@@ -550,6 +602,10 @@ class Method
                 }
                 break;
 
+            case 'object':
+            case 'callable':
+            case 'resource':
+            case 'mixed':
             case 'variable':
                 $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
                     $parameter['name'],
@@ -557,21 +613,6 @@ class Method
                     $parameter['default']
                 );
                 switch ($parameter['default']['type']) {
-                    case 'static-constant-access':
-                        /**
-                         * Now I can write code for easy use on Expression because code in this method don't write with codePrinter ;(.
-                         *
-                         * TODO: Rewrite all to codePrinter
-                         */
-                        $compiledExpression = $this->foldDefaultConstant($parameter['default'], $symbolVariable, $compilationContext);
-
-                        $parameter['default']['type']  = $compiledExpression->getType();
-                        $parameter['default']['value'] = $compiledExpression->getCode();
-
-                        $compilationContext->codePrinter = $oldCodePrinter;
-
-                        return $this->assignDefaultValue($parameter, $compilationContext);
-
                     case 'int':
                     case 'uint':
                     case 'long':
@@ -609,8 +650,7 @@ class Method
                         break;
 
                     case 'bool':
-                        $expectedMutations = $compilationContext->symbolTable->getExpectedMutations($parameter['name']);
-                        if ($expectedMutations < 2) {
+                        if (!$this->ownsDefault($parameter['name'], $compilationContext)) {
                             if ('true' == $parameter['default']['value']) {
                                 $compilationContext->backend->assignZval(
                                     $paramVariable,
@@ -644,8 +684,7 @@ class Method
                         break;
 
                     case 'null':
-                        $expectedMutations = $compilationContext->symbolTable->getExpectedMutations($parameter['name']);
-                        if ($expectedMutations < 2) {
+                        if (!$this->ownsDefault($parameter['name'], $compilationContext)) {
                             $compilationContext->backend->assignZval(
                                 $symbolVariable,
                                 $compilationContext->backend->resolveValue('null', $compilationContext),
@@ -688,6 +727,31 @@ class Method
         $compilationContext->codePrinter = $oldCodePrinter;
 
         return $codePrinter->getOutput();
+    }
+
+    /**
+     * Whether a parameter keeps its `null` or `bool` default in a variable of
+     * its own, which the memory frame releases: the body assigns it, or a
+     * reference may write it.
+     */
+    private function ownsDefault(string $name, CompilationContext $compilationContext): bool
+    {
+        if ($compilationContext->symbolTable->getExpectedMutations($name) > 1) {
+            return true;
+        }
+
+        return in_array($name, $this->writtenByReference($compilationContext), true);
+    }
+
+    /**
+     * The locals a reference may write, or an element of them.
+     *
+     * @return list<string>
+     */
+    private function writtenByReference(CompilationContext $compilationContext): array
+    {
+        return (new ReferenceDetector($this->referencePositions($compilationContext)))
+            ->detectWritten($this->statements?->getStatements() ?? []);
     }
 
     /**
@@ -801,47 +865,6 @@ class Method
     }
 
     /**
-     * Assigns a zval value to a static low-level type.
-     *
-     * TODO: rewrite this to build ifs and throw from builders
-     *
-     * @throws CompilerException
-     */
-    public function checkStrictType(array $parameter, CompilationContext $compilationContext): string
-    {
-        $dataType = $this->getParamDataType($parameter);
-
-        // Z_PARAM_STR already validates string type for native string params,
-        // but we still need to populate the companion zval. See assignZvalValue()
-        // for why memory-grow active requires observe + ZVAL_STR_COPY to avoid
-        // the refcount leak reported in #2500.
-        if ($dataType === 'string') {
-            $variable = $compilationContext->symbolTable->getVariable($parameter['name']);
-            if ($variable->isNativeString()) {
-                if ($compilationContext->symbolTable->getMustGrownStack()) {
-                    return "\t" . 'zephir_memory_observe(&' . $parameter['name'] . '_zv);' . PHP_EOL
-                        . "\t" . 'ZVAL_STR_COPY(&' . $parameter['name'] . '_zv, ' . $parameter['name'] . ');' . PHP_EOL;
-                }
-
-                return "\t" . 'ZVAL_STR(&' . $parameter['name'] . '_zv, ' . $parameter['name'] . ');' . PHP_EOL;
-            }
-        }
-
-        $compilationContext->headersManager->add('ext/spl/spl_exceptions');
-        $compilationContext->headersManager->add('kernel/exception');
-
-        $codePrinter = new Printer();
-        $codePrinter->increaseLevel();
-        $oldCodePrinter                  = $compilationContext->codePrinter;
-        $compilationContext->codePrinter = $codePrinter;
-        $compilationContext->backend->checkStrictType($dataType, $parameter, $compilationContext);
-
-        $compilationContext->codePrinter = $oldCodePrinter;
-
-        return $codePrinter->getOutput();
-    }
-
-    /**
      * Checks for visibility congruence.
      *
      * @throws CompilerException
@@ -951,31 +974,50 @@ class Method
         }
 
         if ($this->definiteAssignment instanceof DefiniteAssignmentPass) {
+            /** Only now is it known what the calls take by reference. */
+            $this->definiteAssignment = new DefiniteAssignmentPass($this->referencePositions($compilationContext));
+            $this->definiteAssignment->pass($this->statements);
             $symbolTable->setDefiniteAssignment($this->definiteAssignment);
         }
 
         if ($this->nativeArray instanceof NativeArrayPass) {
+            $this->nativeArray->passReferences($this->writtenByReference($compilationContext));
             $symbolTable->setNativeArray($this->nativeArray);
         }
 
         /**
-         * `use (&x)` makes one storage slot shared between this method and the
-         * closure, so the local has to be a reference from its very first use.
-         * That means knowing about the capture before the body is compiled.
+         * A reference makes one storage slot shared between two names, so a
+         * local bound to one has to be a reference from its very first use.
+         * That means knowing about it before the body is compiled.
          *
+         * @see https://github.com/zephir-lang/zephir/issues/609
          * @see https://github.com/zephir-lang/zephir/issues/2652
          */
-        $byRefCaptures         = self::astByRefCaptures($this->statements?->getStatements() ?? []);
-        $this->byRefParameters = array_fill_keys($this->byRefCapturedParameterNames(), true);
-        $this->assertByRefCapturedParametersAreWritable();
-        $symbolTable->setClosureReferences($byRefCaptures);
+        $references            = $this->referencedNames($compilationContext);
+        $this->byRefParameters = array_fill_keys($this->referencedParameterNames($compilationContext), true);
+        $this->assertReferencedParametersAreWritable();
+        $symbolTable->setClosureReferences($references);
+        if ($this->takesReferences($compilationContext)) {
+            $symbolTable->temporaries()->track();
+        }
 
         /** Refuses a name PHP does not accept, before the body is compiled. */
         $this->ownStaticVariables();
 
-        $this->capturesToRelease = [];
-        $this->scalarCaptures    = [];
+        $this->capturesToRelease  = [];
+        $this->scalarCaptures     = [];
+        $this->referencedCaptures = [];
         foreach ($this->staticVariables as $var) {
+            /**
+             * A by-value capture the body takes a reference to is a reference
+             * of its own, holding the copy.
+             */
+            $isReferenced = !$var->isClosureReference() && $symbolTable->isClosureReference($var->getName());
+            if ($isReferenced) {
+                $this->referencedCaptures[$var->getName()] = true;
+                $this->capturesToRelease[$var->getName()]  = true;
+            }
+
             /**
              * A refcountable capture is read off the carrier with a ZVAL_COPY,
              * so the closure needs a memory frame to release it again -
@@ -1018,6 +1060,7 @@ class Method
             // Captured string params are zend_string * outside, but inside the
             // closure they live as a zval on the carrier. See #2562.
             $localVar->setIsNativeString(false);
+            $localVar->setIsClosureReference($var->isClosureReference() || $isReferenced);
             $symbolTable->addRawVariable($localVar);
         }
 
@@ -1334,16 +1377,9 @@ class Method
                      * Increase uses
                      */
                     $symbolParam->increaseUses();
-                } else {
-                    if (isset($parameter['default'])) {
-                        if (isset($parameter['data-type'])) {
-                            if ('variable' === $parameter['data-type']) {
-                                $symbol->setMustInitNull(true);
-                            }
-                        } else {
-                            $symbol->setMustInitNull(true);
-                        }
-                    }
+                } elseif (isset($parameter['default'])) {
+                    /* An omitted argument is recognised by its NULL pointer */
+                    $symbol->setMustInitNull(true);
                 }
 
                 /**
@@ -1525,7 +1561,7 @@ class Method
                         continue; // Z_PARAM_STR already populates it
                     }
 
-                    $pDataType = $parameter['data-type'] ?? 'variable';
+                    $pDataType = Parameters::storageType($parameter);
                     $target = match ($pDataType) {
                         'object', 'callable', 'resource', 'variable', 'mixed' => $pName,
                         default => $pName . '_param',
@@ -1599,48 +1635,17 @@ class Method
             }
 
             /**
-             * Emit a deprecation notice for every `!` (strict type) parameter.
-             * PHP now enforces scalar argument types itself, so the `!` modifier
-             * is redundant and will be removed; a future parser will no longer
-             * recognize it (see #2274, precursor to #2275).
-             */
-            foreach ($this->parameters->getParameters() as $parameter) {
-                if (!empty($parameter['variadic'])) {
-                    continue;
-                }
-                if ($parameter['mandatory'] ?? 0) {
-                    $compilationContext->logger->warning(
-                        sprintf(
-                            "The '!' (strict type) modifier on parameter '%s' (%s) is deprecated "
-                            . "and will be removed; the parser will no longer recognize it in a "
-                            . "future version. Remove the '!' in %s::%s",
-                            $parameter['name'],
-                            $this->getParamDataType($parameter),
-                            $this->getClassDefinition()?->getCompleteName() ?? '[unknown]',
-                            $this->getDeclaredName()
-                        ),
-                        ['deprecated-strict-type', $parameter]
-                    );
-                }
-            }
-
-            /**
              * Initialize required parameters
              */
             foreach ($requiredParams as $parameter) {
                 $parameter = $this->shadowParameter($parameter);
-                $mandatory = $parameter['mandatory'] ?? 0;
                 $dataType  = $this->getParamDataType($parameter);
 
                 if ('variable' !== $dataType) {
                     /**
                      * Assign value from zval to low level type
                      */
-                    if ($mandatory) {
-                        $initCode .= $this->checkStrictType($parameter, $compilationContext);
-                    } else {
-                        $initCode .= $this->assignZvalValue($parameter, $compilationContext);
-                    }
+                    $initCode .= $this->assignZvalValue($parameter, $compilationContext);
                 }
 
                 switch ($dataType) {
@@ -1661,8 +1666,9 @@ class Method
              */
             foreach ($optionalParams as $parameter) {
                 $parameter = $this->shadowParameter($parameter);
-                $mandatory = $parameter['mandatory'] ?? 0;
                 $dataType  = $this->getParamDataType($parameter);
+                $isParsed  = $this->parsesParameters()
+                    && in_array($dataType, ['bool', 'int', 'uint', 'long', 'ulong', 'double'], true);
 
                 /**
                  * ZEND_PARSE_PARAMETERS writes a `bool`, `int` or `double`
@@ -1674,16 +1680,14 @@ class Method
                  *
                  * @see https://github.com/zephir-lang/zephir/issues/2857
                  */
-                if (
-                    $this->parsesParameters()
-                    && in_array($dataType, ['bool', 'int', 'uint', 'long', 'ulong', 'double'], true)
-                ) {
+                if ($isParsed) {
+                    $isRunTime = ParameterDefaults::RUN_TIME === $parameter['default']['type'];
                     $compilationContext->symbolTable
                         ->getVariableForWrite($parameter['name'], $compilationContext)
-                        ->setDefaultInitValue($this->scalarDefaultValue($parameter, $compilationContext));
+                        ->setDefaultInitValue($isRunTime ? '0' : $this->scalarDefaultValue($parameter));
 
-                    /* The strict type check of a `!` parameter still needs its block. */
-                    if (!$mandatory) {
+                    /* A default evaluated at run time still needs its block. */
+                    if (!$isRunTime) {
                         continue;
                     }
                 }
@@ -1735,17 +1739,14 @@ class Method
                 }
                 $initCode .= $this->assignDefaultValue($parameter, $compilationContext);
 
-                if (isset($parametersToSeparate[$name]) || 'variable' !== $dataType) {
+                // The value of a passed argument is in a parsed local already.
+                if (!$isParsed && (isset($parametersToSeparate[$name]) || 'variable' !== $dataType)) {
                     $initCode .= "\t" . '} else {' . PHP_EOL;
 
                     if (isset($parametersToSeparate[$name])) {
                         $initCode .= "\t\t" . 'ZEPHIR_SEPARATE_PARAM(' . $name . ');' . PHP_EOL;
                     } else {
-                        if ($mandatory) {
-                            $initCode .= $this->checkStrictType($parameter, $compilationContext);
-                        } else {
-                            $initCode .= "\t" . $this->assignZvalValue($parameter, $compilationContext);
-                        }
+                        $initCode .= "\t" . $this->assignZvalValue($parameter, $compilationContext);
                     }
                 }
 
@@ -1858,7 +1859,9 @@ class Method
             $compilationContext->headersManager->add('kernel/memory');
             $compilationContext->headersManager->add('kernel/main');
             $code .= "\t" . 'ZEPHIR_INIT_VAR(&' . $variadicName . ');' . PHP_EOL;
-            $code .= "\t" . 'zephir_get_args_from(&' . $variadicName . ', ' . $fixedCount . ');' . PHP_EOL;
+            $code .= "\t"
+                . (empty($variadicParameter['reference']) ? 'zephir_get_args_from(&' : 'zephir_get_reference_args_from(&')
+                . $variadicName . ', ' . $fixedCount . ');' . PHP_EOL;
         }
 
         $code .= $this->byRefParameterSeedCode($compilationContext);
@@ -1925,6 +1928,10 @@ class Method
                 $captureName = $capture->getName();
                 $mustRelease = isset($this->capturesToRelease[$captureName])
                     || (isset($this->scalarCaptures[$captureName]) && $symbolTable->getMustGrownStack());
+
+                if (isset($this->referencedCaptures[$captureName])) {
+                    $codePrinter->preOutput("\t" . 'ZVAL_MAKE_REF(&' . $captureName . ');');
+                }
 
                 $codePrinter->preOutput(
                     sprintf(
@@ -2037,10 +2044,11 @@ class Method
 
         /**
          * Check if there are assigned but not used variables
-         * Warn whenever a variable is unused aside from its declaration.
+         * Warn whenever a variable is unused aside from its declaration. What
+         * is assigned to a reference is read under its other names.
          */
         foreach ($symbolTable->getVariables() as $variable) {
-            if ($variable->isExternal() || $variable->isTemporal()) {
+            if ($variable->isExternal() || $variable->isTemporal() || $symbolTable->isAliased($variable)) {
                 continue;
             }
 
@@ -2109,10 +2117,16 @@ class Method
              * leaves a variant init behind, which is what isNeverAssigned()
              * rules out.
              *
+             * `??`, `isset` and `empty` take an unset variable silently in PHP.
+             * A native local is still reported: it reads as 0, not as null.
+             *
              * @see Variable::isReadBeforeAssignment()
              * @see https://github.com/zephir-lang/zephir/issues/2679
              */
-            if ($variable->isReadBeforeAssignment()) {
+            if (
+                $variable->isReadBeforeAssignment()
+                && !($variable->isComplexZval() && $symbolTable->isOnlyReadSilently($variable->getName()))
+            ) {
                 $compilationContext->logger->warning(
                     'Variable "'
                     . $variable->getName()
@@ -2283,6 +2297,11 @@ class Method
                 );
             }
 
+            if ($this->returnsReference()) {
+                $compilationContext->headersManager->add('kernel/reference');
+                $codePrinter->output("\t" . 'zephir_return_reference(return_value, NULL);');
+            }
+
             if ($symbolTable->getMustGrownStack()) {
                 $compilationContext->headersManager->add('kernel/memory');
                 $codePrinter->output("\t" . 'ZEPHIR_MM_RESTORE();');
@@ -2427,9 +2446,18 @@ class Method
 
             case 'object':
                 if ($hasDefaultNull) {
-                    $param = sprintf('Z_PARAM_OBJECT_OF_CLASS_OR_NULL(%s)', $name);
+                    $param = sprintf('Z_PARAM_OBJECT_OR_NULL(%s)', $name);
                 } else {
                     $param = sprintf('Z_PARAM_OBJECT(%s)', $name);
+                }
+
+                break;
+
+            case 'callable':
+                if ($hasDefaultNull) {
+                    $param = sprintf('ZEPHIR_Z_PARAM_CALLABLE_OR_NULL(%s)', $name);
+                } else {
+                    $param = sprintf('ZEPHIR_Z_PARAM_CALLABLE(%s)', $name);
                 }
 
                 break;
@@ -2453,9 +2481,9 @@ class Method
                     }
                 } else {
                     if ($hasDefaultNull) {
-                        $param = sprintf('Z_PARAM_ZVAL_OR_NULL(%s_param)', $name);
+                        $param = sprintf('ZEPHIR_Z_PARAM_STR_OR_NULL(%s_param)', $name);
                     } else {
-                        $param = sprintf('Z_PARAM_ZVAL(%s_param)', $name);
+                        $param = sprintf('ZEPHIR_Z_PARAM_STR(%s_param)', $name);
                     }
                 }
 
@@ -3854,6 +3882,15 @@ class Method
              */
             if (!$this->isGeneratorStep() && $compilationContext->config->get('static-type-inference', 'optimizations')) {
                 $typeInference = new StaticTypeInference();
+
+                /**
+                 * A native type cannot hold the null such a local starts with:
+                 * `x ?? 2` found the 0 of an `int`. See #1824.
+                 */
+                foreach ($definiteAssignment->nullInitialized() as $name) {
+                    $typeInference->markVariable($name, 'undefined');
+                }
+
                 $typeInference->pass($this->statements);
                 if ($compilationContext->config->get('static-type-inference-second-pass', 'optimizations')) {
                     $typeInference->reduce();
@@ -3946,27 +3983,29 @@ class Method
     }
 
     /**
-     * A `const` parameter is read only, and the enclosing scope is already
-     * refused a write to it. The capture clone the closure receives is a fresh
-     * writable variable, so a by-reference capture would be a way around the
-     * modifier rather than a use of it.
+     * A `const` parameter is read only, and a reference is a write channel: a
+     * callee or a closure would write what this scope is refused.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2668
      */
-    private function assertByRefCapturedParametersAreWritable(): void
+    private function assertReferencedParametersAreWritable(): void
     {
         if ([] === $this->byRefParameters || null === $this->parameters) {
             return;
         }
 
+        $captured = $this->byRefCapturedParameterNames();
         foreach ($this->parameters->getParameters() as $parameter) {
             if (empty($parameter['const']) || !$this->isByRefCapturedParameter($parameter['name'])) {
                 continue;
             }
 
             throw new CompilerException(
-                "Cannot capture read-only parameter '" . $parameter['name'] . "' by reference in "
-                . $this->getDeclaredName() . '(); a by-reference capture is a write channel',
+                in_array($parameter['name'], $captured, true)
+                    ? "Cannot capture read-only parameter '" . $parameter['name'] . "' by reference in "
+                        . $this->getDeclaredName() . '(); a by-reference capture is a write channel'
+                    : "Cannot take a reference to read-only parameter '" . $parameter['name'] . "' in "
+                        . $this->getDeclaredName() . '(); a reference is a write channel',
                 $parameter
             );
         }
@@ -3980,10 +4019,10 @@ class Method
      * fetch. This runs at the end of the prologue instead, once the fetch, the
      * type coercion and any default value have finished filling the shadow.
      *
-     * The value is copied rather than aliased: Zephir has no by-reference
-     * parameters (#203), so the argument is the caller's by-value copy and a
-     * write through the capture must stay inside this call - which is exactly
-     * what PHP does for `use (&$param)`.
+     * A parameter declared `&x` shares the reference the caller passed. Any
+     * other is copied: the argument is the caller's by-value copy and a write
+     * through the capture must stay inside this call, which is exactly what
+     * PHP does for `use (&$param)`.
      *
      * Never point a `ZEPHIR_*` macro at `Z_REFVAL_P()`: those observe their
      * destination, which would register the reference's inner slot with the
@@ -4006,6 +4045,13 @@ class Method
 
             $shadow = $this->shadowName($name);
             $slot   = 'Z_REFVAL_P(&' . $name . ')';
+
+            if (!empty($parameter['reference']) && empty($parameter['variadic'])) {
+                $compilationContext->headersManager->add('kernel/reference');
+                $code .= "\t" . 'zephir_reference_bind(&' . $name . ', ' . $shadow . ');' . PHP_EOL;
+
+                continue;
+            }
 
             /**
              * A variadic is already a plain zval holding the collected array.
@@ -4043,7 +4089,9 @@ class Method
     }
 
     /**
-     * Whether this parameter name is one a closure captures by reference.
+     * Whether this parameter is a reference in the body: it is declared `&x`,
+     * or a closure captures it by reference, or the body takes a reference to
+     * it.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2668
      */
@@ -4068,6 +4116,83 @@ class Method
     }
 
     /**
+     * Union-typed parameters and typed ones taken by reference are fetched as
+     * a plain zval and a variadic one is collected from the call frame, so
+     * nothing checks them on entry. Each passed argument is checked against
+     * its arg-info, and coerced, the way the engine checks a PHP parameter; a
+     * reference is coerced in place.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     * @see https://github.com/zephir-lang/zephir/issues/2761
+     * @see https://github.com/zephir-lang/zephir/issues/2275
+     *
+     * @return string[]
+     */
+    private function unionParameterChecks(): array
+    {
+        $checks = [];
+
+        foreach (array_values($this->parameters->getParameters()) as $position => $parameter) {
+            $isVariadic = !empty($parameter['variadic']);
+            $isChecked  = $isVariadic || !empty($parameter['reference'])
+                ? $this->hasCheckedType($parameter)
+                : !empty($parameter['data-types']);
+            if (!$isChecked) {
+                continue;
+            }
+
+            /* The arg-info has no type for these three. */
+            $type = match ($parameter['data-type'] ?? null) {
+                'callable' => 'IS_CALLABLE',
+                'object'   => 'IS_OBJECT',
+                'resource' => 'IS_RESOURCE',
+                default    => null,
+            };
+
+            if ($isVariadic) {
+                $checks[] = sprintf(
+                    'if (UNEXPECTED(!zephir_verify_variadic_args(%d, %s))) {',
+                    $position,
+                    $type ?? 'IS_UNDEF'
+                );
+                $checks[] = "\t" . 'RETURN_THROWS();';
+                $checks[] = '}';
+
+                continue;
+            }
+
+            $name  = $this->shadowName($parameter['name']);
+            $check = null === $type
+                ? sprintf('zephir_verify_union_arg(%s, %d)', $name, $position + 1)
+                : sprintf(
+                    'zephir_verify_type_arg(%s, %d, %s, %d)',
+                    $name,
+                    $position + 1,
+                    $type,
+                    (int)('null' === ($parameter['default']['type'] ?? null))
+                );
+
+            $checks[] = sprintf('if (%s && UNEXPECTED(!%s)) {', $name, $check);
+            $checks[] = "\t" . 'RETURN_THROWS();';
+            $checks[] = '}';
+        }
+
+        return $checks;
+    }
+
+    /**
+     * Whether a parameter taken by reference, or a variadic one, has a type to
+     * check. PHP has no `char`: it is not checked, like a plain `char`
+     * parameter.
+     */
+    private function hasCheckedType(array $parameter): bool
+    {
+        return isset($parameter['cast'])
+            || !empty($parameter['data-types'])
+            || !in_array($parameter['data-type'] ?? 'variable', ['variable', 'mixed', 'char', 'uchar'], true);
+    }
+
+    /**
      * The same parameter node, renamed to the C identifier its native value
      * lives under.
      *
@@ -4078,49 +4203,20 @@ class Method
      *
      * @see https://github.com/zephir-lang/zephir/issues/2668
      */
-    /**
-     * Union-typed parameters are fetched as a plain zval, so nothing checks
-     * them on entry. Each passed one is checked against its arg-info, and
-     * coerced, the way the engine checks a PHP parameter.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2761
-     *
-     * @return string[]
-     */
-    private function unionParameterChecks(): array
-    {
-        $checks = [];
-
-        foreach (array_values($this->parameters->getParameters()) as $position => $parameter) {
-            if (empty($parameter['data-types']) || !empty($parameter['variadic'])) {
-                continue;
-            }
-
-            $name     = $this->shadowName($parameter['name']);
-            $checks[] = sprintf(
-                'if (%s && UNEXPECTED(!zephir_verify_union_arg(%s, %d))) {',
-                $name,
-                $name,
-                $position + 1
-            );
-            $checks[] = "\t" . 'RETURN_THROWS();';
-            $checks[] = '}';
-        }
-
-        return $checks;
-    }
-
     private function shadowParameter(array $parameter): array
     {
         $parameter['name'] = $this->shadowName($parameter['name']);
+        if (!empty($parameter['reference']) && empty($parameter['variadic'])) {
+            unset($parameter['cast'], $parameter['data-types']);
+            $parameter['data-type'] = Parameters::storageType($parameter);
+        }
 
         return $parameter;
     }
 
     /**
-     * This method's own parameters that a closure in its body captures by
-     * reference. Those keep their native C shape under a `<name>_byref` shadow
-     * while the name itself becomes the shared reference.
+     * This method's own parameters a closure in its body captures by
+     * reference.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2668
      *
@@ -4128,64 +4224,198 @@ class Method
      */
     public function byRefCapturedParameterNames(): array
     {
-        if (null === $this->parameters) {
-            return [];
-        }
-
-        $names = self::astByRefCaptures($this->statements?->getStatements() ?? []);
-        if ([] === $names) {
-            return [];
-        }
-
-        $captured = [];
-        foreach ($this->parameters->getParameters() as $parameter) {
-            if (in_array($parameter['name'], $names, true)) {
-                $captured[] = $parameter['name'];
-            }
-        }
-
-        return $captured;
+        return $this->parameterNamesAmong(
+            (new ReferenceDetector())->detectCaptures($this->statements?->getStatements() ?? [])
+        );
     }
 
     /**
-     * Names captured by reference by a closure literal written *in this scope*.
-     *
-     * A closure body is a scope of its own: its locals, its parameters and any
-     * closure nested inside it belong to its own `__invoke`, not here. So a
-     * closure node contributes its `use (...)` clause and nothing else -
-     * descending further used to attribute an inner closure's capture to a
-     * same-named parameter of the enclosing method.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2652
-     * @see https://github.com/zephir-lang/zephir/issues/2668
+     * This method's own parameters that are a reference in its body. Those
+     * keep their C shape under a `<name>_byref` shadow while the name itself
+     * becomes the reference.
      *
      * @return string[]
      */
-    private static function astByRefCaptures(mixed $node): array
+    public function referencedParameterNames(CompilationContext $compilationContext): array
     {
-        if (!is_array($node)) {
-            return [];
+        return $this->parameterNamesAmong($this->referencedNames($compilationContext));
+    }
+
+    /**
+     * @param string[] $names
+     *
+     * @return string[]
+     */
+    private function parameterNamesAmong(array $names): array
+    {
+        $parameters = [];
+        foreach ($this->parameters?->getParameters() ?? [] as $parameter) {
+            if (in_array($parameter['name'], $names, true)) {
+                $parameters[] = $parameter['name'];
+            }
         }
 
-        $names = [];
+        return $parameters;
+    }
 
-        if (in_array($node['type'] ?? null, ['closure', 'closure-arrow'], true)) {
-            foreach ($node['use'] ?? [] as $parameter) {
-                if (!empty($parameter['reference']) && isset($parameter['name'])) {
-                    $names[] = $parameter['name'];
+    /**
+     * The locals of this scope bound to a PHP reference anywhere in it: a
+     * parameter declared `&x`, what ReferenceDetector finds in the body, and
+     * the arguments of a callee known here that takes them by reference.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     *
+     * @return list<string>
+     */
+    private function referencedNames(CompilationContext $compilationContext): array
+    {
+        if (null !== $this->referencedNames) {
+            return $this->referencedNames;
+        }
+
+        $callee = $this->knownCallee($compilationContext);
+        $names  = $compilationContext->inDeclaringScope(
+            $this->getDeclaringTrait(),
+            fn () => (new ReferenceDetector(fn (array $call) => $this->referencedArguments($call, $callee)))
+                ->detect($this->statements?->getStatements() ?? [])
+        );
+
+        foreach ($this->parameters?->getParameters() ?? [] as $parameter) {
+            if (!empty($parameter['reference']) && empty($parameter['variadic'])) {
+                $names[] = $parameter['name'];
+            }
+        }
+
+        /** A generator's parameters are restored on each resume, see GeneratorTransformer. */
+        if ($this->isGeneratorStep()) {
+            $names = array_diff($names, array_column(
+                $this->getGeneratorCreator()->getCreatorParametersForStep(),
+                'name'
+            ));
+        }
+
+        return $this->referencedNames = array_values(array_unique($names));
+    }
+
+    /**
+     * What the calls of this method are known to reach.
+     */
+    public function knownCallee(CompilationContext $compilationContext): KnownCallee
+    {
+        $parameters = $this->isGeneratorStep()
+            ? $this->getGeneratorCreator()->getCreatorParametersForStep()
+            : $this->parameters?->getParameters() ?? [];
+
+        return new KnownCallee($compilationContext, $parameters, $this->statements?->getStatements() ?? []);
+    }
+
+    /**
+     * Whether the body takes a reference, for a temporary to hold: with `&`, or
+     * for a method or a Zephir function. A PHP function lets go of the ones it
+     * takes, and so does what is passed to it.
+     */
+    private function takesReferences(CompilationContext $compilationContext): bool
+    {
+        $knownCallee = $this->knownCallee($compilationContext);
+        $detector    = new ReferenceDetector(
+            static fn (array $call): array => ($knownCallee->candidates($call)[0] ?? null) instanceof ReflectionFunction
+                ? []
+                : $knownCallee->writtenArguments($call)
+        );
+
+        return $compilationContext->inDeclaringScope(
+            $this->getDeclaringTrait(),
+            fn () => $detector->takesReferences($this->statements?->getStatements() ?? [])
+        );
+    }
+
+    /**
+     * Gives the positions, as keys, of the arguments a callee of the call node
+     * it is asked for takes by reference.
+     *
+     * @return \Closure(array): array<int, bool>
+     */
+    private function referencePositions(CompilationContext $compilationContext): \Closure
+    {
+        $knownCallee = $this->knownCallee($compilationContext);
+
+        return fn (array $call): array => $compilationContext->inDeclaringScope(
+            $this->getDeclaringTrait(),
+            static function () use ($call, $knownCallee): array {
+                $positions = [];
+                foreach ($knownCallee->candidates($call) as $callee) {
+                    $positions += KnownCallee::byReferencePositions($callee, $call['parameters'] ?? []);
+                }
+
+                return $positions;
+            }
+        );
+    }
+
+    /**
+     * The positions of a call's arguments whose variables have to be
+     * references for it. A PHP function gets a variable as a reference for the
+     * length of the call only, which a native local cannot be.
+     *
+     * @return array<int, true>
+     */
+    private function referencedArguments(array $call, KnownCallee $knownCallee): array
+    {
+        $referenced = [];
+        foreach ($knownCallee->candidates($call) as $callee) {
+            foreach (KnownCallee::byReferencePositions($callee, $call['parameters']) as $position => $_) {
+                $argument = $call['parameters'][$position]['parameter'] ?? null;
+                $argument = is_array($argument) ? Call::withoutParentheses($argument) : null;
+                if (
+                    $callee instanceof self
+                    || 'variable' !== ($argument['type'] ?? null)
+                    || $this->isNativeLocal($argument['value'])
+                ) {
+                    $referenced[$position] = true;
+                }
+            }
+        }
+
+        return $referenced;
+    }
+
+    /**
+     * Whether a local is kept in a C scalar, as declared or as inferred.
+     */
+    private function isNativeLocal(string $name): bool
+    {
+        $this->declaredLocalTypes ??= self::declaredTypes($this->statements?->getStatements() ?? [])
+            + array_column($this->parameters?->getParameters() ?? [], 'data-type', 'name');
+
+        $type = $this->declaredLocalTypes[$name] ?? null;
+        if (Types::T_VARIABLE === $type) {
+            $type = $this->typeInference?->getInferedType($name) ?: $type;
+        }
+
+        return in_array($type, Closure::SCALAR_CAPTURE_TYPES, true);
+    }
+
+    /**
+     * @return array<string, string> the types of the locals the statements declare, by name
+     */
+    private static function declaredTypes(array $statements): array
+    {
+        $types = [];
+        foreach ($statements as $key => $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+
+            if ('declare' === ($node['type'] ?? null)) {
+                foreach ($node['variables'] as $variable) {
+                    $types[$variable['variable']] = $node['data-type'];
                 }
             }
 
-            return array_values(array_unique($names));
+            $types += self::declaredTypes($node);
         }
 
-        foreach ($node as $child) {
-            if (is_array($child)) {
-                $names = array_merge($names, self::astByRefCaptures($child));
-            }
-        }
-
-        return array_values(array_unique($names));
+        return $types;
     }
 
     /**
@@ -4296,7 +4526,6 @@ class Method
      *      [
      *          'type' => 'return-type-parameter',
      *          'data-type' => 'bool',
-     *          'mandatory' => 0,
      *          'file' => './stubs.zep',
      *          'line' => 22,
      *          'char' => 5
@@ -4352,7 +4581,6 @@ class Method
                 $types['array'] = [
                     'type'      => 'return-type-parameter',
                     'data-type' => 'array',
-                    'mandatory' => 0,
                     'file'      => $returnTypeItem['cast']['file'],
                     'line'      => $returnTypeItem['cast']['line'],
                     'char'      => $returnTypeItem['cast']['char'],
@@ -4481,6 +4709,9 @@ class Method
      *    body into a step and nulls the statements before this runs;
      *  - a variadic method, whose rest parameter is read from the arguments in
      *    the call frame;
+     *  - a method with a parameter taken by reference, whose type is checked
+     *    against the call frame;
+     *  - a method that returns by reference, whose result the kernel unwraps;
      *  - a deprecated method, which PHP reports in zend_call_function();
      *  - a method calling func_get_args(), func_num_args() or func_get_arg(),
      *    which read the arguments in the call frame;
@@ -4497,6 +4728,14 @@ class Method
         }
 
         if ($this->isVariadic() || $this->isDeprecated() || $this->getClassDefinition()->isTrait()) {
+            return false;
+        }
+
+        if ($this->returnsReference()) {
+            return false;
+        }
+
+        if ([] !== array_filter(array_column($this->parameters?->getParameters() ?? [], 'reference'))) {
             return false;
         }
 
@@ -4543,9 +4782,8 @@ class Method
     }
 
     /**
-     * Builds an array literal default when the argument is left out, with the
-     * class constants, `::class` names and constants in it resolved as PHP
-     * resolves a constant expression. It used to be an empty array. #2825.
+     * Builds an array literal default when the argument is left out. It used
+     * to be an empty array. #2825.
      *
      * @throws Exception
      * @throws ReflectionException
@@ -4555,14 +4793,10 @@ class Method
         Variable $variable,
         CompilationContext $compilationContext
     ): void {
-        $declarationContext              = clone $compilationContext;
-        $declarationContext->symbolTable = null;
-        $literal = (new ConstantExpressionEvaluator())->reduce($default, $declarationContext);
-
         $compilationContext->symbolTable->mustGrownStack(true);
         $compilationContext->headersManager->add('kernel/memory');
 
-        $expression = new Expression($literal);
+        $expression = new Expression($default);
         $expression->setExpectReturn(true, $variable);
         $compiled = $expression->compile($compilationContext);
 
@@ -4578,39 +4812,15 @@ class Method
 
     /**
      * The C value of the default of a `bool`, `int` or `double` parameter:
-     * `1`, `1337`, `(double) 2`, or the literal a class constant folds to.
+     * `1`, `1337` or `(double) 2`.
      *
-     * @throws Exception
-     * @throws ReflectionException
+     * @throws CompilerException
      */
-    private function scalarDefaultValue(array $parameter, CompilationContext $compilationContext): string
+    private function scalarDefaultValue(array $parameter): string
     {
         $dataType     = $this->getParamDataType($parameter);
         $variableType = in_array($dataType, ['int', 'uint', 'long', 'ulong'], true) ? 'int' : $dataType;
         $default      = $parameter['default'];
-
-        if ('static-constant-access' === $default['type']) {
-            $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
-                $parameter['name'],
-                $compilationContext,
-                $default
-            );
-            $compiledExpression = $this->foldDefaultConstant($default, $symbolVariable, $compilationContext);
-
-            if ($variableType !== $compiledExpression->getType()) {
-                throw new CompilerException(
-                    'Default parameter value type: '
-                    . $compiledExpression->getType()
-                    . ' cannot be assigned to variable(' . $variableType . ')',
-                    $parameter
-                );
-            }
-
-            $parameter['default']['type']  = $compiledExpression->getType();
-            $parameter['default']['value'] = $compiledExpression->getCode();
-
-            return $this->scalarDefaultValue($parameter, $compilationContext);
-        }
 
         $value = match ($variableType . ':' . $default['type']) {
             'int:null', 'double:null', 'bool:null' => '0',
@@ -4634,68 +4844,70 @@ class Method
     }
 
     /**
-     * A parameter default is a constant expression in PHP, so a class constant
-     * in it is folded whatever `static-constant-class-folding` says: the C
-     * emitted here needs the literal. See #2711.
+     * Emits a default only the PHP that runs the extension can evaluate. The
+     * engine does it, from the source arg_info has, as it does for a call with
+     * named arguments that skips the parameter.
      *
      * @throws Exception
-     * @throws ReflectionException
-     */
-    private function foldDefaultConstant(
-        array $default,
-        Variable $symbolVariable,
-        CompilationContext $compilationContext
-    ): CompiledExpression {
-        $access = new StaticConstantAccess();
-        $access->setExpectReturn(true, $symbolVariable);
-        $access->setAlwaysFold(true);
-
-        return $access->compile($default, $compilationContext);
-    }
-
-    /**
-     * @param CompilationContext $compilationContext
-     * @param array              $parameter
-     * @param Printer            $oldCodePrinter
-     * @param string             $type
      *
-     * @return string
-     * @throws Exception
-     * @throws ReflectionException
+     * @see https://github.com/zephir-lang/zephir/issues/1824
      */
-    private function processStaticConstantAccess(
-        CompilationContext $compilationContext,
-        array $parameter,
-        Printer $oldCodePrinter,
-        string $type
-    ): string {
-        /**
-         * Now I can write code for easy use on Expression because
-         * code in this method don't write with codePrinter ;(.
-         *
-         * TODO: Rewrite all to codePrinter
-         */
-        $symbolVariable = $compilationContext->symbolTable->getVariableForWrite(
-            $parameter['name'],
-            $compilationContext,
-            $parameter['default']
-        );
-        $compiledExpression = $this->foldDefaultConstant($parameter['default'], $symbolVariable, $compilationContext);
+    private function evaluateDefault(array $parameter, CompilationContext $compilationContext): void
+    {
+        $symbolTable = $compilationContext->symbolTable;
+        $backend     = $compilationContext->backend;
+        $codePrinter = $compilationContext->codePrinter;
+        $dataType    = $this->getParamDataType($parameter);
+        $variable    = $symbolTable->getVariableForWrite($parameter['name'], $compilationContext);
 
-        if ($type !== $compiledExpression->getType()) {
-            throw new CompilerException(
-                'Default parameter value type: '
-                . $compiledExpression->getType()
-                . ' cannot be assigned to variable(' . $type . ')',
-                $parameter
-            );
+        $symbolTable->mustGrownStack(true);
+        $compilationContext->headersManager->add('kernel/memory');
+
+        [$type, $native] = match ($dataType) {
+            'int', 'uint', 'long', 'ulong' => ['MAY_BE_LONG', 'Z_LVAL_P(%s)'],
+            'double'                       => ['MAY_BE_DOUBLE', 'Z_DVAL_P(%s)'],
+            'bool'                         => ['MAY_BE_BOOL', '(Z_TYPE_P(%s) == IS_TRUE)'],
+            'string'                       => ['MAY_BE_STRING', null],
+            'array'                        => ['MAY_BE_ARRAY', null],
+            'variable', 'mixed'            => ['MAY_BE_ANY', null],
+            default                        => throw new CompilerException('Default parameter type: ' . $dataType, $parameter),
+        };
+
+        if (null === $native) {
+            $value = $variable;
+            $backend->initVar($value, $compilationContext);
+        } else {
+            $value = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
         }
 
-        $parameter['default']['type']  = $compiledExpression->getType();
-        $parameter['default']['value'] = $compiledExpression->getCode();
+        if ($compilationContext->selfIsResolvedAtRunTime()) {
+            $compilationContext->headersManager->add('kernel/fcall');
+            $scope = 'zephir_get_calling_scope()';
+        } else {
+            $scope = $compilationContext->lexicalClassDefinition()?->getClassEntry($compilationContext) ?? 'NULL';
+        }
 
-        $compilationContext->codePrinter = $oldCodePrinter;
+        $names = [];
+        foreach ($this->parameters->getParameters() as $declared) {
+            $names[] = $this->shadowName($declared['name']);
+        }
 
-        return $this->assignDefaultValue($parameter, $compilationContext);
+        $valueCode = $backend->getVariableCode($value);
+        $codePrinter->output(sprintf(
+            'if (UNEXPECTED(zephir_default_value(%s, "%s", %s, %s, %d) == FAILURE)) {',
+            $valueCode,
+            $parameter['default']['value'],
+            $scope,
+            $type,
+            (int) array_search($parameter['name'], $names, true) + 1
+        ));
+        $codePrinter->increaseLevel();
+        $compilationContext->emitExceptionExit();
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
+
+        if (null !== $native) {
+            $codePrinter->output($parameter['name'] . ' = ' . sprintf($native, $valueCode) . ';');
+        }
     }
 }

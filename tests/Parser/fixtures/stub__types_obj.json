@@ -39,7 +39,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "object",
-                                "mandatory": 0,
                                 "file": "stub__types_obj.zep",
                                 "line": 6,
                                 "char": 58
@@ -47,7 +46,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__types_obj.zep",
                                 "line": 7,
                                 "char": 5
@@ -91,7 +89,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "object",
-                                "mandatory": 0,
                                 "file": "stub__types_obj.zep",
                                 "line": 11,
                                 "char": 57
@@ -99,7 +96,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "null",
-                                "mandatory": 0,
                                 "file": "stub__types_obj.zep",
                                 "line": 12,
                                 "char": 5
@@ -143,7 +139,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "object",
-                                "mandatory": 0,
                                 "file": "stub__types_obj.zep",
                                 "line": 17,
                                 "char": 5

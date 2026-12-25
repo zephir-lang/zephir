@@ -412,6 +412,36 @@ class StaticConstantAccess
     }
 
     /**
+     * Whether a class this project does not compile declares the constant.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    public function isForeign(array $expression, CompilationContext $compilationContext): bool
+    {
+        $className = $expression['left']['value'];
+        $constant  = $expression['right']['value'];
+
+        if ('class' === $constant) {
+            return false;
+        }
+
+        if (!in_array($className, ['this', 'self', 'static', 'parent'])) {
+            $className = $compilationContext->getFullName($className);
+        }
+
+        if (null !== EngineConstants::lookup($className, $constant)) {
+            return true;
+        }
+
+        return $this->isResolvable($className, $compilationContext)
+            && null !== $this->foreignDeclaringClass(
+                $this->resolveClassDefinition($className, $expression, $compilationContext),
+                $constant
+            );
+    }
+
+    /**
      * The PHP name of the class that declares $constant, when that is not a
      * class of this project: a PHP class, or one of another extension. Null
      * when this project declares it, or when no class has it.

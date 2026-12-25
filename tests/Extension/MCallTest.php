@@ -167,10 +167,9 @@ final class MCallTest extends TestCase
     {
         $test = new Mcall();
 
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessageRegExp(
-            '/Argument 1 passed to Stub\\\Mcall::optionalParameterBoolean\(\) '.
-            'must be of the type bool(ean)?, string given/'
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage(
+            'Stub\Mcall::optionalParameterBoolean(): Argument #1 ($start) must be of type bool, string given'
         );
 
         $test->optionalParameterBoolean('test');
@@ -180,10 +179,9 @@ final class MCallTest extends TestCase
     {
         $test = new Mcall();
 
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessageRegExp(
-            '/Argument 1 passed to Stub\\\Mcall::optionalParameterBoolean\(\) '.
-            'must be of the type bool(ean)?, array given/'
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage(
+            'Stub\Mcall::optionalParameterBoolean(): Argument #1 ($start) must be of type bool, array given'
         );
 
         $test->optionalParameterBoolean([]);

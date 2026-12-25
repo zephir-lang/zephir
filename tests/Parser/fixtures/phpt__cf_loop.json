@@ -119,17 +119,17 @@
                                 "type": "string",
                                 "value": "\n",
                                 "file": "phpt__cf_loop.zep",
-                                "line": 9,
-                                "char": 12
+                                "line": 10,
+                                "char": 2
                             }
                         ],
                         "file": "phpt__cf_loop.zep",
-                        "line": 10,
+                        "line": 11,
                         "char": 2
                     }
                 ],
                 "file": "phpt__cf_loop.zep",
-                "line": 11,
+                "line": 12,
                 "char": 1
             }
         ],

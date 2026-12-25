@@ -43,7 +43,7 @@ PHP_METHOD(Stub_Json, testEncodeObject)
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[0], "a"), SL("hello"));
 	zephir_array_add_key_stringl(&obj, ZEPHIR_INTERNED(_zephir_interned[1], "b"), SL("world"));
 	zephir_array_add_key_long(&obj, ZEPHIR_INTERNED(_zephir_interned[2], "c"), 128);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &obj);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 57, &obj);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -72,7 +72,7 @@ PHP_METHOD(Stub_Json, testEncodeArray)
 	ZEPHIR_INIT_NVAR(&_0);
 	ZVAL_LONG(&_0, 3);
 	zephir_array_fast_append(&arr, &_0);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &arr);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 57, &arr);
 	zephir_check_call_status();
 	RETURN_MM();
 }
@@ -106,7 +106,7 @@ PHP_METHOD(Stub_Json, testEncodeOptions)
 	ZVAL_STRING(&_0, "\xc3\xa9");
 	zephir_array_fast_append(&arr, &_0);
 	ZVAL_LONG(&_1, 1);
-	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 55, &arr, &_1);
+	ZEPHIR_RETURN_CALL_FUNCTION("json_encode", NULL, 57, &arr, &_1);
 	zephir_check_call_status();
 	RETURN_MM();
 }

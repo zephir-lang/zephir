@@ -189,6 +189,9 @@ class StatementsBlock
                 }
             }
 
+            $temporaries = $compilationContext->symbolTable->temporaries();
+            $mark        = $temporaries->mark();
+
             // Handle standard statements using factory pattern
             if (StatementFactory::isSupported($statement['type'])) {
                 $statementInstance = StatementFactory::create($statement);
@@ -252,6 +255,11 @@ class StatementsBlock
                     default:
                         throw new Exception('Unsupported statement: ' . $statement['type']);
                 }
+            }
+
+            /** Nothing runs after a jump, and the memory frame releases what a method leaves. */
+            if (!in_array($statement['type'], ['return', 'break', 'continue', 'throw'], true)) {
+                $temporaries->releaseAndCheck($mark, $compilationContext);
             }
 
             if ('comment' != $statement['type']) {

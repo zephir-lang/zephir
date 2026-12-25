@@ -20,6 +20,7 @@ use Zephir\Class\Constant;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
 use Zephir\Class\Method\Method;
+use Zephir\Class\Method\ParameterDefaults;
 use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\Code\Printer;
@@ -539,6 +540,32 @@ final class CompilerFile implements FileInterface
     }
 
     /**
+     * Resolves the defaults of every parameter declared in the file. Not
+     * before every file is known: a default may read a constant of any class.
+     *
+     * @throws CompilerException
+     */
+    public function resolveParameterDefaults(CompilationContext $compilationContext): void
+    {
+        $compilationContext->aliasManager    = $this->aliasManager;
+        $compilationContext->classDefinition = $this->classDefinition;
+
+        foreach ($this->classDefinition?->getMethods() ?? [] as $method) {
+            $compilationContext->currentMethod = $method;
+            $compilationContext->inDeclaringScope(
+                $method->getDeclaringTrait(),
+                static fn () => $method->getParameters()?->resolveDefaults(new ParameterDefaults($compilationContext))
+            );
+        }
+
+        $compilationContext->classDefinition = null;
+        foreach ($this->functionDefinitions as $function) {
+            $compilationContext->currentMethod = $function;
+            $function->getParameters()?->resolveDefaults(new ParameterDefaults($compilationContext));
+        }
+    }
+
+    /**
      * Compiles the file generating a JSON intermediate representation.
      *
      * @throws ParseException
@@ -800,6 +827,14 @@ final class CompilerFile implements FileInterface
 
         foreach ($ir as $topStatement) {
             switch ($topStatement['type']) {
+                case 'namespace':
+                    /**
+                     * As in PHP, a comment above it, such as a licence, is
+                     * not the docblock of the class. See #1799.
+                     */
+                    $lastComment = null;
+                    break;
+
                 case 'class':
                     if ($class || $interface || $trait) {
                         throw new CompilerException(
@@ -1243,7 +1278,6 @@ final class CompilerFile implements FileInterface
                     'type'       => 'return-type-parameter',
                     'cast'       => $member['cast'],
                     'collection' => 0,
-                    'mandatory'  => false,
                 ];
                 continue;
             }
@@ -1251,7 +1285,6 @@ final class CompilerFile implements FileInterface
             $list[] = [
                 'type'      => $annotated ? 'return-type-annotation' : 'return-type-parameter',
                 'data-type' => 'mixed' === $member['data-type'] ? 'variable' : $member['data-type'],
-                'mandatory' => false,
             ];
         }
 
@@ -1493,7 +1526,8 @@ final class CompilerFile implements FileInterface
     {
         $members = [];
 
-        foreach (explode('|', $annotation) as $type) {
+        // Text on the lines below is a description, whatever it holds.
+        foreach (explode('|', explode("\n", $annotation)[0]) as $type) {
             /**
              * A property docblock may include the variable name and
              * a description (`@var Type $name some text`); keep only
@@ -1546,7 +1580,6 @@ final class CompilerFile implements FileInterface
             'name'      => $name,
             'const'     => 0,
             'data-type' => 'variable',
-            'mandatory' => 0,
         ];
 
         if (1 === count($typeMembers)) {

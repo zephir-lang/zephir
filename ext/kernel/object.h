@@ -116,6 +116,22 @@ zval *zephir_fetch_property_rw(zval *object, zend_string *name, zval *fallback);
 zval *zephir_fetch_property_rw_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback);
 zval *zephir_fetch_static_property_rw_ce(zend_class_entry *ce, const char *property, uint32_t property_length, zval *fallback);
 
+/** The slot of a property an offset of which is written, which a typed one may refuse */
+zval *zephir_fetch_property_dim_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *fallback);
+zval *zephir_fetch_property_dim_zval(zval *object, zval *property, zval *fallback);
+
+/**
+ * References to properties. `_reference` is `&o->p`: it makes a reference of
+ * the property and gives the caller a hold of it, or null once an exception is
+ * pending. `_bind` is `o->p = &x`, for a `reference` that is one.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+void zephir_property_reference_cached(zval *result, zval *object, zend_string *name, zend_ulong cache_slot);
+void zephir_property_reference_zval(zval *result, zval *object, zval *property);
+int zephir_property_bind_cached(zval *object, zend_string *name, zend_ulong cache_slot, zval *reference);
+int zephir_property_bind_zval(zval *object, zval *property, zval *reference);
+
 /** Updating properties */
 int zephir_update_property_zval_ex(zval *obj, const char *property_name, unsigned int property_length, zval *value);
 int zephir_update_property_zval_ex_fast(zval *object, zend_string *name, zval *value);
@@ -161,6 +177,8 @@ int zephir_add_static_property_cached(zend_class_entry *ce, zend_class_entry *sc
 int zephir_sub_static_property_cached(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *value);
 zval *zephir_fetch_static_property_write_cached(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *fallback);
 zval *zephir_fetch_static_property_rw_cached(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *fallback);
+void zephir_static_property_reference(zval *result, zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site);
+int zephir_static_property_bind(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *reference);
 int zephir_update_static_property_array_multi_cached(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *value, const char *types, int types_length, int types_count, ...);
 
 int zephir_read_static_property_ce(zval *result, zend_class_entry *ce, const char *property, int len, int flags);
@@ -190,6 +208,8 @@ void zephir_property_assign_op(zval *object, zend_string *name, zend_ulong cache
 void zephir_property_assign_op_zval(zval *object, zval *property, zval *value, binary_op_type op);
 int zephir_static_property_assign_op(zend_class_entry *ce, zend_class_entry *scope, const char *property, uint32_t property_length, zephir_static_property_cache *site, zval *value, binary_op_type op);
 void zephir_property_incdec(zval *object, zend_string *name, zend_ulong cache_slot, int increment);
+void zephir_reference_increment(zval *reference);
+void zephir_reference_decrement(zval *reference);
 
 /** Methods */
 int zephir_method_exists_ex(zval *object, const char *method_name, unsigned int method_len);

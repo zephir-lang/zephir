@@ -15,8 +15,7 @@ namespace Zephir\Documentation\Annotation;
 
 use Zephir\Documentation\Annotation;
 
-use function strpos;
-use function substr;
+use function preg_split;
 
 /**
  * A link annotation that looks like  `(@)link uri text`.
@@ -46,14 +45,7 @@ class See extends Annotation
 
     protected function parseContent(): void
     {
-        $spaceIndex = strpos($this->string, ' ');
-
-        $this->resource = $this->string;
-
-        if (false !== $spaceIndex) {
-            $this->resource = substr($this->string, 0, $spaceIndex);
-            $this->text     = substr($this->string, $spaceIndex + 1);
-        }
+        [$this->resource, $this->text] = preg_split('/\s+/', $this->string, 2) + [1 => null];
 
         $this->contentParsed = true;
     }

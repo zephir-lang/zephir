@@ -157,7 +157,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 16,
                                 "char": 5
@@ -225,7 +224,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 21,
                                 "char": 5
@@ -293,7 +291,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 26,
                                 "char": 5
@@ -321,7 +318,6 @@
                             "name": "key",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2385.zep",
                             "line": 30,
@@ -374,7 +370,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 31,
                                 "char": 5
@@ -499,7 +494,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 36,
                                 "char": 5
@@ -625,7 +619,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 43,
                                 "char": 5
@@ -751,7 +744,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 50,
                                 "char": 5
@@ -876,7 +868,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 57,
                                 "char": 5
@@ -1002,7 +993,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 64,
                                 "char": 5
@@ -1030,7 +1020,6 @@
                             "name": "key",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2385.zep",
                             "line": 70,
@@ -1140,7 +1129,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 71,
                                 "char": 5
@@ -1168,7 +1156,6 @@
                             "name": "key",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2385.zep",
                             "line": 77,
@@ -1279,7 +1266,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue2385.zep",
                                 "line": 78,
                                 "char": 5

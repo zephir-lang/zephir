@@ -22,6 +22,7 @@ use Zephir\Compiler;
 use Zephir\Config;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\Reference;
 use Zephir\FunctionDefinition;
 use Zephir\GlobalConstant;
 use Zephir\Name;
@@ -43,6 +44,8 @@ use function is_object;
 use function is_string;
 use function rtrim;
 use function sprintf;
+use function str_contains;
+use function str_starts_with;
 use function strlen;
 use function strtoupper;
 use function substr;
@@ -88,7 +91,7 @@ class Backend
             if (!isset($key)) {
                 $value = $this->resolveValue('null', $context);
                 $context->codePrinter->output(
-                    'zephir_array_append(' . $this->getVariableCode(
+                    'zephir_array_append(' . $this->getWriteContainerCode(
                         $variable
                     ) . ', ' . $value . ', PH_SEPARATE, "' . Compiler::getShortUserPath(
                         $statement['file']
@@ -178,7 +181,7 @@ class Backend
                 . ');';
         } elseif ('append' == $keyType) {
             $output = 'zephir_array_append('
-                . $this->getVariableCode($variable)
+                . $this->getWriteContainerCode($variable)
                 . ', '
                 . $this->resolveValue($value, $context)
                 . ', PH_SEPARATE, "'
@@ -253,6 +256,9 @@ class Backend
     ) {
         $context->headersManager->add('kernel/array');
         $isVariable = $index instanceof Variable;
+        $container  = str_contains((string) $flags, 'PH_WRITE')
+            ? $this->getWriteContainerCode($src)
+            : $this->getVariableCode($src);
 
         switch ($index->getType()) {
             case 'int':
@@ -279,7 +285,7 @@ class Backend
             $output = 'zephir_array_fetch('
                 . $this->getVariableCode($var)
                 . ', '
-                . $this->getVariableCode($src)
+                . $container
                 . ', '
                 . $this->getVariableCode($index)
                 . ', '
@@ -304,7 +310,7 @@ class Backend
                 . '('
                 . $this->getVariableCode($var)
                 . ', '
-                . $this->getVariableCode($src)
+                . $container
                 . ', '
                 . $indexAccess
                 . ', '
@@ -577,7 +583,7 @@ class Backend
         [$keys, $offsetItems, $numberParams] = $this->resolveOffsetExprs($offsetExprs, $compilationContext);
 
         $symbol  = $this->resolveValue($symbolVariable, $compilationContext);
-        $varCode = $this->getVariableCode($variable);
+        $varCode = $this->getWriteContainerCode($variable);
         $compilationContext->codePrinter->output(
             sprintf(
                 'zephir_array_update_multi(%s, %s, SL("%s"), %d, %s);',
@@ -939,115 +945,6 @@ class Backend
         }
     }
 
-    public function checkStrictType($type, $var, CompilationContext $context): void
-    {
-        $codePrinter = $context->codePrinter;
-        $conditions  = [];
-
-        $inputParamVariable = $context->symbolTable->getVariableForWrite($var['name'], $context);
-        $inputParamCode     = $this->getVariableCode($inputParamVariable);
-        $cond               = 'Z_TYPE_P(' . $inputParamCode . ') != ';
-        if ($context->symbolTable->hasVariable($var['name'] . '_param')) {
-            $parameterVariable = $context->symbolTable->getVariableForWrite($var['name'] . '_param', $context);
-            $parameterCode     = $context->backend->getVariableCode($parameterVariable);
-            $cond              = 'Z_TYPE_P(' . $parameterCode . ') != ';
-        }
-
-        switch ($type) {
-            case 'int':
-            case 'uint':
-            case 'long':
-                $conditions[] = $cond . 'IS_LONG';
-                break;
-            case 'bool':
-                $conditions[] = $cond . 'IS_TRUE';
-                $conditions[] = $cond . 'IS_FALSE';
-                break;
-            case 'double':
-                $conditions[] = $cond . 'IS_DOUBLE';
-                break;
-            case 'string':
-            case 'ulong':
-                $conditions[] = $cond . 'IS_STRING';
-                $conditions[] = $cond . 'IS_NULL';
-                break;
-            case 'array':
-                break;
-            case 'object':
-            case 'resource':
-                $conditions[] = $cond . 'IS_' . strtoupper($type);
-                break;
-            case 'callable':
-                $conditions[] = 'zephir_is_callable(' . $inputParamCode . ') != 1';
-                break;
-            default:
-                throw new CompilerException('Unknown type ' . $type);
-        }
-
-        /* Generate verification code */
-        if (count($conditions)) {
-            $codePrinter->output('if (UNEXPECTED(' . implode(' && ', $conditions) . ')) {');
-            $codePrinter->increaseLevel();
-
-            $exceptionMessage = sprintf('SL("Parameter \'%s\' must be of the type %s")', $var['name'], $type);
-            $codePrinter->output(
-                sprintf(
-                    'zephir_throw_exception_string(spl_ce_InvalidArgumentException, %s);',
-                    $exceptionMessage
-                )
-            );
-
-            $codePrinter->output('RETURN_MM_NULL();');
-            $codePrinter->decreaseLevel();
-            $codePrinter->output('}');
-        }
-
-        /* Assign param */
-        switch ($type) {
-            case 'int':
-            case 'long':
-                $codePrinter->output($var['name'] . ' = Z_LVAL_P(' . $parameterCode . ');');
-                break;
-            case 'uint':
-                $codePrinter->output($var['name'] . ' = ZEND_ABS(Z_LVAL_P(' . $parameterCode . '));');
-                break;
-            case 'bool':
-                $codePrinter->output(
-                    $var['name'] . ' = ' . $this->getBoolCode($parameterVariable, $context, false) . ';'
-                );
-                break;
-            case 'double':
-                $codePrinter->output($var['name'] . ' = Z_DVAL_P(' . $parameterCode . ');');
-                break;
-            case 'string':
-            case 'ulong':
-                $context->headersManager->add('kernel/operators');
-                $context->symbolTable->mustGrownStack(true);
-                $codePrinter->output('if (EXPECTED(Z_TYPE_P(' . $parameterCode . ') == IS_STRING)) {');
-                $codePrinter->increaseLevel();
-                $targetVar = $var['name'];
-                $targetVar = '&' . $targetVar;
-                $codePrinter->output('zephir_get_strval(' . $targetVar . ', ' . $var['name'] . '_param);');
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('} else {');
-                $codePrinter->increaseLevel();
-                $this->initVar($inputParamVariable, $context);
-                $codePrinter->decreaseLevel();
-                $codePrinter->output('}');
-                break;
-            case 'array':
-                $context->backend->assignZval($inputParamVariable, $parameterVariable, $context);
-                break;
-            case 'object':
-            case 'resource':
-            case 'callable':
-            case 'mixed':
-                break;
-            default:
-                throw new CompilerException('Unknown type: ' . $type);
-        }
-    }
-
     public function concatSelf(Variable $variable, Variable $itemVariable, CompilationContext $context): void
     {
         $variable     = $this->getVariableCode($variable);
@@ -1104,6 +1001,81 @@ class Backend
         $context->codePrinter->output('ZEPHIR_INIT_NVAR(' . $code . ');');
         $this->fetchGlobal($superGlobal, $context);
         $context->emitExceptionCheck();
+    }
+
+    /**
+     * `let x = value` for an `x` that is a reference, where `value` is a
+     * temporary the caller owns and gives up. The assignment throws when the
+     * reference is one to a typed property the value does not fit.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function assignReference(Variable $reference, Variable $value, CompilationContext $context): void
+    {
+        $context->headersManager->add('kernel/reference');
+        $context->codePrinter->output(
+            'zephir_reference_assign(&' . $reference->getName() . ', ' . $this->getVariableCode($value) . ');'
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `let x op= value` for an `x` that is a reference, in place as PHP's
+     * ASSIGN_OP does it, `$function` being the engine's operator function.
+     */
+    public function assignOperatorToReference(
+        Variable $reference,
+        Variable | GlobalConstant $value,
+        string $function,
+        CompilationContext $context
+    ): void {
+        $context->headersManager->add('kernel/array');
+        $context->headersManager->add('kernel/operators');
+        $context->codePrinter->output(
+            sprintf('zephir_array_apply_op(&%s, %s, %s);', $reference->getName(), $this->resolveValue($value, $context), $function)
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `let x++` and `let x--` for an `x` that is a reference.
+     */
+    public function incrementReference(Variable $reference, bool $increment, CompilationContext $context): void
+    {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf('zephir_reference_%s(&%s);', $increment ? 'increment' : 'decrement', $reference->getName())
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * A local a callee or a fetch for writing may be the first to assign is
+     * unknown to the memory frame until then, and what they store there would
+     * never be released. A parameter is not the method's to release.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2824
+     */
+    public function observeLocal(Variable $variable, CompilationContext $context): void
+    {
+        $code = $this->getVariableCode($variable);
+        if (!$variable->isTemporal() && !$variable->isSuperGlobal() && str_starts_with($code, '&')) {
+            $context->symbolTable->mustGrownStack(true);
+            $context->headersManager->add('kernel/memory');
+            $context->codePrinter->output('ZEPHIR_OBSERVE_IF_UNDEF(' . $code . ');');
+            $variable->increaseMutates();
+            $variable->increaseVariantIfNull();
+        }
+    }
+
+    /**
+     * The code of a variable an offset is written into: the reference itself
+     * for one, so that the kernel sees whether it is one to a typed property,
+     * which may refuse to become an array.
+     */
+    public function getWriteContainerCode(Variable $variable): string
+    {
+        return $variable->isClosureReference() ? '&' . $variable->getName() : $this->getVariableCode($variable);
     }
 
     public function createClosure(
@@ -1870,7 +1842,8 @@ class Backend
      * `this->{name}`, which PHP fetches through the same handler.
      *
      * `$readWrite` fetches it for a compound assignment, `ZEND_FETCH_OBJ_RW`,
-     * which has no runtime-named form here.
+     * which has no runtime-named form here, and `$offsetWrite` for a write of
+     * one of its offsets, which a typed property may refuse.
      *
      * @see https://github.com/zephir-lang/zephir/issues/2691
      * @see https://github.com/zephir-lang/zephir/issues/2747
@@ -1881,32 +1854,220 @@ class Backend
         string|Variable $property,
         Variable $fallback,
         CompilationContext $context,
-        bool $readWrite = false
+        bool $readWrite = false,
+        bool $offsetWrite = false
     ): void {
         if ($property instanceof Variable) {
             $context->codePrinter->output(
                 sprintf(
-                    '%s = zephir_fetch_property_write_zval(%s, %s, %s);',
+                    '%s = %s(%s, %s, %s);',
                     $this->getVariableCode($slot),
+                    $offsetWrite ? 'zephir_fetch_property_dim_zval' : 'zephir_fetch_property_write_zval',
                     $this->getVariableCode($variableVariable),
                     $this->getVariableCode($property),
                     $this->getVariableCode($fallback)
                 )
             );
-
-            return;
+        } else {
+            $context->codePrinter->output(
+                sprintf(
+                    '%s = %s(%s, %s, %d, %s);',
+                    $this->getVariableCode($slot),
+                    match (true) {
+                        $readWrite   => 'zephir_fetch_property_rw_cached',
+                        $offsetWrite => 'zephir_fetch_property_dim_cached',
+                        default      => 'zephir_fetch_property_write_cached',
+                    },
+                    $this->getVariableCode($variableVariable),
+                    $this->internedPropertyName($property, $context),
+                    $this->propertyCacheSlot($variableVariable, $property, $context),
+                    $this->getVariableCode($fallback)
+                )
+            );
         }
 
+        if ($offsetWrite) {
+            $context->emitExceptionCheck();
+        }
+    }
+
+    /**
+     * `&o->p`: the property is made a reference and `$reference`, an observed
+     * temp, gets a hold of it.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function takePropertyReference(
+        Variable $reference,
+        Variable $object,
+        string|Variable $property,
+        CompilationContext $context
+    ): void {
         $context->codePrinter->output(
             sprintf(
-                '%s = %s(%s, %s, %d, %s);',
-                $this->getVariableCode($slot),
-                $readWrite ? 'zephir_fetch_property_rw_cached' : 'zephir_fetch_property_write_cached',
-                $this->getVariableCode($variableVariable),
-                $this->internedPropertyName($property, $context),
-                $this->propertyCacheSlot($variableVariable, $property, $context),
-                $this->getVariableCode($fallback)
+                'zephir_property_reference_%s);',
+                $this->propertyTarget($object, $property, $context, $this->getVariableCode($reference))
             )
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `&X::p`, the same for a static property.
+     */
+    public function takeStaticPropertyReference(
+        Variable $reference,
+        string $classEntry,
+        string $property,
+        CompilationContext $context
+    ): void {
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_static_property_reference(%s, %s, %s, SL("%s"), %s);',
+                $this->getVariableCode($reference),
+                $classEntry,
+                $this->staticPropertyScope($context),
+                $property,
+                $this->staticPropertyCacheSite($context)
+            )
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * `let x = &e` for a local `x`, `$reference` being the C code of a zval
+     * that is a reference, as for the three methods below. The result of a
+     * call may be none. The caller checks for an exception, which the
+     * destructor of the old value may throw, once it let go of `$reference`.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function bindVariable(
+        Variable $variable,
+        string $reference,
+        CompilationContext $context,
+        bool $isResult = false
+    ): void {
+        $context->headersManager->add('kernel/reference');
+        $context->codePrinter->output(sprintf(
+            '%s(&%s, %s);',
+            $isResult ? 'zephir_reference_bind_result' : 'zephir_reference_bind',
+            $variable->getName(),
+            $reference
+        ));
+    }
+
+    /**
+     * `let o->p = &e`.
+     */
+    public function bindProperty(
+        Variable $object,
+        string|Variable $property,
+        string $reference,
+        CompilationContext $context
+    ): void {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf('zephir_property_bind_%s, %s);', $this->propertyTarget($object, $property, $context), $reference)
+        );
+    }
+
+    /**
+     * `let X::p = &e`.
+     */
+    public function bindStaticProperty(
+        string $classEntry,
+        string $property,
+        string $reference,
+        CompilationContext $context
+    ): void {
+        $context->headersManager->add('kernel/object');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_static_property_bind(%s, %s, SL("%s"), %s, %s);',
+                $classEntry,
+                $this->staticPropertyScope($context),
+                $property,
+                $this->staticPropertyCacheSite($context),
+                $reference
+            )
+        );
+    }
+
+    /**
+     * `let a[k][] = &e`, the offsets as assignArrayOperator() takes them.
+     */
+    public function bindElement(
+        string $containerCode,
+        string $reference,
+        array $offsetExprs,
+        CompilationContext $context
+    ): void {
+        [$keys, $offsetItems, $numberParams] = $this->resolveOffsetExprs($offsetExprs, $context);
+
+        $context->headersManager->add('kernel/array');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_array_bind(%s, %s, SL("%s"), %d%s);',
+                $containerCode,
+                $reference,
+                $keys,
+                $numberParams,
+                $offsetItems ? ', ' . implode(', ', $offsetItems) : ''
+            )
+        );
+    }
+
+    /**
+     * `a[k1][k2]` taken by reference: the element, made a reference, goes to
+     * the temp `$target`, and the containers on the way stay what they are.
+     *
+     * @param CompiledExpression[] $offsetExprs
+     */
+    public function fetchElementReference(
+        Variable $target,
+        string $containerCode,
+        array $offsetExprs,
+        CompilationContext $context
+    ): void {
+        [$keys, $offsetItems, $numberParams] = $this->resolveOffsetExprs($offsetExprs, $context);
+
+        $context->headersManager->add('kernel/array');
+        $context->codePrinter->output(
+            sprintf(
+                'zephir_array_fetch_reference(%s, %s, SL("%s"), %d, %s);',
+                $this->getVariableCode($target),
+                $containerCode,
+                $keys,
+                $numberParams,
+                implode(', ', $offsetItems)
+            )
+        );
+        $context->emitExceptionCheck();
+    }
+
+    /**
+     * The end of a kernel function's name and the arguments that name a
+     * property: with the inline cache of the access, or by a zval for a name
+     * only known at run time.
+     */
+    private function propertyTarget(
+        Variable $object,
+        string|Variable $property,
+        CompilationContext $context,
+        ?string $result = null
+    ): string {
+        $result = null === $result ? '' : $result . ', ';
+        if ($property instanceof Variable) {
+            return sprintf('zval(%s%s, %s', $result, $this->getVariableCode($object), $this->getVariableCode($property));
+        }
+
+        return sprintf(
+            'cached(%s%s, %s, %d',
+            $result,
+            $this->getVariableCode($object),
+            $this->internedPropertyName($property, $context),
+            $this->propertyCacheSlot($object, $property, $context)
         );
     }
 
@@ -2211,6 +2372,84 @@ class Backend
         $compilationContext->emitExceptionCheck();
     }
 
+    /**
+     * A `for k, &v in x` loop, as PHP's `foreach` by reference runs it
+     * (FE_RESET_RW / FE_FETCH_RW, see kernel/iterator.h). The state holds the
+     * reference to the source and a hash iterator, which follows what the body
+     * does to it.
+     *
+     * @param string $sourceCode the reference to the source, which `$source`
+     *                           lets go of, or a value of its own
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function forReferenceStatement(
+        string $sourceCode,
+        Reference $source,
+        ?Variable $keyVariable,
+        Variable $variable,
+        array $statement,
+        ?StatementsBlock $statementBlock,
+        CompilationContext $compilationContext
+    ): void {
+        $compilationContext->headersManager->add('kernel/iterator');
+        $symbolTable = $compilationContext->symbolTable;
+        $codePrinter = $compilationContext->codePrinter;
+        $symbolTable->mustGrownStack(true);
+
+        $state     = $symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $stateCode = $this->getVariableCode($state);
+        $current   = $symbolTable->addTemp('variable', $compilationContext);
+        $current->setIsDoublePointer(true);
+        $key = null === $keyVariable ? null : $symbolTable->getTempNonTrackedVariable('variable', $compilationContext);
+
+        $codePrinter->output(sprintf('zephir_foreach_init_reference(%s, %s);', $stateCode, $sourceCode));
+        $source->release($compilationContext);
+        $compilationContext->emitExceptionCheck();
+
+        $codePrinter->output('while (1) {');
+        $codePrinter->increaseLevel();
+        $codePrinter->output(sprintf(
+            '%s = zephir_foreach_next_reference(%s, %s);',
+            $current->getName(),
+            $stateCode,
+            null === $key ? 'NULL' : $this->getVariableCode($key)
+        ));
+        $codePrinter->output('if (!' . $current->getName() . ') {');
+        $codePrinter->output("\t" . 'break;');
+        $codePrinter->output('}');
+        $this->bindVariable($variable, $current->getName(), $compilationContext);
+        $codePrinter->output('if (UNEXPECTED(EG(exception))) {');
+        $codePrinter->increaseLevel();
+        if (null !== $key) {
+            $codePrinter->output('zval_ptr_dtor(' . $this->getVariableCode($key) . ');');
+        }
+        $compilationContext->emitExceptionExit();
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
+
+        if (null !== $keyVariable) {
+            $keyVariable->initVariant($compilationContext);
+            $codePrinter->output(
+                'ZVAL_COPY_VALUE(' . $this->getVariableCode($keyVariable) . ', ' . $this->getVariableCode($key) . ');'
+            );
+        }
+
+        if (null !== $statementBlock) {
+            $statementBlock->isLoop(true);
+            if (isset($statement['key'])) {
+                $statementBlock->getMutateGatherer()->increaseMutations($statement['key']);
+            }
+            $statementBlock->getMutateGatherer()->increaseMutations($statement['value']);
+            $statementBlock->compile($compilationContext);
+        }
+
+        $codePrinter->decreaseLevel();
+        $codePrinter->output('}');
+        $codePrinter->output('ZEPHIR_INIT_NVAR(' . $stateCode . ');');
+        $compilationContext->emitExceptionCheck();
+    }
+
     public function generateInitCode(&$groupVariables, $type, $pointer, Variable $variable): ?string
     {
         $isComplex = in_array($type, Variable::COMPLEX_ZVAL_TYPES, true);
@@ -2349,14 +2588,14 @@ class Backend
         $parameters          = $method->getParameters();
         if (is_object($parameters)) {
             /**
-             * A by-reference captured parameter's value lives under a shadow C
-             * identifier, and the body reads its trailing `_ext` pointer by
-             * that same name.
+             * The value of a parameter that is a reference in the body lives
+             * under a shadow C identifier, and the body reads its trailing
+             * `_ext` pointer by that same name.
              *
              * @see https://github.com/zephir-lang/zephir/issues/2668
              */
             $byRefCaptured = $method instanceof Method
-                ? array_fill_keys($method->byRefCapturedParameterNames(), true)
+                ? array_fill_keys($method->referencedParameterNames($context), true)
                 : [];
 
             foreach ($parameters->getParameters() as $parameter) {
@@ -2369,7 +2608,7 @@ class Backend
                  * body: a parameter converted into a native local arrives as
                  * `<name>_param`, a zval one under its own name.
                  */
-                $signatureParameters[] = match ($parameter['data-type'] ?? Types::T_VARIABLE) {
+                $signatureParameters[] = match (Parameters::storageType($parameter)) {
                     Types::T_OBJECT,
                     Types::T_CALLABLE,
                     Types::T_RESOURCE,
@@ -3014,7 +3253,7 @@ class Backend
                 case 'variable':
                 case 'mixed':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_zval(' . $this->getVariableCode(
+                        'zephir_array_update_zval(' . $this->getWriteContainerCode(
                             $symbolVariable
                         ) . ', ' . $this->getVariableCode($key) . ', ' . $value . ', ' . $flags . ');'
                     );
@@ -3025,7 +3264,7 @@ class Backend
                 case 'long':
                 case 'ulong':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_long(' . $this->getVariableCode($symbolVariable) . ', ' . $key->getName(
+                        'zephir_array_update_long(' . $this->getWriteContainerCode($symbolVariable) . ', ' . $key->getName(
                         ) . ', ' . $value . ', ' . $flags . ' ZEPHIR_DEBUG_PARAMS_DUMMY);'
                     );
                     break;
@@ -3039,14 +3278,14 @@ class Backend
             switch ($key->getType()) {
                 case 'string':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_key(' . $this->getVariableCode($symbolVariable) . ', '
+                        'zephir_array_update_key(' . $this->getWriteContainerCode($symbolVariable) . ', '
                         . $this->internedString($key->getCode(), $compilationContext) . ', ' . $value . ', ' . $flags . ');'
                     );
                     break;
 
                 case 'int':
                     $compilationContext->codePrinter->output(
-                        'zephir_array_update_long(' . $this->getVariableCode($symbolVariable) . ', ' . $key->getCode(
+                        'zephir_array_update_long(' . $this->getWriteContainerCode($symbolVariable) . ', ' . $key->getCode(
                         ) . ', ' . $value . ', ' . $flags . ' ZEPHIR_DEBUG_PARAMS_DUMMY);'
                     );
                     break;

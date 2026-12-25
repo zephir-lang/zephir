@@ -26,9 +26,7 @@ use function count;
 use function file_exists;
 use function function_exists;
 use function implode;
-use function is_array;
 use function is_object;
-use function preg_match;
 use function sprintf;
 use function str_contains;
 use function str_replace;
@@ -65,14 +63,6 @@ class FunctionCall extends Call
     protected static $optimizers           = [];
 
     /**
-     * Superglobals passed as positional by-reference arguments, each with the
-     * temporary passed in its place, see Call::passSuperGlobalByReference().
-     *
-     * @var list<array{0: Variable, 1: Variable}>
-     */
-    private array $positionalSuperGlobals = [];
-
-    /**
      * Appends an optimizer directory to the directory list.
      *
      * @param string $directory
@@ -92,6 +82,7 @@ class FunctionCall extends Call
     {
         $this->expression = $expr;
         $expression       = $expr->getExpression();
+        $this->startCall($compilationContext);
 
         return match ($expression['call-type']) {
             self::CALL_NORMAL  => $this->_callNormal($expression, $compilationContext),
@@ -245,12 +236,14 @@ class FunctionCall extends Call
          * Resolve parameters
          */
         if (isset($expression['parameters'])) {
+            $this->setCallee(null, $expression['parameters']);
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
                 ['ZVAL_FUNCTION', $compilationContext->backend->getVariableCode($variable)]
             );
+            $params = $this->passReferences($params, false, $compilationContext);
         } else {
             $params = [];
         }
@@ -298,6 +291,7 @@ class FunctionCall extends Call
             $symbolVariable->trackVariant($compilationContext);
         }
 
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
         $compilationContext->backend->callDynamicFunction(
             $this->isExpectingReturn() ? $symbolVariable : null,
             $variable,
@@ -307,7 +301,7 @@ class FunctionCall extends Call
             0,
             $named
         );
-        $this->releaseNamedArguments($compilationContext);
+        $this->releaseArguments($compilationContext);
         $this->releaseHeldVariables($compilationContext);
 
         /**
@@ -346,18 +340,30 @@ class FunctionCall extends Call
             throw new CompilerException("Cannot use 'array' as a function call", $expression);
         }
 
+        $callee = $this->knownFunction($expression['name'], $compilationContext);
+        $this->setCallee($callee, $expression['parameters'] ?? []);
+        $byReferenceArguments = $this->byReferenceArguments;
+
         /**
          * Try to optimize function calls using existing optimizers. They all
          * stand in for global functions, so a call that resolved to a
          * namespaced function, such as one shadowing `strtolower()`, is left
-         * alone.
+         * alone. One that writes an argument sees to that itself.
          */
         if (!str_contains($funcName, '\\')) {
-            $compiledExpr = $this->optimize($funcName, $expression, $this, $compilationContext);
+            $this->byReferenceArguments = [];
+
+            $optimized = $expression;
+            if (isset($expression['parameters'])) {
+                $optimized['parameters'] = self::withoutReferenceOperators($expression['parameters']);
+            }
+
+            $compiledExpr = $this->optimize($funcName, $optimized, $this, $compilationContext);
             if (is_object($compiledExpr)) {
                 return $compiledExpr;
             }
         }
+        $this->byReferenceArguments = $byReferenceArguments;
 
         $exists = $this->functionExists($funcName, $compilationContext);
         if (!$exists) {
@@ -382,16 +388,6 @@ class FunctionCall extends Call
         } else {
             $readOnly = false;
         }
-
-        /**
-         * Which parameters the callee takes by reference has to be known
-         * before the arguments are compiled, not only when markReferences()
-         * wraps them: a subscript argument for one of those has to be fetched
-         * as a borrowed pointer or the write never reaches the container.
-         *
-         * @see https://github.com/zephir-lang/zephir/issues/2682
-         */
-        $this->byReferenceParameters = $this->byReferenceParameterPositions($funcName);
 
         /**
          * PHP looks a function up before it evaluates the arguments
@@ -423,13 +419,9 @@ class FunctionCall extends Call
             $params = [];
         }
 
+        $params           = $this->passReferences($params, null !== $callee, $compilationContext);
         [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
-        /**
-         * Some functions receive parameters as references
-         * We mark those parameters temporary as references to properly pass them
-         */
-        $this->markReferences($funcName, $params, $compilationContext, $references, $expression);
         $codePrinter = $compilationContext->codePrinter;
 
         /**
@@ -484,6 +476,7 @@ class FunctionCall extends Call
          */
         $this->addCallStatusFlag($compilationContext);
 
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
         if (null !== $named) {
             /**
              * Named arguments go to the engine with no cache (#2824).
@@ -553,7 +546,7 @@ class FunctionCall extends Call
             }
         }
 
-        $this->releaseNamedArguments($compilationContext);
+        $this->releaseArguments($compilationContext);
         $this->releaseHeldVariables($compilationContext);
 
         /**
@@ -562,32 +555,6 @@ class FunctionCall extends Call
         foreach ($this->getMustCheckForCopyVariables() as $checkVariable) {
             $codePrinter->output('zephir_check_temp_parameter(' . $checkVariable . ');');
         }
-
-        if (is_array($references)) {
-            foreach ($references as $reference) {
-                $variable = $compilationContext->symbolTable->getVariable($reference, $compilationContext);
-
-                /**
-                 * A write-context slot is the storage itself, so it is unwrapped
-                 * again rather than released, and only when nothing else kept
-                 * the reference. See ZEPHIR_UNREF_WRITE(). Everything else was
-                 * wrapped unconditionally by ZEPHIR_MAKE_REF() and is unwrapped
-                 * the same way.
-                 */
-                $unref = $variable->isWriteContextReference() && $variable->isDoublePointer()
-                    ? 'ZEPHIR_UNREF_WRITE('
-                    : 'ZEPHIR_UNREF(';
-
-                $compilationContext->codePrinter->output(
-                    $unref . $compilationContext->backend->getVariableCode($variable) . ');'
-                );
-            }
-        }
-
-        foreach ($this->positionalSuperGlobals as [$superGlobal, $temp]) {
-            $compilationContext->backend->assignSuperGlobal($superGlobal, $temp, $compilationContext);
-        }
-        $this->positionalSuperGlobals = [];
 
         $this->addCallStatusOrJump($compilationContext);
 
@@ -673,176 +640,6 @@ class FunctionCall extends Call
         }
 
         return true;
-    }
-
-    /**
-     * Positions of the parameters this function takes by reference.
-     *
-     * Mirrors the conditions markReferences() applies, so the two cannot
-     * disagree about which argument is a reference.
-     *
-     * @return array<int, true>
-     */
-    protected function byReferenceParameterPositions(string $funcName): array
-    {
-        if ($this->isBuiltInFunction($funcName)) {
-            return [];
-        }
-
-        $reflector = $this->getReflector($funcName);
-        if (null === $reflector) {
-            return [];
-        }
-
-        $positions = [];
-        foreach ($reflector->getParameters() as $position => $parameter) {
-            if ($parameter->isPassedByReference()) {
-                $positions[$position] = true;
-            }
-        }
-
-        return $positions;
-    }
-
-    /**
-     * Once the function processes the parameters we should mark
-     * specific parameters to be passed by reference.
-     *
-     * @param string             $funcName
-     * @param array              $parameters
-     * @param CompilationContext $compilationContext
-     * @param array              $references
-     * @param array              $expression
-     */
-    protected function markReferences(
-        $funcName,
-        &$parameters,
-        CompilationContext $compilationContext,
-        &$references,
-        $expression
-    ): void {
-        if ($this->isBuiltInFunction($funcName)) {
-            return;
-        }
-
-        $reflector = $this->getReflector($funcName);
-        if ($reflector) {
-            $numberParameters = count($parameters);
-            if ($numberParameters > 0) {
-                $n              = 1;
-                $funcParameters = $reflector->getParameters();
-                foreach ($funcParameters as $parameter) {
-                    if ($numberParameters >= $n) {
-                        if ($parameter->isPassedByReference()) {
-                            /**
-                             * The emitted argument, reduced to the name the
-                             * symbol table knows. Kept local: writing it back
-                             * would strip the `&` off the argument the call is
-                             * built from.
-                             */
-                            $argument = $parameters[$n - 1];
-                            /* TODO hack, fix this better */
-                            if ('&' === $argument[0]) {
-                                $argument = substr($argument, 1);
-                            }
-
-                            /**
-                             * A `use (&x)` capture is already a zend_reference,
-                             * and its arguments are emitted as the slot behind
-                             * it. Pass the reference itself instead: the callee
-                             * then writes into the slot the closure shares.
-                             * Wrapping it again would nest a reference inside
-                             * the shared one, and unwrapping it afterwards
-                             * would tear the sharing down.
-                             *
-                             * A local declared in a nested block is `x$$N`.
-                             *
-                             * @see https://github.com/zephir-lang/zephir/issues/2668
-                             * @see https://github.com/zephir-lang/zephir/issues/2772
-                             */
-                            if (preg_match('/^Z_REFVAL_P\(&([a-zA-Z0-9_$]+)\)$/', $argument, $slot)) {
-                                $captured = $compilationContext->symbolTable->getVariable($slot[1]);
-                                if ($captured) {
-                                    $captured->increaseMutates();
-                                    $captured->setDynamicTypes('undefined');
-                                    $parameters[$n - 1] = '&' . $slot[1];
-                                }
-
-                                continue;
-                            }
-
-                            if (!preg_match('/^[a-zA-Z0-9$_]+$/', $argument)) {
-                                $compilationContext->logger->warning(
-                                    'Cannot mark complex expression as reference',
-                                    ['invalid-reference', $expression]
-                                );
-                                continue;
-                            }
-
-                            /**
-                             * The callee writes through the reference, so this is
-                             * a write however much it reads like a read here.
-                             * Without the record the variable looks
-                             * never-assigned to the compiler.
-                             *
-                             * @see https://github.com/zephir-lang/zephir/issues/2654
-                             */
-                            $variable = $compilationContext->symbolTable->getVariable($argument);
-                            if ($variable && $variable->isSuperGlobal()) {
-                                $temp                         = $this->passSuperGlobalByReference(
-                                    $variable,
-                                    $compilationContext
-                                );
-                                $this->positionalSuperGlobals[] = [$variable, $temp];
-                                $variable                     = $temp;
-                                $argument                     = $temp->getName();
-                                $parameters[$n - 1]           = $compilationContext->backend->getVariableCode($temp);
-                            }
-
-                            if ($variable) {
-                                $variable->increaseMutates();
-                                $variable->setDynamicTypes('undefined');
-                                $referenceSymbol = $compilationContext->backend->getVariableCode($variable);
-
-                                if ($variable->isWriteContextReference()) {
-                                    /**
-                                     * A subscript fetched in write context comes
-                                     * back as a reference into a native array
-                                     * container, and as the owned offsetGet()
-                                     * result for an ArrayAccess one, so only the
-                                     * second needs wrapping.
-                                     *
-                                     * Only a slot is registered for the unwrap.
-                                     * A value fetched out of a container is not:
-                                     * the reference there belongs to the
-                                     * container as much as to the argument, and
-                                     * ZVAL_UNREF() would efree what it is still
-                                     * pointing at.
-                                     *
-                                     * @see https://github.com/zephir-lang/zephir/issues/2682
-                                     * @see https://github.com/zephir-lang/zephir/issues/2691
-                                     */
-                                    $compilationContext->codePrinter->output(
-                                        'ZEPHIR_MAKE_WRITE_REF(' . $referenceSymbol . ');'
-                                    );
-
-                                    if ($variable->isDoublePointer()) {
-                                        $references[] = $argument;
-                                    }
-                                } else {
-                                    $this->observeLocal($referenceSymbol, $compilationContext);
-                                    $compilationContext->codePrinter->output(
-                                        'ZEPHIR_MAKE_REF(' . $referenceSymbol . ');'
-                                    );
-                                    $references[] = $argument;
-                                }
-                            }
-                        }
-                    }
-                    ++$n;
-                }
-            }
-        }
     }
 
     /**
@@ -946,6 +743,20 @@ class FunctionCall extends Call
     }
 
     /**
+     * The function a call names, or null when the compiler knows none.
+     */
+    public function knownFunction(string $name, CompilationContext $context): FunctionDefinition | ReflectionFunction | null
+    {
+        $resolvedName = $this->resolveFunctionName($name, $context);
+        $function     = $this->zephirFunction($resolvedName, $context);
+        if (null !== $function) {
+            return $function;
+        }
+
+        return $this->isBuiltInFunction(strtolower($resolvedName)) ? null : $this->getReflector(strtolower($resolvedName));
+    }
+
+    /**
      * The function a call names, resolved the way PHP resolves it.
      *
      * `\A\b` names `A\b`, and `A\b` is relative to the use aliases or the
@@ -993,9 +804,17 @@ class FunctionCall extends Call
      */
     private function isDefinedFunction(string $namespace, string $name, CompilationContext $context): bool
     {
-        $key = strtolower('f_' . str_replace('\\', '_', $namespace) . '_' . $name);
+        return null !== $this->zephirFunction($namespace . '\\' . $name, $context);
+    }
 
-        return isset($context->compiler->functionDefinitions[$key]);
+    /**
+     * The function of this extension with the given full name.
+     */
+    private function zephirFunction(string $name, CompilationContext $context): ?FunctionDefinition
+    {
+        $name = str_contains($name, '\\') ? $name : '\\' . $name;
+
+        return $context->compiler->functionDefinitions[strtolower('f_' . str_replace('\\', '_', $name))] ?? null;
     }
 
     /**

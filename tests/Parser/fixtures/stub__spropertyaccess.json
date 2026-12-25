@@ -350,7 +350,6 @@
                             "name": "delimiter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__spropertyaccess.zep",
@@ -452,7 +451,6 @@
                             "name": "delimiter",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__spropertyaccess.zep",
@@ -715,7 +713,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__spropertyaccess.zep",
                                 "line": 45,
                                 "char": 2
@@ -879,7 +876,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__spropertyaccess.zep",
                                 "line": 60,
                                 "char": 2
@@ -1043,7 +1039,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__spropertyaccess.zep",
                                 "line": 75,
                                 "char": 2
@@ -1258,7 +1253,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__spropertyaccess.zep",
                                 "line": 87,
                                 "char": 2

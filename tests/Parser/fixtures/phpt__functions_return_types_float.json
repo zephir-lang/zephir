@@ -8,7 +8,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "double",
-                    "mandatory": 0,
                     "file": "phpt__functions_return_types_float.zep",
                     "line": 1,
                     "char": 27

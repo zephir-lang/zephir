@@ -23,7 +23,7 @@ class Bench
      * For-over-array baseline. The compiler skips the IS_ARRAY branch wrapper
      * since `arr` is known to be array (see issue #1878).
      */
-    public function forOverArray(array! arr) -> long
+    public function forOverArray(array arr) -> long
     {
         var v;
         long sum = 0;
@@ -87,7 +87,7 @@ class Bench
      * Array fetch by string key in a hot loop. Exercises
      * zephir_array_fetch_string against precomputed-length char* keys.
      */
-    public function arrayFetchStringLoop(array! arr, long n) -> long
+    public function arrayFetchStringLoop(array arr, long n) -> long
     {
         long i = 0, sum = 0;
         while i < n {
@@ -118,7 +118,7 @@ class Bench
     /**
      * String concatenation in a hot loop. Exercises ZEPHIR_CONCAT_*.
      */
-    public function stringConcatLoop(string! base, long n) -> string
+    public function stringConcatLoop(string base, long n) -> string
     {
         var out;
         long i = 0;

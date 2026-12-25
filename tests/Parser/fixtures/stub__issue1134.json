@@ -44,7 +44,6 @@
                             "name": "config",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "empty-array",
                                 "file": "stub__issue1134.zep",
@@ -100,7 +99,6 @@
                             "name": "someDefaultData",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "array",
                                 "left": [

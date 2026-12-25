@@ -112,14 +112,12 @@ class GeneratorTest extends TestCase
                 'name' => 'key',
                 'const' => 0,
                 'data-type' => 'string',
-                'mandatory' => 0,
             ],
             [
                 'type' => 'parameter',
                 'name' => 'priority',
                 'const' => 0,
                 'data-type' => 'int',
-                'mandatory' => 0,
                 'default' => [
                     'type' => 'int',
                     'value' => 1,
@@ -231,7 +229,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'obj',
                 'const'     => 0,
                 'data-type' => 'variable',
-                'mandatory' => 0,
                 'cast'      => [
                     'type'  => 'variable',
                     'value' => 'Stub\\Stubs\\Foo',
@@ -246,7 +243,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'name',
                 'const'     => 0,
                 'data-type' => 'string',
-                'mandatory' => 0,
                 'default'   => [
                     'type'  => 'null',
                     'value' => null,
@@ -257,7 +253,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'count',
                 'const'     => 0,
                 'data-type' => 'int',
-                'mandatory' => 0,
                 'default'   => [
                     'type'  => 'null',
                     'value' => null,
@@ -268,7 +263,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'flag',
                 'const'     => 0,
                 'data-type' => 'bool',
-                'mandatory' => 0,
                 'default'   => [
                     'type'  => 'null',
                     'value' => null,
@@ -279,7 +273,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'ratio',
                 'const'     => 0,
                 'data-type' => 'double',
-                'mandatory' => 0,
                 'default'   => [
                     'type'  => 'null',
                     'value' => null,
@@ -290,7 +283,6 @@ class GeneratorTest extends TestCase
                 'name'      => 'items',
                 'const'     => 0,
                 'data-type' => 'array',
-                'mandatory' => 0,
                 'default'   => [
                     'type'  => 'null',
                     'value' => null,
@@ -354,14 +346,12 @@ class GeneratorTest extends TestCase
                 'name'      => 'delimiter',
                 'const'     => 0,
                 'data-type' => 'string',
-                'mandatory' => 1,
             ],
             [
                 'type'      => 'parameter',
                 'name'      => 'many',
                 'const'     => 0,
                 'data-type' => 'string',
-                'mandatory' => 0,
                 'variadic'  => 1,
             ],
         ];
@@ -392,6 +382,40 @@ class GeneratorTest extends TestCase
     }
 
     /**
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function testShouldBuildReferences(): void
+    {
+        $this->classDefinition->setAliasManager(new AliasManager());
+
+        $method = new Method(
+            $this->classDefinition,
+            ['public'],
+            'items',
+            new Parameters([
+                ['type' => 'parameter', 'name' => 'total', 'const' => 0, 'data-type' => 'int', 'reference' => 1],
+                ['type' => 'parameter', 'name' => 'value', 'const' => 0, 'data-type' => 'variable', 'reference' => 0],
+                [
+                    'type'      => 'parameter',
+                    'name'      => 'rest',
+                    'const'     => 0,
+                    'data-type' => 'variable',
+                    'reference' => 1,
+                    'variadic'  => 1,
+                ],
+            ]),
+            null,
+            null,
+            null,
+            ['type' => 'method', 'reference' => 1]
+        );
+
+        $actual = $this->getMethod('buildMethod')->invokeArgs($this->testClass, [$method, false, '    ']);
+
+        $this->assertStringContainsString('public function &items(int &$total, $value, &...$rest)', $actual);
+    }
+
+    /**
      * Regression coverage for issue #2428: when a method declares more than one
      * class in its return type union (e.g. `-> <Model> | <Row> | null`), every
      * class must appear in the generated signature. Previously only the first
@@ -413,18 +437,15 @@ class GeneratorTest extends TestCase
                     'type'       => 'return-type-parameter',
                     'cast'       => ['type' => 'variable', 'value' => 'Model'],
                     'collection' => 0,
-                    'mandatory'  => 0,
                 ],
                 [
                     'type'       => 'return-type-parameter',
                     'cast'       => ['type' => 'variable', 'value' => 'Row'],
                     'collection' => 0,
-                    'mandatory'  => 0,
                 ],
                 [
                     'type'      => 'return-type-parameter',
                     'data-type' => 'null',
-                    'mandatory' => 0,
                 ],
             ],
             'void' => 0,
@@ -756,14 +777,12 @@ class GeneratorTest extends TestCase
                 'name' => 'key',
                 'const' => 0,
                 'data-type' => 'string',
-                'mandatory' => 0,
             ],
             [
                 'type' => 'parameter',
                 'name' => 'priority',
                 'const' => 0,
                 'data-type' => 'int',
-                'mandatory' => 0,
                 'default' => [
                     'type' => 'int',
                     'value' => 1,
@@ -778,7 +797,6 @@ class GeneratorTest extends TestCase
                 [
                     'type' => 'return-type-parameter',
                     'data-type' => 'bool',
-                    'mandatory' => 0,
                 ],
             ],
             'void' => 0,

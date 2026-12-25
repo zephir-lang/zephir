@@ -141,7 +141,14 @@ class WriteDetector
             case 'static-constant-access':
             case 'closure':
             case 'closure-arrow':
+                break;
+
             case 'reference':
+                if ('variable' === $expression['left']['type']) {
+                    $this->increaseMutations($expression['left']['value']);
+                } else {
+                    $this->passExpression($expression['left']);
+                }
                 break;
 
             case 'sub':
@@ -165,6 +172,7 @@ class WriteDetector
             case 'bitwise_xor':
             case 'bitwise_shiftleft':
             case 'bitwise_shiftright':
+            case 'coalesce':
                 $this->passExpression($expression['left']);
                 $this->passExpression($expression['right']);
                 break;
@@ -177,7 +185,6 @@ class WriteDetector
             case 'property-string-access':
             case 'property-dynamic-access':
             case 'property-access':
-            case 'ternary':
             case 'unlikely':
             case 'likely':
             case 'clone':
@@ -188,6 +195,17 @@ class WriteDetector
             case 'isset':
             case 'not':
                 $this->passExpression($expression['left']);
+                break;
+
+            case 'ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['right']);
+                $this->passExpression($expression['extra']);
+                break;
+
+            case 'short-ternary':
+                $this->passExpression($expression['left']);
+                $this->passExpression($expression['extra']);
                 break;
 
             case 'mcall':
@@ -359,7 +377,7 @@ class WriteDetector
 
                 case 'for':
                     if (isset($statement['expr'])) {
-                        $this->passExpression($statement['expr']);
+                        $this->passExpression(ReferenceDetector::loopSource($statement));
                     }
                     if (isset($statement['value'])) {
                         $this->increaseMutations($statement['value']);

@@ -34,6 +34,7 @@ use Zephir\Code\Builder\Struct;
 use Zephir\Code\Printer;
 use Zephir\Compiler\CompilerFileFactory;
 use Zephir\Compiler\FileInterface;
+use Zephir\Compiler\SourceDirectory;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\IllegalStateException;
 use Zephir\Exception\InvalidArgumentException;
@@ -333,7 +334,13 @@ final class Compiler
 
         $templatesPath = $this->templatesPath ?: dirname(__DIR__) . '/templates';
 
-        $documentator = new Documentation($this->files, $this->config, $templatesPath, $options);
+        $documentator = new Documentation(
+            $this->files,
+            $this->config,
+            $templatesPath,
+            $options,
+            $this->sourceDirectory()
+        );
         $documentator->setLogger($this->logger);
 
         $this->logger->info('Generating API into ' . $documentator->getOutputDirectory());
@@ -490,7 +497,7 @@ final class Compiler
             $this->logger->info('Preparing configuration file...');
 
             exec(
-                'cd ext && export CC="gcc" && export CFLAGS="' .
+                'cd ext && export CC=' . escapeshellarg(CCompiler::fromEnvironment()->name()) . ' && export CFLAGS="' .
                 $this->getGccFlags($development) .
                 '" && ./configure --enable-' .
                 $extensionName .
@@ -553,6 +560,9 @@ final class Compiler
      */
     public function createConfigFiles(string $project): bool
     {
+        $extension = new ExtensionName($project);
+        $project   = $extension->symbol();
+
         $contentM4 = $this->backend->getTemplateFileContents('config.m4');
         if (empty($contentM4)) {
             throw new Exception("Template config.m4 doesn't exist");
@@ -574,7 +584,7 @@ final class Compiler
         if ($exportClasses) {
             $compiledHeaders = array_map(fn($file) => str_replace('.c', '.zep.h', $file), $this->compiledFiles);
         } else {
-            $compiledHeaders = ['php_' . strtoupper($project) . '.h'];
+            $compiledHeaders = ['php_' . $safeProject . '.h'];
         }
 
         /**
@@ -600,6 +610,8 @@ final class Compiler
          * Generate config.m4.
          */
         $toReplace = [
+            '%PROJECT_EXTNAME%'      => $extension->name(),
+            '%PROJECT_MODULE_NAME%'  => $this->sharedModuleM4($extension),
             '%PROJECT_LOWER_SAFE%'   => strtolower($safeProject),
             '%PROJECT_LOWER%'        => strtolower($project),
             '%PROJECT_UPPER%'        => strtoupper($project),
@@ -622,6 +634,7 @@ final class Compiler
          * Generate config.w32.
          */
         $toReplace = [
+            '%PROJECT_EXTNAME%'      => $extension->name(),
             '%PROJECT_LOWER_SAFE%'   => strtolower($safeProject),
             '%PROJECT_LOWER%'        => strtolower($project),
             '%PROJECT_UPPER%'        => strtoupper($project),
@@ -716,7 +729,7 @@ final class Compiler
         }
 
         $toReplace = [
-            '%PROJECT_LOWER%' => strtolower($project),
+            '%PROJECT_LOWER%' => $extension->name(),
         ];
 
         foreach ($toReplace as $mark => $replace) {
@@ -731,6 +744,23 @@ final class Compiler
     }
 
     /**
+     * The m4 that names the module file when the extension name has a hyphen.
+     *
+     * PHP_NEW_EXTENSION() makes shell variables out of the name it is given,
+     * so it gets the symbol, and only the PHP_SHARED_MODULE() it calls for the
+     * module file gets the name. The override removes itself on that call.
+     */
+    private function sharedModuleM4(ExtensionName $extension): string
+    {
+        if ($extension->name() === $extension->symbol()) {
+            return '';
+        }
+
+        return 'm4_pushdef([PHP_SHARED_MODULE], [m4_popdef([PHP_SHARED_MODULE])'
+            . 'PHP_SHARED_MODULE([' . $extension->name() . '], m4_shift($@))])' . "\n\t";
+    }
+
+    /**
      * Create project.c and project.h according to the current extension.
      *
      * TODO: Move the part of the logic which depends on templates (backend-specific) to backend?
@@ -739,6 +769,9 @@ final class Compiler
      */
     public function createProjectFiles(string $project): bool
     {
+        $extension = new ExtensionName($project);
+        $project   = $extension->symbol();
+
         $needConfigure = $this->checkKernelFiles();
 
         /**
@@ -849,7 +882,7 @@ final class Compiler
             $initEntries,
             $globalsRelease,
             $requestGlobalsRelease,
-        ] = $this->processExtensionGlobals($project);
+        ] = $this->processExtensionGlobals($extension->name());
         if ('zend' == $project) {
             $safeProject = 'zend_';
         } else {
@@ -1050,7 +1083,7 @@ final class Compiler
             '%PROJECT_LOWER_SAFE%'       => strtolower($safeProject),
             '%PROJECT_LOWER%'            => strtolower($project),
             '%PROJECT_UPPER%'            => strtoupper($project),
-            '%PROJECT_EXTNAME%'          => strtolower($project),
+            '%PROJECT_EXTNAME%'          => $extension->name(),
             '%PROJECT_NAME%'             => mb_convert_encoding($this->config->get('name'), 'ISO-8859-1', 'UTF-8'),
             '%PROJECT_AUTHOR%'           => mb_convert_encoding($this->config->get('author'), 'ISO-8859-1', 'UTF-8'),
             '%PROJECT_VERSION%'          => mb_convert_encoding($this->config->get('version'), 'ISO-8859-1', 'UTF-8'),
@@ -1139,14 +1172,15 @@ final class Compiler
      * The extension namespace as it is spelled in the source, e.g. "Acme\One"
      * for `"namespace": "acme\\one"`.
      *
-     * config.json's `namespace` is lower case by convention, but the kernel
-     * classes are registered under the namespace the .zep files actually
-     * declare, so take it from a compiled class and fall back to the config
-     * only for a project that defines none. The whole namespace, not its root
-     * segment, names the kernel classes: two extensions sharing a root, such as
-     * Acme\One and Acme\Two, would otherwise register the same class, and PHP
-     * replaces and frees the first one's entry (#2895). Closures are skipped,
-     * as their classes carry the config's lower-case spelling.
+     * config.json's `namespace` is lower case by convention, and so may be the
+     * path of a source file, but the kernel classes are registered under the
+     * namespace the .zep files actually declare, so take it from a compiled
+     * class and fall back to the config only for a project that defines none.
+     * The whole namespace, not its root segment, names the kernel classes: two
+     * extensions sharing a root, such as Acme\One and Acme\Two, would otherwise
+     * register the same class, and PHP replaces and frees the first one's entry
+     * (#2895). Closures are skipped, as their classes carry the config's
+     * spelling.
      */
     private function properCaseExtensionNamespace(): string
     {
@@ -1154,12 +1188,13 @@ final class Compiler
         $segments  = explode('\\', $namespace);
         $prefix    = strtolower($namespace) . '\\';
 
-        foreach ($this->definitions as $completeName => $definition) {
-            if ($definition->isClosure() || !str_starts_with(strtolower((string)$completeName), $prefix)) {
+        foreach ($this->definitions as $definition) {
+            $declared = $definition->getNamespace();
+            if ($definition->isClosure() || !str_starts_with(strtolower($declared) . '\\', $prefix)) {
                 continue;
             }
 
-            return implode('\\', array_slice(explode('\\', (string)$completeName), 0, count($segments)));
+            return implode('\\', array_slice(explode('\\', $declared), 0, count($segments)));
         }
 
         return implode('\\', array_map('ucfirst', $segments));
@@ -1177,6 +1212,12 @@ final class Compiler
          * Get global namespace.
          */
         $namespace = $this->checkDirectory();
+
+        /**
+         * Read first, so that a name that cannot be built is reported before
+         * anything is written.
+         */
+        $extensionName = $this->getExtensionFileName();
 
         /**
          * Check whether there are external dependencies.
@@ -1200,7 +1241,7 @@ final class Compiler
         /**
          * Round 1. pre-compile all files in memory
          */
-        $this->recursivePreCompile(str_replace('\\', DIRECTORY_SEPARATOR, $namespace));
+        $this->recursivePreCompile($this->sourceDirectory());
         if (!count($this->files)) {
             throw new Exception(
                 "Zephir files to compile couldn't be found. Did you add a first class to the extension?"
@@ -1345,6 +1386,21 @@ final class Compiler
         }
 
         /**
+         * Round 2.7. Resolve the defaults of parameters, which may read a
+         * constant of any class or of the C sources (#1824).
+         */
+        $defaultsContext           = new CompilationContext();
+        $defaultsContext->compiler = $this;
+        $defaultsContext->config   = $this->config;
+        $defaultsContext->logger   = $this->logger;
+        $defaultsContext->backend  = $this->backend;
+        foreach ($this->files as $compileFile) {
+            if (!$compileFile->isExternal()) {
+                $compileFile->resolveParameterDefaults($defaultsContext);
+            }
+        }
+
+        /**
          * Round 3. Compile all files to C sources.
          */
         $files = [];
@@ -1455,8 +1511,6 @@ final class Compiler
         /**
          * Round 4. Create config.m4 and config.w32 files / Create project.c and project.h files.
          */
-        $extensionName = $this->getExtensionFileName();
-
         $needConfigure = $this->createConfigFiles($extensionName);
         $needConfigure |= $this->createProjectFiles($extensionName);
         $needConfigure |= $this->checkIfPhpized();
@@ -1708,17 +1762,16 @@ final class Compiler
      *
      * This is what `ext/modules/` and the extension directory hold, and what a
      * php.ini `extension=` line names: the configured `extension-name` when the
-     * project sets one, the namespace otherwise.
+     * project sets one, the namespace otherwise, in lower case.
+     *
+     * @throws Exception
      */
     public function getExtensionFileName(): string
     {
-        $extensionName = $this->config->get('extension-name');
-
-        if (!empty($extensionName) && is_string($extensionName)) {
-            return $extensionName;
-        }
-
-        return str_replace('\\', '_', (string)$this->config->get('namespace'));
+        return ExtensionName::of(
+            (string)$this->config->get('namespace'),
+            $this->config->get('extension-name')
+        )->name();
     }
 
     /**
@@ -1730,7 +1783,7 @@ final class Compiler
     }
 
     /**
-     * Returns GCC flags for current compilation.
+     * Returns C compiler flags for current compilation.
      */
     public function getGccFlags(bool $development = false): string
     {
@@ -1743,8 +1796,9 @@ final class Compiler
 
         if (!is_string($gccFlags)) {
             if (false === $development) {
-                $gccVersion = $this->getGccVersion();
-                if (version_compare($gccVersion, '4.6.0', '>=')) {
+                $compiler   = CCompiler::fromEnvironment();
+                $gccVersion = self::parseGccVersion($compiler->dumpVersion());
+                if (version_compare($gccVersion, '4.6.0', '>=') && $compiler->canLinkLto()) {
                     $gccFlags = '-O2 -fvisibility=hidden -Wparentheses -flto -DZEPHIR_RELEASE=1';
                 } else {
                     $gccFlags = '-O2 -fvisibility=hidden -Wparentheses -DZEPHIR_RELEASE=1';
@@ -1856,20 +1910,21 @@ final class Compiler
          * worth the couple of seconds when `zephir install` is on its own and
          * this `make` turns out to be a real build.
          */
-        $command = strtr(
-        // TODO: Sort out with sudo
-            'cd ext && export CC="gcc" && export CFLAGS=":cflags" && ' .
+        $installCommand = self::installCommand($this->isRoot(), $this->hasSudo());
+        $command        = strtr(
+            'cd ext && export CFLAGS=":cflags" && ' .
             'make -j:jobs :extra 2>> ":stderr" 1>> ":stdout" && ' .
-            'sudo make install 2>> ":stderr" 1>> ":stdout"',
+            ':install 2>> ":stderr" 1>> ":stdout"',
             [
-                ':cflags' => $gccFlags,
-                ':jobs'   => (string)$jobs,
-                ':extra'  => $this->makeVariableForPrelude(
+                ':cflags'  => $gccFlags,
+                ':jobs'    => (string)$jobs,
+                ':install' => $installCommand,
+                ':extra'   => $this->makeVariableForPrelude(
                     $this->preCompileHeaders($development),
                     $currentDir . DIRECTORY_SEPARATOR . 'ext'
                 ),
-                ':stderr' => "{$currentDir}/compile-errors.log",
-                ':stdout' => "{$currentDir}/compile.log",
+                ':stderr'  => "{$currentDir}/compile-errors.log",
+                ':stdout'  => "{$currentDir}/compile.log",
             ]
         );
 
@@ -1890,20 +1945,33 @@ final class Compiler
 
         /**
          * Having the module in `ext/modules` says `make` worked, not that it
-         * was copied anywhere: that is `sudo make install`, and a missing sudo,
-         * a declined password or a read-only extension directory all leave the
-         * build reporting success with nothing installed.
+         * was copied anywhere: that is `make install`, and a declined sudo
+         * password or a read-only extension directory both leave the build
+         * reporting success with nothing installed.
          */
         if (0 !== $exit) {
             throw new CompilerException(sprintf(
-                'Installation failed with exit code %d. Both `make` and `sudo make install` run '
+                'Installation failed with exit code %d. Both `make` and `%s` run '
                 . 'here, so either the build or the copy into the PHP extension directory did not '
                 . 'go through. Check compile-errors.log for more information.',
-                $exit
+                $exit,
+                $installCommand
             ));
         }
 
         return $this->resolveExtensionInstallDir($currentDir, $fileName);
+    }
+
+    /**
+     * The command copying the extension into the extension directory. Only
+     * another user than root needs `sudo`, and a system without one leaves it
+     * to `make` to tell whether that user can write there.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1323
+     */
+    public static function installCommand(bool $isRoot, bool $hasSudo): string
+    {
+        return $isRoot || !$hasSudo ? 'make install' : 'sudo make install';
     }
 
     /**
@@ -1937,7 +2005,7 @@ final class Compiler
          * Try to autoload the class from an external dependency
          */
         foreach ($this->externalDependencies as $namespace => $location) {
-            if (preg_match('#^' . $namespace . '\\\\#i', $className)) {
+            if ($this->isBelowNamespace($className, $namespace)) {
                 return $this->loadExternalClass($className, $location);
             }
         }
@@ -1994,7 +2062,7 @@ final class Compiler
          * Try to autoload the class from an external dependency
          */
         foreach ($this->externalDependencies as $namespace => $location) {
-            if (preg_match('#^' . $namespace . '\\\\#i', $className)) {
+            if ($this->isBelowNamespace($className, $namespace)) {
                 return $this->loadExternalClass($className, $location);
             }
         }
@@ -2003,10 +2071,45 @@ final class Compiler
     }
 
     /**
+     * The directory under `ext/` the headers of an external class are
+     * installed in, which is named after the extension defining the class.
+     *
+     * The dependency's own config.json says what that is. Without one, the
+     * namespace given in `external-dependencies` is taken for its whole
+     * extension namespace.
+     *
+     * @throws Exception
+     */
+    public function getExternalExtension(string $namespace): string
+    {
+        foreach ($this->externalDependencies as $dependency => $location) {
+            if (!$this->isBelowNamespace($namespace . '\\', $dependency)) {
+                continue;
+            }
+
+            $configFile = $location . DIRECTORY_SEPARATOR . 'config.json';
+            $config     = is_file($configFile) ? json_decode((string) file_get_contents($configFile), true) : null;
+            $extension  = is_array($config) ? $config['namespace'] ?? null : null;
+
+            if (is_string($extension) && $this->isBelowNamespace($namespace . '\\', $extension)) {
+                return ExtensionName::of($extension, $config['extension-name'] ?? null)->symbol();
+            }
+
+            return ExtensionName::of($dependency)->symbol();
+        }
+
+        return explode('\\', $namespace)[0];
+    }
+
+    private function isBelowNamespace(string $className, string $namespace): bool
+    {
+        return '' !== $namespace && str_starts_with(strtolower($className), strtolower($namespace) . '\\');
+    }
+
+    /**
      * Loads a class definition in an external dependency.
      *
      * @throws CompilerException
-     * @throws IllegalStateException
      * @throws ParseException
      */
     public function loadExternalClass(string $className, string $location): bool
@@ -2424,7 +2527,8 @@ final class Compiler
         array &$globalsRelease,
         array &$requestRelease,
     ): void {
-        $default = $global->cDefault($namespace);
+        $symbol  = (new ExtensionName($namespace))->symbol();
+        $default = $global->cDefault($symbol);
         if ('' !== $default) {
             $globalsDefault[(int) $global->isModule()][] = $default;
         }
@@ -2439,17 +2543,17 @@ final class Compiler
          * global's own scope: it is persistent memory, freed only when it is
          * replaced or when the globals are destroyed.
          */
-        $ownedInit = $global->ownedInit($namespace);
+        $ownedInit = $global->ownedInit($symbol);
         if ('' !== $ownedInit) {
             $globalsDefault[1][] = $ownedInit;
-            $globalsRelease[]    = $global->ownedRelease($namespace);
+            $globalsRelease[]    = $global->ownedRelease($symbol);
         }
 
         /**
          * Looked up on the first globals_set() of each thread, so it starts
          * empty once per thread, like the owned copy.
          */
-        $iniEntryInit = $global->iniEntryInit($namespace);
+        $iniEntryInit = $global->iniEntryInit($symbol);
         if ('' !== $iniEntryInit) {
             $globalsDefault[1][] = $iniEntryInit;
         }
@@ -2547,7 +2651,7 @@ final class Compiler
             ],
             [
                 $this->config->get('version'),
-                ucfirst($this->config->get('namespace')),
+                $this->properCaseExtensionNamespace(),
             ],
             $this->config->get('path', 'stubs')
         );
@@ -2613,6 +2717,7 @@ final class Compiler
             'zephir'        => Zephir::VERSION,
             'development'   => $development,
             'gcc-flags'     => $this->getGccFlags($development),
+            'compiler'      => CCompiler::fromEnvironment()->name(),
             'phpize'        => $toolchain->phpizeCommand(),
             'configure'     => $toolchain->configureOption(),
             'php-version'   => trim($this->filesystem->read('php-config-version')) ?: PHP_VERSION,
@@ -2631,11 +2736,45 @@ final class Compiler
     }
 
     /**
-     * Checks if the current directory is a valid Zephir project.
+     * The directory with the project's sources, named after its namespace.
      *
      * @throws Exception
      */
-    private function checkDirectory(): string
+    public function sourceDirectory(): string
+    {
+        return SourceDirectory::locate($this->projectNamespace());
+    }
+
+    /**
+     * Every .zep file below a directory, in the order they are compiled.
+     *
+     * @return list<string>
+     */
+    public static function sourceFiles(string $directory): array
+    {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        $files = [];
+        foreach ($iterator as $item) {
+            if (!$item->isDir() && 'zep' === $item->getExtension()) {
+                $files[] = $item->getPathname();
+            }
+        }
+
+        sort($files, SORT_STRING);
+
+        return $files;
+    }
+
+    /**
+     * The namespace of the project in the current directory.
+     *
+     * @throws Exception
+     */
+    private function projectNamespace(): string
     {
         /**
          * Config silently falls back to its defaults without a config.json,
@@ -2665,6 +2804,19 @@ final class Compiler
         if (!is_string($namespace)) {
             throw new Exception('Extension namespace is invalid');
         }
+
+        return $namespace;
+    }
+
+    /**
+     * Checks if the current directory is a valid Zephir project and creates
+     * the cache for it.
+     *
+     * @throws Exception
+     */
+    private function checkDirectory(): string
+    {
+        $namespace = $this->projectNamespace();
 
         if (!$this->filesystem->isInitialized()) {
             $this->filesystem->initialize();
@@ -2767,26 +2919,16 @@ final class Compiler
         return !$configured;
     }
 
-    /**
-     * Returns current GCC version.
-     *
-     * The cached and the freshly queried value go through the very same
-     * parsing. They used not to: the cache held the raw `gcc -dumpversion`
-     * output, so a first build parsed `14` into `0.0.0` while every build after
-     * it compared the raw `14`, and the two disagreed about which flags the
-     * project is built with.
-     */
-    private function getGccVersion(): string
+    private function hasSudo(): bool
     {
-        if (Os::isWindows()) {
-            return '0.0.0';
-        }
+        exec('command -v sudo 2>/dev/null', $output, $exit);
 
-        if (!$this->filesystem->exists('gcc-version')) {
-            $this->filesystem->system('gcc -dumpversion', 'stdout', 'gcc-version');
-        }
+        return 0 === $exit;
+    }
 
-        return self::parseGccVersion($this->filesystem->file('gcc-version'));
+    private function isRoot(): bool
+    {
+        return '0' === trim((string)exec('id -u 2>/dev/null'));
     }
 
     /**
@@ -2910,15 +3052,9 @@ final class Compiler
 
     /**
      * Pre-compiles classes creating a CompilerFile definition.
-     *
-     * @throws IllegalStateException
      */
     private function preCompile(string $filePath): void
     {
-        if (!$this->parserManager->isAvailable()) {
-            throw new IllegalStateException($this->parserManager->requirements());
-        }
-
         if (preg_match('#\.zep$#', $filePath)) {
             $className = str_replace(DIRECTORY_SEPARATOR, '\\', $filePath);
             $className = preg_replace('#.zep$#', '', $className);
@@ -2935,16 +3071,17 @@ final class Compiler
 
     /**
      * The compiler the pre-compiled header is built with: the generated
-     * Makefile's `CC`, which its recipes use. configure is run with
-     * `CC="gcc"`, but autoconf may append a language standard to it
-     * (`gcc -std=gnu23` with Apple clang on macOS 15), and clang rejects a PCH
-     * built for another standard outright where GCC would only ignore it.
+     * Makefile's `CC`, which its recipes use. autoconf may append a language
+     * standard to the one configure is run with (`gcc -std=gnu23` with Apple
+     * clang on macOS 15), and clang rejects a PCH built for another standard
+     * outright where GCC would only ignore it.
      *
-     * Plain `gcc` is the fallback before the project has been configured.
+     * Before the project has been configured there is no Makefile, and it is the
+     * compiler configure will be run with.
      */
     private function precompiledHeaderCompiler(string $extPath): string
     {
-        return $this->makefileVariable($extPath, 'CC') ?? 'gcc';
+        return $this->makefileVariable($extPath, 'CC') ?? CCompiler::fromEnvironment()->command();
     }
 
     /**
@@ -3026,7 +3163,7 @@ final class Compiler
      * one belonging to the `php-config` in the PATH.
      *
      * The installed file is confirmed to be at the destination instead of being
-     * assumed, because `make install` runs through `sudo` and its outcome is
+     * assumed, because `make install` may run through `sudo` and its outcome is
      * not what install() checks. Reporting a directory the extension is not in
      * would be a worse answer than reporting none.
      *
@@ -3213,7 +3350,6 @@ final class Compiler
     /**
      * Recursively pre-compiles all sources found in the given path.
      *
-     * @throws IllegalStateException
      * @throws InvalidArgumentException
      */
     private function recursivePreCompile(string $path): void
@@ -3229,23 +3365,7 @@ final class Compiler
             );
         }
 
-        /**
-         * Pre compile all files.
-         */
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($path),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
-
-        $files = [];
-        foreach ($iterator as $item) {
-            if (!$item->isDir()) {
-                $files[] = $item->getPathname();
-            }
-        }
-
-        sort($files, SORT_STRING);
-        foreach ($files as $file) {
+        foreach (self::sourceFiles($path) as $file) {
             $this->preCompile($file);
         }
     }

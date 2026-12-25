@@ -22,7 +22,6 @@
                 "name": "numbers",
                 "const": 0,
                 "data-type": "variable",
-                "mandatory": 0,
                 "reference": 0,
                 "file": "stub__variadic.zep",
                 "line": 7,
@@ -128,7 +127,6 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "int",
-                    "mandatory": 0,
                     "file": "stub__variadic.zep",
                     "line": 8,
                     "char": 1
@@ -162,7 +160,6 @@
                             "name": "args",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 24,
@@ -192,7 +189,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 25,
                                 "char": 5
@@ -220,7 +216,6 @@
                             "name": "first",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 32,
@@ -231,7 +226,6 @@
                             "name": "rest",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 32,
@@ -338,7 +332,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 33,
                                 "char": 5
@@ -366,7 +359,6 @@
                             "name": "required",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 47,
@@ -377,7 +369,6 @@
                             "name": "rest",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 47,
@@ -422,7 +413,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 48,
                                 "char": 5
@@ -450,7 +440,6 @@
                             "name": "glue",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 55,
@@ -461,7 +450,6 @@
                             "name": "parts",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 55,
@@ -518,7 +506,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 56,
                                 "char": 5
@@ -546,7 +533,6 @@
                             "name": "req",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 64,
@@ -557,7 +543,6 @@
                             "name": "opt",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "default": {
                                 "type": "int",
                                 "value": "0",
@@ -575,7 +560,6 @@
                             "name": "params",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 64,
@@ -657,7 +641,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 65,
                                 "char": 5
@@ -686,7 +669,6 @@
                             "name": "args",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 72,
@@ -716,7 +698,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 73,
                                 "char": 5
@@ -744,7 +725,6 @@
                             "name": "rows",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 81,
@@ -866,7 +846,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 82,
                                 "char": 5
@@ -894,7 +873,6 @@
                             "name": "objects",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__variadic.zep",
                             "line": 97,
@@ -1015,7 +993,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__variadic.zep",
                                 "line": 98,
                                 "char": 5

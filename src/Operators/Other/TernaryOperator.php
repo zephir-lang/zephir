@@ -48,7 +48,6 @@ class TernaryOperator extends AbstractOperator
                 'variable',
                 $compilationContext
             );
-            $this->checkVariableTemporal($returnVariable);
         }
 
         $expr      = new EvalExpression();

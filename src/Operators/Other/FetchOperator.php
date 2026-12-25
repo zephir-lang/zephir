@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Variable\Variable;
 
@@ -69,11 +70,14 @@ class FetchOperator extends AbstractOperator
 
         /**
          * A superglobal only borrows the global, so it is fetched the same way
-         * and then assigned to the global.
+         * and then assigned to the global. So is a reference, which may be one
+         * to what is read or to a typed property.
          *
+         * @see https://github.com/zephir-lang/zephir/issues/609
          * @see https://github.com/zephir-lang/zephir/issues/2856
          */
-        $readsTarget = $readsTarget || $variable->isSuperGlobal();
+        $isAliased   = $compilationContext->symbolTable->isAliased($variable);
+        $readsTarget = $readsTarget || $isAliased || $variable->isSuperGlobal();
 
         $readOnly = false;
         $target   = $variable;
@@ -156,7 +160,9 @@ class FetchOperator extends AbstractOperator
         // fetch throws for an illegal key, from offsetExists()/offsetGet(), from __isset()/__get() or for a name
         $found = $compilationContext->emitCheckedBool($fetched);
 
-        if ($readsTarget) {
+        if ($isAliased) {
+            $compilationContext->backend->assignReference($variable, $target, $compilationContext);
+        } elseif ($readsTarget) {
             $compilationContext->backend->copyOnWrite($variable, $target, $compilationContext);
         }
 
@@ -175,6 +181,8 @@ class FetchOperator extends AbstractOperator
         string $flags,
         CompilationContext $compilationContext
     ): string {
+        $expression['right'] = EvaluationOrder::runElementRead($expression['right'], $compilationContext);
+
         $exprVariable = new Expression($expression['right']['left']);
         $exprVariable->setReadOnly(true);
         $exprVariable->setNoisy(false);

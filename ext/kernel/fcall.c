@@ -22,6 +22,7 @@
 #include "kernel/memory.h"
 #include "kernel/operators.h"
 #include "kernel/exception.h"
+#include "kernel/require.h"
 #include "kernel/backtrace.h"
 #include "kernel/variables.h"
 
@@ -1221,6 +1222,9 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 	int status;
 	uint32_t i;
 
+	/* For zephir_finish_call() only. */
+	param_count &= ~ZEPHIR_KEEP_REFERENCE;
+
 	/**
 	 * zend_call_function() leaves this check to zend_is_callable(), which a
 	 * resolved handler skips, and would run a non-static method without an
@@ -1274,7 +1278,24 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
 #endif
 
 	for (i = 0; i < param_count; ++i) {
-		ZVAL_COPY_VALUE(&p[i], params[i]);
+		zval *arg = params[i];
+
+		/**
+		 * zend_call_function() reads through a reference the callee does not
+		 * take, but hands it to `__call()`, where PHP passes the value.
+		 *
+		 * @see https://github.com/zephir-lang/zephir/issues/609
+		 */
+		if (
+			Z_ISREF_P(arg)
+			&& fcic->function_handler
+			&& (fcic->function_handler->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE)
+			&& !ARG_SHOULD_BE_SENT_BY_REF(fcic->function_handler, i + 1)
+		) {
+			arg = Z_REFVAL_P(arg);
+		}
+
+		ZVAL_COPY_VALUE(&p[i], arg);
 	}
 
 	fci->param_count = param_count;
@@ -1298,14 +1319,18 @@ static int zephir_invoke(zend_fcall_info *fci, zend_fcall_info_cache *fcic, uint
  * NULL after a failure or an exception.
  *
  * An array stays shared with whatever the callee returned, as a PHP call
- * result does: every write separates it first (#2890).
+ * result does: every write separates it first (#2890). A function returning a
+ * reference gives its value, as it does to a PHP call that takes no reference
+ * of the result, unless `param_count` has ZEPHIR_KEEP_REFERENCE (#609).
  */
-static void zephir_finish_call(zval *retval_ptr, zval *local_retval_ptr, int status)
+static void zephir_finish_call(zval *retval_ptr, zval *local_retval_ptr, int status, uint32_t param_count)
 {
 	if (!retval_ptr) {
 		zval_ptr_dtor(local_retval_ptr);
 	} else if (FAILURE == status || EG(exception)) {
 		ZVAL_NULL(retval_ptr);
+	} else if (UNEXPECTED(Z_ISREF_P(retval_ptr)) && !(param_count & ZEPHIR_KEEP_REFERENCE)) {
+		zend_unwrap_reference(retval_ptr);
 	}
 }
 
@@ -1606,7 +1631,7 @@ static int zephir_call_user_function(
 		}
 	}
 
-	zephir_finish_call(retval_ptr, &local_retval_ptr, status);
+	zephir_finish_call(retval_ptr, &local_retval_ptr, status, param_count);
 
 	return status;
 }
@@ -1663,7 +1688,7 @@ static int zephir_call_cached_method(
 	ZVAL_UNDEF(&fci.function_name);
 
 	status = zephir_invoke(&fci, &fcic, param_count, params);
-	zephir_finish_call(retval_ptr, &local_retval_ptr, status);
+	zephir_finish_call(retval_ptr, &local_retval_ptr, status, param_count);
 
 	return status;
 }
@@ -1699,7 +1724,7 @@ static int zephir_call_cached_function(
 	ZVAL_UNDEF(&fci.function_name);
 
 	status = zephir_invoke(&fci, &fcic, param_count, params);
-	zephir_finish_call(retval_ptr, &local_retval_ptr, status);
+	zephir_finish_call(retval_ptr, &local_retval_ptr, status, param_count);
 
 	return status;
 }
@@ -1872,7 +1897,7 @@ static int zephir_call_method_by_handler(
 	ZVAL_UNDEF(&fci.function_name);
 
 	status = zephir_invoke(&fci, &fcic, param_count, params);
-	zephir_finish_call(return_value, &local_retval_ptr, status);
+	zephir_finish_call(return_value, &local_retval_ptr, status, param_count);
 
 	if (forwarded) {
 		OBJ_RELEASE(target);
@@ -2468,7 +2493,7 @@ static int zephir_call_constructor(
 	ZVAL_UNDEF(&fci.function_name);
 
 	status = zephir_invoke(&fci, &fcic, param_count, params);
-	zephir_finish_call(return_value, &local_retval_ptr, status);
+	zephir_finish_call(return_value, &local_retval_ptr, status, param_count);
 
 	return EG(exception) ? FAILURE : status;
 }
@@ -2962,6 +2987,7 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 {
 	zend_fcall_info fci;
 	zend_fcall_info_cache fci_cache;
+	int status;
 
 	if (!zephir_user_func_is_callable(caller, handler, &fci_cache)) {
 		ZVAL_NULL(return_value);
@@ -2998,7 +3024,14 @@ int zephir_call_user_func(zval *return_value, const char *caller, zval *handler,
 	fci.retval = return_value;
 	fci.named_params = params ? Z_ARRVAL_P(params) : NULL;
 
-	return zend_call_function(&fci, &fci_cache);
+	status = zend_call_function(&fci, &fci_cache);
+
+	/* Like PHP's, it returns by value what the callback returns by reference. */
+	if (UNEXPECTED(Z_ISREF_P(return_value))) {
+		zend_unwrap_reference(return_value);
+	}
+
+	return status;
 }
 
 /**
@@ -3073,7 +3106,6 @@ void zephir_eval_php(zval *str, zval *retval_ptr, char *context)
 			ZVAL_NULL(retval_ptr);
 		}
 
-		destroy_op_array(new_op_array);
-		efree_size(new_op_array, sizeof(zend_op_array));
+		zephir_release_op_array(new_op_array);
 	}
 }

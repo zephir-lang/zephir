@@ -26,7 +26,6 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue663.zep",
                             "line": 5,
@@ -151,7 +150,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue663.zep",
                                 "line": 6,
                                 "char": 5
@@ -180,7 +178,6 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue663.zep",
                             "line": 14,
@@ -389,7 +386,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue663.zep",
                                 "line": 15,
                                 "char": 5
@@ -418,7 +414,6 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue663.zep",
                             "line": 27,
@@ -549,7 +544,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue663.zep",
                                 "line": 28,
                                 "char": 5

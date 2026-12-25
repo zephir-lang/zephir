@@ -26,11 +26,33 @@
 #include "Zend/zend_exceptions.h"
 
 /**
+ * Makes the file and the line those of the Zephir code. Both are protected
+ * properties of Exception and of Error, two classes without a common parent:
+ * PHP refuses to write them from the scope of the other one.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/2933
+ */
+static void zephir_exception_set_position(zend_object *exception, const char *file, uint32_t line)
+{
+	zend_class_entry *base;
+
+	if (instanceof_function(exception->ce, zend_ce_exception)) {
+		base = zend_ce_exception;
+	} else if (instanceof_function(exception->ce, zend_ce_error)) {
+		base = zend_ce_error;
+	} else {
+		return;
+	}
+
+	zend_update_property_string(base, exception, SL("file"), file);
+	zend_update_property_long(base, exception, SL("line"), line);
+}
+
+/**
  * Throws a zval object as exception
  */
 void zephir_throw_exception_debug(zval *object, const char *file, uint32_t line)
 {
-	zend_class_entry *default_exception_ce;
 	zval *ZEPHIR_METHOD_SLOTS[1];
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS, *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	int ZEPHIR_LAST_CALL_STATUS = 0;
@@ -56,9 +78,7 @@ void zephir_throw_exception_debug(zval *object, const char *file, uint32_t line)
 	if (line > 0) {
 		ZEPHIR_CALL_METHOD_CACHED(&curline, object, "getline", &get_line_site);
 		if (ZEPHIR_LAST_CALL_STATUS != FAILURE && ZEPHIR_IS_LONG(&curline, 0)) {
-			default_exception_ce = zend_ce_exception;
-			zend_update_property_string(default_exception_ce, Z_OBJ_P(object), SL("file"), file);
-			zend_update_property_long(default_exception_ce, Z_OBJ_P(object), SL("line"), line);
+			zephir_exception_set_position(Z_OBJ_P(object), file, line);
 		}
 	}
 
@@ -80,7 +100,6 @@ void zephir_throw_exception_string_debug(zend_class_entry *ce, const char *messa
 	zval object, msg;
 	int ZEPHIR_LAST_CALL_STATUS = 0;
 	ZEND_TLS zephir_method_cache construct_site;
-	zend_class_entry *default_exception_ce;
 
 	object_init_ex(&object, ce);
 
@@ -89,9 +108,7 @@ void zephir_throw_exception_string_debug(zend_class_entry *ce, const char *messa
 	ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(NULL, &object, "__construct", &construct_site, &msg);
 
 	if (line > 0) {
-		default_exception_ce = zend_ce_exception;
-		zend_update_property_string(default_exception_ce, Z_OBJ(object), "file", sizeof("file")-1, file);
-		zend_update_property_long(default_exception_ce, Z_OBJ(object), "line", sizeof("line")-1, line);
+		zephir_exception_set_position(Z_OBJ(object), file, line);
 	}
 
 	if (ZEPHIR_LAST_CALL_STATUS != FAILURE) {

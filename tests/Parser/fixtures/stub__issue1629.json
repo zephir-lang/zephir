@@ -67,7 +67,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 20,
@@ -78,7 +77,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 20,
@@ -158,7 +156,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 21,
                                 "char": 2
@@ -186,7 +183,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 31,
@@ -197,7 +193,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 31,
@@ -321,7 +316,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 32,
                                 "char": 2
@@ -349,7 +343,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 46,
@@ -578,7 +571,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 47,
                                 "char": 2
@@ -606,7 +598,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 63,
@@ -617,7 +608,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 63,
@@ -708,7 +698,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 73,
@@ -719,7 +708,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 73,
@@ -799,7 +787,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 74,
                                 "char": 2
@@ -827,7 +814,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 80,
@@ -838,7 +824,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 80,
@@ -932,7 +917,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 81,
                                 "char": 2
@@ -960,7 +944,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 87,
@@ -971,7 +954,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 87,
@@ -1072,7 +1054,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 88,
                                 "char": 2
@@ -1100,7 +1081,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 94,
@@ -1111,7 +1091,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 94,
@@ -1221,7 +1200,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 95,
                                 "char": 2
@@ -1250,7 +1228,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 101,
@@ -1261,7 +1238,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 101,
@@ -1371,7 +1347,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 102,
                                 "char": 2
@@ -1400,7 +1375,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 108,
@@ -1411,7 +1385,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 108,
@@ -1512,7 +1485,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 109,
                                 "char": 2
@@ -1540,7 +1512,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 119,
@@ -1551,7 +1522,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 119,
@@ -1669,7 +1639,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 120,
                                 "char": 2
@@ -1773,7 +1742,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 134,
                                 "char": 2
@@ -1801,7 +1769,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 143,
@@ -1812,7 +1779,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 143,
@@ -1898,7 +1864,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 144,
                                 "char": 2
@@ -1926,7 +1891,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 150,
@@ -1937,7 +1901,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 150,
@@ -2023,7 +1986,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 151,
                                 "char": 2
@@ -2051,7 +2013,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 157,
@@ -2086,7 +2047,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 158,
                                 "char": 2
@@ -2114,7 +2074,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 162,
@@ -2149,7 +2108,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "uchar",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 163,
                                 "char": 2
@@ -2177,7 +2135,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "uchar",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 167,
@@ -2243,7 +2200,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 168,
                                 "char": 2
@@ -2271,7 +2227,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 174,
@@ -2282,7 +2237,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 174,
@@ -2400,7 +2354,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 175,
                                 "char": 2
@@ -2428,7 +2381,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 181,
@@ -2439,7 +2391,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 181,
@@ -2556,7 +2507,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "double",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 182,
                                 "char": 2
@@ -2584,7 +2534,6 @@
                             "name": "keyspace",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 192,
@@ -2595,7 +2544,6 @@
                             "name": "nb",
                             "const": 0,
                             "data-type": "int",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue1629.zep",
                             "line": 192,
@@ -2712,7 +2660,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 193,
                                 "char": 2
@@ -2851,7 +2798,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "char",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 222,
                                 "char": 2
@@ -2938,7 +2884,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue1629.zep",
                                 "line": 227,
                                 "char": 2

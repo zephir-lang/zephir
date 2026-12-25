@@ -293,28 +293,26 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__builtin_arraymethods.zep",
                             "line": 24,
-                            "char": 59
+                            "char": 58
                         },
                         {
                             "type": "parameter",
                             "name": "b",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__builtin_arraymethods.zep",
                                 "line": 24,
-                                "char": 73
+                                "char": 72
                             },
                             "reference": 0,
                             "file": "stub__builtin_arraymethods.zep",
                             "line": 24,
-                            "char": 73
+                            "char": 72
                         }
                     ],
                     "statements": [
@@ -619,7 +617,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__builtin_arraymethods.zep",
                                 "line": 25,
                                 "char": 2
@@ -647,7 +644,6 @@
                             "name": "input",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__builtin_arraymethods.zep",
                             "line": 43,
@@ -698,7 +694,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__builtin_arraymethods.zep",
                                 "line": 44,
                                 "char": 5
@@ -726,7 +721,6 @@
                             "name": "input",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__builtin_arraymethods.zep",
                             "line": 52,
@@ -763,7 +757,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__builtin_arraymethods.zep",
                                 "line": 53,
                                 "char": 5
@@ -866,7 +859,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__builtin_arraymethods.zep",
                                 "line": 63,
                                 "char": 5

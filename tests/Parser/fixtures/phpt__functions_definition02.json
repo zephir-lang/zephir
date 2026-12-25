@@ -8,24 +8,22 @@
                 {
                     "type": "return-type-parameter",
                     "data-type": "int",
-                    "mandatory": 1,
                     "file": "phpt__functions_definition02.zep",
                     "line": 1,
-                    "char": 26
+                    "char": 25
                 },
                 {
                     "type": "return-type-parameter",
                     "data-type": "string",
-                    "mandatory": 0,
                     "file": "phpt__functions_definition02.zep",
                     "line": 1,
-                    "char": 35
+                    "char": 34
                 }
             ],
             "void": 0,
             "file": "phpt__functions_definition02.zep",
             "line": 1,
-            "char": 35
+            "char": 34
         },
         "file": "phpt__functions_definition02.zep",
         "line": 1,

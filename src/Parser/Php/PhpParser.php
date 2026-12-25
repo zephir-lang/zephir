@@ -37,6 +37,7 @@ final class PhpParser
 {
     /** Binary infix operator token => [binding power, expr type, right-assoc?]. */
     private const INFIX = [
+        TokenType::T_COALESCE            => [65,  'coalesce',          true],
         TokenType::T_OR                  => [70,  'or',                false],
         TokenType::T_AND                 => [80,  'and',               false],
         TokenType::T_BITWISE_OR          => [90,  'bitwise_or',        false],
@@ -79,6 +80,7 @@ final class PhpParser
         TokenType::T_ASSIGN_BITWISE_XOR        => 'bitwise-xor-assign',
         TokenType::T_ASSIGN_BITWISE_SHIFTLEFT  => 'bitwise-shiftleft-assign',
         TokenType::T_ASSIGN_BITWISE_SHIFTRIGHT => 'bitwise-shiftright-assign',
+        TokenType::T_ASSIGN_COALESCE           => 'coalesce-assign',
     ];
 
     /** Type keyword token => type string (xx_ret_type). */
@@ -186,13 +188,11 @@ final class PhpParser
         $this->tokens = $lexer->tokenize();
         $this->pos    = 0;
 
-        if ($lexer->hasScannerError()) {
-            return $this->scannerErrorNode($lexer);
-        }
-
         try {
+            // The tokens end where the scanner stopped, so what comes before
+            // that point is parsed first and its own error wins, like in PHP.
             $statements = $this->parseTopStatementList();
-            if ($this->peekType() !== 0) {
+            if ($this->peekType() !== 0 || $lexer->hasScannerError()) {
                 $this->syntaxError();
             }
 
@@ -203,7 +203,7 @@ final class PhpParser
             // node instead. Keep that contract for every failure: the internal
             // SyntaxError signal and any other unexpected runtime error (this
             // includes the depth guard in parseExpr()).
-            return $this->syntaxErrorNode();
+            return $this->syntaxErrorNode($lexer, $e instanceof SyntaxError ? $e->getMessage() : '');
         }
     }
 
@@ -318,27 +318,16 @@ final class PhpParser
         return $value;
     }
 
-    private function syntaxErrorNode(): array
+    private function syntaxErrorNode(Lexer $lexer, string $hint): array
     {
         $tok = $this->tokens[$this->pos] ?? $this->tokens[count($this->tokens) - 1];
 
         return [
             'type'    => 'error',
-            'message' => $tok->opcode === 0 ? 'Unexpected EOF' : 'Syntax error',
+            'message' => 'Syntax error, ' . $lexer->describeUnexpected($tok) . ('' === $hint ? '' : ', ' . $hint),
             'file'    => $this->file,
             'line'    => $tok->line,
             'char'    => $tok->char,
-        ];
-    }
-
-    private function scannerErrorNode(Lexer $lexer): array
-    {
-        return [
-            'type'    => 'error',
-            'message' => $lexer->getScannerErrorMessage(),
-            'file'    => $this->file,
-            'line'    => $lexer->getActiveLine(),
-            'char'    => $lexer->getActiveChar(),
         ];
     }
 
@@ -918,7 +907,8 @@ final class PhpParser
     private function parseInterfaceMethod(array $visibility, ?Token $docblock): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -940,6 +930,9 @@ final class PhpParser
         }
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
+        }
+        if ($reference) {
+            $node['reference'] = 1;
         }
         $node['file']      = $this->file;
         $node['line']      = $this->methodLine();
@@ -1114,7 +1107,8 @@ final class PhpParser
     private function parseMethod(array $visibility, ?Token $docblock): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -1140,6 +1134,9 @@ final class PhpParser
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
         }
+        if ($reference) {
+            $node['reference'] = 1;
+        }
         $node['file']      = $this->file;
         $node['line']      = $this->methodLine();
         $node['last-line'] = $this->line();
@@ -1151,7 +1148,8 @@ final class PhpParser
     private function parseFunction(): array
     {
         $this->expect(TokenType::T_FUNCTION);
-        $name = $this->expectNameToken();
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $name      = $this->expectNameToken();
 
         $parameters = $this->parseParameterParens();
         $returnType = null;
@@ -1172,6 +1170,9 @@ final class PhpParser
         }
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
+        }
+        if ($reference) {
+            $node['reference'] = 1;
         }
         $node['file'] = $this->file;
         $node['line'] = $this->methodLine();
@@ -1229,11 +1230,23 @@ final class PhpParser
         return $statements;
     }
 
+    /**
+     * `int! a` asked for a check stricter than PHP's. PHP checks the type of
+     * an argument itself, so the mark is gone since 2.0.0.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/2275
+     */
+    private function rejectStrictMark(): void
+    {
+        if ($this->check(TokenType::T_NOT)) {
+            throw new SyntaxError('the strict type mark was removed in Zephir 2.0.0');
+        }
+    }
+
     private function parseParameter(): array
     {
         $const     = 0;
         $reference = 0;
-        $mandatory = 0;
         $variadic  = 0;
         $type      = null;
         $cast      = null;
@@ -1260,20 +1273,20 @@ final class PhpParser
             }
         }
 
-        if ($dataTypes === null && $type !== null && $this->accept(TokenType::T_NOT)) {
-            $mandatory = 1;
-        }
-        if ($this->accept(TokenType::T_EXCLUSIVE_RANGE)) {
-            $variadic = 1;
+        if ($type !== null) {
+            $this->rejectStrictMark();
         }
         if ($this->accept(TokenType::T_BITWISE_AND)) {
             $reference = 1;
+        }
+        if ($this->accept(TokenType::T_EXCLUSIVE_RANGE)) {
+            $variadic = 1;
         }
 
         $name = $this->expectNameToken();
 
         if ($this->accept(TokenType::T_ASSIGN)) {
-            $default = $this->parseLiteralExpr();
+            $default = $this->parseParameterDefault();
         }
 
         $node = [
@@ -1283,14 +1296,9 @@ final class PhpParser
         ];
         if ($dataTypes !== null) {
             $node['data-type']  = 'variable';
-            $node['mandatory']  = 0;
             $node['data-types'] = $dataTypes;
-        } elseif ($type !== null) {
-            $node['data-type'] = $type;
-            $node['mandatory'] = $mandatory;
         } else {
-            $node['data-type'] = 'variable';
-            $node['mandatory'] = 0;
+            $node['data-type'] = $type ?? 'variable';
         }
         if ($dataTypes === null && $cast !== null) {
             $node['cast'] = $cast;
@@ -1404,14 +1412,11 @@ final class PhpParser
     {
         $dataType   = null;
         $cast       = null;
-        $mandatory  = 0;
         $collection = 0;
 
         if (isset(self::TYPE_NAMES[$this->peekType()])) {
             $dataType = self::TYPE_NAMES[$this->advance()->opcode];
-            if ($this->accept(TokenType::T_NOT)) {
-                $mandatory = 1;
-            }
+            $this->rejectStrictMark();
         } elseif ($this->accept(TokenType::T_NULL)) {
             $dataType = 'null';
         } elseif ($this->accept(TokenType::T_TYPE_THIS) || $this->acceptTypeThisKeyword()) {
@@ -1428,7 +1433,6 @@ final class PhpParser
         $node = ['type' => 'return-type-parameter'];
         if ($dataType !== null) {
             $node['data-type'] = $dataType;
-            $node['mandatory'] = $mandatory;
         }
         if ($cast !== null) {
             $node['cast']       = $cast;
@@ -1808,11 +1812,17 @@ final class PhpParser
         $this->expect(TokenType::T_FOR);
         $paren = $this->accept(TokenType::T_PARENTHESES_OPEN);
 
-        $key   = null;
-        $value = $this->expect(TokenType::T_IDENTIFIER);
-        if ($this->accept(TokenType::T_COMMA)) {
-            $key   = $value;
-            $value = $this->expect(TokenType::T_IDENTIFIER);
+        $key       = null;
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $value     = $this->expect(TokenType::T_IDENTIFIER);
+        if ($this->check(TokenType::T_COMMA)) {
+            if ($reference) {
+                throw new SyntaxError('the key of a loop cannot be a reference');
+            }
+            $this->advance();
+            $key       = $value;
+            $reference = $this->accept(TokenType::T_BITWISE_AND);
+            $value     = $this->expect(TokenType::T_IDENTIFIER);
         }
 
         $this->expect(TokenType::T_IN);
@@ -1830,6 +1840,9 @@ final class PhpParser
         }
         $node['value']   = $this->remap((string) $value->value);
         $node['reverse'] = $reverse;
+        if ($reference) {
+            $node['reference'] = 1;
+        }
         if ($body !== null) {
             $node['statements'] = $body;
         }
@@ -2153,6 +2166,9 @@ final class PhpParser
     {
         if ($this->check(TokenType::T_IDENTIFIER) || $this->check(TokenType::T_CONSTANT)) {
             return $this->literalFromToken(TokenType::T_IDENTIFIER, $this->advance());
+        }
+        if ($this->check(TokenType::T_BITWISE_AND)) {
+            throw new SyntaxError('destructuring by reference is not supported (#609)');
         }
 
         return null;
@@ -2652,7 +2668,7 @@ final class PhpParser
 
     /**
      * Closure expression:
-     * function([params]) [use (captures)] [-> returnType] { [statements] }.
+     * function [&]([params]) [use (captures)] [-> returnType] { [statements] }.
      * (`fn` is lexed as the same FUNCTION token.) Builds {type:closure,
      * left:params?, right:statements?, use:captures?, return-type:?, ...}.
      *
@@ -2664,8 +2680,9 @@ final class PhpParser
      */
     private function parseClosure(): array
     {
-        $function = $this->expect(TokenType::T_FUNCTION);
-        $params = $this->parseParameterParens();
+        $function  = $this->expect(TokenType::T_FUNCTION);
+        $reference = $this->accept(TokenType::T_BITWISE_AND);
+        $params    = $this->parseParameterParens();
 
         $use = null;
         if ($this->accept(TokenType::T_USE)) {
@@ -2697,6 +2714,9 @@ final class PhpParser
         if ($returnType !== null) {
             $node['return-type'] = $returnType;
         }
+        if ($reference) {
+            $node['reference'] = 1;
+        }
         $node['file'] = $this->file;
         $node['line'] = $this->line();
         $node['char'] = $this->char();
@@ -2718,7 +2738,6 @@ final class PhpParser
             'name'      => $this->remap((string) $name->value),
             'const'     => $const,
             'data-type' => 'variable',
-            'mandatory' => 0,
             'reference' => $reference,
             'file'      => $this->file,
             'line'      => $this->line(),
@@ -3174,6 +3193,29 @@ final class PhpParser
     }
 
     /* ----- literal-expr (parameter defaults, literal array values) ------- */
+
+    /**
+     * A literal keeps the node literal-expr gives it. Anything that goes on
+     * after one, or starts with something else, is a constant expression as in
+     * `const A = expr;`, which the compiler checks (#1824).
+     */
+    private function parseParameterDefault(): array
+    {
+        $start = $this->pos;
+
+        try {
+            $default = $this->parseLiteralExpr();
+            if ($this->check(TokenType::T_COMMA) || $this->check(TokenType::T_PARENTHESES_CLOSE)) {
+                return $default;
+            }
+        } catch (SyntaxError) {
+            // Not a literal
+        }
+
+        $this->pos = $start;
+
+        return $this->parseExpr(0);
+    }
 
     private function parseLiteralExpr(): array
     {

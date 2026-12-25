@@ -131,7 +131,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__functions.zep",
                                 "line": 10,
                                 "char": 5
@@ -265,7 +264,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__functions.zep",
                                 "line": 21,
                                 "char": 5

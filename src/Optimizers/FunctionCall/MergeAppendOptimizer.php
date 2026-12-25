@@ -63,7 +63,7 @@ class MergeAppendOptimizer extends OptimizerAbstract
          *
          * @see https://github.com/zephir-lang/zephir/issues/2795
          */
-        $call->setByReferenceParameters([0 => true]);
+        $call->setByReferenceArguments([0 => true]);
 
         $resolvedParams = $call->getReadOnlyResolvedParams($expression['parameters'], $context, $expression);
 

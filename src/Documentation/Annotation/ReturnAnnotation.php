@@ -15,8 +15,7 @@ namespace Zephir\Documentation\Annotation;
 
 use Zephir\Documentation\Annotation;
 
-use function strpos;
-use function substr;
+use function preg_split;
 
 /**
  * A return annotation that looks like  `(@)return type description`.
@@ -46,14 +45,7 @@ class ReturnAnnotation extends Annotation
 
     protected function parseContent(): void
     {
-        $spaceIndex = strpos($this->string, ' ');
-
-        $this->returnType = $this->string;
-
-        if (false !== $spaceIndex) {
-            $this->returnType  = substr($this->string, 0, $spaceIndex);
-            $this->description = substr($this->string, $spaceIndex + 1);
-        }
+        [$this->returnType, $this->description] = preg_split('/\s+/', $this->string, 2) + [1 => ''];
 
         $this->contentParsed = true;
     }

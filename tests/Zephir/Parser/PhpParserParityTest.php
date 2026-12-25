@@ -14,14 +14,12 @@ declare(strict_types=1);
 namespace Zephir\Test\Parser;
 
 use PHPUnit\Framework\TestCase;
-use Zephir\Parser\Parser;
 use Zephir\Parser\Php\PhpParser;
 
 use function array_flip;
 use function basename;
 use function explode;
 use function file_get_contents;
-use function getenv;
 use function glob;
 use function json_encode;
 use function trim;
@@ -29,33 +27,27 @@ use function trim;
 use const JSON_PRETTY_PRINT;
 
 /**
- * Differential (golden) parity test for the pure-PHP parser.
+ * Golden regression test for the parser.
  *
  * For every fixture under tests/Parser/fixtures, the golden `.json` is the
- * exact `json_encode(zephir_parse_file(...), JSON_PRETTY_PRINT)` dump from the
- * reference C extension (regenerate with tests/Parser/generate-golden.php).
+ * exact `json_encode($ir, JSON_PRETTY_PRINT)` dump of its `.zep` source. An
+ * intended change to the IR is recorded with tests/Parser/generate-golden.php,
+ * so that it shows up in the diff.
  *
- * The pure-PHP parser must reproduce each byte-for-byte. Fixtures listed in
- * tests/Parser/slice-allowlist.txt are the current implemented vertical slice
- * and are asserted as hard pass/fail; the remainder exercise grammar not yet
- * ported and are reported as incomplete (never silently skipped).
+ * The parser must reproduce each byte-for-byte. Fixtures listed in
+ * tests/Parser/slice-allowlist.txt are asserted as hard pass/fail; the
+ * remainder are reported as incomplete when they differ (never silently
+ * skipped).
+ *
+ * The corpus is very slow under Xdebug path coverage, so CI excludes the group
+ * from the coverage run and runs it on its own.
+ *
+ * @group golden
  */
 final class PhpParserParityTest extends TestCase
 {
     private const FIXTURES  = __DIR__ . '/../../Parser/fixtures';
     private const ALLOWLIST = __DIR__ . '/../../Parser/slice-allowlist.txt';
-
-    protected function setUp(): void
-    {
-        // This golden corpus drives the pure-PHP parser over hundreds of
-        // fixtures, which is very slow under Xdebug path coverage. When the
-        // PHP backend is force-selected (ZEPHIR_FORCE_PHP_PARSER), the parser
-        // is already exercised end-to-end through the compiler suites, so the
-        // standalone differential corpus is redundant and is skipped here.
-        if (getenv(Parser::FORCE_PHP_ENV) !== false) {
-            $this->markTestSkipped('Skipped under ' . Parser::FORCE_PHP_ENV . ' (parser covered via the compiler suites).');
-        }
-    }
 
     /**
      * @dataProvider fixtureProvider
@@ -80,7 +72,7 @@ final class PhpParserParityTest extends TestCase
         $this->assertSame(
             $expected,
             $actual,
-            "Pure-PHP parser IR diverges from the C extension golden for '{$slug}'."
+            "Parser IR diverges from the golden for '{$slug}'."
         );
     }
 

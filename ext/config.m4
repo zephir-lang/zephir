@@ -9,7 +9,7 @@ if test "$PHP_STUB" = "yes"; then
 	fi
 
 	AC_DEFINE(HAVE_STUB, 1, [Whether you have Stub])
-	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c kernel/static.c stub/invokes/abstractprotected.zep.c
+	stub_sources="stub.c kernel/main.c kernel/memory.c kernel/exception.c kernel/debug.c kernel/backtrace.c kernel/object.c kernel/array.c kernel/string.c kernel/fcall.c kernel/require.c kernel/file.c kernel/operators.c kernel/math.c kernel/concat.c kernel/variables.c kernel/filter.c kernel/iterator.c kernel/time.c kernel/exit.c kernel/generator.c kernel/buffer.c kernel/static.c kernel/reference.c stub/invokes/abstractprotected.zep.c
 	stub/testinterface.zep.c
 	stub/issue2635/inner.zep.c
 	stub/oo/extend/exception.zep.c
@@ -27,7 +27,10 @@ if test "$PHP_STUB" = "yes"; then
 	stub/invokes/abstractinvoker.zep.c
 	stub/invokes/abstractinvokercomplex.zep.c
 	stub/issue1628abstract.zep.c
+	stub/issue1824base.zep.c
+	stub/issue1824interface.zep.c
 	stub/issue2165/issueinterface.zep.c
+	stub/issue2275base.zep.c
 	stub/issue2324.zep.c
 	stub/issue2505.zep.c
 	stub/issue2537.zep.c
@@ -36,6 +39,7 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2785.zep.c
 	stub/issue2799.zep.c
 	stub/issue2831base.zep.c
+	stub/issue609returninterface.zep.c
 	stub/issue941.zep.c
 	stub/methodinterface.zep.c
 	stub/oo/abstractstatic.zep.c
@@ -144,11 +148,17 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue1704.zep.c
 	stub/issue1706.zep.c
 	stub/issue1790.zep.c
+	stub/issue1824.zep.c
+	stub/issue1824assign.zep.c
+	stub/issue1824defaults.zep.c
+	stub/issue1824related.zep.c
+	stub/issue1824trait.zep.c
 	stub/issue2030.zep.c
 	stub/issue2061.zep.c
 	stub/issue2063.zep.c
 	stub/issue2165/issue.zep.c
 	stub/issue2167.zep.c
+	stub/issue2275.zep.c
 	stub/issue2324extended.zep.c
 	stub/issue2385.zep.c
 	stub/issue2394.zep.c
@@ -247,6 +257,16 @@ if test "$PHP_STUB" = "yes"; then
 	stub/issue2869directory.zep.c
 	stub/issue2890.zep.c
 	stub/issue2892.zep.c
+	stub/issue2921.zep.c
+	stub/issue2921locals.zep.c
+	stub/issue2924.zep.c
+	stub/issue609.zep.c
+	stub/issue609binding.zep.c
+	stub/issue609holder.zep.c
+	stub/issue609lifetime.zep.c
+	stub/issue609loop.zep.c
+	stub/issue609return.zep.c
+	stub/issue609returntrait.zep.c
 	stub/issue663.zep.c
 	stub/issue760.zep.c
 	stub/issue808.zep.c
@@ -490,12 +510,33 @@ if test "$PHP_STUB" = "yes"; then
 	stub/97__closure.zep.c
 	stub/98__closure.zep.c
 	stub/99__closure.zep.c
-	stub/100__closure.zep.c "
+	stub/100__closure.zep.c
+	stub/101__closure.zep.c
+	stub/102__closure.zep.c
+	stub/103__closure.zep.c
+	stub/104__closure.zep.c
+	stub/105__closure.zep.c
+	stub/106__closure.zep.c
+	stub/107__closure.zep.c
+	stub/108__closure.zep.c
+	stub/109__closure.zep.c
+	stub/110__closure.zep.c
+	stub/111__closure.zep.c
+	stub/112__closure.zep.c
+	stub/113__closure.zep.c
+	stub/114__closure.zep.c
+	stub/115__closure.zep.c
+	stub/116__closure.zep.c "
 	PHP_NEW_EXTENSION(stub, $stub_sources, $ext_shared,, )
 	PHP_ADD_BUILD_DIR([$ext_builddir/kernel/])
 	for dir in "stub stub/args/single stub/attributes stub/bench stub/builtin stub/constructors stub/flow stub/globals stub/globals/session stub/integration/psr stub/integration/psr/http/message stub/interfaces stub/invokes stub/issue2165 stub/issue2635 stub/issue2761 stub/mcall stub/namespaces stub/namespaces/a/b stub/oo stub/oo/extend stub/oo/extend/db stub/oo/extend/db/query stub/oo/extend/db/query/placeholder stub/oo/extend/spl stub/oo/scopes stub/ooimpl stub/optimizers stub/properties stub/requires stub/router stub/traits stub/typehinting stub/types"; do
 		PHP_ADD_BUILD_DIR([$ext_builddir/$dir])
 	done
+
+	dnl Every Zephir extension carries its own copy of the kernel. PHP 8.5 and
+	dnl later load extensions without RTLD_DEEPBIND, so a build that exports its
+	dnl symbols would call the kernel of the Zephir extension loaded first.
+	AS_CASE([$host_alias], [*linux*], [STUB_SHARED_LIBADD="$STUB_SHARED_LIBADD -Wl,-Bsymbolic"])
 	PHP_SUBST(STUB_SHARED_LIBADD)
 
 	old_CPPFLAGS=$CPPFLAGS
@@ -535,6 +576,6 @@ if test "$PHP_STUB" = "yes"; then
 	dnl function has always taken zval** since PHP 7.0. ZEPHIR_Z_PARAM_ARRAY
 	dnl now unconditionally feeds the zval* companion. See kernel/main.h.
 
-	PHP_INSTALL_HEADERS([ext/stub], [php_STUB.h])
+	PHP_INSTALL_HEADERS([ext/stub], [php_stub.h])
 
 fi

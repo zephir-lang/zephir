@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Operators\AbstractOperator;
 
 /**
@@ -103,6 +104,7 @@ class EmptyOperator extends AbstractOperator
         CompilationContext $compilationContext
     ): CompiledExpression {
         $compilationContext->headersManager->add('kernel/array');
+        $arrayAccess = EvaluationOrder::runElementRead($arrayAccess, $compilationContext);
 
         $containerExpr = new Expression($arrayAccess['left']);
         $containerExpr->setReadOnly(true);

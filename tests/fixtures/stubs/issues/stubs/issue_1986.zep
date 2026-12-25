@@ -16,7 +16,7 @@ class Issue_1986 implements EventsManagerInterface
     *
     * @param object|callable handler
     */
-    public function attach(string! eventType, handler) -> void
+    public function attach(string eventType, handler) -> void
     {
     }
 }

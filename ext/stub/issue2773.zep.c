@@ -636,12 +636,12 @@ PHP_METHOD(Stub_Issue2773, equalsTenThenContinue)
 	}
 	equal = _0;
 	if (1) {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 112, &__$true);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 117, &__$true);
 		if (UNEXPECTED(EG(exception))) {
 			return;
 		}
 	} else {
-		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 112, &__$false);
+		zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reached"), 117, &__$false);
 		if (UNEXPECTED(EG(exception))) {
 			return;
 		}

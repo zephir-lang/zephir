@@ -25,7 +25,6 @@
                             "name": "x",
                             "const": 0,
                             "data-type": "double",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__quantum.zep",
                             "line": 13,

@@ -99,7 +99,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 11,
                                 "char": 2
@@ -194,7 +193,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 18,
                                 "char": 2
@@ -289,7 +287,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 25,
                                 "char": 2
@@ -317,7 +314,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 31,
@@ -386,7 +382,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 32,
                                 "char": 2
@@ -414,7 +409,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 40,
@@ -483,7 +477,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 41,
                                 "char": 2
@@ -578,7 +571,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 50,
                                 "char": 2
@@ -606,7 +598,6 @@
                             "name": "test",
                             "const": 0,
                             "data-type": "object",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 56,
@@ -647,7 +638,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 57,
                                 "char": 2
@@ -675,7 +665,6 @@
                             "name": "test",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 61,
@@ -755,7 +744,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 62,
                                 "char": 2
@@ -783,7 +771,6 @@
                             "name": "a",
                             "const": 0,
                             "data-type": "object",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 68,
@@ -794,7 +781,6 @@
                             "name": "test",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__instanceoff.zep",
                             "line": 68,
@@ -835,7 +821,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__instanceoff.zep",
                                 "line": 69,
                                 "char": 2

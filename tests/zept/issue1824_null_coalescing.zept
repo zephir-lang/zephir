@@ -1,0 +1,67 @@
+--TEST--
+The null coalescing operator and its assignment (issue #1824)
+--FILE--
+namespace Stub;
+
+function option(array options, string name)
+{
+    return options[name] ?? "no " . name;
+}
+
+class Config
+{
+    const DEFAULTS = ["host": "localhost"];
+    const HOST = self::DEFAULTS["host"] ?? "none";
+
+    protected data = [];
+
+    public function get(var path, var fallback = null)
+    {
+        return this->data[path]["value"] ?? self::DEFAULTS[path] ?? fallback ?? "nothing";
+    }
+
+    public function remember(string name, var callback)
+    {
+        let this->data[name]["value"] ??= {callback}(name);
+
+        return this;
+    }
+
+    public static function sum(var a, var b)
+    {
+        return (a ?? 1) + (b ?? 2);
+    }
+}
+--USAGE--
+<?php
+
+set_error_handler(static function (int $code, string $message): bool {
+    echo "raised: $message\n";
+
+    return true;
+});
+
+echo Stub\option(['a' => 'A', 'n' => null, 'f' => false], 'a'), "\n";
+echo Stub\option([], 'b'), "\n";
+echo Stub\option(['n' => null], 'n'), "\n";
+var_dump(Stub\option(['f' => false], 'f'));
+
+$config   = new Stub\Config();
+$callback = static function (string $name): string {
+    echo "computes $name\n";
+
+    return "$name!";
+};
+
+echo Stub\Config::HOST, ' ', $config->get('host'), ' ', $config->get('port', 80), ' ', $config->get('user'), "\n";
+echo $config->remember('user', $callback)->remember('user', $callback)->get('user'), "\n";
+echo Stub\Config::sum(null, null), ' ', Stub\Config::sum(0, 5), "\n";
+--EXPECT--
+A
+no b
+no n
+bool(false)
+localhost localhost 80 nothing
+computes user
+user!
+3 5

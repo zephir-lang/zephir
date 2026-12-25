@@ -16,7 +16,7 @@ namespace Zephir\Operators\Bitwise;
 use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception\CompilerException;
-use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Types\Types;
 
@@ -74,13 +74,11 @@ class BitwiseBaseOperator extends AbstractOperator
             return $optimized;
         }
 
-        $leftExpr = new Expression($expression['left']);
-        $leftExpr->setReadOnly(true);
-        $left = $leftExpr->compile($compilationContext);
-
-        $rightExpr = new Expression($expression['right']);
-        $rightExpr->setReadOnly(true);
-        $right = $rightExpr->compile($compilationContext);
+        [$left, $right] = EvaluationOrder::compileOperands(
+            $expression['left'],
+            $expression['right'],
+            $compilationContext
+        );
 
         [$leftOperand, $rightOperand] = $this->classifiedOperands($left, $right, $expression, $compilationContext);
 

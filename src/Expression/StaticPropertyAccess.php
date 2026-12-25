@@ -39,8 +39,6 @@ class StaticPropertyAccess
     protected bool      $expecting         = true;
     protected ?Variable $expectingVariable = null;
     protected bool      $readOnly          = false;
-    protected bool      $writeThrough      = false;
-    protected bool      $readWrite         = false;
     protected bool      $noisy             = true;
 
     /**
@@ -57,44 +55,29 @@ class StaticPropertyAccess
             return new CompiledExpression('null', null, $expression);
         }
 
-        $this->checkClassHasProperty(
-            $classDefinition,
-            $property,
-            $expression
-        );
+        if ($this->noisy) {
+            $this->checkReadable($classDefinition, $property, $expression, $compilationContext);
+        } elseif (!$this->isReadable($expression, $classDefinition, $compilationContext)) {
+            return $this->absent($expression, $compilationContext);
+        }
 
-        /** @var Property $propertyDefinition */
-        $propertyDefinition = $classDefinition->getProperty($property);
-        $this->checkAccessNonStaticProperty(
-            $propertyDefinition,
-            $classDefinition,
-            $property,
-            $expression
-        );
-
-        /**
-         * Checked against the class the code is written in, at any depth of
-         * inheritance, as PHP checks it.
-         *
-         * @see https://github.com/zephir-lang/zephir/issues/2734
-         */
-        if (!Visibility::canAccessProperty($propertyDefinition, $compilationContext)) {
-            throw new CompilerException(
-                sprintf(
-                    "Cannot access %s static property '%s::%s' out of its declaring context",
-                    $propertyDefinition->isPrivate() ? 'private' : 'protected',
-                    $classDefinition->getCompleteName(),
-                    $property
-                ),
-                $expression
+        if ($this->byReference) {
+            $reference = $this->referenceTemp($compilationContext);
+            $compilationContext->backend->takeStaticPropertyReference(
+                $reference,
+                $this->classEntryOf($expression, $classDefinition, $compilationContext),
+                $property,
+                $compilationContext
             );
+
+            return new CompiledExpression('variable', $reference->getRealName(), $expression);
         }
 
         /**
          * A write context takes the slot the static property lives in rather
          * than a copy of it, for the same reasons an instance property does.
          *
-         * @see \Zephir\Expression\PropertyAccess::setWriteThrough()
+         * @see \Zephir\Traits\WriteContextSlotTrait
          */
         if ($this->writeThrough) {
             [$slot, $fallback] = $this->writeContextSlot($compilationContext);
@@ -162,6 +145,91 @@ class StaticPropertyAccess
     }
 
     /**
+     * Whether a silent read of `X::y` can find the property. One that is not
+     * declared, not static or not visible from here reads as null, as PHP's
+     * FETCH_STATIC_PROP_IS reads it. `static::y` may name the property of a
+     * subclass, so only the run time knows.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1824
+     */
+    public function isReadable(
+        array $expression,
+        Definition $classDefinition,
+        CompilationContext $compilationContext
+    ): bool {
+        if ('static' === $expression['left']['value']) {
+            return true;
+        }
+
+        $property = $expression['right']['value'];
+        if (!$classDefinition->hasProperty($property)) {
+            return false;
+        }
+
+        $propertyDefinition = $classDefinition->getProperty($property);
+
+        return $propertyDefinition->isStatic()
+            && Visibility::canAccessProperty($propertyDefinition, $compilationContext);
+    }
+
+    /**
+     * The compile errors of a read that names a property it cannot have.
+     *
+     * @throws CompilerException
+     */
+    private function checkReadable(
+        Definition $classDefinition,
+        string $property,
+        array $expression,
+        CompilationContext $compilationContext
+    ): void {
+        $this->checkClassHasProperty(
+            $classDefinition,
+            $property,
+            $expression
+        );
+
+        /** @var Property $propertyDefinition */
+        $propertyDefinition = $classDefinition->getProperty($property);
+        $this->checkAccessNonStaticProperty(
+            $propertyDefinition,
+            $classDefinition,
+            $property,
+            $expression
+        );
+
+        /**
+         * Checked against the class the code is written in, at any depth of
+         * inheritance, as PHP checks it.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2734
+         */
+        if (!Visibility::canAccessProperty($propertyDefinition, $compilationContext)) {
+            throw new CompilerException(
+                sprintf(
+                    "Cannot access %s static property '%s::%s' out of its declaring context",
+                    $propertyDefinition->isPrivate() ? 'private' : 'protected',
+                    $classDefinition->getCompleteName(),
+                    $property
+                ),
+                $expression
+            );
+        }
+    }
+
+    /**
+     * What a silent read of a property known to be absent yields.
+     */
+    private function absent(array $expression, CompilationContext $compilationContext): CompiledExpression
+    {
+        $variable = $compilationContext->symbolTable->getTempVariableForWrite('variable', $compilationContext);
+        $compilationContext->backend->assignNull($variable, $compilationContext);
+        $variable->setDynamicTypes('null');
+
+        return new CompiledExpression('variable', $variable->getName(), $expression);
+    }
+
+    /**
      * The C class entry an `X::y` access looks the property up on: for
      * `static::y` the called class at run time, as PHP binds `static` late,
      * otherwise the class the access names.
@@ -219,7 +287,7 @@ class StaticPropertyAccess
 
     /**
      * Sets whether a read that fails reports it, as a read does, or stays
-     * silent, as `isset` and `empty` ask.
+     * silent, as `isset`, `empty` and `??` ask.
      */
     public function setNoisy(bool $noisy): void
     {
@@ -242,21 +310,5 @@ class StaticPropertyAccess
     public function setReadOnly(bool $readOnly): void
     {
         $this->readOnly = $readOnly;
-    }
-
-    /**
-     * Sets whether the caller will write through the property instead of only
-     * reading it, which is what a by-reference call argument does.
-     *
-     * `readWrite` asks for the slot a compound assignment reads and then
-     * writes, which PHP fetches read-write.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2691
-     * @see https://github.com/zephir-lang/zephir/issues/2747
-     */
-    public function setWriteThrough(bool $writeThrough, bool $readWrite = false): void
-    {
-        $this->writeThrough = $writeThrough;
-        $this->readWrite    = $readWrite;
     }
 }

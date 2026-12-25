@@ -136,6 +136,22 @@ int zephir_array_update_multi(zval *arr, zval *value, const char *types, int typ
  */
 void zephir_array_assign_op(zval *container, zval *value, binary_op_type op, const char *types, int types_length, int types_count, ...);
 
+/**
+ * `container[o1]...[oN] = &x`, for a `reference` that is one, with the same
+ * `types`.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+void zephir_array_bind(zval *container, zval *reference, const char *types, int types_length, int types_count, ...);
+
+/**
+ * `container[o1]...[oN]` where it is taken by reference, the PH_WRITE fetch of
+ * more than one offset. Only the element itself is made a reference.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/609
+ */
+void zephir_array_fetch_reference(zval *return_value, zval *container, const char *types, int types_length, int types_count, ...);
+
 /** Stores `value` in a variable slot, as zend_assign_to_variable() does */
 void zephir_array_assign_value(zval *slot, zval *value);
 

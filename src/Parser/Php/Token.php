@@ -40,6 +40,9 @@ final class Token
         public int $classChar = 0,
         public int $methodLine = 0,
         public int $methodChar = 0,
+        /** Offsets of the token in the source: the first byte and just past the last. */
+        public int $start = 0,
+        public int $end = 0,
     ) {
     }
 }

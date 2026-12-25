@@ -22,6 +22,11 @@ use Zephir\Expression;
 use Zephir\Name;
 use Zephir\Variable\Variable;
 
+use function array_map;
+use function array_unshift;
+use function count;
+use function in_array;
+
 /**
  * Resolves expressions that read array indexes
  */
@@ -41,6 +46,10 @@ class NativeArrayAccess
      */
     public function compile($expression, CompilationContext $compilationContext)
     {
+        if (!$this->writeThrough) {
+            $expression = EvaluationOrder::runElementRead($expression, $compilationContext);
+        }
+
         /**
          * Resolve the left part of the expression.
          *
@@ -50,13 +59,38 @@ class NativeArrayAccess
          * separating one writes the new table back where its owner sees it.
          * Borrowing the container and separating it in the kernel would instead
          * GC_TRY_DELREF() a reference the zval never took, which is why
-         * PH_WRITE and PH_READONLY never meet.
+         * PH_WRITE and PH_READONLY never meet. The kernel walks the offsets in
+         * one call, because only the last element may become a reference.
          *
          * @see https://github.com/zephir-lang/zephir/issues/2691
          */
-        $expr = new Expression($expression['left']);
+        $container = $expression['left'];
+        $offsets   = [$expression['right']];
+        while ($this->writeThrough && in_array($container['type'], ['array-access', 'list'], true)) {
+            if ('array-access' === $container['type']) {
+                array_unshift($offsets, $container['right']);
+            }
+            $container = $container['left'];
+        }
+
+        if ($this->writeThrough) {
+            /* What an offset runs must not free or move the storage fetched for it. */
+            $container = EvaluationOrder::runContainer(
+                $container,
+                EvaluationOrder::runsCode($offsets),
+                $compilationContext
+            );
+            $offsets   = EvaluationOrder::runOffsets(
+                $offsets,
+                'variable' !== $container['type'],
+                $compilationContext
+            );
+        }
+
+        $expr = new Expression($container);
         $expr->setReadOnly(!$this->writeThrough);
         $expr->setWriteThrough($this->writeThrough);
+        $expr->setOffsetWrite($this->writeThrough);
         /*
          * The container is fetched as quietly as this access: in an `isset`,
          * `empty` or `fetch` chain PHP fetches every container with BP_VAR_IS.
@@ -70,6 +104,7 @@ class NativeArrayAccess
          */
         switch ($exprVariable->getType()) {
             case 'variable':
+            case 'array':
                 $variableVariable = $compilationContext->symbolTable->getVariableForRead(
                     $exprVariable->getCode(),
                     $compilationContext,
@@ -120,7 +155,12 @@ class NativeArrayAccess
         switch ($variableVariable->getType()) {
             case 'array':
             case 'variable':
-                return $this->accessDimensionArray($expression, $variableVariable, $compilationContext);
+                return $this->accessDimensionArray(
+                    $expression,
+                    $variableVariable,
+                    $compilationContext,
+                    $offsets
+                );
 
             case 'string':
                 return $this->accessStringOffset($expression, $variableVariable, $compilationContext);
@@ -169,11 +209,7 @@ class NativeArrayAccess
      * Borrowing here used to lose the write whenever the value was shared, and
      * to leak one allocation per call for an ArrayAccess container.
      *
-     * What the kernel cannot do is separate a shared *container*, because it is
-     * handed a borrowed copy of one rather than the slot it lives in. See
-     * zephir_array_fetch_found() in kernel/array.c for what that leaves.
-     *
-     * @see Zephir\FunctionCall::markReferences()
+     * @see Zephir\Call::passByReference()
      * @see https://github.com/zephir-lang/zephir/issues/2682
      * @see https://github.com/zephir-lang/zephir/issues/2691
      */
@@ -183,13 +219,16 @@ class NativeArrayAccess
     }
 
     /**
+     * @param array<int, array> $offsets every offset of a write context, the only one of a read
+     *
      * @throws Exception
      * @throws ReflectionException
      */
     protected function accessDimensionArray(
         array $expression,
         Variable $variableVariable,
-        CompilationContext $compilationContext
+        CompilationContext $compilationContext,
+        array $offsets
     ): CompiledExpression {
         $arrayAccess = $expression;
 
@@ -235,14 +274,15 @@ class NativeArrayAccess
          * values can back that bargain. An ArrayAccess object builds the value
          * inside offsetGet() and owns nothing once it has returned, so a
          * container that might be one hands over an owned value instead, and
-         * the target has to keep its own reference to it.
+         * the target has to keep its own reference to it. So does an array with
+         * an element that may be a reference, which others write.
          *
          * The declared type does not settle this, so the NativeArrayPass does.
          *
          * @see https://github.com/zephir-lang/zephir/issues/2682
          */
         $canBorrow = !$this->writeThrough
-            && $compilationContext->symbolTable->isProvenNativeArray($variableVariable->getRealName());
+            && $compilationContext->symbolTable->ownsElements($variableVariable->getRealName());
 
         /**
          * Resolves the symbol that expects the value.
@@ -251,38 +291,15 @@ class NativeArrayAccess
          * They part only over the temp that stands in when the caller has no
          * variable of its own, which is what borrowedTempVariable() picks.
          */
-        $readOnly       = false;
         $borrowing      = $this->readOnly && $canBorrow;
         $symbolVariable = $this->expectingVariable;
 
         if ($this->expecting && $this->expectingVariable) {
-            /**
-             * If a variable is assigned once in the method, we try to promote it
-             * to a read only variable
-             */
             if ('return_value' !== $symbolVariable->getName()) {
-                $line = $compilationContext->symbolTable->getLastCallLine();
-                if ($canBorrow && (false === $line || ($line > 0 && $line < $expression['line']))) {
-                    $numberMutations = $compilationContext->symbolTable->getExpectedMutations(
-                        $symbolVariable->getName()
-                    );
-                    if (1 == $numberMutations && $symbolVariable->getNumberMutations() == $numberMutations) {
-                        $symbolVariable->setMemoryTracked(false);
-                        $readOnly = true;
-                    }
-                }
-            }
-
-            /**
-             * Variable is not read-only or it wasn't promoted
-             */
-            if (!$readOnly) {
-                if ('return_value' !== $symbolVariable->getName()) {
-                    $symbolVariable->observeVariant($compilationContext);
-                    $this->readOnly = false;
-                } else {
-                    $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
-                }
+                $symbolVariable->observeVariant($compilationContext);
+                $this->readOnly = false;
+            } else {
+                $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
             }
         } else {
             $symbolVariable = $this->borrowedTempVariable($borrowing, $compilationContext);
@@ -312,7 +329,7 @@ class NativeArrayAccess
              */
             $symbolVariable->setIsWriteContextReference(true);
             $flags = $this->noisy ? 'PH_NOISY | PH_WRITE' : 'PH_WRITE';
-        } elseif ($canBorrow && ($this->readOnly || $readOnly)) {
+        } elseif ($canBorrow && $this->readOnly) {
             $flags = $this->noisy ? 'PH_NOISY | PH_READONLY' : 'PH_READONLY';
         } else {
             $flags = $this->noisy ? 'PH_NOISY' : '0';
@@ -321,17 +338,34 @@ class NativeArrayAccess
         /**
          * Right part of expression is the index.
          */
-        $expr      = new Expression($arrayAccess['right']);
-        $exprIndex = $expr->compile($compilationContext);
-        $exprIndex = $compilationContext->backend->boxArrayKey($exprIndex, $compilationContext);
+        $exprOffsets = $this->compileOffsets($offsets, $compilationContext);
         $compilationContext->headersManager->add('kernel/array');
 
+        if (count($exprOffsets) > 1) {
+            $compilationContext->backend->fetchGlobalForWrite($variableVariable, $compilationContext);
+            $compilationContext->backend->observeLocal($variableVariable, $compilationContext);
+            $compilationContext->backend->fetchElementReference(
+                $symbolVariable,
+                $compilationContext->backend->getWriteContainerCode($variableVariable),
+                $exprOffsets,
+                $compilationContext
+            );
+
+            return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
+        }
+
+        $exprIndex = $exprOffsets[0];
         if ('variable' === $exprIndex->getType()) {
             $exprIndex = $compilationContext->symbolTable->getVariableForRead(
                 $exprIndex->getCode(),
                 $compilationContext,
                 $expression
             );
+        }
+
+        if ($this->writeThrough) {
+            $compilationContext->backend->fetchGlobalForWrite($variableVariable, $compilationContext);
+            $compilationContext->backend->observeLocal($variableVariable, $compilationContext);
         }
 
         $compilationContext->backend->arrayFetch(
@@ -355,6 +389,25 @@ class NativeArrayAccess
         }
 
         return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
+    }
+
+    /**
+     * @param array<int, array> $offsets
+     *
+     * @return CompiledExpression[]
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    private function compileOffsets(array $offsets, CompilationContext $compilationContext): array
+    {
+        return array_map(
+            static fn (array $offset): CompiledExpression => $compilationContext->backend->boxArrayKey(
+                (new Expression($offset))->compile($compilationContext),
+                $compilationContext
+            ),
+            $offsets
+        );
     }
 
     /**
@@ -391,6 +444,10 @@ class NativeArrayAccess
         Variable $variableVariable,
         CompilationContext $compilationContext
     ): CompiledExpression {
+        if ($this->writeThrough) {
+            throw new CompilerException('Cannot create references to/from string offsets', $expression);
+        }
+
         /**
          * A string offset read is PHP's `$s[$i]`, whose value is a 1-char string.
          * When the destination is a zval we must box it as one; when it is a

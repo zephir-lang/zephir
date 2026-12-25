@@ -110,7 +110,7 @@ PHP_METHOD(Stub_Issue2698, writeOffset)
 	ZEND_PARSE_PARAMETERS_END();
 	value = ZEND_CALL_ARG(execute_data, 2);
 	ZVAL_STR(&key_zv, key);
-	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "items"), 86, &key_zv, value);
+	zephir_update_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "items"), 91, &key_zv, value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -127,7 +127,7 @@ PHP_METHOD(Stub_Issue2698, appendValue)
 		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &value);
-	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), 87, value);
+	zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "bag"), 92, value);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -151,7 +151,7 @@ PHP_METHOD(Stub_Issue2698, writeNested)
 	value = ZEND_CALL_ARG(execute_data, 3);
 	ZVAL_STR(&outer_zv, outer);
 	ZVAL_STR(&inner_zv, inner);
-	zephir_update_property_array_multi_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "matrix"), 88, value, SL("zz"), 2, &outer_zv, &inner_zv);
+	zephir_update_property_array_multi_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "matrix"), 93, value, SL("zz"), 2, &outer_zv, &inner_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -169,7 +169,7 @@ PHP_METHOD(Stub_Issue2698, removeOffset)
 		Z_PARAM_STR(key)
 	ZEND_PARSE_PARAMETERS_END();
 	ZVAL_STR(&key_zv, key);
-	zephir_unset_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "removable"), 89, &key_zv);
+	zephir_unset_property_array_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "removable"), 94, &key_zv);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}
@@ -560,7 +560,7 @@ PHP_METHOD(Stub_Issue2698, leakProbeControl)
 		ZVAL_LONG(&_2$$3, 64);
 		ZEPHIR_CALL_FUNCTION(&_3$$3, "str_repeat", &_4, 25, &_1$$3, &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 90, &_3$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 95, &_3$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

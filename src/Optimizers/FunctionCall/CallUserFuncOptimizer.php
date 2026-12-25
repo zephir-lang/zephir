@@ -79,6 +79,7 @@ class CallUserFuncOptimizer extends OptimizerAbstract
         $context->codePrinter->output(
             $this->getOutput($symbol, $resolvedParams, $names, $context)
         );
+        $call->releaseArguments($context, $symbolVariable);
         $call->addCallStatusOrJump($context);
 
         return new CompiledExpression('variable', $symbolVariable->getName(), $expression);

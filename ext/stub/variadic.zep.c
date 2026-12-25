@@ -141,6 +141,9 @@ PHP_METHOD(Stub_Variadic, joinStrings)
 	ZEND_PARSE_PARAMETERS_START(1, -1)
 		Z_PARAM_STR(glue)
 	ZEND_PARSE_PARAMETERS_END();
+	if (UNEXPECTED(!zephir_verify_variadic_args(1, IS_UNDEF))) {
+		RETURN_THROWS();
+	}
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_memory_observe(&glue_zv);
@@ -228,6 +231,9 @@ PHP_METHOD(Stub_Variadic, totalLength)
 	ZVAL_UNDEF(&_0);
 	ZEND_PARSE_PARAMETERS_START(0, -1)
 	ZEND_PARSE_PARAMETERS_END();
+	if (UNEXPECTED(!zephir_verify_variadic_args(0, IS_UNDEF))) {
+		RETURN_THROWS();
+	}
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 3, __func__);
 	ZEPHIR_INIT_VAR(&rows);

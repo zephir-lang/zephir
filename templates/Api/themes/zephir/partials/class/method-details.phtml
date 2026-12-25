@@ -1,7 +1,10 @@
 <?php
 /**
  * @var \Zephir\Class\Method\Method $method
+ * @var \Zephir\Documentation\Model\ClassModel $class
  */
+
+$doc = $class->methods[strtolower($method->getName())];
 ?>
 
 <li class="class-method clearfix">
@@ -10,26 +13,20 @@
         <div class="method-details-details">
 
             <p class="method-signature">
-                <?php foreach ($method->getVisibility() as $visibility): ?>
+                <?php foreach ($doc->modifiers as $visibility): ?>
                     <span class="visibility-<?= $visibility ?> keyword"><?= $visibility ?></span>
                 <?php endforeach; ?>
                 <span class="keyword">function</span>
                 <!-- method-details -->
                 <!-- Do not remove comments below. It's a trick to remove the spaces. -->
-                <span class="method-name"><?= $method->getName() ?></span><!--
+                <span class="method-name"><?= $doc->returnsReference ? '&amp;' : '' ?><?= $method->getName() ?></span><!--
                 -->(<?= $this->partial('partials/class/method-summary-params.phtml') ?>)
             </p>
 
             <div class="method-doc">
-                <?php $docblock =  $method->getParsedDocBlock(); ?>
-                <?php if ($docblock):  ?>
-                    <div class="summary">
-                        <?= $docblock->getSummary() ?>
-                    </div>
-                    <div class="description">
-                        <?= $docblock->getDescription() ?>
-                    </div>
-                <?php endif; ?>
+                <?= $this->docText($doc->docblock->getSummary()) ?>
+                <?= $this->docText($doc->docblock->getDescription()) ?>
+
             </div>
 
         </div>

@@ -102,7 +102,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__oo_concretestatic.zep",
                                 "line": 16,
                                 "char": 2
@@ -146,7 +145,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "int",
-                                "mandatory": 0,
                                 "file": "stub__oo_concretestatic.zep",
                                 "line": 21,
                                 "char": 2

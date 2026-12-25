@@ -22,9 +22,7 @@ use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\CompilerFile;
 use Zephir\Exception;
-use Zephir\Name;
 
-use function addcslashes;
 use function array_diff;
 use function array_key_exists;
 use function array_map;
@@ -34,14 +32,14 @@ use function in_array;
 use function is_dir;
 use function key;
 use function mkdir;
-use function ord;
 use function preg_match;
 use function realpath;
 use function sprintf;
-use function str_ireplace;
 use function str_replace;
-use function str_split;
+use function stripos;
+use function strlen;
 use function strtolower;
+use function substr;
 use function trim;
 use function ucfirst;
 
@@ -52,6 +50,7 @@ use const PHP_VERSION_ID;
 class Generator
 {
     use TypeRenderer;
+    use ValueRenderer;
 
     /**
      * Not php visible style variants.
@@ -90,16 +89,7 @@ class Generator
             $source = $this->buildClass($class, $indent, $banner);
 
             $filename = ucfirst($class->getName()) . '.php';
-            $filePath = $path
-                . str_ireplace(
-                    $namespace,
-                    '',
-                    str_replace(
-                        $namespace . '\\\\',
-                        DIRECTORY_SEPARATOR,
-                        $class->getNamespace()
-                    )
-                );
+            $filePath = $path . $this->relativeNamespace($class->getNamespace(), $namespace);
             $filePath = str_replace('\\', DIRECTORY_SEPARATOR, $filePath);
             $filePath = str_replace(DIRECTORY_SEPARATOR . DIRECTORY_SEPARATOR, DIRECTORY_SEPARATOR, $filePath);
 
@@ -110,6 +100,20 @@ class Generator
             $filePath = realpath($filePath) . '/';
             file_put_contents($filePath . $filename, $source);
         }
+    }
+
+    /**
+     * The class namespace below the one of the extension.
+     *
+     * Only taken off the front: `main` is also a part of `Main\Domain`.
+     */
+    private function relativeNamespace(string $classNamespace, string $namespace): string
+    {
+        if (0 !== stripos($classNamespace . '\\', $namespace . '\\')) {
+            return $classNamespace;
+        }
+
+        return substr($classNamespace, strlen($namespace));
     }
 
     /**
@@ -329,7 +333,8 @@ class Generator
                     }
                 }
 
-                $paramStr .= (!empty($parameter['variadic']) ? '...' : '') . '$' . $parameter['name'];
+                $paramStr .= (empty($parameter['reference']) ? '' : '&')
+                    . (empty($parameter['variadic']) ? '' : '...') . '$' . $parameter['name'];
 
                 if (isset($parameter['default'])) {
                     $paramStr .= ' = ' . $this->wrapPHPValue($parameter);
@@ -397,7 +402,7 @@ class Generator
         }
 
         $function   = trim($modifier . ' function', ' ') . ' ';
-        $methodBody = $indent . $function . $method->getName() . '(' . implode(', ', $parameters) . ')' . $return;
+        $methodBody = $indent . $function . ($method->returnsReference() ? '&' : '') . $method->getName() . '(' . implode(', ', $parameters) . ')' . $return;
 
         if ($isInterface || $method->isAbstract()) {
             $methodBody .= ';';
@@ -533,139 +538,6 @@ class Generator
         }
 
         return implode(' ', $rendered) . ' ';
-    }
-
-    /**
-     * The name is emitted exactly as written — an alias, a relative name or a
-     * leading `\` all resolve to what the .zep source meant, because the stub
-     * carries the same namespace and the same `use` statements.
-     *
-     * Arguments come from the reduced list, which is why this runs after code
-     * generation (Compiler::stubs() calls generate() first): an expression
-     * argument such as `2 * 3` has no PHP spelling as an AST node, exactly as
-     * for a property default.
-     *
-     * @throws Exception\LogicException
-     */
-    protected function renderAttribute(Attribute $attribute): string
-    {
-        $arguments = [];
-        foreach ($attribute->getArguments() as $argument) {
-            $value       = $this->wrapPHPValue(['default' => $argument['expr']]);
-            $arguments[] = null === $argument['name'] ? $value : $argument['name'] . ': ' . $value;
-        }
-
-        return '#[' . $attribute->getName()
-            . ([] === $arguments ? '' : '(' . implode(', ', $arguments) . ')') . ']';
-    }
-
-    /**
-     * PHP source of a string value: single-quoted, or double-quoted with
-     * escapes when it holds a control byte a single-quoted string cannot
-     * spell. The value is the runtime one, not Zephir's spelling of it, which
-     * used to be escaped a second time. See #2825.
-     */
-    private function phpStringLiteral(string $value): string
-    {
-        if (1 !== preg_match('/[\x00-\x1F\x7F]/', $value)) {
-            return "'" . addcslashes($value, "'\\") . "'";
-        }
-
-        $escapes = ["\n" => '\n', "\r" => '\r', "\t" => '\t', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
-        $literal = '';
-        foreach (str_split($value) as $byte) {
-            $literal .= match (true) {
-                isset($escapes[$byte])                   => $escapes[$byte],
-                in_array($byte, ['\\', '"', '$'], true) => '\\' . $byte,
-                ord($byte) < 0x20 || 0x7F === ord($byte) => sprintf('\\x%02X', ord($byte)),
-                default                                  => $byte,
-            };
-        }
-
-        return '"' . $literal . '"';
-    }
-
-    /**
-     * Prepare AST default value to PHP code print.
-     *
-     * @throws Exception\NotImplementedException
-     */
-    protected function wrapPHPValue(array $parameter): string
-    {
-        /**
-         * A PHP-version-dependent constant (`\Attribute::TARGET_ALL`) keeps its
-         * source spelling: the number is only right for the PHP that ran
-         * Zephir, which 8.5 renumbered [#2738].
-         */
-        if (isset($parameter['default']['native'])) {
-            return $parameter['default']['native']['source'];
-        }
-
-        switch ($parameter['default']['type']) {
-            case 'null':
-                $returnValue = 'null';
-                break;
-
-            case 'string':
-            case 'istring':
-            case 'char':
-                $returnValue = $this->phpStringLiteral(Name::decodeSource((string) $parameter['default']['value']));
-                break;
-
-            case 'constant':
-                $returnValue = $parameter['default']['value'];
-                break;
-
-            case 'empty-array':
-                $returnValue = '[]';
-                break;
-
-            case 'array':
-                $parameters = [];
-
-                foreach ($parameter['default']['left'] as $value) {
-                    $source = '';
-
-                    if (isset($value['key'])) {
-                        $source .= $this->wrapPHPValue([
-                                'default' => $value['key'],
-                                'type'    => $value['key']['type'],
-                            ]) . ' => ';
-                    }
-
-                    $parameters[] = $source . $this->wrapPHPValue([
-                            'default' => $value['value'],
-                            'type'    => $value['value']['type'],
-                        ]);
-                }
-
-                $returnValue = '[' . implode(', ', $parameters) . ']';
-                break;
-
-            case 'static-constant-access':
-                $returnValue = $parameter['default']['left']['value'] . '::' . $parameter['default']['right']['value'];
-                break;
-
-            case 'int':
-            case 'uint':
-            case 'long':
-            case 'ulong':
-            case 'double':
-            case 'float':
-            case 'bool':
-                $returnValue = $parameter['default']['value'];
-                break;
-
-            default:
-                throw new Exception\LogicException(
-                    sprintf(
-                        'Stubs - value with type: %s is not supported',
-                        $parameter['default']['type']
-                    )
-                );
-        }
-
-        return (string)$returnValue;
     }
 
     private function extractVarTypeFromDocBlock(?string $docBlock): string

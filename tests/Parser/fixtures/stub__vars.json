@@ -25,11 +25,10 @@
                             "name": "config",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 5,
-                            "char": 44
+                            "char": 43
                         }
                     ],
                     "statements": [
@@ -343,7 +342,6 @@
                             "name": "ret",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 25,
@@ -678,28 +676,26 @@
                             "name": "param1",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 46,
-                            "char": 47
+                            "char": 46
                         },
                         {
                             "type": "parameter",
                             "name": "param2",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "null",
                                 "file": "stub__vars.zep",
                                 "line": 46,
-                                "char": 69
+                                "char": 68
                             },
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 46,
-                            "char": 69
+                            "char": 68
                         }
                     ],
                     "statements": [
@@ -833,29 +829,27 @@
                             "name": "param1",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 1,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 55,
-                            "char": 63
+                            "char": 62
                         },
                         {
                             "type": "parameter",
                             "name": "param2",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "default": {
                                 "type": "string",
                                 "value": "test string",
                                 "file": "stub__vars.zep",
                                 "line": 55,
-                                "char": 92
+                                "char": 91
                             },
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 55,
-                            "char": 92
+                            "char": 91
                         }
                     ],
                     "statements": [
@@ -905,7 +899,6 @@
                             "name": "p1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 60,
@@ -916,7 +909,6 @@
                             "name": "p2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 60,
@@ -982,7 +974,6 @@
                             "name": "p1",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 65,
@@ -993,7 +984,6 @@
                             "name": "p2",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 65,
@@ -1004,7 +994,6 @@
                             "name": "p3",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 65,
@@ -1082,7 +1071,6 @@
                             "name": "testVar",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__vars.zep",
                             "line": 70,
@@ -1194,7 +1182,6 @@
                             "name": "testVar",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "default": {
                                 "type": "empty-array",
                                 "file": "stub__vars.zep",

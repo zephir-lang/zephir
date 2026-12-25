@@ -16,6 +16,7 @@ namespace Zephir\Class\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
 use Zephir\CompilationContext;
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\Exception\CompilerException;
 
 /**
@@ -85,6 +86,14 @@ final class GeneratorTransformer
             );
         }
 
+        if ($method->returnsReference()) {
+            throw new CompilerException(
+                'The generator ' . $method->getName()
+                . '() cannot yield by reference: generators do not support references yet (#609)',
+                $original
+            );
+        }
+
         /**
          * A generator's parameters are re-registered as locals of the generated
          * step and restored from the generator object on every resume, so a
@@ -92,6 +101,7 @@ final class GeneratorTransformer
          * the generator is advanced and the closure would stop sharing the
          * slot. Copy the parameter into a local and capture that instead.
          *
+         * @see https://github.com/zephir-lang/zephir/issues/609
          * @see https://github.com/zephir-lang/zephir/issues/2668
          */
         $byRefParameters = $method->byRefCapturedParameterNames();
@@ -102,6 +112,26 @@ final class GeneratorTransformer
                 $original
             );
         }
+
+        $references = (new ReferenceDetector())->detect($method->getStatementsBlock()?->getStatements() ?? []);
+        foreach ($method->getParameters()?->getParameters() ?? [] as $parameter) {
+            if (!empty($parameter['reference'])) {
+                throw new CompilerException(
+                    "Parameter '" . $parameter['name'] . "' of the generator " . $method->getName()
+                    . '() cannot be a reference: generators do not support them yet (#609)',
+                    $parameter
+                );
+            }
+
+            if (in_array($parameter['name'], $references, true)) {
+                throw new CompilerException(
+                    "Cannot take a reference to parameter '" . $parameter['name'] . "' in the generator "
+                    . $method->getName() . '(); copy it into a local variable first',
+                    $original
+                );
+            }
+        }
+
         $this->checkReturnTypes($method, $compilationContext);
 
         $visibility = ['internal'];
@@ -114,7 +144,6 @@ final class GeneratorTransformer
             'name'      => self::GEN_PARAM,
             'const'     => 0,
             'data-type' => 'variable',
-            'mandatory' => 0,
             'reference' => 0,
         ];
 

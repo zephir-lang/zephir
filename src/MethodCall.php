@@ -19,6 +19,7 @@ use Zephir\Class\Method\Method;
 use Zephir\Class\Visibility;
 use Zephir\Detectors\ReadDetector;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Types\AbstractType;
 use Zephir\Types\ArrayType;
@@ -101,7 +102,9 @@ class MethodCall extends Call
      */
     public function compile(Expression $expr, CompilationContext $compilationContext): mixed
     {
-        $expression = $expr->getExpression();
+        $this->expression = $expr;
+        $expression       = $expr->getExpression();
+        $this->startCall($compilationContext);
 
         /**
          * A read-only read of a property or an element borrows it from its
@@ -111,13 +114,25 @@ class MethodCall extends Call
          *
          * @see https://github.com/zephir-lang/zephir/issues/2788
          */
-        $argumentsHaveEffects = [] !== self::argumentsWithEffects($expression['parameters'] ?? []);
+        $arguments            = self::argumentsWithEffects($expression['parameters'] ?? []);
+        $argumentsHaveEffects = [] !== $arguments;
         $ownsReceiver         = $argumentsHaveEffects
             && in_array($expression['variable']['type'], self::BORROWED_RECEIVER_TYPES, true);
 
         $exprVariable = new Expression($expression['variable']);
         $exprVariable->setReadOnly(!$ownsReceiver);
         $exprCompiledVariable = $exprVariable->compile($compilationContext);
+
+        /**
+         * A type hint borrows the receiver it hints.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2921
+         */
+        if (!$ownsReceiver && EvaluationOrder::anyMayRunCode($arguments, $compilationContext)) {
+            $borrowed             = $exprCompiledVariable;
+            $exprCompiledVariable = EvaluationOrder::own($borrowed, $compilationContext);
+            $ownsReceiver         = $exprCompiledVariable !== $borrowed;
+        }
 
         $builtInType = false;
         switch ($exprCompiledVariable->getType()) {
@@ -696,12 +711,21 @@ class MethodCall extends Call
         $params = [];
         $named  = null;
         if (isset($expression['parameters'])) {
+            $this->startArguments($compilationContext);
+            $callee = $this->reflection ?? (1 === ($numberPoly ?? 0) ? $resolvedMethod : null);
+            $this->setCallee($callee, $expression['parameters']);
+            if (null === $callee && 'mcall' === ($expression['type'] ?? null)) {
+                $this->byReferenceArguments += $compilationContext->currentMethod
+                    ?->knownCallee($compilationContext)
+                    ->writtenArguments($expression) ?? [];
+            }
             $params = $this->getResolvedParams(
                 $expression['parameters'],
                 $compilationContext,
                 $expression,
                 $namedBinding,
             );
+            $params = $this->passReferences($params, null !== $callee, $compilationContext);
 
             [$params, $named] = $this->splitNamedArguments($params, $compilationContext);
 
@@ -855,6 +879,8 @@ class MethodCall extends Call
             $symbolVariable->trackVariant($compilationContext);
         }
 
+        $this->keepReturnedReference($symbolVariable, $compilationContext);
+
         // Generate the code according to the call type
         if (self::CALL_NORMAL == $type || self::CALL_DYNAMIC_STRING == $type) {
             $twin = null;
@@ -994,7 +1020,7 @@ class MethodCall extends Call
             }
         }
 
-        $this->releaseNamedArguments($compilationContext);
+        $this->releaseArguments($compilationContext);
         $this->releaseHeldVariables($compilationContext);
 
         // Temporary variables must be copied if they have more than one reference

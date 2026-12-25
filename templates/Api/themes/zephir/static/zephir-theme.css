@@ -240,19 +240,29 @@ ul.method-details-list li{
     font-size: 12px;
 }
 
-.method-details .method-doc code {
+.class-details {
+    margin-top: 12px;
+}
+
+.method-doc p {
+    margin-bottom: 8px;
+    white-space: pre-line;
+}
+
+.method-doc code {
     background-color: #fff;
     border: 1px solid #ddd;
     border-radius: 4px;
     color: #333;
     font-size: inherit;
-    padding: 2em 0;
+    margin-bottom: 8px;
+    padding: 40px 15px 15px;
     white-space: pre-wrap;
     position: relative;
     display: block;
 }
 
-.method-details .method-doc code::after {
+.method-doc code::after {
     color: #959595;
     content: "Example";
     font-size: 12px;

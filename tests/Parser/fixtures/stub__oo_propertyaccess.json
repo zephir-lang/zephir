@@ -509,7 +509,6 @@
                             "name": "value",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__oo_propertyaccess.zep",
                             "line": 30,
@@ -625,7 +624,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__oo_propertyaccess.zep",
                                 "line": 41,
                                 "char": 5

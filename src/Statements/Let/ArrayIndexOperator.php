@@ -115,6 +115,63 @@ final class ArrayIndexOperator extends ArrayIndex
         CompilationContext $compilationContext,
         array $statement
     ): void {
+        $offsetExprs   = $this->offsets($symbolVariable, $compilationContext, $statement);
+        $value         = $this->_getResolvedArrayItem($resolvedExpr, $compilationContext);
+        $containerCode = $this->containerCode($symbolVariable, true, $compilationContext, $statement);
+
+        $compilationContext->headersManager->add('kernel/array');
+        $compilationContext->backend->assignArrayOperator(
+            $containerCode,
+            $value,
+            self::OPERATOR_FUNCTIONS[$statement['operator']],
+            $offsetExprs,
+            $compilationContext
+        );
+
+        $this->checkVariableTemporal($value);
+    }
+
+    /**
+     * `a[k] = &e` and `this->p[] = &e`, `$reference` being the C code of a zval
+     * that is a reference. The offsets were compiled before it, as PHP does,
+     * and the container is fetched after it.
+     *
+     * @param CompiledExpression[]|string[] $offsetExprs what offsets() returned
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function bindReference(
+        ?ZephirVariable $symbolVariable,
+        string $reference,
+        array $offsetExprs,
+        CompilationContext $compilationContext,
+        array $statement
+    ): void {
+        if (null !== $symbolVariable) {
+            $compilationContext->backend->fetchGlobalForWrite($symbolVariable, $compilationContext);
+        }
+
+        $compilationContext->backend->bindElement(
+            $this->containerCode($symbolVariable, false, $compilationContext, $statement),
+            $reference,
+            $offsetExprs,
+            $compilationContext
+        );
+    }
+
+    /**
+     * The offsets of an element assignment, the last one 'a' for `[]`.
+     *
+     * @return CompiledExpression[]|string[]
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    public function offsets(
+        ?ZephirVariable $symbolVariable,
+        CompilationContext $compilationContext,
+        array $statement
+    ): array {
         $assignType = $statement['assign-type'];
         $isAppend   = in_array($assignType, self::APPEND_TYPES, true);
 
@@ -127,32 +184,50 @@ final class ArrayIndexOperator extends ArrayIndex
             $offsetExprs[] = 'a';
         }
 
+        return $offsetExprs;
+    }
+
+    /**
+     * The C code of the local or the property slot the offsets apply to.
+     */
+    private function containerCode(
+        ?ZephirVariable $symbolVariable,
+        bool $readWrite,
+        CompilationContext $compilationContext,
+        array $statement
+    ): string {
+        $assignType = $statement['assign-type'];
+        if (in_array($assignType, self::LOCAL_TYPES, true)) {
+            return $compilationContext->backend->getWriteContainerCode($symbolVariable);
+        }
+
+        $isStatic = in_array($assignType, self::STATIC_PROPERTY_TYPES, true);
+
+        return $this->propertySlot(
+            $isStatic ? new StaticPropertyAccess() : new PropertyAccess(),
+            $isStatic ? 'static-property-access' : 'property-access',
+            $readWrite,
+            $compilationContext,
+            $statement
+        );
+    }
+
+    /**
+     * `x op= e` for an `x` that is a reference, whose value `e` may reach too.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function assignToReference(
+        ZephirVariable $reference,
+        CompiledExpression $resolvedExpr,
+        string $operator,
+        CompilationContext $compilationContext
+    ): void {
         $value = $this->_getResolvedArrayItem($resolvedExpr, $compilationContext);
-
-        $containerCode = match (true) {
-            in_array($assignType, self::LOCAL_TYPES, true)    => $compilationContext->backend->getVariableCode(
-                $symbolVariable
-            ),
-            in_array($assignType, self::PROPERTY_TYPES, true) => $this->propertySlot(
-                new PropertyAccess(),
-                'property-access',
-                $compilationContext,
-                $statement
-            ),
-            default                                            => $this->propertySlot(
-                new StaticPropertyAccess(),
-                'static-property-access',
-                $compilationContext,
-                $statement
-            ),
-        };
-
-        $compilationContext->headersManager->add('kernel/array');
-        $compilationContext->backend->assignArrayOperator(
-            $containerCode,
+        $compilationContext->backend->assignOperatorToReference(
+            $reference,
             $value,
-            self::OPERATOR_FUNCTIONS[$statement['operator']],
-            $offsetExprs,
+            self::OPERATOR_FUNCTIONS[$operator],
             $compilationContext
         );
 
@@ -185,6 +260,7 @@ final class ArrayIndexOperator extends ArrayIndex
                 match (true) {
                     $levels > 1 => 'Cannot use string offset as an array',
                     $isAppend   => '[] operator not supported for strings',
+                    'reference' === $statement['expr']['type'] => 'Cannot create references to/from string offsets',
                     default     => 'Cannot use assign-op operators with string offsets',
                 },
                 $statement
@@ -241,11 +317,12 @@ final class ArrayIndexOperator extends ArrayIndex
     }
 
     /**
-     * The read-write slot of `variable->property` or `Class::property`.
+     * The slot of `variable->property` or `Class::property`, to write one of
+     * its offsets or, read-write, to apply an operator to one.
      *
      * The property expressions resolve the object or the class, check the
      * property and its visibility, and emit the fetch; this only asks for the
-     * read-write form of it.
+     * form of it.
      *
      * @throws Exception
      * @throws ReflectionException
@@ -253,10 +330,12 @@ final class ArrayIndexOperator extends ArrayIndex
     private function propertySlot(
         PropertyAccess|StaticPropertyAccess $access,
         string $type,
+        bool $readWrite,
         CompilationContext $compilationContext,
         array $statement
     ): string {
-        $access->setWriteThrough(true, true);
+        $access->setWriteThrough(true, $readWrite);
+        $access->setOffsetWrite(!$readWrite);
 
         $compiled = $access->compile(
             $this->astNode($statement, [

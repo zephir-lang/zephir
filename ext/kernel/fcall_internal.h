@@ -6,6 +6,25 @@
 #ifndef ZEPHIR_KERNEL_FCALL_INTERNAL_H
 #define ZEPHIR_KERNEL_FCALL_INTERNAL_H
 
+#define ZEPHIR_CALL_INTERNAL_METHOD_NORETURN_P2_R0(object, scope_ce, method, p0, p1) \
+	do { \
+		zval rv; \
+		zval *rvp = &rv; \
+		ZVAL_UNDEF(&rv); \
+		ZEPHIR_BACKUP_SCOPE(&zephir_frame_##method); \
+		ZEPHIR_SET_THIS(object); \
+		ZEPHIR_SET_SCOPE(scope_ce, (Z_OBJ_P(object) ? Z_OBJCE_P(object) : NULL)); \
+		zval _p0, _p1; \
+		zval *_a0 = zephir_internal_ref_arg(&_p0, p0); \
+		zval *_a1 = zephir_internal_arg(&_p1, p1); \
+		method(0, execute_data, rvp, object, 0, _a0, _a1); \
+		zephir_internal_arg_release(_a0); \
+		zephir_internal_arg_release(_a1); \
+		zval_ptr_dtor(rvp); \
+		ZEPHIR_LAST_CALL_STATUS = EG(exception) ? FAILURE : SUCCESS; \
+		ZEPHIR_RESTORE_SCOPE(); \
+	} while (0)
+
 #define ZEPHIR_CALL_INTERNAL_METHOD_P0(return_value_ptr, object, scope_ce, method) \
 	do { \
 		ZEPHIR_BACKUP_SCOPE(&zephir_frame_##method); \
@@ -13,6 +32,20 @@
 		ZEPHIR_SET_SCOPE(scope_ce, (Z_OBJ_P(object) ? Z_OBJCE_P(object) : NULL)); \
 		ZEPHIR_INIT_NVAR((return_value_ptr)); \
 		method(0, execute_data, return_value_ptr, object, 1); \
+		ZEPHIR_LAST_CALL_STATUS = EG(exception) ? FAILURE : SUCCESS; \
+		ZEPHIR_RESTORE_SCOPE(); \
+	} while (0)
+
+#define ZEPHIR_CALL_INTERNAL_METHOD_P1(return_value_ptr, object, scope_ce, method, p0) \
+	do { \
+		ZEPHIR_BACKUP_SCOPE(&zephir_frame_##method); \
+		ZEPHIR_SET_THIS(object); \
+		ZEPHIR_SET_SCOPE(scope_ce, (Z_OBJ_P(object) ? Z_OBJCE_P(object) : NULL)); \
+		zval _p0; \
+		zval *_a0 = zephir_internal_arg(&_p0, p0); \
+		ZEPHIR_INIT_NVAR((return_value_ptr)); \
+		method(0, execute_data, return_value_ptr, object, 1, _a0); \
+		zephir_internal_arg_release(_a0); \
 		ZEPHIR_LAST_CALL_STATUS = EG(exception) ? FAILURE : SUCCESS; \
 		ZEPHIR_RESTORE_SCOPE(); \
 	} while (0)

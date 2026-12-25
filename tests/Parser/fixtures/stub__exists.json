@@ -25,7 +25,6 @@
                             "name": "className",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__exists.zep",
                             "line": 6,
@@ -36,7 +35,6 @@
                             "name": "autoload",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "true",
@@ -98,7 +96,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__exists.zep",
                                 "line": 7,
                                 "char": 2
@@ -126,7 +123,6 @@
                             "name": "interfaceName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__exists.zep",
                             "line": 11,
@@ -137,7 +133,6 @@
                             "name": "autoload",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "true",
@@ -199,7 +194,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__exists.zep",
                                 "line": 12,
                                 "char": 2
@@ -227,7 +221,6 @@
                             "name": "obj",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__exists.zep",
                             "line": 16,
@@ -238,7 +231,6 @@
                             "name": "methodName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__exists.zep",
                             "line": 16,
@@ -293,7 +285,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__exists.zep",
                                 "line": 17,
                                 "char": 2
@@ -321,7 +312,6 @@
                             "name": "fileName",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__exists.zep",
                             "line": 21,
@@ -364,7 +354,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "bool",
-                                "mandatory": 0,
                                 "file": "stub__exists.zep",
                                 "line": 22,
                                 "char": 2

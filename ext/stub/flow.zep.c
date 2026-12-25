@@ -2269,12 +2269,22 @@ PHP_METHOD(Stub_Flow, testUnrechable2)
 
 PHP_METHOD(Stub_Flow, testUnrechable3)
 {
-	zend_long a = 0;
+	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
+	zval a;
+	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
+
+	ZVAL_UNDEF(&a);
+	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+
+	ZEPHIR_INIT_VAR(&a);
 	if (3 < 1) {
 		if (1 > 2) {
-			a = 0;
+			ZEPHIR_INIT_NVAR(&a);
+			ZVAL_LONG(&a, 0);
 		}
 	}
-	RETURN_LONG(a);
+	RETURN_CCTOR(&a);
 }
 

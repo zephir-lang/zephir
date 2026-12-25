@@ -16,8 +16,6 @@
 #include "kernel/object.h"
 #include "kernel/memory.h"
 #include "kernel/operators.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 #include "kernel/array.h"
 
 
@@ -150,11 +148,6 @@ PHP_METHOD(Stub_Oo_OoParams, setStrictAge)
 		Z_PARAM_LONG(age)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &age_param);
-	if (UNEXPECTED(Z_TYPE_P(age_param) != IS_LONG)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'age' must be of the type int"));
-		RETURN_NULL();
-	}
-	age = Z_LVAL_P(age_param);
 	RETURN_LONG(age);
 }
 
@@ -167,11 +160,6 @@ PHP_METHOD(Stub_Oo_OoParams, setStrictAverage)
 		Z_PARAM_DOUBLE(average)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &average_param);
-	if (UNEXPECTED(Z_TYPE_P(average_param) != IS_DOUBLE)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'average' must be of the type double"));
-		RETURN_NULL();
-	}
-	average = Z_DVAL_P(average_param);
 	RETURN_DOUBLE(average);
 }
 
@@ -235,7 +223,7 @@ PHP_METHOD(Stub_Oo_OoParams, setStrictList)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 1, 0, &someList_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&someList, someList_param);
+	zephir_get_arrval(&someList, someList_param);
 	RETURN_CTOR(&someList);
 }
 
@@ -378,7 +366,7 @@ PHP_METHOD(Stub_Oo_OoParams, setCallable)
 
 	ZVAL_UNDEF(&obj_sub);
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(obj)
+		ZEPHIR_Z_PARAM_CALLABLE(obj)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &obj);
 	RETVAL_ZVAL(obj, 1, 0);

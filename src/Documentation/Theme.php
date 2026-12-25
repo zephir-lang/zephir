@@ -24,6 +24,7 @@ use function explode;
 use function file_exists;
 use function file_get_contents;
 use function file_put_contents;
+use function in_array;
 use function is_array;
 use function is_dir;
 use function json_decode;
@@ -32,7 +33,9 @@ use function ltrim;
 use function mkdir;
 use function opendir;
 use function pathinfo;
+use function preg_replace;
 use function readdir;
+use function sprintf;
 use function str_repeat;
 use function str_replace;
 use function strpos;
@@ -184,7 +187,7 @@ class Theme
      */
     public function drawFile(FileInterface $file): void
     {
-        $outputFile = ltrim($file->getOutputFile(), '/');
+        $outputFile = ltrim($this->getPagePath($file->getOutputFile()), '/');
 
         $output         = pathinfo($this->outputDir . '/' . $outputFile);
         $outputDirname  = $output['dirname'];
@@ -204,7 +207,8 @@ class Theme
             $pathToRoot = './';
         }
 
-        $template = new Template($this, $file->getData(), $file->getTemplateName());
+        $class    = 'markdown' === $this->getFormat() ? MarkdownTemplate::class : Template::class;
+        $template = new $class($this, $file->getData(), $file->getTemplateName());
         $template->setPathToRoot($pathToRoot);
         $template->setThemeOptions($this->options);
         $template->setProjectConfig($this->projectConfig);
@@ -221,6 +225,41 @@ class Theme
         $pathFilename = $pathDirname . '/' . $pathBasename;
 
         return $pathFilename;
+    }
+
+    /**
+     * The url of a class's page from the output root, or null for a class
+     * that has none, such as one of PHP's.
+     */
+    public function getClassUrl(string $name): ?string
+    {
+        $name = $this->documentation->findClassName($name);
+
+        return null === $name ? null : Documentation::classUrl($name);
+    }
+
+    /**
+     * What the theme writes, `html` or `markdown`: the `format` of its
+     * theme.json, or that of the theme it extends.
+     *
+     * @throws Exception
+     */
+    public function getFormat(): string
+    {
+        $format = $this->getThemeInfo('format') ?? $this->extendedTheme?->getFormat() ?? 'html';
+        if (!in_array($format, ['html', 'markdown'], true)) {
+            throw new Exception(sprintf('Unknown format "%s" in the theme.json of "%s"', $format, $this->themeDir));
+        }
+
+        return $format;
+    }
+
+    /**
+     * The path of a page, given as its HTML one, in the format of the theme.
+     */
+    public function getPagePath(string $path): string
+    {
+        return 'markdown' === $this->getFormat() ? preg_replace('/\.html$/', '.md', $path) : $path;
     }
 
     /**

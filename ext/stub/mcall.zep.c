@@ -17,8 +17,6 @@
 #include "kernel/memory.h"
 #include "kernel/fcall.h"
 #include "kernel/array.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 
 
 /**
@@ -765,15 +763,6 @@ PHP_METHOD(Stub_Mcall, optionalParameterBoolean)
 		Z_PARAM_BOOL(start)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(0, 1, &start_param);
-	if (!start_param) {
-		start = 1;
-	} else {
-	if (UNEXPECTED(Z_TYPE_P(start_param) != IS_TRUE && Z_TYPE_P(start_param) != IS_FALSE)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'start' must be of the type bool"));
-		RETURN_NULL();
-	}
-	start = (Z_TYPE_P(start_param) == IS_TRUE);
-	}
 	RETURN_BOOL(start);
 }
 
@@ -788,15 +777,6 @@ PHP_METHOD(Stub_Mcall, optionalParameterBooleanNull)
 		Z_PARAM_BOOL_OR_NULL(value, is_null_true)
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(0, 1, &value_param);
-	if (!value_param) {
-		value = 0;
-	} else {
-	if (UNEXPECTED(Z_TYPE_P(value_param) != IS_TRUE && Z_TYPE_P(value_param) != IS_FALSE)) {
-		zephir_throw_exception_string(spl_ce_InvalidArgumentException, SL("Parameter 'value' must be of the type bool"));
-		RETURN_NULL();
-	}
-	value = (Z_TYPE_P(value_param) == IS_TRUE);
-	}
 	RETURN_BOOL(value);
 }
 
@@ -933,7 +913,7 @@ PHP_METHOD(Stub_Mcall, testCallablePass)
 	zephir_check_call_status();
 	ZEPHIR_INIT_NVAR(&_0);
 	ZEPHIR_INIT_NVAR(&_0);
-	zephir_create_closure_ex(&_0, NULL, stub_96__closure_ce, SL("__invoke"));
+	zephir_create_closure_ex(&_0, NULL, stub_112__closure_ce, SL("__invoke"));
 	ZEPHIR_RETURN_CALL_METHOD_CACHED(&a, "setCallable", &_zephir_call_cache[1], &_0);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -1037,7 +1017,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 	ZVAL_STRING(&_1, "8.0.0");
 	ZEPHIR_INIT_VAR(&_2);
 	ZVAL_STRING(&_2, ">=");
-	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 72, &_0, &_1, &_2);
+	ZEPHIR_CALL_FUNCTION(&_3, "version_compare", NULL, 80, &_0, &_1, &_2);
 	zephir_check_call_status();
 	if (zephir_is_true(&_3)) {
 		ZEPHIR_INIT_VAR(&_4$$3);
@@ -1049,7 +1029,7 @@ PHP_METHOD(Stub_Mcall, issue1136)
 		ZEPHIR_CPY_WRT(&_finfo, &_4$$3);
 		ZEPHIR_INIT_NVAR(&_4$$3);
 	} else {
-		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 73);
+		ZEPHIR_CALL_FUNCTION(&_finfo, "finfo_open", NULL, 81);
 		zephir_check_call_status();
 	}
 	RETURN_CCTOR(&_finfo);

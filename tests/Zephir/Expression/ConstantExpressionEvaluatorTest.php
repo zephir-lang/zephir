@@ -76,6 +76,35 @@ final class ConstantExpressionEvaluatorTest extends TestCase
         yield '0 ?: 5'          => ['0 ?: 5', 'int', '5'];
         yield '9 ?: 5'          => ['9 ?: 5', 'int', '9'];
 
+        // null coalescing (#1824)
+        yield 'null ?? 1'             => ['null ?? 1', 'int', '1'];
+        yield '0 ?? 1'                => ['0 ?? 1', 'int', '0'];
+        yield 'false ?? 1'            => ['false ?? 1', 'bool', 'false'];
+        yield 'null ?? null ?? "c"'   => ['null ?? null ?? "c"', 'string', 'c'];
+        yield 'null ?? 2 ? 3 : 4'     => ['null ?? 2 ? 3 : 4', 'int', '3'];
+        yield 'null ?? false || true' => ['null ?? false || true', 'bool', 'true'];
+        yield '(null ?? 1) + 1'       => ['(null ?? 1) + 1', 'int', '2'];
+        yield '1 ?? 1 / 0'            => ['1 ?? 1 / 0', 'int', '1'];
+
+        // offsets, silent on the left of `??` at any depth
+        yield '["a": 5]["a"]'             => ['["a": 5]["a"]', 'int', '5'];
+        yield '[7, 8][1]'                 => ['[7, 8][1]', 'int', '8'];
+        yield '[7, 8]["1"]'               => ['[7, 8]["1"]', 'int', '8'];
+        yield '["": 5][null]'             => ['["": 5][null]', 'int', '5'];
+        yield '"abc"[1]'                  => ['"abc"[1]', 'string', 'b'];
+        yield '"abc"[-1]'                 => ['"abc"[-1]', 'string', 'c'];
+        yield '["a": 5]["b"] ?? 6'        => ['["a": 5]["b"] ?? 6', 'int', '6'];
+        yield '["a": null]["a"] ?? 6'     => ['["a": null]["a"] ?? 6', 'int', '6'];
+        yield '(["a": 5]["b"])["c"] ?? 6' => ['(["a": 5]["b"])["c"] ?? 6', 'int', '6'];
+        yield '"abc"[9] ?? 6'             => ['"abc"[9] ?? 6', 'int', '6'];
+        yield 'null["a"] ?? 6'            => ['null["a"] ?? 6', 'int', '6'];
+
+        // arrays as operands
+        yield '[] ? 1 : 2'       => ['[] ? 1 : 2', 'int', '2'];
+        yield '![1]'             => ['![1]', 'bool', 'false'];
+        yield '[1, 2] == [1, 2]' => ['[1, 2] == [1, 2]', 'bool', 'true'];
+        yield '[1] === ["1"]'    => ['[1] === ["1"]', 'bool', 'false'];
+
         // a char literal is its byte value, as everywhere else in Zephir
         yield "'a' + 1" => ["'a' + 1", 'int', '98'];
 
@@ -147,6 +176,41 @@ final class ConstantExpressionEvaluatorTest extends TestCase
         $this->assertSame('plain', $folded['left'][2]['value']['value']);
     }
 
+    public static function arrayResultProvider(): iterable
+    {
+        yield 'coalesce'       => ['null ?? [1, 2]', [[null, '1'], [null, '2']]];
+        yield 'ternary'        => ['true ? ["a": 1] : []', [['a', '1']]];
+        yield 'union'          => ['["a": 1] + ["a": 2, "b": 3]', [['a', '1'], ['b', '3']]];
+        yield 'nested offset'  => ['["x": [4]]["x"]', [[null, '4']]];
+        yield 'duplicate keys' => ['null ?? ["a": 1, "b": 2, "a": 3]', [['a', '3'], ['b', '2']]];
+        yield 'mixed keys'     => ['null ?? [5: 1, 2]', [['5', '1'], ['6', '2']]];
+    }
+
+    /**
+     * @dataProvider arrayResultProvider
+     */
+    public function testFoldsToAnArray(string $source, array $expected): void
+    {
+        $folded = (new ConstantExpressionEvaluator())->fold($this->nodeFor($source), $this->createMock(CompilationContext::class));
+
+        $this->assertSame('array', $folded['type']);
+        $this->assertSame(
+            $expected,
+            array_map(
+                static fn (array $item): array => [$item['key']['value'] ?? null, $item['value']['value']],
+                $folded['left']
+            )
+        );
+        $this->assertFalse(ConstantExpressionEvaluator::needsFolding($folded));
+    }
+
+    public function testFoldsToAnEmptyArray(): void
+    {
+        $folded = (new ConstantExpressionEvaluator())->fold($this->nodeFor('null ?? []'), $this->createMock(CompilationContext::class));
+
+        $this->assertSame(['type' => 'empty-array'], $folded);
+    }
+
     public function testUnwrapsAParenthesisedArray(): void
     {
         $folded = (new ConstantExpressionEvaluator())->fold(
@@ -198,6 +262,12 @@ final class ConstantExpressionEvaluatorTest extends TestCase
         yield 'non-numeric string'    => ['"abc" * 2', 'Unsupported operand types'];
         yield 'char in concat'        => ["'a' . \"b\"", 'char'];
         yield 'array as operand'      => ['[1] + 2', 'array cannot be used as an operand'];
+        yield 'array in concat'       => ['"a" . [1]', 'array cannot be used as an operand'];
+        yield 'missing array key'     => ['["a": 5]["b"]', 'Undefined array key "b"'];
+        yield 'missing string offset' => ['"abc"[9]', 'Uninitialized string offset 9'];
+        yield 'offset of null'        => ['null["a"]', 'Trying to access array offset on null'];
+        yield 'array as offset'       => ['[1][[1]]', 'array cannot be used as an offset'];
+        yield 'missing on the right'  => ['null ?? [1][9]', 'Undefined array key 9'];
         yield 'function call'         => ['strlen("a")', 'not a compile-time constant'];
         yield 'variable'              => ['someVariable', 'not a compile-time constant'];
         yield 'object instantiation'  => ['new stdClass()', 'not a compile-time constant'];

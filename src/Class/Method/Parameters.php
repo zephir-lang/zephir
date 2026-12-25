@@ -50,10 +50,9 @@ class Parameters implements Countable, Iterator, ArrayAccess
     public function __construct(private array $parameters)
     {
         foreach ($parameters as $parameter) {
-            if (isset($parameter['reference']) && $parameter['reference']) {
+            if (!empty($parameter['reference']) && !empty($parameter['const'])) {
                 throw new CompilerException(
-                    'Zephir not support reference parameters for now. ' .
-                    'Stay tuned for https://github.com/zephir-lang/zephir/issues/203',
+                    "Parameter '" . $parameter['name'] . "' cannot be both 'const' and a reference",
                     $parameter
                 );
             }
@@ -124,7 +123,7 @@ class Parameters implements Countable, Iterator, ArrayAccess
             }
 
             $name     = $parameter['name'];
-            $dataType = $parameter['data-type'] ?? 'variable';
+            $dataType = self::storageType($parameter);
 
             if (isset($byRefCaptured[$name])) {
                 $name .= self::BYREF_SHADOW_SUFFIX;
@@ -147,6 +146,20 @@ class Parameters implements Countable, Iterator, ArrayAccess
         }
 
         return $parameters;
+    }
+
+    /**
+     * The type of the C local a parameter arrives in. A parameter taken by
+     * reference is the caller's own variable, so it stays a zval whatever it
+     * is declared as; the declared type is checked in place.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public static function storageType(array $parameter): string
+    {
+        return empty($parameter['reference'])
+            ? $parameter['data-type'] ?? Types::T_VARIABLE
+            : Types::T_VARIABLE;
     }
 
     public function getOptionalParameters(): array
@@ -206,6 +219,18 @@ class Parameters implements Countable, Iterator, ArrayAccess
     public function offsetUnset(mixed $offset): void
     {
         unset($this->parameters[$offset]);
+    }
+
+    /**
+     * Resolves the defaults, once the constants they read are known.
+     *
+     * @throws CompilerException
+     */
+    public function resolveDefaults(ParameterDefaults $defaults): void
+    {
+        foreach ($this->parameters as $index => $parameter) {
+            $this->parameters[$index] = $defaults->resolve($parameter);
+        }
     }
 
     public function rewind(): void

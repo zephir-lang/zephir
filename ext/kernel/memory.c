@@ -112,6 +112,11 @@ if (EXPECTED(!CG(unclean_shutdown))) {
 				return;
 			}
 #endif
+			/* An included file binds the variables of the calling code to this
+			 * table. They move back into it, or nothing would release them.
+			 *
+			 * @see https://github.com/zephir-lang/zephir/issues/2936 */
+			zend_detach_symbol_table(ex);
 			zend_hash_destroy(ex->symbol_table);
 			efree(ex->symbol_table);
 			ex->symbol_table = active_symbol_table->symbol_table;
@@ -369,6 +374,39 @@ static int zephir_symbol_assign_str(const char *key_name, size_t key_length, zva
 	zend_string_release(name);
 
 	return status;
+}
+
+/**
+ * The value `${name}` has in the active symbol table, as BP_VAR_IS reads it:
+ * null, and no warning, when there is no such variable.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/1824
+ */
+void zephir_read_symbol_key(zval *return_value, zend_string *name)
+{
+	zend_array *symbol_table = zend_rebuild_symbol_table();
+	zval *slot               = symbol_table ? zend_hash_find_ind(symbol_table, name) : NULL;
+
+	if (slot != NULL) {
+		ZVAL_COPY_DEREF(return_value, slot);
+	} else {
+		ZVAL_NULL(return_value);
+	}
+}
+
+void zephir_read_symbol(zval *return_value, zval *key_name)
+{
+	zend_string *tmp_name, *name;
+
+	ZVAL_DEREF(key_name);
+	name = zval_try_get_tmp_string(key_name, &tmp_name);
+	if (UNEXPECTED(!name)) {
+		ZVAL_NULL(return_value);
+		return;
+	}
+
+	zephir_read_symbol_key(return_value, name);
+	zend_tmp_string_release(tmp_name);
 }
 
 /**

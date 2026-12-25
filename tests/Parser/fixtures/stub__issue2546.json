@@ -32,7 +32,6 @@
                             "name": "items",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 17,
@@ -43,7 +42,6 @@
                             "name": "skip",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 17,
@@ -182,7 +180,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue2546.zep",
                                 "line": 18,
                                 "char": 5
@@ -210,7 +207,6 @@
                             "name": "items",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 35,
@@ -221,7 +217,6 @@
                             "name": "stop",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 35,
@@ -360,7 +355,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue2546.zep",
                                 "line": 36,
                                 "char": 5
@@ -388,7 +382,6 @@
                             "name": "items",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 54,
@@ -399,7 +392,6 @@
                             "name": "skipKey",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2546.zep",
                             "line": 54,
@@ -554,7 +546,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "array",
-                                "mandatory": 0,
                                 "file": "stub__issue2546.zep",
                                 "line": 55,
                                 "char": 5

@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Name;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Types\Types;
@@ -85,13 +86,11 @@ class ComparisonBaseOperator extends AbstractOperator
         $this->checkLeft($expression, CompilerException::class, $expression);
         $this->checkRight($expression, CompilerException::class, $expression);
 
-        $leftExpr = new Expression($expression['left']);
-        $leftExpr->setReadOnly(true);
-        $left = $leftExpr->compile($compilationContext);
-
-        $rightExpr = new Expression($expression['right']);
-        $rightExpr->setReadOnly(true);
-        $right = $rightExpr->compile($compilationContext);
+        [$left, $right] = EvaluationOrder::compileOperands(
+            $expression['left'],
+            $expression['right'],
+            $compilationContext
+        );
 
         if ($this->comparesAsBools($left, $right, $compilationContext)) {
             return $this->compileBoolComparison($left, $right, $expression, $compilationContext);

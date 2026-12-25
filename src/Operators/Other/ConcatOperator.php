@@ -17,10 +17,12 @@ use Zephir\CompilationContext;
 use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
-use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Name;
 use Zephir\Operators\AbstractOperator;
 
+use function array_slice;
+use function in_array;
 use function is_array;
 
 /**
@@ -64,8 +66,7 @@ class ConcatOperator extends AbstractOperator
         /**
          * If the expression cannot be optimized, fall back to the standard compilation.
          */
-        $leftExpr = new Expression($expression['left']);
-        $left     = $this->compileExpression($leftExpr, $compilationContext, $expression['left']['type']);
+        $left = $this->compileExpression($expression['left'], [$expression['right']], $compilationContext);
 
         if ('variable' == $left->getType()) {
             $variableLeft = $compilationContext->symbolTable->getVariableForRead(
@@ -76,8 +77,7 @@ class ConcatOperator extends AbstractOperator
             $variableLeft = $compilationContext->backend->getVariableCode($variableLeft);
         }
 
-        $rightExpr = new Expression($expression['right']);
-        $right     = $this->compileExpression($rightExpr, $compilationContext, $expression['left']['type']);
+        $right = $this->compileExpression($expression['right'], [], $compilationContext);
 
         if ('variable' == $right->getType()) {
             $variableRight = $compilationContext->symbolTable->getVariableForRead(
@@ -143,9 +143,12 @@ class ConcatOperator extends AbstractOperator
         $key         = '';
         $concatParts = [];
         $parts       = array_reverse($parts);
-        foreach ($parts as $part) {
-            $expr         = new Expression($part);
-            $compiledExpr = $this->compileExpression($expr, $compilationContext, $part['type']);
+        foreach ($parts as $position => $part) {
+            $compiledExpr = $this->compileExpression(
+                $part,
+                array_slice($parts, $position + 1),
+                $compilationContext
+            );
 
             switch ($compiledExpr->getType()) {
                 case 'variable':
@@ -327,23 +330,22 @@ class ConcatOperator extends AbstractOperator
         return [$key, implode(', ', $concatParts)];
     }
 
-    private function compileExpression(Expression $expression, CompilationContext $context, $type): CompiledExpression
+    /**
+     * @param array<int, array> $later the operands evaluated after this one
+     *
+     * @throws CompilerException
+     */
+    private function compileExpression(array $operand, array $later, CompilationContext $context): CompiledExpression
     {
         try {
-            switch ($type) {
-                case 'array-access':
-                case 'property-access':
-                    $expression->setReadOnly(true);
-                    break;
-
-                default:
-                    $expression->setReadOnly($this->readOnly);
-                    break;
-            }
-
-            return $expression->compile($context);
+            return EvaluationOrder::compileOperand(
+                $operand,
+                $later,
+                $this->readOnly || in_array($operand['type'], ['array-access', 'property-access'], true),
+                $context
+            );
         } catch (Exception $e) {
-            throw new CompilerException($e->getMessage(), $expression->getExpression());
+            throw new CompilerException($e->getMessage(), $operand);
         }
     }
 }

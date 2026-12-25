@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Zephir\Documentation;
 
 use function explode;
-use function trim;
+use function rtrim;
+use function str_replace;
 
 use const PHP_EOL;
 
@@ -28,9 +29,14 @@ class Docblock
      */
     protected array $annotations = [];
 
-    protected string $description;
+    protected string $description = '';
 
-    protected string $summary;
+    protected string $summary = '';
+
+    /**
+     * The whole comment, tags included, without its `*` decoration.
+     */
+    protected string $text = '';
 
     public function __toString()
     {
@@ -50,7 +56,9 @@ class Docblock
         $annotationsBlock = $this->getAnnotations();
 
         if ($summaryBlock) {
-            $docBlock .= PHP_EOL . ' * ' . $summaryBlock;
+            foreach (explode("\n", $summaryBlock) as $line) {
+                $docBlock .= PHP_EOL . ' * ' . $line;
+            }
         }
 
         if ($descriptionBlock) {
@@ -58,7 +66,7 @@ class Docblock
             $docBlock .= PHP_EOL . ' *';
 
             foreach (explode("\n", $descriptionBlock) as $line) {
-                $docBlock .= PHP_EOL . ' * ' . trim($line);
+                $docBlock .= PHP_EOL . ' * ' . rtrim($line);
             }
 
             $docBlock .= PHP_EOL . ' *';
@@ -66,7 +74,9 @@ class Docblock
 
         if ($annotationsBlock) {
             foreach ($annotationsBlock as $annotation) {
-                $docBlock .= PHP_EOL . ' * @' . $annotation->getName() . ' ' . $annotation->getString();
+                $text = str_replace("\n", PHP_EOL . ' * ', $annotation->getString());
+
+                $docBlock .= PHP_EOL . ' * @' . $annotation->getName() . ' ' . $text;
             }
         }
 
@@ -109,6 +119,11 @@ class Docblock
         return $this->summary;
     }
 
+    public function getText(): string
+    {
+        return $this->text;
+    }
+
     /**
      * @param Annotation[] $annotations
      */
@@ -125,5 +140,10 @@ class Docblock
     public function setSummary(string $summary): void
     {
         $this->summary = $summary;
+    }
+
+    public function setText(string $text): void
+    {
+        $this->text = $text;
     }
 }

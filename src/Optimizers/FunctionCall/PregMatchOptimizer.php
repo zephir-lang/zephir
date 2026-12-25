@@ -69,10 +69,17 @@ class PregMatchOptimizer extends OptimizerAbstract
             );
         }
 
-        $superGlobal = $this->matchesSuperGlobal($expression, $context);
-        $matches     = null === $superGlobal
-            ? $this->createMatches($expression, $context)
-            : $context->symbolTable->getTempVariableForWrite('variable', $context);
+        $target  = $this->matchesSuperGlobal($expression, $context);
+        $matches = null;
+        if (null === $target) {
+            $matches = $this->createMatches($expression, $context);
+            if ($context->symbolTable->isAliased($matches)) {
+                /** The captures are assigned as `let` assigns them, see LetStatement::assignReference(). */
+                $target  = $matches;
+                $matches = null;
+            }
+        }
+        $matches ??= $context->symbolTable->getTempVariableForWrite('variable', $context);
 
         /*
          * Process the expected symbol to be returned
@@ -114,8 +121,10 @@ class PregMatchOptimizer extends OptimizerAbstract
              */
             $context->emitExceptionCheck();
 
-            if (null !== $superGlobal) {
-                $context->backend->assignSuperGlobal($superGlobal, $matches, $context);
+            if (null !== $target) {
+                $target->isSuperGlobal()
+                    ? $context->backend->assignSuperGlobal($target, $matches, $context)
+                    : $context->backend->assignReference($target, $matches, $context);
             }
 
             return new CompiledExpression('variable', $symbolVariable->getRealName(), $expression);
@@ -228,6 +237,14 @@ class PregMatchOptimizer extends OptimizerAbstract
             if (false == $variable->isInitialized()) {
                 $variable->initVariant($context);
                 $variable->setIsInitialized(true, $context);
+            } else {
+                /**
+                 * `var matches;` is not registered yet, and the captures would
+                 * never be released.
+                 *
+                 * @see https://github.com/zephir-lang/zephir/issues/2932
+                 */
+                $context->backend->observeLocal($variable, $context);
             }
         } else {
             $variable = $context->symbolTable->addTemp('variable', $context);

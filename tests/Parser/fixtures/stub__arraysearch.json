@@ -25,7 +25,6 @@
                             "name": "needle",
                             "const": 0,
                             "data-type": "variable",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arraysearch.zep",
                             "line": 6,
@@ -36,7 +35,6 @@
                             "name": "haystack",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__arraysearch.zep",
                             "line": 6,
@@ -47,7 +45,6 @@
                             "name": "strict",
                             "const": 0,
                             "data-type": "bool",
-                            "mandatory": 0,
                             "default": {
                                 "type": "bool",
                                 "value": "false",
@@ -122,7 +119,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__arraysearch.zep",
                                 "line": 7,
                                 "char": 2
@@ -346,7 +342,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "variable",
-                                "mandatory": 0,
                                 "file": "stub__arraysearch.zep",
                                 "line": 13,
                                 "char": 2

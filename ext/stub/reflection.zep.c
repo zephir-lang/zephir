@@ -90,7 +90,7 @@ PHP_METHOD(Stub_Reflection, setReflectionParameter)
 		Z_PARAM_OBJECT_OF_CLASS(parameter, zephir_get_internal_ce(SL("reflectionparameter")))
 	ZEND_PARSE_PARAMETERS_END();
 	zephir_fetch_params_without_memory_grow(1, 0, &parameter);
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reflectionParameter"), 169, parameter);
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "reflectionParameter"), 202, parameter);
 	if (UNEXPECTED(EG(exception))) {
 		return;
 	}

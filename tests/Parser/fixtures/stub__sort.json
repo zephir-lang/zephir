@@ -25,7 +25,6 @@
                             "name": "arr",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__sort.zep",
                             "line": 7,

@@ -72,7 +72,7 @@ PHP_METHOD(stub_4__closure, __invoke)
 		return;
 	}
 	ZEPHIR_CPY_WRT(Z_REFVAL_P(&n), &_0);
-	zephir_array_append(Z_REFVAL_P(&seen), Z_REFVAL_P(&n), PH_SEPARATE, "stub/issue941.zep", 425);
+	zephir_array_append(&seen, Z_REFVAL_P(&n), PH_SEPARATE, "stub/issue941.zep", 425);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;

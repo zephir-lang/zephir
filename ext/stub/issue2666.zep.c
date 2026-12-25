@@ -16,8 +16,6 @@
 #include "kernel/operators.h"
 #include "kernel/object.h"
 #include "kernel/array.h"
-#include "ext/spl/spl_exceptions.h"
-#include "kernel/exception.h"
 #include "kernel/string.h"
 
 
@@ -262,13 +260,14 @@ PHP_METHOD(Stub_Issue2666, longArrayFetch)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
 	zephir_fetch_params(1, 2, 0, &source_param, &key_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&source, source_param);
-	zephir_array_fetch_long(&_0, &source, key, PH_NOISY | PH_READONLY, "stub/issue2666.zep", 103);
+	zephir_get_arrval(&source, source_param);
+	zephir_memory_observe(&_0);
+	zephir_array_fetch_long(&_0, &source, key, PH_NOISY, "stub/issue2666.zep", 103);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	RETURN_CTOR(&_0);
+	RETURN_CCTOR(&_0);
 }
 
 /** `zephir_array_isset_long()`. */
@@ -290,7 +289,7 @@ PHP_METHOD(Stub_Issue2666, longArrayIsset)
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
 	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
 	zephir_fetch_params(1, 2, 0, &source_param, &key_param);
-	ZEPHIR_OBS_COPY_OR_DUP(&source, source_param);
+	zephir_get_arrval(&source, source_param);
 	_0 = zephir_array_isset_value_long(&source, key);
 	if (UNEXPECTED(EG(exception))) {
 		ZEPHIR_MM_RESTORE();

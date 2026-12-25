@@ -667,10 +667,10 @@ PHP_METHOD(Stub_Issue2679, conditionalCapturedByClosure)
 		ZVAL_STRING(&x, "set");
 	}
 	ZEPHIR_INIT_VAR(&_0);
-	object_init_ex(&_0, stub_84__closure_ce);
+	object_init_ex(&_0, stub_90__closure_ce);
 	zephir_update_property_zval_cached(&_0, ZEPHIR_INTERNED(_zephir_interned[0], "x"), 0, &x);
 	ZEPHIR_INIT_VAR(&fnc);
-	zephir_create_closure_bound(&fnc, &_0, NULL, stub_84__closure_ce, SL("__invoke"));
+	zephir_create_closure_bound(&fnc, &_0, NULL, stub_90__closure_ce, SL("__invoke"));
 	ZEPHIR_CALL_USER_FUNC(return_value, &fnc);
 	zephir_check_call_status();
 	RETURN_MM();
@@ -845,7 +845,7 @@ PHP_METHOD(Stub_Issue2679, leakProbeControl)
 		ZVAL_BOOL(&_2$$3, 1);
 		ZEPHIR_CALL_METHOD_CACHED(&_1$$3, this_ptr, "conditionalHeap", &_zephir_call_cache[0], &_2$$3);
 		zephir_check_call_status();
-		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 77, &_1$$3);
+		zephir_update_property_array_append_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "retained"), 82, &_1$$3);
 		if (UNEXPECTED(EG(exception))) {
 			ZEPHIR_MM_RESTORE();
 			return;

@@ -17,6 +17,7 @@ use Zephir\CompilationContext as Context;
 use Zephir\CompiledExpression as Expression;
 use Zephir\Exception\CompilerException;
 use Zephir\Exception\CompilerException as Exception;
+use Zephir\Expression\Reference;
 use Zephir\Traits\VariablesTrait;
 use Zephir\Variable\Variable as ZephirVariable;
 
@@ -37,60 +38,9 @@ class ObjectProperty
         Context $context,
         array $statement
     ): void {
-        if (!$symbolVariable->isInitialized()) {
-            throw new Exception(
-                "Cannot mutate variable '{$variable}' because it is not initialized",
-                $statement
-            );
-        }
-
-        if (!$symbolVariable->isVariable()) {
-            throw new Exception(
-                "Variable type '{$symbolVariable->getType()}' cannot be used as object",
-                $statement
-            );
-        }
+        $this->checkTarget($variable, $symbolVariable, $context, $statement);
 
         $propertyName = $statement['property'];
-
-        if ($symbolVariable->hasAnyDynamicType('unknown')) {
-            throw CompilerException::cannotUseNonInitializedVariableAsObject($statement);
-        }
-
-        /**
-         * Trying to use a non-object dynamic variable as object
-         */
-        if ($symbolVariable->hasDifferentDynamicType(['undefined', 'object'])) {
-            $context->logger->warning(
-                'Possible attempt to update property on non-object dynamic property',
-                ['non-valid-objectupdate', $statement]
-            );
-        }
-
-        /**
-         * Try to check if property is implemented on related object
-         */
-        if ('this' == $variable) {
-            $classDefForCheck = $context->classDefinition;
-
-            /**
-             * If this is a closure class with an enclosing class, resolve
-             * property checks against the enclosing class definition.
-             * @see https://github.com/zephir-lang/zephir/issues/2497
-             */
-            $enclosingClassDefinition = $classDefForCheck->getEnclosingClassDefinition();
-            if ($enclosingClassDefinition !== null) {
-                $classDefForCheck = $enclosingClassDefinition;
-            }
-
-            if (!$classDefForCheck->hasProperty($propertyName)) {
-                throw new Exception(
-                    "Property '{$propertyName}' is not defined on class '{$classDefForCheck->getCompleteName()}'",
-                    $statement
-                );
-            }
-        }
-
         $codePrinter = $context->codePrinter;
 
         $context->headersManager->add('kernel/object');
@@ -233,6 +183,89 @@ class ObjectProperty
 
             default:
                 throw new Exception("Unknown type {$expression->getType()}", $statement);
+        }
+    }
+
+    /**
+     * Compiles foo->x = &{expr}.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    public function bind(ZephirVariable $object, Reference $reference, Context $context, array $statement): void
+    {
+        $this->checkTarget($statement['variable'], $object, $context, $statement);
+
+        $context->backend->bindProperty(
+            $object,
+            $statement['property'],
+            $reference->take($statement['expr']['left'], $context),
+            $context
+        );
+    }
+
+    /**
+     * What the code already tells about the object and its property.
+     *
+     * @throws Exception
+     */
+    private function checkTarget(
+        string $variable,
+        ZephirVariable $symbolVariable,
+        Context $context,
+        array $statement
+    ): void {
+        if (!$symbolVariable->isInitialized()) {
+            throw new Exception(
+                "Cannot mutate variable '{$variable}' because it is not initialized",
+                $statement
+            );
+        }
+
+        if (!$symbolVariable->isVariable()) {
+            throw new Exception(
+                "Variable type '{$symbolVariable->getType()}' cannot be used as object",
+                $statement
+            );
+        }
+
+        $propertyName = $statement['property'];
+
+        if ($symbolVariable->hasAnyDynamicType('unknown')) {
+            throw CompilerException::cannotUseNonInitializedVariableAsObject($statement);
+        }
+
+        /**
+         * Trying to use a non-object dynamic variable as object
+         */
+        if ($symbolVariable->hasDifferentDynamicType(['undefined', 'object'])) {
+            $context->logger->warning(
+                'Possible attempt to update property on non-object dynamic property',
+                ['non-valid-objectupdate', $statement]
+            );
+        }
+
+        /**
+         * Try to check if property is implemented on related object
+         */
+        if ('this' == $variable) {
+            $classDefForCheck = $context->classDefinition;
+
+            /**
+             * If this is a closure class with an enclosing class, resolve
+             * property checks against the enclosing class definition.
+             * @see https://github.com/zephir-lang/zephir/issues/2497
+             */
+            $enclosingClassDefinition = $classDefForCheck->getEnclosingClassDefinition();
+            if ($enclosingClassDefinition !== null) {
+                $classDefForCheck = $enclosingClassDefinition;
+            }
+
+            if (!$classDefForCheck->hasProperty($propertyName)) {
+                throw new Exception(
+                    "Property '{$propertyName}' is not defined on class '{$classDefForCheck->getCompleteName()}'",
+                    $statement
+                );
+            }
         }
     }
 }

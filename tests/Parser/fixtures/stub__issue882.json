@@ -33,7 +33,6 @@
                             "name": "className",
                             "const": 0,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue882.zep",
                             "line": 11,

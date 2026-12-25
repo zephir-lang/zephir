@@ -44,7 +44,6 @@
                             "name": "data",
                             "const": 0,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2167.zep",
                             "line": 22,
@@ -194,7 +193,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2167.zep",
                                 "line": 34,
                                 "char": 5
@@ -261,7 +259,6 @@
                                                         "name": "carry",
                                                         "const": 0,
                                                         "data-type": "variable",
-                                                        "mandatory": 0,
                                                         "reference": 0,
                                                         "file": "stub__issue2167.zep",
                                                         "line": 52,
@@ -272,7 +269,6 @@
                                                         "name": "row",
                                                         "const": 0,
                                                         "data-type": "variable",
-                                                        "mandatory": 0,
                                                         "reference": 0,
                                                         "file": "stub__issue2167.zep",
                                                         "line": 52,
@@ -365,7 +361,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2167.zep",
                                 "line": 49,
                                 "char": 5
@@ -394,7 +389,6 @@
                             "name": "carry",
                             "const": 1,
                             "data-type": "string",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2167.zep",
                             "line": 59,
@@ -405,7 +399,6 @@
                             "name": "row",
                             "const": 1,
                             "data-type": "array",
-                            "mandatory": 0,
                             "reference": 0,
                             "file": "stub__issue2167.zep",
                             "line": 59,
@@ -499,7 +492,6 @@
                             {
                                 "type": "return-type-parameter",
                                 "data-type": "string",
-                                "mandatory": 0,
                                 "file": "stub__issue2167.zep",
                                 "line": 60,
                                 "char": 5

@@ -13,25 +13,28 @@
 
 #include "kernel/main.h"
 #include "kernel/object.h"
-#include "kernel/memory.h"
 
 
 ZEPHIR_INIT_CLASS(stub_99__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 99__closure, stub, 99__closure, stub_99__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_99__closure_ce, SL("a"), ZEND_ACC_PUBLIC);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_99__closure, __invoke)
 {
-	zval *n, n_sub;
+	zval a;
+	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&n_sub);
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ZVAL(n)
-	ZEND_PARSE_PARAMETERS_END();
-	zephir_fetch_params_without_memory_grow(1, 0, &n);
-	RETURN_BOOL(zephir_instance_of_ev(n, stub_namespaces_a_b_sub_ce));
+	ZVAL_UNDEF(&a);
+	ZEND_TLS zend_string *_zephir_interned[1];
+	zephir_read_property_fast(&a, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "a"), PH_NOISY_CC | PH_READONLY);
+
+	zephir_reference_increment(&a);
+	if (UNEXPECTED(EG(exception))) {
+		return;
+	}
 }
 

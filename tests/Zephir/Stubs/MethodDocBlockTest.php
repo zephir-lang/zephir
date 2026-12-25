@@ -373,7 +373,7 @@ final class MethodDocBlockTest extends TestCase
         $returnType = [
             'type' => 'return-type',
             'list' => [
-                ['type' => 'return-type-parameter', 'data-type' => 'int', 'mandatory' => 0],
+                ['type' => 'return-type-parameter', 'data-type' => 'int'],
             ],
             'void' => 0,
         ];
@@ -403,7 +403,6 @@ final class MethodDocBlockTest extends TestCase
                 'name' => 'parameters',
                 'const' => 0,
                 'data-type' => 'array',
-                'mandatory' => 0,
             ],
         ]);
 

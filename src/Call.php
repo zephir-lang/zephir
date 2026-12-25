@@ -14,12 +14,16 @@ declare(strict_types=1);
 namespace Zephir;
 
 use ReflectionException;
+use ReflectionFunctionAbstract;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
-use Zephir\Class\Visibility;
 use Zephir\Detectors\ReadDetector;
+use Zephir\Detectors\ReferenceDetector;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\Closure;
+use Zephir\Expression\EvaluationOrder;
+use Zephir\Expression\Reference;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -33,9 +37,9 @@ use function implode;
 use function in_array;
 use function is_array;
 use function is_object;
+use function ltrim;
 use function preg_match;
 use function sprintf;
-use function str_starts_with;
 
 /**
  * Base class for common functionality in functions/calls
@@ -83,13 +87,28 @@ class Call
      */
     protected $reflection;
     /**
-     * Positions of the callee's by-reference parameters, when the callee is
-     * known. Populated before the arguments are resolved, because a subscript
-     * argument has to be fetched differently for one.
+     * The arguments, by the order written, that are passed by reference: the
+     * callee is known and takes them so, or the call says `&x`. Known before
+     * the arguments are resolved, because a subscript argument has to be
+     * fetched differently for one.
      *
-     * @var array<int, true>
+     * @var array<int, bool> whether the callee takes no value there
      */
-    protected array $byReferenceParameters = [];
+    protected array $byReferenceArguments = [];
+
+    /**
+     * What passByReference() wrapped for the call, unwrapped once it is made:
+     * a temporary, which lets go of the reference, or a variable of its own,
+     * which keeps the value.
+     *
+     * @var list<array{0: Variable, 1: bool}>
+     */
+    private array $passedReferences = [];
+
+    /**
+     * The argument nodes, without the `&` of `f(&x)`.
+     */
+    private array $arguments = [];
 
     /**
      * The name of each argument in the order written, null for a positional
@@ -100,23 +119,17 @@ class Call
     protected array $argumentNames = [];
 
     /**
-     * The array the named arguments are passed in, and the variables made
-     * references for them, both released after the call.
+     * The array the named arguments are passed in, released after the call.
      */
     protected ?Variable $namedArguments = null;
 
     /**
-     * @var string[]
-     */
-    protected array $namedReferences = [];
-
-    /**
-     * Superglobals passed as by-reference named arguments, each with the
-     * temporary passed in its place, see passSuperGlobalByReference().
+     * Superglobals passed by reference, each with the temporary passed in its
+     * place, see passSuperGlobalByReference().
      *
      * @var list<array{0: Variable, 1: Variable}>
      */
-    protected array $namedSuperGlobals = [];
+    private array $passedSuperGlobals = [];
 
     protected array $resolvedDynamicTypes = [];
 
@@ -125,6 +138,31 @@ class Call
     protected array $resolvedTypes = [];
 
     protected ?Variable $symbolVariable = null;
+
+    /**
+     * Whether the call is emitted in a block of its own, whose
+     * `zephir_call_flags` has it keep the reference it may return.
+     */
+    private bool $keepsReturnedReference = false;
+
+    /**
+     * Where the temporaries of the receiver, and after it those of the
+     * arguments, start.
+     *
+     * @see Temporaries::mark()
+     */
+    private int $receiverMark  = 0;
+    private int $argumentsMark = 0;
+
+    /**
+     * The variable the call puts its result in.
+     */
+    private ?Variable $result = null;
+
+    /**
+     * Whether a destructor may have thrown since the call returned.
+     */
+    private bool $hasReleasedTemporaries = false;
 
     protected array $temporalVariables = [];
 
@@ -163,11 +201,14 @@ class Call
             $compilationContext->codePrinter->output(
                 'zephir_check_call_status_or_jump(try_end_' . $compilationContext->currentTryCatch . ');'
             );
-
-            return;
+        } else {
+            $compilationContext->codePrinter->output('zephir_check_call_status();');
         }
 
-        $compilationContext->codePrinter->output('zephir_check_call_status();');
+        if ($this->hasReleasedTemporaries) {
+            $this->hasReleasedTemporaries = false;
+            $compilationContext->emitExceptionCheck();
+        }
     }
 
     /**
@@ -192,11 +233,11 @@ class Call
     }
 
     /**
-     * Whether evaluating the arguments may assign the variable `$name`: a
-     * `fetch` into it, or a function the variable is passed to, which may
-     * take it by reference.
+     * Whether evaluating the arguments may assign the variable `$name`, or an
+     * element of it: a `fetch` into it, and a call that takes either by
+     * reference.
      */
-    public static function argumentsMayAssign(array $node, string $name): bool
+    private static function argumentsMayAssign(array $node, string $name, KnownCallee $knownCallee): bool
     {
         $type = $node['type'] ?? null;
 
@@ -204,21 +245,31 @@ class Call
             return true;
         }
 
-        if ('fcall' === $type) {
-            foreach ($node['parameters'] ?? [] as $parameter) {
-                if (self::isVariableNamed($parameter['parameter'] ?? null, $name)) {
-                    return true;
-                }
-            }
+        if (in_array($type, ReferenceDetector::CALLS, true) && $knownCallee->mayAssignArgument($node, $name)) {
+            return true;
         }
 
         foreach ($node as $child) {
-            if (is_array($child) && self::argumentsMayAssign($child, $name)) {
+            if (is_array($child) && self::argumentsMayAssign($child, $name, $knownCallee)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Notes where the temporaries of the receiver start, and until
+     * startArguments() those of the arguments.
+     */
+    protected function startCall(CompilationContext $context): void
+    {
+        $this->receiverMark = $this->argumentsMark = $context->symbolTable->temporaries()->mark();
+    }
+
+    protected function startArguments(CompilationContext $context): void
+    {
+        $this->argumentsMark = $context->symbolTable->temporaries()->mark();
     }
 
     /**
@@ -283,8 +334,12 @@ class Call
     {
         if (
             'this' === $variable->getRealName()
-            || !in_array($variable->getType(), ['variable', 'mixed'], true)
-            || (!$variable->isClosureReference() && !self::argumentsMayAssign($parameters, $variable->getRealName()))
+            || !in_array($variable->getType(), ['variable', 'mixed', 'array', 'string'], true)
+            || (!$variable->isClosureReference() && !self::argumentsMayAssign(
+                $parameters,
+                $variable->getRealName(),
+                $context->currentMethod?->knownCallee($context) ?? new KnownCallee($context)
+            ))
         ) {
             return $variable;
         }
@@ -304,7 +359,9 @@ class Call
     protected function releaseHeldVariables(CompilationContext $context): void
     {
         foreach ($this->heldVariables as $held) {
-            $context->codePrinter->output('ZEPHIR_INIT_NVAR(' . $context->backend->getVariableCode($held) . ');');
+            if ($context->symbolTable->temporaries()->isLive($held)) {
+                $context->codePrinter->output('ZEPHIR_INIT_NVAR(' . $context->backend->getVariableCode($held) . ');');
+            }
             $held->setIdle(true);
         }
 
@@ -325,32 +382,13 @@ class Call
             if (
                 is_array($argument)
                 && [] !== self::argumentsWithEffects([$parameter])
-                && !$this->readsDeclaredPropertyOfThis($argument, $context)
+                && !EvaluationOrder::readsDeclaredProperty($argument, $context)
             ) {
                 $last = $written;
             }
         }
 
         return $last;
-    }
-
-    private function readsDeclaredPropertyOfThis(array $argument, CompilationContext $context): bool
-    {
-        if (
-            'property-access' !== $argument['type']
-            || !self::isVariableNamed($argument['left'] ?? null, 'this')
-            || 'variable' !== ($argument['right']['type'] ?? null)
-            || null === $context->classDefinition
-        ) {
-            return false;
-        }
-
-        $classDefinition = $context->classDefinition->getEnclosingClassDefinition() ?? $context->classDefinition;
-        $property        = $classDefinition->getProperty($argument['right']['value']);
-
-        return null !== $property
-            && !$property->isStatic()
-            && Visibility::canAccessProperty($property, $context);
     }
 
     /**
@@ -906,20 +944,16 @@ class Call
             return $this->resolvedParams;
         }
 
-        $parameters          = array_values($parameters);
+        $parameters          = self::withoutReferenceOperators(array_values($parameters));
+        $this->arguments     = $parameters;
         $this->argumentNames = $this->checkArgumentNames($parameters);
-        $positions           = $this->calleeParameterPositions();
         $lastRunningCode     = $this->lastArgumentRunningCode($parameters, $compilationContext);
         $positional          = count(array_filter($this->argumentNames, 'is_null'));
 
         $params = [];
         foreach ($parameters as $written => $parameter) {
-            /**
-             * A named argument stands for the parameter of its name, wherever
-             * it is written.
-             */
-            $name     = $this->argumentNames[$written];
-            $position = null === $name ? $written : ($positions[$name] ?? -1);
+            $name        = $this->argumentNames[$written];
+            $byReference = isset($this->byReferenceArguments[$written]);
 
             /**
              * PHP passes each argument as it was when evaluated: a later
@@ -944,9 +978,9 @@ class Call
                          * becomes a reference, exactly as PHP does it. Never a
                          * borrow, whatever the container is.
                          *
-                         * @see \Zephir\Expression\NativeArrayAccess::setWriteThrough()
+                         * @see \Zephir\Expression::setByReference()
                          */
-                        $paramExpr->setWriteThrough(isset($this->byReferenceParameters[$position]));
+                        $paramExpr->setByReference($byReference);
                         break;
 
                     case 'property-string-access':
@@ -957,10 +991,17 @@ class Call
                          * above it never borrowed, so forcing read-only here
                          * would be a change with nothing behind it.
                          *
-                         * @see \Zephir\Expression\PropertyDynamicAccess::setWriteThrough()
+                         * @see \Zephir\Expression::setByReference()
                          */
                         $paramExpr->setReadOnly($readOnly && !$followedByEffects);
-                        $paramExpr->setWriteThrough(isset($this->byReferenceParameters[$position]));
+                        $paramExpr->setByReference($byReference);
+                        break;
+
+                    case 'fcall':
+                    case 'mcall':
+                    case 'scall':
+                        $paramExpr->setReadOnly($readOnly);
+                        $paramExpr->setByReference($byReference);
                         break;
 
                     default:
@@ -969,13 +1010,20 @@ class Call
                 }
 
                 $compiled = $paramExpr->compile($compilationContext);
-                if ($followedByEffects && !isset($this->byReferenceParameters[$position])) {
+                if ($followedByEffects && !$byReference) {
                     $compiled = $this->holdArgument(
-                        $compiled,
+                        EvaluationOrder::own($compiled, $compilationContext),
                         array_slice($parameters, $written + 1),
                         $compilationContext
                     );
                 }
+
+                $compiled = EvaluationOrder::settle(
+                    $compiled,
+                    $parameter['parameter'],
+                    self::argumentsWithEffects(array_slice($parameters, $written + 1)),
+                    $compilationContext
+                );
 
                 $params[] = $compiled;
 
@@ -997,21 +1045,6 @@ class Call
         $this->resolvedParams = $params;
 
         return $this->resolvedParams;
-    }
-
-    /**
-     * A local made a reference for a by-reference parameter is assigned by the
-     * callee alone, so the memory frame has to know it before the call, or what
-     * the callee stores there is never released. A parameter is not the
-     * method's to release.
-     *
-     * @see https://github.com/zephir-lang/zephir/issues/2824
-     */
-    protected function observeLocal(string $code, CompilationContext $compilationContext): void
-    {
-        if (str_starts_with($code, '&')) {
-            $compilationContext->codePrinter->output('ZEPHIR_OBSERVE_IF_UNDEF(' . $code . ');');
-        }
     }
 
     /**
@@ -1038,8 +1071,8 @@ class Call
      * or function actually called, as PHP does. Returns the positional ones and
      * the C expression of that array's HashTable, or null without names.
      *
-     * A parameter the known callee takes by reference gets the variable as a
-     * reference, released by releaseNamedArguments() after the call.
+     * An argument passed by reference stays the reference it is made, see
+     * passByReference().
      *
      * @param string[] $params as resolved, in the order written
      *
@@ -1062,9 +1095,7 @@ class Call
                 continue;
             }
 
-            $named[$name] = $this->isByReferenceParameter($name)
-                ? [$this->namedReference($code, $written, $compilationContext), true]
-                : [$code, false];
+            $named[$name] = [$code, isset($this->byReferenceArguments[$written])];
         }
 
         $this->resolvedTypes        = array_slice($this->resolvedTypes, 0, count($positional));
@@ -1098,29 +1129,73 @@ class Call
     }
 
     /**
-     * Releases what splitNamedArguments() made for the call, once it is made,
-     * as PHP frees the arguments when the call returns: the array first, so a
-     * variable made a reference for the callee is the reference's only holder
-     * again when it is unwrapped.
+     * Has the call about to be emitted leave the reference it may return in its
+     * result, where `let x = &f()` and its like bind it. releaseArguments()
+     * ends that.
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
      */
-    public function releaseNamedArguments(CompilationContext $compilationContext): void
+    protected function keepReturnedReference(?Variable $result, CompilationContext $compilationContext): void
     {
-        if (null === $this->namedArguments) {
+        $this->result = $result;
+        if (null === $result || !$this->expression->isByReference()) {
             return;
         }
 
+        $this->keepsReturnedReference = true;
+        $codePrinter                  = $compilationContext->codePrinter;
+        $codePrinter->output('{');
+        $codePrinter->increaseLevel();
+        $codePrinter->output('enum { zephir_call_flags = ZEPHIR_KEEP_REFERENCE };');
+    }
+
+    /**
+     * Releases what passByReference() and splitNamedArguments() made for the
+     * call, once it is made, as PHP frees the arguments when the call returns:
+     * the array first, so a variable made a reference for the callee is the
+     * reference's only holder again when it is unwrapped.
+     *
+     * In a method that takes references the other temporaries of the arguments
+     * and then those of the receiver go too, all but the result.
+     */
+    public function releaseArguments(CompilationContext $compilationContext, ?Variable $result = null): void
+    {
         $codePrinter = $compilationContext->codePrinter;
-        $codePrinter->output(
-            'ZEPHIR_INIT_NVAR(' . $compilationContext->backend->getVariableCode($this->namedArguments) . ');'
-        );
-        foreach ($this->namedReferences as $reference) {
-            $codePrinter->output('ZEPHIR_UNREF_WRITE(' . $reference . ');');
+        if ($this->keepsReturnedReference) {
+            $codePrinter->decreaseLevel();
+            $codePrinter->output('}');
+            $this->keepsReturnedReference = false;
         }
 
-        foreach ($this->namedSuperGlobals as [$superGlobal, $temp]) {
+        $temporaries = $compilationContext->symbolTable->temporaries();
+        $kept        = array_merge([$result ?? $this->result], array_column($this->passedSuperGlobals, 1));
+        foreach ([$this->argumentsMark, $this->receiverMark] as $mark) {
+            if ($temporaries->release($mark, $compilationContext, $kept)) {
+                $this->hasReleasedTemporaries = true;
+            }
+        }
+
+        if (null !== $this->namedArguments && $temporaries->isLive($this->namedArguments)) {
+            $codePrinter->output(
+                'ZEPHIR_INIT_NVAR(' . $compilationContext->backend->getVariableCode($this->namedArguments) . ');'
+            );
+        }
+        $this->namedArguments = null;
+
+        foreach ($this->passedReferences as [$variable, $keepsValue]) {
+            $code = $compilationContext->backend->getVariableCode($variable);
+            if ($keepsValue) {
+                $codePrinter->output('ZEPHIR_UNREF(' . $code . ');');
+            } elseif ($temporaries->isLive($variable)) {
+                $codePrinter->output('zephir_reference_release(' . $code . ');');
+            }
+        }
+        $this->passedReferences = [];
+
+        foreach ($this->passedSuperGlobals as [$superGlobal, $temp]) {
             $compilationContext->backend->assignSuperGlobal($superGlobal, $temp, $compilationContext);
         }
-        $this->namedSuperGlobals = [];
+        $this->passedSuperGlobals = [];
     }
 
     /**
@@ -1225,14 +1300,18 @@ class Call
         $paramCount   = count($params);
         $paramsStr    = $paramCount ? ', ' . implode(', ', $params) : '';
         $fcallManager = $compilationContext->backend->getFcallManager();
+        $references   = array_keys(array_filter(
+            array_values($method->getParameters()?->getParameters() ?? []),
+            static fn (array $parameter) => !empty($parameter['reference'])
+        ));
         $call         = $target . ', ' . $method->getInternalName() . $paramsStr;
 
         if (!$isExpecting) {
-            $call = $fcallManager->getMacro($static, 0, $paramCount) . '(' . $call;
+            $call = $fcallManager->getMacro($static, 0, $paramCount, $references) . '(' . $call;
         } elseif ('return_value' === $symbolVariable->getName()) {
-            $call = $fcallManager->getMacro($static, 1, $paramCount) . '(' . $call;
+            $call = $fcallManager->getMacro($static, 1, $paramCount, $references) . '(' . $call;
         } else {
-            $call = $fcallManager->getMacro($static, 2, $paramCount)
+            $call = $fcallManager->getMacro($static, 2, $paramCount, $references)
                 . '(' . $compilationContext->backend->getVariableCode($symbolVariable) . ', ' . $call;
         }
 
@@ -1312,6 +1391,16 @@ class Call
             );
 
             return $nullable ? '(' . $instance . ' || Z_TYPE_P(' . $param . ') == IS_NULL)' : $instance;
+        }
+
+        /**
+         * PHP judges a callable from inside the method that takes it, which the
+         * call site cannot do. A closure is callable from everywhere.
+         */
+        if ('callable' === ($parameter['data-type'] ?? null)) {
+            $closure = sprintf('(Z_TYPE_P(%1$s) == IS_OBJECT && Z_OBJCE_P(%1$s) == zend_ce_closure)', $param);
+
+            return $nullable ? '(' . $closure . ' || Z_TYPE_P(' . $param . ') == IS_NULL)' : $closure;
         }
 
         if ([] === $types) {
@@ -1560,7 +1649,7 @@ class Call
     }
 
     /**
-     * Declares which parameters a call the compiler emits itself writes
+     * Declares which arguments a call the compiler emits itself writes
      * through, as a PHP function's by-reference parameters are, so that a
      * property or element argument for one is fetched as its slot. It has to
      * run before the arguments are resolved.
@@ -1569,64 +1658,293 @@ class Call
      *
      * @see https://github.com/zephir-lang/zephir/issues/2795
      */
-    public function setByReferenceParameters(array $positions): void
+    public function setByReferenceArguments(array $positions): void
     {
-        $this->byReferenceParameters = $positions;
+        $this->byReferenceArguments = $positions;
+    }
+
+    /**
+     * Says which method or function the call reaches, or that only the run
+     * time knows, before its arguments are resolved.
+     *
+     * An argument for a by-reference parameter is written by the callee, so it
+     * has to be a variable, a property, an element or a call, which may return
+     * a reference. PHP's own functions and methods are left to tell the caller
+     * at run time, as they do in PHP.
+     *
+     * @throws CompilerException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/609
+     */
+    protected function setCallee(Method | ReflectionFunctionAbstract | null $callee, array $parameters): void
+    {
+        $this->byReferenceArguments = KnownCallee::byReferencePositions($callee, $parameters);
+
+        foreach (array_values($parameters) as $written => $parameter) {
+            $argument = $parameter['parameter'] ?? null;
+            if (!is_array($argument)) {
+                /** Compiled already, by the code that made the call. */
+                continue;
+            }
+
+            $argument = self::withoutParentheses($argument);
+            $explicit = 'reference' === $argument['type'];
+
+            if ($explicit) {
+                $argument = self::withoutParentheses($argument['left']);
+                if (null !== $callee && !isset($this->byReferenceArguments[$written])) {
+                    throw new CompilerException(
+                        sprintf('%s(): Argument #%d is not taken by reference', self::nameOf($callee), $written + 1),
+                        $parameter['parameter']
+                    );
+                }
+
+                $this->byReferenceArguments[$written] = true;
+            }
+
+            $isZephir = $callee instanceof Method && !$callee->isBundled();
+            if (
+                isset($this->byReferenceArguments[$written])
+                && ($explicit || $isZephir)
+                && !self::isReferenceable($argument)
+                && ($explicit || !Reference::isCall($argument))
+            ) {
+                throw new CompilerException(
+                    null === $callee
+                        ? 'Only variables, properties and array elements can be passed by reference'
+                        : sprintf(
+                            '%s(): Argument #%d could not be passed by reference',
+                            self::nameOf($callee),
+                            $written + 1
+                        ),
+                    $argument
+                );
+            }
+        }
+    }
+
+    /**
+     * Makes references of the resolved arguments the callee takes by
+     * reference, and hands over the reference itself for a variable that is
+     * one already. A callee known only at run time gets the reference of such
+     * a variable too: the engine reads through it when the parameter takes a
+     * value.
+     *
+     * What is wrapped for the call only is unwrapped by releaseArguments().
+     *
+     * @param string[] $params as resolved, in the order written
+     *
+     * @return string[]
+     */
+    protected function passReferences(array $params, bool $calleeIsKnown, CompilationContext $context): array
+    {
+        foreach ($params as $written => $code) {
+            $isReference = 1 === preg_match('/^Z_REFVAL_P\\(&([a-zA-Z0-9_$]+)\\)$/', $code, $slot);
+            if (!isset($this->byReferenceArguments[$written])) {
+                if ($calleeIsKnown || !$isReference) {
+                    continue;
+                }
+
+                $this->byReferenceArguments[$written] = true;
+            }
+
+            /**
+             * A variable that is a reference already, a `use (&x)` capture for
+             * one: wrapping it again would nest a reference inside the shared
+             * one, and unwrapping it afterwards would tear the sharing down.
+             * A local declared in a nested block is `x$$N`.
+             *
+             * @see https://github.com/zephir-lang/zephir/issues/2668
+             * @see https://github.com/zephir-lang/zephir/issues/2772
+             */
+            if ($isReference) {
+                $variable = $context->symbolTable->getVariable($slot[1]);
+                $variable->increaseMutates();
+                $variable->setDynamicTypes('undefined');
+                $params[$written] = '&' . $slot[1];
+
+                continue;
+            }
+
+            $argument = $this->arguments[$written]['parameter'];
+            if ($argument instanceof CompiledExpression) {
+                /** `x->push(1)`: a method of a built-in type passes `x` compiled already. */
+                $argument = ['type' => $argument->getType(), 'value' => $argument->getCode()]
+                    + (array) $argument->getOriginal();
+            }
+
+            $params[$written] = $this->passByReference(
+                $code,
+                $argument,
+                !$this->byReferenceArguments[$written],
+                $context
+            );
+        }
+
+        return $params;
+    }
+
+    /**
+     * Makes a reference of one argument for the length of the call. PHP says
+     * nothing of a call that gives none where the callee takes a value too.
+     */
+    private function passByReference(
+        string $code,
+        array $argument,
+        bool $takesValue,
+        CompilationContext $context
+    ): string {
+        $name     = ltrim($code, '&');
+        $variable = preg_match('/^[a-zA-Z0-9$_]+$/', $name) ? $context->symbolTable->getVariable($name) : null;
+        $written  = 'variable' === $argument['type'] ? $context->symbolTable->getVariable($argument['value']) : null;
+        if (null !== $variable && $variable->isTemporal() && Reference::isCall($argument)) {
+            $context->headersManager->add('kernel/reference');
+            $this->passedReferences[] = [$variable, false];
+            if ($takesValue) {
+                $context->codePrinter->output('ZEPHIR_MAKE_WRITE_REF(' . $code . ');');
+            } else {
+                $context->codePrinter->output('zephir_reference_pass_result(' . $code . ');');
+                $context->emitExceptionCheck();
+            }
+
+            return $code;
+        }
+
+        $isValue = null === $variable
+            || !self::isReferenceable($argument)
+            || (null !== $written && in_array($written->getType(), Closure::SCALAR_CAPTURE_TYPES, true));
+        if ($isValue) {
+            $context->logger->warning(
+                'variable' === $argument['type']
+                    ? sprintf(
+                        "The value of '%s' is passed where the callee takes a reference, write '&%s' to pass the variable",
+                        $argument['value'],
+                        $argument['value']
+                    )
+                    : 'Cannot mark complex expression as reference',
+                ['invalid-reference', $argument]
+            );
+
+            /**
+             * PHP does not compile `f(null)` here. The callee writes a temp
+             * that is a reference, so that the engine has nothing to say.
+             */
+            if (true !== $variable?->isTemporal()) {
+                return $code;
+            }
+
+            $context->headersManager->add('kernel/reference');
+            $context->codePrinter->output('ZEPHIR_MAKE_REF(' . $code . ');');
+            $this->passedReferences[] = [$variable, false];
+
+            return $code;
+        }
+
+        if ($variable->isSuperGlobal()) {
+            $temp                       = $this->passSuperGlobalByReference($variable, $context);
+            $this->passedSuperGlobals[] = [$variable, $temp];
+            $variable                   = $temp;
+        }
+
+        /**
+         * The callee writes through the reference, so this is a write however
+         * much it reads like a read here. Without the record the variable
+         * looks never-assigned to the compiler.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2654
+         */
+        $variable->increaseMutates();
+        $variable->setDynamicTypes('undefined');
+        $code = $context->backend->getVariableCode($variable);
+
+        /**
+         * A property and an element were made references where they are, and
+         * the argument is a temp that holds them. It lets go once the callee
+         * is done, as PHP frees an argument, so that the property or the
+         * element is not shared any longer when its container is copied. Only
+         * what an ArrayAccess object returned by value has to be wrapped.
+         *
+         * @see https://github.com/zephir-lang/zephir/issues/2682
+         * @see https://github.com/zephir-lang/zephir/issues/2691
+         */
+        if ($variable->isWriteContextReference()) {
+            $context->headersManager->add('kernel/reference');
+            $context->codePrinter->output('ZEPHIR_MAKE_WRITE_REF(' . $code . ');');
+            $this->passedReferences[] = [$variable, false];
+
+            return $code;
+        }
+
+        $context->backend->observeLocal($variable, $context);
+        $context->codePrinter->output('ZEPHIR_MAKE_REF(' . $code . ');');
+        $this->passedReferences[] = [$variable, true];
+
+        return $code;
+    }
+
+    /**
+     * Whether an argument names storage a reference can be taken of.
+     */
+    public static function isReferenceable(array $node): bool
+    {
+        return match ($node['type']) {
+            'variable'                => 'this' !== $node['value'],
+            'array-access',
+            'property-access',
+            'property-string-access',
+            'property-dynamic-access',
+            'static-property-access'  => true,
+            default                   => false,
+        };
+    }
+
+    /**
+     * `(x)` is the variable `x` to PHP, which passes it by reference too.
+     */
+    public static function withoutParentheses(array $node): array
+    {
+        while ('list' === $node['type']) {
+            $node = $node['left'];
+        }
+
+        return $node;
+    }
+
+    /**
+     * The arguments without the `&` a call may write before one, which
+     * setCallee() has taken note of, and without parentheses around them.
+     */
+    public static function withoutReferenceOperators(array $parameters): array
+    {
+        foreach ($parameters as $written => $parameter) {
+            if (!is_array($parameter['parameter'])) {
+                continue;
+            }
+
+            $argument = self::withoutParentheses($parameter['parameter']);
+            if ('reference' === $argument['type']) {
+                $argument = self::withoutParentheses($argument['left']);
+            }
+
+            $parameters[$written]['parameter'] = $argument;
+        }
+
+        return $parameters;
+    }
+
+    private static function nameOf(Method | ReflectionFunctionAbstract $callee): string
+    {
+        if ($callee instanceof Method) {
+            $class = $callee->getClassDefinition()?->getCompleteName();
+
+            return (null === $class ? '' : $class . '::') . $callee->getDeclaredName();
+        }
+
+        return $callee->getName();
     }
 
     private function isVariadicCallee(): bool
     {
         return (bool) $this->reflection?->isVariadic();
-    }
-
-    private function isByReferenceParameter(string $name): bool
-    {
-        $position = $this->calleeParameterPositions()[$name] ?? null;
-
-        return null !== $position && isset($this->byReferenceParameters[$position]);
-    }
-
-    /**
-     * The variable a by-reference named argument passes, made a reference.
-     * A closure's `use (&x)` capture is one already, also as `x$$N` when it
-     * is declared in a nested block (#2772).
-     */
-    private function namedReference(string $code, int $written, CompilationContext $compilationContext): string
-    {
-        if (preg_match('/^Z_REFVAL_P\\((&[a-zA-Z0-9_$]+)\\)$/', $code, $slot)) {
-            return $slot[1];
-        }
-
-        $parameter = $this->resolvedParams[$written]->getOriginal();
-        $variable  = 'variable' === ($parameter['type'] ?? null)
-            ? $compilationContext->symbolTable->getVariable($parameter['value'])
-            : null;
-        if (
-            null === $variable
-            || !in_array($variable->getType(), ['variable', 'mixed'], true)
-            || $code !== $compilationContext->backend->getVariableCode($variable)
-        ) {
-            throw new CompilerException('Only variables can be passed by reference', $parameter);
-        }
-
-        if ($variable->isSuperGlobal()) {
-            $temp                      = $this->passSuperGlobalByReference($variable, $compilationContext);
-            $this->namedSuperGlobals[] = [$variable, $temp];
-            $variable                  = $temp;
-            $code                      = $compilationContext->backend->getVariableCode($temp);
-        }
-
-        /**
-         * The callee writes through the reference, as for a positional one
-         * (#2654): without the record the variable looks never assigned.
-         */
-        $variable->increaseMutates();
-        $variable->setDynamicTypes('undefined');
-
-        $this->observeLocal($code, $compilationContext);
-        $compilationContext->codePrinter->output('ZEPHIR_MAKE_REF(' . $code . ');');
-        $this->namedReferences[] = $code;
-
-        return $code;
     }
 }
