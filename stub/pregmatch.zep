@@ -114,4 +114,81 @@ class Pregmatch
 
 		return [m1, m2];
 	}
+
+	/**
+	 * `matches` is declared without a value: the call is the first to assign it.
+	 */
+	public function declaredOnly(string subject)
+	{
+		var matches;
+
+		preg_match("/[a-z]+/", subject, matches);
+
+		return matches;
+	}
+
+	public function declaredOnlyAll(string subject)
+	{
+		var matches;
+
+		preg_match_all("/[a-z]+/", subject, matches);
+
+		return count(matches[0]);
+	}
+
+	public function declaredArray(string subject)
+	{
+		array matches;
+
+		preg_match("/[a-z]+/", subject, matches);
+
+		return matches;
+	}
+
+	public function declaredOnlyInBranch(string subject)
+	{
+		var matches;
+
+		if strlen(subject) > 3 {
+			preg_match("/[a-z]+/", subject, matches);
+		}
+
+		return matches;
+	}
+
+	/**
+	 * Each match reads the captures of the one before.
+	 */
+	public function declaredOnlyInLoop(string subject)
+	{
+		var matches;
+
+		preg_match("/[a-z]+/", subject, matches);
+		while preg_match("/[a-z]{2,}/", substr(matches[0], 1), matches) {
+		}
+
+		return matches;
+	}
+
+	public function declaredOnlyThenAssigned(string subject)
+	{
+		var matches;
+
+		preg_match("/[a-z]+/", subject, matches);
+		let matches = [subject];
+
+		return matches;
+	}
+
+	public function declaredOnlyInTry(string subject)
+	{
+		var matches;
+
+		try {
+			preg_match("/[a-z]+/", subject, matches);
+			throw new Exception("after the match");
+		} catch Exception {
+			return matches;
+		}
+	}
 }

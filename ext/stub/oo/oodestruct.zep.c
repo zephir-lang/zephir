@@ -787,6 +787,7 @@ PHP_METHOD(Stub_Oo_OoDestruct, getVersion)
 		zephir_check_call_status();
 		ZEPHIR_INIT_VAR(&matches);
 		ZVAL_NULL(&matches);
+		ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 		ZEPHIR_INIT_VAR(&_5$$5);
 		ZEPHIR_INIT_VAR(&_6$$5);
 		ZVAL_INTERNED_STR(&_6$$5, ZEPHIR_INTERNED(_zephir_interned[0], "/\\d+\\.\\d+(?:\\.\\d+)?/"));

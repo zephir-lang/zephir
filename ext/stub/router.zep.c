@@ -781,6 +781,7 @@ PHP_METHOD(Stub_Router, handle)
 			ZEPHIR_CALL_METHOD_CACHED(&pattern, &route, "getCompiledPattern", &_zephir_call_cache[8]);
 			zephir_check_call_status();
 			if (zephir_memnstr_str(&pattern, SL("^"), "stub/router.zep", 399)) {
+				ZEPHIR_OBSERVE_IF_UNDEF(&matches);
 				ZEPHIR_INIT_NVAR(&routeFound);
 				zephir_preg_match(&routeFound, &pattern, &handledUri, &matches, 0, NULL, NULL);
 				if (UNEXPECTED(EG(exception))) {
