@@ -18,21 +18,31 @@ use Zephir\CompilerFile;
 use Zephir\Config;
 use Zephir\Documentation;
 use Zephir\Exception;
+use Zephir\Documentation\Model\TypeModel;
 use Zephir\Os;
 
 use function array_merge;
 use function file_exists;
 use function file_put_contents;
+use function htmlspecialchars;
 use function is_string;
 use function ltrim;
 use function ob_get_clean;
 use function ob_start;
+use function preg_replace;
+use function preg_split;
 use function rtrim;
+use function str_replace;
+use function trim;
+
+use const ENT_QUOTES;
+use const PREG_SPLIT_DELIM_CAPTURE;
 
 /**
  * Renders one theme template. The public helpers below (projectConfig(),
- * themeOption(), getAssets(), url(), asset()) are called only from the
- * theme's .phtml files, which is why a code search finds no caller for them.
+ * themeOption(), getAssets(), url(), asset(), docText(), escape(), link(),
+ * type()) are called only from the theme's .phtml files, which is why a code
+ * search finds no caller for them.
  *
  * @see https://github.com/zephir-lang/zephir/issues/2431
  */
@@ -66,6 +76,74 @@ class Template
     public function asset(string $name): string
     {
         return $this->getPathToRoot() . 'asset/' . rtrim($name);
+    }
+
+    /**
+     * The text of a docblock as HTML: paragraphs, and the code samples that
+     * are fenced or in a `<code>` element.
+     */
+    public function docText(string $text): string
+    {
+        $html  = '';
+        $parts = preg_split(
+            '#(^\h*```.*?^\h*```\h*$|<code>.*?</code>)#ms',
+            $text,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE
+        );
+
+        foreach ($parts as $i => $part) {
+            if (1 === $i % 2) {
+                $code = preg_replace('#^\h*```\w*\n|\n?\h*```\h*$|^<code>|</code>$#', '', $part);
+                $html .= '<code>' . $this->escape(trim($code, "\n")) . '</code>';
+                continue;
+            }
+
+            foreach (preg_split('/\n\s*\n/', trim($part)) as $paragraph) {
+                $html .= '' === $paragraph ? '' : '<p>' . $this->escape($paragraph) . '</p>';
+            }
+        }
+
+        return $html;
+    }
+
+    /**
+     * Text as HTML.
+     */
+    public function escape(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES);
+    }
+
+    /**
+     * A link with a text that is not formatted yet.
+     */
+    public function link(string $text, string $url): string
+    {
+        return '<a href="' . $this->escape($url) . '">' . $this->escape($text) . '</a>';
+    }
+
+    /**
+     * A type with each documented class linked to its page: the declared
+     * type, or the one the docblock gives when it says more.
+     */
+    public function type(?TypeModel $declared, ?TypeModel $documented = null): string
+    {
+        $type  = null === $declared || $declared->isMixed() ? $documented ?? $declared : $declared;
+        $names = preg_split(
+            '/([\w\\\\]+)/',
+            str_replace('|', ' | ', (string) $type),
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE
+        );
+
+        $text = '';
+        foreach ($names as $name) {
+            $url   = $this->theme->getClassUrl($name);
+            $text .= null === $url ? $this->escape($name) : $this->link($name, $this->url($url));
+        }
+
+        return $text;
     }
 
     /**

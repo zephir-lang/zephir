@@ -208,7 +208,7 @@ switch ($command) {
         if ($showHelp) {
             fwrite(STDOUT, <<<HELP
 Description:
-  Generates an HTML API based on the classes exposed in the extension.
+  Generates the API documentation of the classes exposed in the extension.
 
   Common flags are:
     -f([a-z0-9\-]+)    Enables compiler optimizations
@@ -220,6 +220,8 @@ Usage:
   api [options]
 
 Options:
+      --format=FORMAT    What to write: "html" (default), or "json" for one
+                         api.json, the model document of phalcon/quill
   -p, --path=PATH        The API theme to be used
   -o, --output=OUTPUT    Output directory to generate theme
       --options=OPTIONS  Theme options
@@ -231,6 +233,7 @@ HELP);
         }
 
         $defaultOptions = [
+            'format'  => null,
             'path'    => null,
             'output'  => $config->get('path', 'api'),
             'options' => null,

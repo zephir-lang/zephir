@@ -1,0 +1,461 @@
+{
+    "version": 7,
+    "language": "zephir",
+    "repository": "acme/shapes",
+    "definitions": {
+        "Acme\\Label": {
+            "version": 7,
+            "location": {
+                "fqcn": "Acme\\Label",
+                "namespace": "Acme",
+                "relPath": "Label.zep"
+            },
+            "structure": {
+                "keyword": "class",
+                "isAbstract": false,
+                "isFinal": true
+            },
+            "description": "",
+            "imports": {
+                "uses": [],
+                "aliases": []
+            },
+            "relations": {
+                "extends": [],
+                "implements": [],
+                "traits": []
+            },
+            "members": {
+                "constants": [],
+                "properties": [
+                    {
+                        "name": "text",
+                        "visibility": "public",
+                        "isReadonly": true,
+                        "default": null,
+                        "varType": "string",
+                        "description": "",
+                        "shortcuts": []
+                    }
+                ],
+                "methods": [
+                    {
+                        "name": "__construct",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "text",
+                                "type": "string",
+                                "default": null
+                            }
+                        ],
+                        "returnType": null,
+                        "description": ""
+                    }
+                ]
+            }
+        },
+        "Acme\\Shape\\Circle": {
+            "version": 7,
+            "location": {
+                "fqcn": "Acme\\Shape\\Circle",
+                "namespace": "Acme\\Shape",
+                "relPath": "Shape/Circle.zep"
+            },
+            "structure": {
+                "keyword": "class",
+                "isAbstract": true,
+                "isFinal": false
+            },
+            "description": "A circle of a given radius, which\nmay carry a <label>.\n\nIts area is **pi** * r * r. Ask shapes@example.com for more.\n\n```php\n// @todo is part of the sample\n$circle = new Circle(2);\n\nif ($circle->area() > 12) {\n    echo $circle->label();\n}\n```\n\n@see ShapeInterface",
+            "imports": {
+                "uses": [
+                    "Acme\\Label",
+                    "InvalidArgumentException"
+                ],
+                "aliases": {
+                    "Label": "Acme\\Label",
+                    "Invalid": "InvalidArgumentException"
+                }
+            },
+            "relations": {
+                "extends": [],
+                "implements": [
+                    "\\Acme\\Shape\\ShapeInterface"
+                ],
+                "traits": [
+                    "\\Acme\\Shape\\HasLabel"
+                ]
+            },
+            "members": {
+                "constants": [
+                    {
+                        "name": "BUFFER",
+                        "default": "1024 * 8",
+                        "varType": "int",
+                        "description": ""
+                    },
+                    {
+                        "name": "COLOURS",
+                        "default": "[...]",
+                        "varType": "array",
+                        "description": ""
+                    },
+                    {
+                        "name": "FILL",
+                        "default": "1",
+                        "varType": "int",
+                        "description": ""
+                    },
+                    {
+                        "name": "NOTHING",
+                        "default": "null",
+                        "varType": "mixed",
+                        "description": ""
+                    },
+                    {
+                        "name": "STROKE",
+                        "default": "self::FILL << 1",
+                        "varType": "int",
+                        "description": ""
+                    },
+                    {
+                        "name": "UNIT",
+                        "default": "\"a \\\"unit\\\"\\n\"",
+                        "varType": "string",
+                        "description": "The unit, \"cm\" by default."
+                    }
+                ],
+                "properties": [
+                    {
+                        "name": "error",
+                        "visibility": "protected",
+                        "isReadonly": false,
+                        "default": null,
+                        "varType": "Invalid|resource|null",
+                        "description": "",
+                        "shortcuts": []
+                    },
+                    {
+                        "name": "labels",
+                        "visibility": "protected",
+                        "isReadonly": false,
+                        "default": null,
+                        "varType": "array<string, Label>|null",
+                        "description": "",
+                        "shortcuts": []
+                    },
+                    {
+                        "name": "options",
+                        "visibility": "public",
+                        "isReadonly": false,
+                        "default": "[...]",
+                        "varType": "array",
+                        "description": "",
+                        "shortcuts": []
+                    },
+                    {
+                        "name": "radius",
+                        "visibility": "protected",
+                        "isReadonly": false,
+                        "default": "1.5",
+                        "varType": "float",
+                        "description": "How far it reaches.",
+                        "shortcuts": [
+                            "get"
+                        ]
+                    },
+                    {
+                        "name": "shared",
+                        "visibility": "private",
+                        "isReadonly": false,
+                        "default": "null",
+                        "varType": "Label|null",
+                        "description": "",
+                        "shortcuts": []
+                    }
+                ],
+                "methods": [
+                    {
+                        "name": "__construct",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "radius",
+                                "type": "float",
+                                "default": null
+                            },
+                            {
+                                "name": "label",
+                                "type": "mixed",
+                                "default": "null"
+                            },
+                            {
+                                "name": "options",
+                                "type": "array",
+                                "default": "[]"
+                            },
+                            {
+                                "name": "unit",
+                                "type": "string",
+                                "default": "self::UNIT"
+                            }
+                        ],
+                        "returnType": null,
+                        "description": "Makes a circle."
+                    },
+                    {
+                        "name": "area",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [],
+                        "returnType": "float",
+                        "description": ""
+                    },
+                    {
+                        "name": "count",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [],
+                        "returnType": "int",
+                        "description": ""
+                    },
+                    {
+                        "name": "jsonSerialize",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [],
+                        "returnType": "mixed",
+                        "description": ""
+                    },
+                    {
+                        "name": "merge",
+                        "modifiers": [
+                            "final",
+                            "public",
+                            "static"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "shapes",
+                                "type": "mixed",
+                                "default": null
+                            }
+                        ],
+                        "returnType": "Circle[]|array",
+                        "description": ""
+                    },
+                    {
+                        "name": "find",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "label",
+                                "type": "Label",
+                                "default": null
+                            },
+                            {
+                                "name": "key",
+                                "type": "int|string|null",
+                                "default": "\"k\""
+                            }
+                        ],
+                        "returnType": null,
+                        "description": "Finds one."
+                    },
+                    {
+                        "name": "paint",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [
+                            {
+                                "name": "flags",
+                                "type": "int",
+                                "default": "self::FILL | self::STROKE"
+                            },
+                            {
+                                "name": "colour",
+                                "type": "mixed",
+                                "default": "self::COLOURS[\"edge\"] ?? \"a \\\"red\\\"\\n\""
+                            },
+                            {
+                                "name": "type",
+                                "type": "string",
+                                "default": "Label::class"
+                            },
+                            {
+                                "name": "width",
+                                "type": "int",
+                                "default": "(1 + 2) * 8"
+                            },
+                            {
+                                "name": "mode",
+                                "type": "int",
+                                "default": "\\ReflectionMethod::IS_STATIC | self::FILL"
+                            },
+                            {
+                                "name": "sizes",
+                                "type": "array",
+                                "default": "[...]"
+                            },
+                            {
+                                "name": "version",
+                                "type": "string",
+                                "default": "PHP_VERSION"
+                            }
+                        ],
+                        "returnType": "void",
+                        "description": ""
+                    },
+                    {
+                        "name": "grow",
+                        "modifiers": [
+                            "abstract",
+                            "protected"
+                        ],
+                        "visibility": "protected",
+                        "parameters": [
+                            {
+                                "name": "by",
+                                "type": "int",
+                                "default": "2"
+                            }
+                        ],
+                        "returnType": "static",
+                        "description": ""
+                    },
+                    {
+                        "name": "reset",
+                        "modifiers": [
+                            "protected"
+                        ],
+                        "visibility": "protected",
+                        "parameters": [],
+                        "returnType": "void",
+                        "description": ""
+                    }
+                ]
+            }
+        },
+        "Acme\\Shape\\HasLabel": {
+            "version": 7,
+            "location": {
+                "fqcn": "Acme\\Shape\\HasLabel",
+                "namespace": "Acme\\Shape",
+                "relPath": "Shape/HasLabel.zep"
+            },
+            "structure": {
+                "keyword": "trait",
+                "isAbstract": null,
+                "isFinal": null
+            },
+            "description": "Something with a label.",
+            "imports": {
+                "uses": [
+                    "Acme\\Label"
+                ],
+                "aliases": {
+                    "Text": "Acme\\Label"
+                }
+            },
+            "relations": {
+                "extends": [],
+                "implements": [],
+                "traits": []
+            },
+            "members": {
+                "constants": [
+                    {
+                        "name": "MAX_LABEL",
+                        "default": "80",
+                        "varType": "int",
+                        "description": ""
+                    }
+                ],
+                "properties": [
+                    {
+                        "name": "label",
+                        "visibility": "protected",
+                        "isReadonly": false,
+                        "default": "null",
+                        "varType": "Text|null",
+                        "description": "",
+                        "shortcuts": []
+                    }
+                ],
+                "methods": [
+                    {
+                        "name": "label",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [],
+                        "returnType": "Text|null",
+                        "description": ""
+                    }
+                ]
+            }
+        },
+        "Acme\\Shape\\ShapeInterface": {
+            "version": 7,
+            "location": {
+                "fqcn": "Acme\\Shape\\ShapeInterface",
+                "namespace": "Acme\\Shape",
+                "relPath": "Shape/ShapeInterface.zep"
+            },
+            "structure": {
+                "keyword": "interface",
+                "isAbstract": null,
+                "isFinal": null
+            },
+            "description": "",
+            "imports": {
+                "uses": [],
+                "aliases": []
+            },
+            "relations": {
+                "extends": [
+                    "\\Countable",
+                    "\\JsonSerializable"
+                ],
+                "implements": [],
+                "traits": []
+            },
+            "members": {
+                "constants": [],
+                "properties": [],
+                "methods": [
+                    {
+                        "name": "area",
+                        "modifiers": [
+                            "public"
+                        ],
+                        "visibility": "public",
+                        "parameters": [],
+                        "returnType": "float",
+                        "description": "The area, in square units."
+                    }
+                ]
+            }
+        }
+    }
+}

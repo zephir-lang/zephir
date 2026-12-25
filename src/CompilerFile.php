@@ -827,6 +827,14 @@ final class CompilerFile implements FileInterface
 
         foreach ($ir as $topStatement) {
             switch ($topStatement['type']) {
+                case 'namespace':
+                    /**
+                     * As in PHP, a comment above it, such as a licence, is
+                     * not the docblock of the class. See #1799.
+                     */
+                    $lastComment = null;
+                    break;
+
                 case 'class':
                     if ($class || $interface || $trait) {
                         throw new CompilerException(
@@ -1520,7 +1528,8 @@ final class CompilerFile implements FileInterface
     {
         $members = [];
 
-        foreach (explode('|', $annotation) as $type) {
+        // Text on the lines below is a description, whatever it holds.
+        foreach (explode('|', explode("\n", $annotation)[0]) as $type) {
             /**
              * A property docblock may include the variable name and
              * a description (`@var Type $name some text`); keep only

@@ -17,24 +17,34 @@ use Psr\Log\LoggerAwareTrait;
 use Psr\Log\NullLogger;
 use Zephir\Class\Definition\Definition;
 use Zephir\Documentation\File;
+use Zephir\Documentation\ModelBuilder;
 use Zephir\Documentation\NamespaceAccessor;
+use Zephir\Documentation\QuillDocument;
 use Zephir\Documentation\Theme;
 use Zephir\Exception\InvalidArgumentException;
 
+use function array_filter;
+use function array_map;
 use function array_merge;
 use function file_exists;
 use function file_get_contents;
+use function file_put_contents;
 use function getcwd;
+use function implode;
+use function in_array;
 use function is_array;
 use function is_dir;
 use function is_writable;
 use function json_decode;
 use function ksort;
 use function mkdir;
+use function preg_match;
 use function realpath;
 use function rtrim;
 use function sprintf;
 use function str_replace;
+use function str_starts_with;
+use function strtolower;
 use function trim;
 
 use const DIRECTORY_SEPARATOR;
@@ -45,6 +55,11 @@ use const DIRECTORY_SEPARATOR;
 class Documentation
 {
     use LoggerAwareTrait;
+
+    /**
+     * What `zephir api --format` writes.
+     */
+    public const FORMATS = ['html', 'json'];
 
     protected $baseUrl;
     /** @var CompilerFile[] */
@@ -58,6 +73,22 @@ class Documentation
     protected $theme;
     protected $themesDirectories;
 
+    /**
+     * The documented classes, by lower-case name.
+     *
+     * @var array<string, string>
+     */
+    private array $classNames = [];
+
+    private string $format;
+
+    private ModelBuilder $modelBuilder;
+
+    /**
+     * Theme options, from config.json and the command line.
+     */
+    private array $themeOptions = [];
+
     /** @var string|null */
     private $templatesPath;
 
@@ -68,19 +99,33 @@ class Documentation
      * @param Config         $config
      * @param string         $templatesPath
      * @param array          $options
+     * @param string         $sourceDir     the directory with the project's sources
      *
      * @throws ConfigException
      * @throws Exception
      */
-    public function __construct(array $classes, Config $config, $templatesPath, array $options)
-    {
+    public function __construct(
+        array $classes,
+        Config $config,
+        $templatesPath,
+        array $options,
+        private string $sourceDir
+    ) {
         ksort($classes);
 
         $this->config        = $config;
-        $this->classes       = $classes;
+        $this->modelBuilder  = new ModelBuilder($classes);
+        // A dependency's classes belong to its own extension.
+        $this->classes       = array_filter($classes, static fn ($file): bool => !$file->isExternal());
         $this->logger        = new NullLogger();
         $this->templatesPath = $templatesPath;
         $this->options       = $options;
+
+        foreach ($this->classes as $file) {
+            $name = $file->getClassDefinition()->getCompleteName();
+
+            $this->classNames[strtolower($name)] = $name;
+        }
 
         $this->initialize();
     }
@@ -90,13 +135,21 @@ class Documentation
      */
     public function build(): void
     {
+        if ('json' === $this->format) {
+            $this->buildJson();
+
+            return;
+        }
+
         foreach ($this->classes as $class) {
+            $model = $this->modelBuilder->build($class);
+
             // class files (class/ns1/n2/class.html)
-            $cfile = new File\ClassFile($class);
+            $cfile = new File\ClassFile($class, $model);
             $this->theme->drawFile($cfile);
 
             // class source file (source/ns1/n2/class.html)
-            $sfile = new File\SourceFile($class);
+            $sfile = new File\SourceFile($class, $model);
             $this->theme->drawFile($sfile);
         }
 
@@ -146,6 +199,15 @@ class Documentation
         }
 
         return '/class/' . trim(str_replace('\\', '/', $cname), '/') . '.html';
+    }
+
+    /**
+     * The name of a documented class as it is declared, whatever the case it
+     * is given in, or null for a class this documentation does not cover.
+     */
+    public function findClassName(string $name): ?string
+    {
+        return $this->classNames[strtolower($name)] ?? null;
     }
 
     /**
@@ -205,16 +267,26 @@ class Documentation
      */
     protected function initialize(): void
     {
-        $themeConfig = $this->config->get('theme', 'api');
-
-        if (!$themeConfig) {
-            throw new ConfigException('Theme configuration is not present');
+        $this->format = $this->options['format'] ?? $this->config->get('format', 'api') ?? 'html';
+        if (!in_array($this->format, self::FORMATS, true)) {
+            throw new ConfigException(
+                sprintf('Unknown API format "%s", use one of: %s', $this->format, implode(', ', self::FORMATS))
+            );
         }
 
-        $themeDir = $this->findThemeDirectory($themeConfig, $this->options['path']);
+        $themeConfig = $this->config->get('theme', 'api');
+        $isThemed    = 'json' !== $this->format;
 
-        if (!file_exists($themeDir)) {
-            throw new ConfigException('There is no theme named ' . $themeConfig['name']);
+        if ($isThemed) {
+            if (!$themeConfig) {
+                throw new ConfigException('Theme configuration is not present');
+            }
+
+            $themeDir = $this->findThemeDirectory($themeConfig, $this->options['path']);
+
+            if (!file_exists($themeDir)) {
+                throw new ConfigException('There is no theme named ' . $themeConfig['name']);
+            }
         }
 
         $outputDir = $this->findOutputDirectory($this->options['output']);
@@ -235,11 +307,49 @@ class Documentation
             throw new Exception("Can't write output directory $outputDir");
         }
 
-        $themeConfig['options'] = $this->prepareThemeOptions($themeConfig, $this->options['options']);
+        $this->themeOptions = $this->prepareThemeOptions($themeConfig ?: [], $this->options['options']);
 
-        $this->theme = new Theme($themeDir, $outputDir, $themeConfig, $this->config, $this);
+        if ($isThemed) {
+            $themeConfig['options'] = $this->themeOptions;
+
+            $this->theme = new Theme($themeDir, $outputDir, $themeConfig, $this->config, $this);
+        }
 
         $this->baseUrl = $this->options['url'];
+    }
+
+    /**
+     * Writes the whole API to one file, api.json.
+     *
+     * @throws Exception
+     */
+    private function buildJson(): void
+    {
+        $document = new QuillDocument(
+            array_map([$this->modelBuilder, 'build'], $this->classes),
+            str_replace('\\', '/', $this->sourceDir),
+            $this->repository()
+        );
+
+        $path = $this->outputDirectory . '/api.json';
+        if (false === file_put_contents($path, $document->toJson())) {
+            throw new Exception("Can't write $path");
+        }
+    }
+
+    /**
+     * The GitHub repository the `github` theme option links to, such as
+     * `phalcon/cphalcon`, or the name of the extension.
+     */
+    private function repository(): string
+    {
+        $isRepository = preg_match(
+            '#github\.com[/:]([^/]+/[^/]+?)(?:\.git)?/*$#',
+            (string) ($this->themeOptions['github'] ?? ''),
+            $matches
+        );
+
+        return $isRepository ? $matches[1] : ($this->config->get('name') ?: $this->config->get('namespace'));
     }
 
     /**
@@ -359,9 +469,9 @@ class Documentation
         }
 
         if (is_array($parsedOptions)) {
-            $options = array_merge($themeConfig['options'], $parsedOptions);
+            $options = array_merge($themeConfig['options'] ?? [], $parsedOptions);
         } else {
-            $options = $themeConfig['options'];
+            $options = $themeConfig['options'] ?? [];
         }
 
         return $options;

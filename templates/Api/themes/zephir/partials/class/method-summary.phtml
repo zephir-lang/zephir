@@ -1,42 +1,12 @@
 <?php
 /**
- * @var string $classNamespace
  * @var \Zephir\Class\Method\Method $method
+ * @var \Zephir\Documentation\Model\ClassModel $class
  */
 
-$allTypes = [];
-
-foreach ($method->getReturnClassTypes() as $c) {
-    if ('\\' == $c[0]) {
-        $allTypes[] = substr($c,1);
-        continue;
-    }
-
-    $aliasManager = $method->getClassDefinition()->getAliasManager();
-
-    $returnClassType = "{$classNamespace}\\{$c}";
-    if ($aliasManager->isAlias($c)) {
-        $returnClassType = '\\'.$aliasManager->getAlias($c);
-    }
-
-    $allTypes[] = sprintf(
-        '<a href="%s">%s</a>',
-        $this->url(Zephir\Documentation::classUrl($returnClassType)),
-        $returnClassType
-    );
-}
-
-$types = $method->getReturnTypes();
-
-if ($types && count($types)>0 ) {
-    foreach ($types as $type) {
-        if ($type && isset($type['data-type'])) {
-            $allTypes[] =  $type['data-type'];
-        }
-    }
-}
-
-$docblock = $method->getParsedDocblock();
+$doc        = $class->methods[strtolower($method->getName())];
+$summary    = $doc->docblock->getSummary();
+$returnType = $this->type($doc->returnType, $doc->docReturnType);
 ?>
 
 <li class="class-method clearfix">
@@ -48,19 +18,17 @@ $docblock = $method->getParsedDocblock();
                 <a href="#method-details-<?= $method->getName() ?>"><?= $method->getName() ?></a><!--
             --></span><!--
             -->(<?= $this->partial('partials/class/method-summary-params.phtml') ?>)<!--
-            --><span class="method-return">
+            --><?php if ('' !== $returnType): ?><span class="method-return">
                 <strong>:</strong>
-                <?php if (!empty($allTypes)):?>
-                    <?php echo join(' | ', $allTypes); ?>
-                <?php else: ?>
-                    void
-                <?php endif; ?>
-            </span>
+                <?= $returnType ?>
+
+            </span><?php endif; ?>
+
         </div>
-        <?php if ($docblock): ?>
+        <?php if ('' !== $summary): ?>
             <div class="method-doc">
                 <div class="summary-text">
-                    <?php echo $docblock->getSummary(); ?>
+                    <?php echo $this->escape($summary); ?>
                 </div>
             </div>
         <?php endif; ?>

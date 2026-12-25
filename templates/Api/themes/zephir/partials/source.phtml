@@ -5,6 +5,7 @@
  * @var array $namespacePieces
  * @var \Zephir\Class\Definition\Definition $classDefinition
  * @var Zephir\CompilerFile $compilerFile
+ * @var \Zephir\Documentation\Model\ClassModel $class
  */
 
 $items = [
@@ -23,7 +24,7 @@ $items = [
 
         <?php if ($this->themeOption('github')): ?>
         <a class="zep-button"
-           href="<?= rtrim($this->themeOption('github'), '/') . '/tree/master/' . $compilerFile->getFilePath() ?>">
+           href="<?= rtrim($this->themeOption('github'), '/') . '/tree/master/' . $class->file ?>">
             Github
         </a>
         <?php endif; ?>

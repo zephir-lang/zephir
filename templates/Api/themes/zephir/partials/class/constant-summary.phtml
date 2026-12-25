@@ -1,0 +1,23 @@
+<?php
+/**
+ * @var \Zephir\Documentation\Model\ConstantModel $constant
+ */
+?>
+
+<li class="class-method clearfix">
+    <div class="method-summary">
+        <div class="method-signature">
+            <span class="keyword">const</span>
+            <span class="method-name"><?= $constant->name ?></span> = <?= $this->escape($constant->value->code) ?>
+
+        </div>
+        <?php if ('' !== $constant->description): ?>
+            <div class="method-doc">
+                <div class="summary-text">
+                    <?= $this->docText($constant->description) ?>
+
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
+</li>

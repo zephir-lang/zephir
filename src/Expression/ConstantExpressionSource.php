@@ -68,9 +68,10 @@ final class ConstantExpressionSource
     private const OFFSET_PRECEDENCE  = 260;
 
     /**
-     * @param Closure(string): string $className spells a class name of the source
+     * @param Closure(string): string      $className spells a class name of the source
+     * @param Closure(string): string|null $string    spells a string, given with the escapes of the source
      */
-    public function __construct(private Closure $className)
+    public function __construct(private Closure $className, private ?Closure $string = null)
     {
     }
 
@@ -138,7 +139,9 @@ final class ConstantExpressionSource
             case 'string':
             case 'istring':
             case 'char':
-                return var_export(Name::decodeSource((string) $node['value']), true);
+                return null === $this->string
+                    ? var_export(Name::decodeSource((string) $node['value']), true)
+                    : ($this->string)((string) $node['value']);
 
             case 'null':
                 return 'null';
