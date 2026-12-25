@@ -20,6 +20,7 @@ use Zephir\Types\Types;
 use function array_keys;
 use function array_merge;
 use function array_unique;
+use function ltrim;
 use function preg_match;
 use function str_replace;
 use function trim;
@@ -212,7 +213,7 @@ class MethodDocBlock extends DocBlock
         if ($returnClassTypes) {
             foreach ($returnClassTypes as $key => $returnClassType) {
                 if ($this->aliasManager->isAlias($returnClassType)) {
-                    $returnClassTypes[$key] = '\\' . $this->aliasManager->getAlias($returnClassType);
+                    $returnClassTypes[$key] = '\\' . ltrim($this->aliasManager->getAlias($returnClassType), '\\');
                 }
             }
 
@@ -237,7 +238,7 @@ class MethodDocBlock extends DocBlock
                     $type = $key;
 
                     if ($this->aliasManager->isAlias($type)) {
-                        $type = '\\' . $this->aliasManager->getAlias($type);
+                        $type = '\\' . ltrim($this->aliasManager->getAlias($type), '\\');
                     }
 
                     $return[$key]              = $type . '[]';
@@ -313,7 +314,7 @@ class MethodDocBlock extends DocBlock
                 }
             } elseif (isset($parameter['cast'])) {
                 if ($aliasManager->isAlias($parameter['cast']['value'])) {
-                    $type = '\\' . $aliasManager->getAlias($parameter['cast']['value']);
+                    $type = '\\' . ltrim($aliasManager->getAlias($parameter['cast']['value']), '\\');
                 } else {
                     $type = $parameter['cast']['value'];
                 }

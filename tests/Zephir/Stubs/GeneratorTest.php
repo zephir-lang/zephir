@@ -381,6 +381,50 @@ class GeneratorTest extends TestCase
         $this->assertStringNotContainsString('@param string $many', $actual);
     }
 
+    public function testShouldBuildParameterImportedFromTheGlobalNamespace(): void
+    {
+        $methodParamsDefinition = [
+            [
+                'type'      => 'parameter',
+                'name'      => 'bar',
+                'const'     => 0,
+                'data-type' => 'variable',
+                'cast'      => [
+                    'type'  => 'variable',
+                    'value' => 'Bar',
+                ],
+            ],
+            [
+                'type'       => 'parameter',
+                'name'       => 'either',
+                'const'      => 0,
+                'data-type'  => 'variable',
+                'data-types' => [
+                    ['cast' => ['type' => 'variable', 'value' => 'Bar']],
+                    ['data-type' => 'null'],
+                ],
+            ],
+        ];
+
+        $aliasManager = new AliasManager();
+        $aliasManager->add(['aliases' => [['name' => '\\Foo\\Bar']]]);
+        $this->classDefinition->setAliasManager($aliasManager);
+
+        $method = new Method(
+            $this->classDefinition,
+            ['public'],
+            'take',
+            new Parameters($methodParamsDefinition)
+        );
+
+        $buildMethod = $this->getMethod('buildMethod');
+        $actual      = $buildMethod->invokeArgs($this->testClass, [$method, false, '    ']);
+
+        $this->assertStringContainsString('public function take(\\Foo\\Bar $bar, \\Foo\\Bar|null $either)', $actual);
+        $this->assertStringContainsString('@param \\Foo\\Bar $bar', $actual);
+        $this->assertStringNotContainsString('\\\\Foo', $actual);
+    }
+
     /**
      * @see https://github.com/zephir-lang/zephir/issues/609
      */

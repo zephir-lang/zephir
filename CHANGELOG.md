@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Fixed
+- Fixed stubs printing `\\Foo\Bar` for a class imported with `use \Foo\Bar;`
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

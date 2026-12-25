@@ -31,6 +31,7 @@ use function implode;
 use function in_array;
 use function is_dir;
 use function key;
+use function ltrim;
 use function mkdir;
 use function preg_match;
 use function realpath;
@@ -313,7 +314,7 @@ class Generator
                     }
                 } elseif (isset($parameter['cast'])) {
                     if ($aliasManager->isAlias($parameter['cast']['value'])) {
-                        $cast = '\\' . $aliasManager->getAlias($parameter['cast']['value']);
+                        $cast = '\\' . ltrim($aliasManager->getAlias($parameter['cast']['value']), '\\');
                     } else {
                         $cast = $parameter['cast']['value'];
                     }
@@ -463,7 +464,7 @@ class Generator
         } elseif (isset($original['cast'])) {
             $aliasManager = $property->getClassDefinition()->getAliasManager();
             $cast         = $aliasManager->isAlias($original['cast']['value'])
-                ? '\\' . $aliasManager->getAlias($original['cast']['value'])
+                ? '\\' . ltrim($aliasManager->getAlias($original['cast']['value']), '\\')
                 : $original['cast']['value'];
             $typePrefix   = ($nullable ? '?' : '') . $cast . ' ';
         } elseif (isset($original['data-type']) && 'array' === $original['data-type']) {
