@@ -652,10 +652,23 @@ class StaticTypeInference
                     }
                     break;
 
-                case 'try-catch':
                 case 'loop':
                     if (isset($statement['statements'])) {
                         $this->passStatementBlock($statement['statements']);
+                    }
+                    break;
+
+                case 'try-catch':
+                    if (isset($statement['statements'])) {
+                        $this->passStatementBlock($statement['statements']);
+                    }
+                    foreach ($statement['catches'] ?? [] as $catch) {
+                        if (isset($catch['variable'])) {
+                            $this->markVariable($catch['variable']['value'], 'undefined');
+                        }
+                        if (isset($catch['statements'])) {
+                            $this->passStatementBlock($catch['statements']);
+                        }
                     }
                     break;
 

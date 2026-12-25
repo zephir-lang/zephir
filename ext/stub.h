@@ -254,6 +254,7 @@
 #include "stub/issue2892.zep.h"
 #include "stub/issue2921.zep.h"
 #include "stub/issue2921locals.zep.h"
+#include "stub/issue2924.zep.h"
 #include "stub/issue609.zep.h"
 #include "stub/issue609binding.zep.h"
 #include "stub/issue609holder.zep.h"
@@ -520,5 +521,6 @@
 #include "stub/113__closure.zep.h"
 #include "stub/114__closure.zep.h"
 #include "stub/115__closure.zep.h"
+#include "stub/116__closure.zep.h"
 
 #endif
