@@ -16,6 +16,7 @@ namespace Zephir\Stubs;
 use Zephir\AliasManager;
 
 use function implode;
+use function ltrim;
 
 /**
  * Shared Zephir->PHP type rendering used by the stub generator and its
@@ -57,7 +58,7 @@ trait TypeRenderer
     {
         if (isset($node['cast'])) {
             return $aliasManager->isAlias($node['cast']['value'])
-                ? '\\' . $aliasManager->getAlias($node['cast']['value'])
+                ? '\\' . ltrim($aliasManager->getAlias($node['cast']['value']), '\\')
                 : $node['cast']['value'];
         }
 
