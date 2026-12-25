@@ -65,6 +65,24 @@ final class RequiresTest extends TestCase
     }
 
     /**
+     * The template binds its variables to those of this method, and what they
+     * held after that was never released.
+     *
+     * @issue https://github.com/zephir-lang/zephir/issues/2936
+     */
+    public function testShouldReleaseVariablesNamedLikeThoseOfTheCaller(): void
+    {
+        $a        = new \ArrayObject();
+        $released = \WeakReference::create($a);
+
+        $this->assertSame($a, $this->test->renderTemplate(__DIR__.'/../fixtures/template.php', ['a' => $a]));
+        $this->assertInstanceOf(\ArrayObject::class, $a);
+
+        unset($a);
+        $this->assertNull($released->get());
+    }
+
+    /**
      * @issue https://github.com/zephir-lang/zephir/issues/1713
      */
     public function testShouldRequirePhar(): void
