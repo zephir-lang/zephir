@@ -15,6 +15,11 @@ if test "$PHP_%PROJECT_UPPER%" = "yes"; then
 	for dir in "%PROJECT_BUILD_DIRS%"; do
 		PHP_ADD_BUILD_DIR([$ext_builddir/$dir])
 	done
+
+	dnl Every Zephir extension carries its own copy of the kernel. PHP 8.5 and
+	dnl later load extensions without RTLD_DEEPBIND, so a build that exports its
+	dnl symbols would call the kernel of the Zephir extension loaded first.
+	AS_CASE([$host_alias], [*linux*], [%PROJECT_UPPER%_SHARED_LIBADD="$%PROJECT_UPPER%_SHARED_LIBADD -Wl,-Bsymbolic"])
 	PHP_SUBST(%PROJECT_UPPER%_SHARED_LIBADD)
 
 	old_CPPFLAGS=$CPPFLAGS
