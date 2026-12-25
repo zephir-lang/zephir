@@ -17,16 +17,28 @@ use Zephir\StatementsBlock;
 
 use function count;
 use function in_array;
+use function is_array;
+use function is_string;
 
 /**
  * In 'if'/'else' statements sometimes dynamical variables are initialized in every branch
- * Same case in 'switch' statements
+ *
+ * The caller resets such a variable once, before the statement, so a branch
+ * must not read the value the variable had: neither before it assigns the
+ * variable nor in the assigned expression, as `let x = x . "a";` does.
  */
 class SkipVariantInit
 {
     protected array $branches = [];
 
     protected array $variablesToSkip = [];
+
+    /**
+     * Variables the current branch has read so far, by name.
+     *
+     * @var array<string, true>
+     */
+    private array $read = [];
 
     /**
      * Returns a list of variables that are initialized in every analyzed branch.
@@ -75,6 +87,7 @@ class SkipVariantInit
             'array-access',
             'property-access',
             'static-property-access',
+            'coalesce',
             'fcall',
             'mcall',
             'scall',
@@ -82,6 +95,12 @@ class SkipVariantInit
 
         foreach ($statement['assignments'] as $assignment) {
             if ($assignment['assign-type'] !== 'variable' || $assignment['operator'] !== 'assign') {
+                $this->collectReads($assignment);
+                continue;
+            }
+
+            $this->collectReads($assignment['expr']);
+            if (isset($this->read[$assignment['variable']])) {
                 continue;
             }
 
@@ -95,6 +114,8 @@ class SkipVariantInit
 
     public function passStatementBlock($branchNumber, array $statements): void
     {
+        $this->read = [];
+
         foreach ($statements as $statement) {
             if (!isset($statement['type'])) {
                 continue;
@@ -102,12 +123,41 @@ class SkipVariantInit
 
             if ($statement['type'] === 'let') {
                 $this->passLetStatement($branchNumber, $statement);
+                continue;
             }
+
+            $this->collectReads($statement);
         }
     }
 
     public function setVariablesToSkip(int $branchNumber, array $variablesToSkip): void
     {
         $this->variablesToSkip[$branchNumber] = $variablesToSkip;
+    }
+
+    /**
+     * Records every variable the node names: a value, the target of a nested
+     * assignment or a closure's capture. The member of `o->name` or `X::name`
+     * is a `variable` node too, but names no variable.
+     */
+    private function collectReads(array $node): void
+    {
+        $type = $node['type'] ?? null;
+        if (in_array($type, ['property-access', 'static-property-access', 'static-constant-access'], true)) {
+            unset($node['right']);
+        }
+
+        $names = ['variable' === $type ? $node['value'] ?? null : null, $node['variable'] ?? null, $node['name'] ?? null];
+        foreach ($names as $name) {
+            if (is_string($name)) {
+                $this->read[$name] = true;
+            }
+        }
+
+        foreach ($node as $child) {
+            if (is_array($child)) {
+                $this->collectReads($child);
+            }
+        }
     }
 }

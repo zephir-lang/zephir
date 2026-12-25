@@ -593,6 +593,8 @@ int zephir_fetch_parameters_variadic(int num_args, int required_args, int option
 	} \
 } while(0)
 
+zend_result zephir_default_value(zval *result, const char *code, zend_class_entry *scope, uint32_t type, uint32_t arg_num);
+
 /**
  * A string owned by the module for the life of the process: persistent,
  * hashed, and marked interned so that nothing addrefs or releases it, also

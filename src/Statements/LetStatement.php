@@ -21,8 +21,11 @@ use Zephir\Exception\CompilerException;
 use Zephir\Expression;
 use Zephir\Expression\Builder\Operators\AssignVariableOperator;
 use Zephir\Expression\Builder\Operators\BinaryOperator;
+use Zephir\Operators\Other\CoalesceOperator;
 use Zephir\Statements\Let\ArrayIndexOperator;
 use Zephir\Statements\Let\AssignmentFactory;
+use Zephir\Statements\Let\ExportSymbol;
+use Zephir\Statements\Let\ExportSymbolString;
 use Zephir\Statements\Let\PropertyOperator;
 use Zephir\Variable\Variable;
 
@@ -91,6 +94,11 @@ class LetStatement extends StatementAbstract
     {
         $readDetector = new ReadDetector();
         foreach ($this->statement['assignments'] as $assignment) {
+            if (AssignVariableOperator::OPERATOR_COALESCE === ($assignment['operator'] ?? null)) {
+                $this->assignIfNull($assignment, $compilationContext);
+                continue;
+            }
+
             /**
              * Nested object-property assignments such as `let a->b->c = expr;`
              * are represented by the parser with a `property-access` assign-type
@@ -207,7 +215,151 @@ class LetStatement extends StatementAbstract
                 $compilationContext,
                 $readDetector
             );
+
+            /**
+             * The temporary `a ?? b` was built in would keep an array shared,
+             * and the next write into the target would copy it.
+             */
+            if ('coalesce' === ($assignment['expr']['type'] ?? null)) {
+                $this->releaseTemporary(
+                    $compilationContext->symbolTable->getVariable($resolvedExpr->getCode()),
+                    $compilationContext
+                );
+            }
         }
+    }
+
+    /**
+     * `let target ??= e`, as zend_compile_assign_coalesce() compiles it: the
+     * target is read once, silently, and `target = e` runs only when that
+     * gives null. An index is evaluated once for both.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     *
+     * @see https://github.com/zephir-lang/zephir/issues/1824
+     */
+    private function assignIfNull(array $assignment, CompilationContext $compilationContext): void
+    {
+        foreach ($assignment['index-expr'] ?? [] as $position => $indexExpr) {
+            if (!in_array($indexExpr['type'], self::IN_PLACE_EXPRESSIONS, true)) {
+                $assignment['index-expr'][$position] = $this->evaluatedIndex($indexExpr, $compilationContext);
+            }
+        }
+
+        if ('variable-dynamic-object-property' === $assignment['assign-type']) {
+            $assignment['property'] = $this->propertyNameOnce($assignment, $compilationContext);
+        }
+
+        $coalesce = new CoalesceOperator();
+        $current  = $this->currentValue($assignment, $coalesce, $compilationContext);
+
+        $assignment['operator'] = AssignVariableOperator::OPERATOR_ASSIGN;
+
+        $ifStatement = new IfStatement([
+            'type'       => 'if',
+            'expr'       => $coalesce->isNull($current->getName(), $assignment),
+            'statements' => [
+                $this->astNode($assignment, ['type' => 'let', 'assignments' => [$assignment]]),
+            ],
+        ]);
+        $ifStatement->compile($compilationContext);
+
+        if ($current->isTemporal()) {
+            $this->releaseTemporary($current, $compilationContext);
+        }
+    }
+
+    /**
+     * The variable to test for null: the target itself when it is a local
+     * that can hold null, otherwise a temporary with the value it has.
+     *
+     * @throws Exception
+     * @throws ReflectionException
+     */
+    private function currentValue(
+        array $assignment,
+        CoalesceOperator $coalesce,
+        CompilationContext $compilationContext
+    ): Variable {
+        $symbolTable = $compilationContext->symbolTable;
+
+        if ('variable' === $assignment['assign-type']) {
+            $variable = $symbolTable->getVariableForRead($assignment['variable'], $compilationContext, $assignment);
+            if (in_array($variable->getType(), ['variable', 'mixed'], true)) {
+                return $variable;
+            }
+        }
+
+        $exportSymbol = match ($assignment['assign-type']) {
+            'dynamic-variable'        => new ExportSymbol(),
+            'dynamic-variable-string' => new ExportSymbolString(),
+            default                   => null,
+        };
+        if (null === $exportSymbol) {
+            return $coalesce->readSilently($this->targetExpression($assignment), $compilationContext);
+        }
+
+        $temp = $symbolTable->getTempVariableForObserve('variable', $compilationContext);
+        $exportSymbol->read(
+            $temp,
+            'dynamic-variable' === $assignment['assign-type']
+                ? $symbolTable->getVariableForRead($assignment['variable'], $compilationContext, $assignment)
+                : null,
+            $compilationContext,
+            $assignment
+        );
+
+        return $temp;
+    }
+
+    /**
+     * The expression that reads the target of an assignment.
+     *
+     * @throws CompilerException
+     */
+    private function targetExpression(array $assignment): array
+    {
+        $node = fn (string $type, array $left, array $right): array => $this->astNode(
+            $assignment,
+            ['type' => $type, 'left' => $left, 'right' => $right]
+        );
+        $name = fn (string $key, string $type = 'variable'): array => $this->astNode(
+            $assignment,
+            ['type' => $type, 'value' => $assignment[$key]]
+        );
+
+        $target = match ($assignment['assign-type']) {
+            'variable',
+            'array-index'                      => $name('variable'),
+            'object-property',
+            'object-property-array-index'      => $node('property-access', $name('variable'), $name('property')),
+            'variable-dynamic-object-property' => $node('property-dynamic-access', $name('variable'), $name('property')),
+            'string-dynamic-object-property'   => $node(
+                'property-string-access',
+                $name('variable'),
+                $name('property', 'string')
+            ),
+            'property-access'                  => $node('property-access', $assignment['left'], $name('property')),
+            'static-property',
+            'static-property-array-index'      => $node('static-property-access', $name('variable'), $name('property')),
+            default                            => throw new CompilerException('Cannot use [] for reading', $assignment),
+        };
+
+        foreach ($assignment['index-expr'] ?? [] as $index) {
+            $target = $node('array-access', $target, $index);
+        }
+
+        return $target;
+    }
+
+    /**
+     * Drops the value of a temporary nothing reads any more.
+     */
+    private function releaseTemporary(Variable $temp, CompilationContext $compilationContext): void
+    {
+        $temp->initVariant($compilationContext);
+        $temp->setIdle(true);
     }
 
     /**

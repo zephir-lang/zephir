@@ -6,7 +6,7 @@ ZEPHIR_INIT_CLASS(stub_91__closure);
 PHP_METHOD(stub_91__closure, __invoke);
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_91__closure___invoke, 0, 0, 1)
-	ZEND_ARG_INFO(0, value)
+	ZEND_ARG_INFO(0, y)
 ZEND_END_ARG_INFO()
 
 ZEPHIR_INIT_FUNCS(stub_91__closure_method_entry) {

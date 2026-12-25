@@ -29,6 +29,7 @@ zend_class_entry *stub_issue2165_issueextendinterface_ce;
 zend_class_entry *stub_issue2635_outer_ce;
 zend_class_entry *stub_interfaces_interfaceint_ce;
 zend_class_entry *stub_interfaces_interfaceintsignature_ce;
+zend_class_entry *stub_issue1824interface_ce;
 zend_class_entry *stub_issue2165_issueinterface_ce;
 zend_class_entry *stub_methodinterface_ce;
 zend_class_entry *stub_oo_scopes_scopetesterinterface_ce;
@@ -39,6 +40,7 @@ zend_class_entry *stub_diinterface_ce;
 zend_class_entry *stub_extendedinterface_ce;
 zend_class_entry *stub_integration_psr_http_message_messageinterfaceex_ce;
 zend_class_entry *stub_interfaces_interfacestaticmethod_ce;
+zend_class_entry *stub_issue1824trait_ce;
 zend_class_entry *stub_issue2796trait_ce;
 zend_class_entry *stub_issue822trait_ce;
 zend_class_entry *stub_issue941trait_ce;
@@ -57,6 +59,7 @@ zend_class_entry *stub_globals_session_base_ce;
 zend_class_entry *stub_invokes_abstractinvoker_ce;
 zend_class_entry *stub_invokes_abstractinvokercomplex_ce;
 zend_class_entry *stub_issue1628abstract_ce;
+zend_class_entry *stub_issue1824base_ce;
 zend_class_entry *stub_issue2324_ce;
 zend_class_entry *stub_issue2505_ce;
 zend_class_entry *stub_issue2537_ce;
@@ -74,6 +77,10 @@ zend_class_entry *stub_properties_publicproperties_ce;
 zend_class_entry *stub_propertycache_ce;
 zend_class_entry *stub_0__closure_ce;
 zend_class_entry *stub_100__closure_ce;
+zend_class_entry *stub_101__closure_ce;
+zend_class_entry *stub_102__closure_ce;
+zend_class_entry *stub_103__closure_ce;
+zend_class_entry *stub_104__closure_ce;
 zend_class_entry *stub_10__closure_ce;
 zend_class_entry *stub_11__closure_ce;
 zend_class_entry *stub_12__closure_ce;
@@ -265,6 +272,10 @@ zend_class_entry *stub_issue1634_ce;
 zend_class_entry *stub_issue1704_ce;
 zend_class_entry *stub_issue1706_ce;
 zend_class_entry *stub_issue1790_ce;
+zend_class_entry *stub_issue1824_ce;
+zend_class_entry *stub_issue1824assign_ce;
+zend_class_entry *stub_issue1824defaults_ce;
+zend_class_entry *stub_issue1824related_ce;
 zend_class_entry *stub_issue2030_ce;
 zend_class_entry *stub_issue2061_ce;
 zend_class_entry *stub_issue2063_ce;
@@ -536,6 +547,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue2635_Outer);
 	ZEPHIR_INIT(Stub_Interfaces_InterfaceInt);
 	ZEPHIR_INIT(Stub_Interfaces_InterfaceIntSignature);
+	ZEPHIR_INIT(Stub_Issue1824Interface);
 	ZEPHIR_INIT(Stub_Issue2165_IssueInterface);
 	ZEPHIR_INIT(Stub_MethodInterface);
 	ZEPHIR_INIT(Stub_OoImpl_ZBeginning);
@@ -546,6 +558,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_ExtendedInterface);
 	ZEPHIR_INIT(Stub_Integration_Psr_Http_Message_MessageInterfaceEx);
 	ZEPHIR_INIT(Stub_Interfaces_InterfaceStaticMethod);
+	ZEPHIR_INIT(Stub_Issue1824Trait);
 	ZEPHIR_INIT(Stub_Issue2796Trait);
 	ZEPHIR_INIT(Stub_Issue822Trait);
 	ZEPHIR_INIT(Stub_Issue941Trait);
@@ -564,6 +577,7 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Invokes_AbstractInvoker);
 	ZEPHIR_INIT(Stub_Invokes_AbstractInvokerComplex);
 	ZEPHIR_INIT(Stub_Issue1628Abstract);
+	ZEPHIR_INIT(Stub_Issue1824Base);
 	ZEPHIR_INIT(Stub_Issue2324);
 	ZEPHIR_INIT(Stub_Issue2505);
 	ZEPHIR_INIT(Stub_Issue2537);
@@ -671,6 +685,10 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue1704);
 	ZEPHIR_INIT(Stub_Issue1706);
 	ZEPHIR_INIT(Stub_Issue1790);
+	ZEPHIR_INIT(Stub_Issue1824);
+	ZEPHIR_INIT(Stub_Issue1824Assign);
+	ZEPHIR_INIT(Stub_Issue1824Defaults);
+	ZEPHIR_INIT(Stub_Issue1824Related);
 	ZEPHIR_INIT(Stub_Issue2030);
 	ZEPHIR_INIT(Stub_Issue2061);
 	ZEPHIR_INIT(Stub_Issue2063);
@@ -913,6 +931,10 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Vars);
 	ZEPHIR_INIT(stub_0__closure);
 	ZEPHIR_INIT(stub_100__closure);
+	ZEPHIR_INIT(stub_101__closure);
+	ZEPHIR_INIT(stub_102__closure);
+	ZEPHIR_INIT(stub_103__closure);
+	ZEPHIR_INIT(stub_104__closure);
 	ZEPHIR_INIT(stub_10__closure);
 	ZEPHIR_INIT(stub_11__closure);
 	ZEPHIR_INIT(stub_12__closure);
@@ -1104,6 +1126,9 @@ static void php_zephir_init_module_globals(zend_stub_globals *stub_globals)
 }
 
 void zephir_init_static_properties_Stub_Issue1629();
+void zephir_init_static_properties_Stub_Issue1824();
+void zephir_init_static_properties_Stub_Issue1824Assign();
+void zephir_init_static_properties_Stub_Issue1824Related();
 void zephir_init_static_properties_Stub_Issue2691();
 void zephir_init_static_properties_Stub_Issue2705();
 void zephir_init_static_properties_Stub_Issue2706();
@@ -1127,6 +1152,9 @@ static PHP_RINIT_FUNCTION(stub)
 	zephir_initialize_memory(stub_globals_ptr);
 
 		zephir_init_static_properties_Stub_Issue1629();
+		zephir_init_static_properties_Stub_Issue1824();
+		zephir_init_static_properties_Stub_Issue1824Assign();
+		zephir_init_static_properties_Stub_Issue1824Related();
 		zephir_init_static_properties_Stub_Issue2691();
 		zephir_init_static_properties_Stub_Issue2705();
 		zephir_init_static_properties_Stub_Issue2706();
@@ -1232,6 +1260,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_f_stub_test_call_object_hint, 0,
 	ZEND_ARG_OBJ_INFO(0, a, Stub\\Oo\\PropertyAccess, 0)
 ZEND_END_ARG_INFO()
 
+PHP_FUNCTION(f_Stub_issue1824_defaults);
+ZEND_BEGIN_ARG_INFO_EX(arginfo_f_stub_issue1824_defaults, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, p, IS_LONG, 0, "3")
+	ZEND_ARG_INFO_WITH_DEFAULT_VALUE(0, q, "PHP_VERSION_ID")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, n, IS_STRING, 0, "'in Stub\\\\issue1824_defaults'")
+	ZEND_ARG_INFO_WITH_DEFAULT_VALUE(0, z, "9")
+ZEND_END_ARG_INFO()
+
 PHP_FUNCTION(f_Stub_issue2784_read);
 ZEND_BEGIN_ARG_INFO_EX(arginfo_f_stub_issue2784_read, 0, 0, 1)
 	ZEND_ARG_INFO(0, o)
@@ -1277,6 +1313,7 @@ ZEND_NS_NAMED_FE("Stub", zephir_namespaced_method_test, ZEND_FN(f_Stub_zephir_na
 ZEND_NS_NAMED_FE("Stub", test_call_relative_object_hint, ZEND_FN(f_Stub_test_call_relative_object_hint), arginfo_f_stub_test_call_relative_object_hint)
 ZEND_NS_NAMED_FE("Stub", zephir_namespaced_method_with_type_casting, ZEND_FN(f_Stub_zephir_namespaced_method_with_type_casting), arginfo_f_stub_zephir_namespaced_method_with_type_casting)
 ZEND_NS_NAMED_FE("Stub", test_call_object_hint, ZEND_FN(f_Stub_test_call_object_hint), arginfo_f_stub_test_call_object_hint)
+ZEND_NS_NAMED_FE("Stub", issue1824_defaults, ZEND_FN(f_Stub_issue1824_defaults), arginfo_f_stub_issue1824_defaults)
 ZEND_NS_NAMED_FE("Stub", issue2784_read, ZEND_FN(f_Stub_issue2784_read), arginfo_f_stub_issue2784_read)
 ZEND_NS_NAMED_FE("Stub", issue2784_write, ZEND_FN(f_Stub_issue2784_write), arginfo_f_stub_issue2784_write)
 ZEND_NS_NAMED_FE("Stub", issue2784_unset, ZEND_FN(f_Stub_issue2784_unset), arginfo_f_stub_issue2784_unset)

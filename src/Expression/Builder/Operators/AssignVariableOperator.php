@@ -38,6 +38,9 @@ class AssignVariableOperator extends AbstractOperator
     // %=
     public const OPERATOR_BITWISE_XOR = 'bitwise-xor-assign';
 
+    // ??=
+    public const OPERATOR_COALESCE = 'coalesce-assign';
+
     // &=
     public const OPERATOR_CONCAT = 'concat-assign';
 

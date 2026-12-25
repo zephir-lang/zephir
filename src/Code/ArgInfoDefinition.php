@@ -18,16 +18,14 @@ use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
 use Zephir\CompilationContext;
 use Zephir\Exception;
-use Zephir\Expression\ConstantExpressionEvaluator;
-use Zephir\Expression\StaticConstantAccess;
 use Zephir\Name;
+use Zephir\Operators\AbstractOperator;
 
 use function addcslashes;
 use function array_key_exists;
 use function array_merge;
 use function count;
 use function implode;
-use function in_array;
 use function is_array;
 use function key;
 use function sprintf;
@@ -105,7 +103,7 @@ class ArgInfoDefinition
         }
 
         if ($this->hasParameters()) {
-            $this->renderEnd();
+            $this->renderEnd($this->parameters->getParameters());
 
             $this->codePrinter->output('ZEND_END_ARG_INFO()');
             $this->codePrinter->outputBlankLine();
@@ -179,11 +177,26 @@ class ArgInfoDefinition
         return $parameter['reference'] ?? 0;
     }
 
-    private function renderEnd(): void
+    private function renderEnd(array $parameters): void
     {
         $flag = $this->richFormat ? '1' : '0';
 
-        foreach ($this->parameters->getParameters() as $parameter) {
+        foreach ($parameters as $parameter) {
+            /**
+             * PHP 8.0 crashes when it evaluates `self::class` in an arg_info,
+             * so there it is told that the default is not known (#1824).
+             */
+            if (isset($parameter['default-names-self'])) {
+                unset($parameter['default-names-self']);
+                $this->codePrinter->output('#if PHP_VERSION_ID >= 80100');
+                $this->renderEnd([$parameter]);
+                unset($parameter['default'], $parameter['default-code']);
+                $this->codePrinter->output('#else');
+                $this->renderEnd([$parameter]);
+                $this->codePrinter->output('#endif');
+                continue;
+            }
+
             if (!empty($parameter['variadic'])) {
                 $this->emitVariadicArgInfo($parameter);
                 continue;
@@ -213,7 +226,7 @@ class ArgInfoDefinition
                                 $this->passByReference($parameter),
                                 $parameter['name'],
                                 (int)$this->allowNull($parameter),
-                                '"' . $this->defaultValueSource($parameter['default']) . '"',
+                                '"' . $this->defaultValueSource($parameter) . '"',
                             )
                         );
                     }
@@ -266,7 +279,7 @@ class ArgInfoDefinition
                                 "\tZEND_ARG_INFO_WITH_DEFAULT_VALUE(%d, %s, \"%s\")",
                                 $this->passByReference($parameter),
                                 $parameter['name'],
-                                $this->defaultValueSource($parameter['default'])
+                                $this->defaultValueSource($parameter)
                             )
                         );
                     } else {
@@ -357,7 +370,7 @@ class ArgInfoDefinition
                             "\tZEND_ARG_INFO_WITH_DEFAULT_VALUE(%d, %s, \"%s\")",
                             $this->passByReference($parameter),
                             $parameter['name'],
-                            $this->defaultValueSource($parameter['default'])
+                            $this->defaultValueSource($parameter)
                         )
                         : sprintf(
                             "\tZEND_ARG_INFO(%d, %s)",
@@ -378,7 +391,7 @@ class ArgInfoDefinition
 
         $maskBits = array_values(array_unique($maskBits));
         $default  = isset($parameter['default'])
-            ? '"' . $this->defaultValueSource($parameter['default']) . '"'
+            ? '"' . $this->defaultValueSource($parameter) . '"'
             : 'NULL';
 
         if ([] !== $classNames) {
@@ -455,86 +468,39 @@ class ArgInfoDefinition
         ];
 
         if ($gotDefault) {
-            $default = $this->foldConstantDefault($parameter['default']);
-
             /**
              * A char default of a number type is kept as it was written: a
              * char is a byte value, which this does not change.
              */
-            $args[] = 'char' === $default['type'] && 'IS_STRING' !== $zendType
-                ? $default['value']
-                : $this->defaultValueSource($default);
+            $args[] = 'char' === $parameter['default']['type'] && 'IS_STRING' !== $zendType
+                ? $parameter['default']['value']
+                : $this->defaultValueSource($parameter);
         }
 
         $this->codePrinter->output(vsprintf($format, $args));
     }
 
     /**
-     * Resolve a class-constant parameter default (e.g. `self::FOO`,
-     * `Some\Klass::BAR`) to its folded scalar literal.
-     *
-     * Reflection reads a parameter's default from the arg_info metadata. A
-     * `static-constant-access` default carries no literal `value`, so left
-     * untouched the arg_info would store `"null"` and
-     * `ReflectionParameter::getDefaultValue()` would report `null` instead of
-     * the constant's value. The method body already folds the same constant,
-     * so this keeps the arg_info consistent with the runtime default.
-     *
-     * Non-constant (or unresolvable/non-scalar) defaults are returned unchanged.
-     * The default is folded even with `static-constant-class-folding` off, as
-     * the method body folds it then too [#2711].
-     */
-    private function foldConstantDefault(array $default): array
-    {
-        if (($default['type'] ?? null) !== 'static-constant-access') {
-            return $default;
-        }
-
-        /**
-         * A PHP-version-dependent constant is handed to the engine as PHP
-         * source, which it evaluates when reflection asks: a folded number
-         * would be the value of the PHP running Zephir [#2738].
-         */
-        $native = (new StaticConstantAccess())->resolveNative($default, $this->compilationContext);
-        if (null !== $native) {
-            return ['type' => 'int', 'value' => Entry::escape($native['qualified']), 'native' => true];
-        }
-
-        $access = new StaticConstantAccess();
-        $access->setAlwaysFold(true);
-
-        $compiled    = $access->compile($default, $this->compilationContext);
-        $scalarTypes = ['string', 'char', 'int', 'uint', 'long', 'ulong', 'double', 'float', 'bool'];
-
-        if (!in_array($compiled->getType(), $scalarTypes, true)) {
-            return $default;
-        }
-
-        return ['type' => $compiled->getType(), 'value' => $compiled->getCode()];
-    }
-
-    /**
      * The PHP source of a parameter default, which the engine evaluates when
      * Reflection asks, escaped for the contents of a C string literal: names
-     * fully qualified, constants resolved and strings decoded from their
-     * Zephir spelling, so it gives the value the method itself uses (#2825).
+     * fully qualified and strings decoded from their Zephir spelling, so it
+     * gives the value the method itself uses (#2825).
+     *
+     * One that reads a constant names it, as it does in PHP, and an integer
+     * given to a `double` is one (#1824).
      */
-    private function defaultValueSource(array $default): string
+    private function defaultValueSource(array $parameter): string
     {
-        $default = $this->foldConstantDefault($default);
-
-        // Already the escaped PHP spelling of an engine constant [#2738].
-        if (true === ($default['native'] ?? null)) {
-            return $default['value'];
+        if (isset($parameter['default-code'])) {
+            return $parameter['default-code'];
         }
 
-        if ('array' === $default['type']) {
-            $declarationContext              = clone $this->compilationContext;
-            $declarationContext->symbolTable = null;
-            $default = (new ConstantExpressionEvaluator())->reduce($default, $declarationContext);
+        $source = $this->phpLiteral($parameter['default']);
+        if ('double' === ($parameter['data-type'] ?? null) && 'int' === $parameter['default']['type']) {
+            $source = var_export((float) AbstractOperator::literalToNumber($source), true);
         }
 
-        return addcslashes($this->phpLiteral($default), "\0..\37\\\"\177");
+        return addcslashes($source, "\0..\37\\\"\177");
     }
 
     /**
@@ -542,10 +508,6 @@ class ArgInfoDefinition
      */
     private function phpLiteral(array $node): string
     {
-        if (isset($node['native'])) {
-            return $node['native']['qualified'];
-        }
-
         if ('array' === $node['type']) {
             $items = [];
             foreach ($node['left'] as $item) {

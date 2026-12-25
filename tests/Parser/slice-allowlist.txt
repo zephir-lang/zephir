@@ -2,6 +2,8 @@ destructure_basic
 destructure_nested_in_class
 destructure_skip
 instanceof_static
+issue1824__coalesce
+issue1824__defaults
 issue2825__class_name_grammar
 phpt__base_cblocks
 phpt__base_declare

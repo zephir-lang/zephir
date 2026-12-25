@@ -52,7 +52,6 @@ class ShortTernaryOperator extends AbstractOperator
             'variable',
             $compilationContext
         );
-        $this->checkVariableTemporal($returnVariable);
 
         $position = [
             'file' => $expression['file'],
@@ -83,6 +82,7 @@ class ShortTernaryOperator extends AbstractOperator
 
         $ifStatement = new IfStatement($ifBuilder->get());
         $ifStatement->compile($compilationContext);
+        $returnVariable->setIdle(false);
 
         return new CompiledExpression('variable', $returnVariable->getName(), $expression);
     }

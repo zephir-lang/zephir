@@ -20,6 +20,7 @@ use Zephir\Class\Constant;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Definition\DefinitionRuntime;
 use Zephir\Class\Method\Method;
+use Zephir\Class\Method\ParameterDefaults;
 use Zephir\Class\Method\Parameters;
 use Zephir\Class\Property;
 use Zephir\Code\Printer;
@@ -536,6 +537,32 @@ final class CompilerFile implements FileInterface
         /* Restore */
         $compilationContext->classDefinition = $bakClassDefinition;
         $compilationContext->currentMethod   = null;
+    }
+
+    /**
+     * Resolves the defaults of every parameter declared in the file. Not
+     * before every file is known: a default may read a constant of any class.
+     *
+     * @throws CompilerException
+     */
+    public function resolveParameterDefaults(CompilationContext $compilationContext): void
+    {
+        $compilationContext->aliasManager    = $this->aliasManager;
+        $compilationContext->classDefinition = $this->classDefinition;
+
+        foreach ($this->classDefinition?->getMethods() ?? [] as $method) {
+            $compilationContext->currentMethod = $method;
+            $compilationContext->inDeclaringScope(
+                $method->getDeclaringTrait(),
+                static fn () => $method->getParameters()?->resolveDefaults(new ParameterDefaults($compilationContext))
+            );
+        }
+
+        $compilationContext->classDefinition = null;
+        foreach ($this->functionDefinitions as $function) {
+            $compilationContext->currentMethod = $function;
+            $function->getParameters()?->resolveDefaults(new ParameterDefaults($compilationContext));
+        }
     }
 
     /**

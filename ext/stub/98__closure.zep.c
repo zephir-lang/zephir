@@ -12,36 +12,47 @@
 #include <Zend/zend_interfaces.h>
 
 #include "kernel/main.h"
-#include "kernel/fcall.h"
-#include "kernel/object.h"
+#include "kernel/static.h"
 #include "kernel/memory.h"
+#include "kernel/operators.h"
+#include "kernel/object.h"
 
 
 ZEPHIR_INIT_CLASS(stub_98__closure)
 {
 	ZEPHIR_REGISTER_CLASS(stub, 98__closure, stub, 98__closure, stub_98__closure_method_entry, ZEND_ACC_FINAL_CLASS);
 
+	zend_declare_property_null(stub_98__closure_ce, SL("n"), ZEND_ACC_PRIVATE);
 	return SUCCESS;
 }
 
 PHP_METHOD(stub_98__closure, __invoke)
 {
 	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
+	zval *ZEPHIR_METHOD_SLOTS[1];
+	zval n;
 	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
-	zend_long ZEPHIR_LAST_CALL_STATUS;
+	zval *this_ptr = getThis();
 
-	ZEND_TLS zephir_method_cache _zephir_call_cache[1];
+	ZVAL_UNDEF(&n);
 	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, NULL, 0, __func__);
+	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 1, __func__);
+	zephir_memory_observe(&n);
+	ZVAL_NULL(&n);
 
-	object_init_ex(return_value, stub_namespaces_a_b_sub_ce);
-	if (zephir_has_constructor(return_value)) {
-		zephir_constructor_start(return_value);
-		ZEPHIR_CALL_METHOD_CACHED(NULL, return_value, "__construct", &_zephir_call_cache[0]);
-		zephir_check_call_status();
-		zephir_constructor_finish(return_value);
+	{
+		if (!zephir_static_bind(&n, ZEPHIR_CLOSURE_STATIC_SLOT(0))) {
+			ZEPHIR_INIT_NVAR(Z_REFVAL_P(&n));
+			ZVAL_LONG(Z_REFVAL_P(&n), 0);
+			zephir_static_init(&n, ZEPHIR_CLOSURE_STATIC_SLOT(0));
+		}
 	}
-
-	RETURN_MM();
+	SEPARATE_ZVAL(Z_REFVAL_P(&n));
+	zephir_increment(Z_REFVAL_P(&n));
+	if (UNEXPECTED(EG(exception))) {
+		ZEPHIR_MM_RESTORE();
+		return;
+	}
+	RETURN_CCTOR(Z_REFVAL_P(&n));
 }
 

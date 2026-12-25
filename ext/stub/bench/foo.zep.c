@@ -241,7 +241,7 @@ PHP_METHOD(Stub_Bench_Foo, emptyStatic)
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
 			ZEPHIR_OBS_NVAR(&_3$$3);
-			zephir_read_static_property_cached(&_3$$3, stub_bench_foo_ce, stub_bench_foo_ce, SL("a"), &_zephir_sprop_cache[0], PH_NOISY_CC);
+			zephir_read_static_property_cached(&_3$$3, stub_bench_foo_ce, stub_bench_foo_ce, SL("a"), &_zephir_sprop_cache[0], 0);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;

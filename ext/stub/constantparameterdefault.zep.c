@@ -13,8 +13,6 @@
 
 #include "kernel/main.h"
 #include "kernel/object.h"
-#include "kernel/memory.h"
-#include "kernel/operators.h"
 
 
 /**
@@ -39,44 +37,38 @@ ZEPHIR_INIT_CLASS(Stub_ConstantParameterDefault)
 
 PHP_METHOD(Stub_ConstantParameterDefault, __construct)
 {
-	zephir_method_globals ZEPHIR_METHOD_GLOBALS;
-	zval *ZEPHIR_METHOD_SLOTS[2];
-	zephir_method_globals *ZEPHIR_METHOD_GLOBALS_PTR = NULL;
 	zend_long rounds = 12;
-	zval *cipher_param = NULL, *rounds_param = NULL, _0;
-	zval cipher;
+	zval cipher_zv, *rounds_param = NULL, _0;
+	zend_string *cipher = NULL;
 	zval *this_ptr = getThis();
 
-	ZVAL_UNDEF(&cipher);
+	ZVAL_UNDEF(&cipher_zv);
 	ZVAL_UNDEF(&_0);
-	ZEND_TLS zend_string *_zephir_interned[2];
+	ZEND_TLS zend_string *_zephir_interned[3];
 	ZEND_PARSE_PARAMETERS_START(0, 2)
 		Z_PARAM_OPTIONAL
-		Z_PARAM_ZVAL(cipher_param)
+		Z_PARAM_STR(cipher)
 		Z_PARAM_LONG(rounds)
 	ZEND_PARSE_PARAMETERS_END();
-	ZEPHIR_METHOD_GLOBALS_PTR = &ZEPHIR_METHOD_GLOBALS;
-	zephir_memory_grow_stack(ZEPHIR_METHOD_GLOBALS_PTR, ZEPHIR_METHOD_SLOTS, 2, __func__);
-	zephir_fetch_params(1, 0, 2, &cipher_param, &rounds_param);
-	if (!cipher_param) {
-		ZEPHIR_INIT_VAR(&cipher);
-		ZVAL_STRING(&cipher, "aes-256-cfb");
-	} else {
-		zephir_get_strval(&cipher, cipher_param);
+	if (ZEND_NUM_ARGS() > 1) {
+		rounds_param = ZEND_CALL_ARG(execute_data, 2);
 	}
-	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "cipher"), 39, &cipher);
+	if (!cipher) {
+		cipher = ZEPHIR_INTERNED(_zephir_interned[2], "aes-256-cfb");
+		ZVAL_STR(&cipher_zv, cipher);
+	} else {
+		ZVAL_STR(&cipher_zv, cipher);
+	}
+	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "cipher"), 39, &cipher_zv);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
 	ZVAL_UNDEF(&_0);
 	ZVAL_LONG(&_0, rounds);
 	zephir_update_property_zval_cached(this_ptr, ZEPHIR_INTERNED(_zephir_interned[1], "rounds"), 40, &_0);
 	if (UNEXPECTED(EG(exception))) {
-		ZEPHIR_MM_RESTORE();
 		return;
 	}
-	ZEPHIR_MM_RESTORE();
 }
 
 PHP_METHOD(Stub_ConstantParameterDefault, getCipher)

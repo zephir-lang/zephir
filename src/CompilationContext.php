@@ -106,6 +106,11 @@ class CompilationContext
      */
     public ?HeadersManager $headersManager = null;
     /**
+     * Whether the default of a parameter of `currentMethod` is resolved. It is
+     * a declaration, but `__FUNCTION__` in it names the function.
+     */
+    public bool $inParameterDefault = false;
+    /**
      * Tells if the compilation is being made inside a cycle/loop.
      */
     public int $insideCycle = 0;

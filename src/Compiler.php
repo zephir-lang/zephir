@@ -1380,6 +1380,21 @@ final class Compiler
         }
 
         /**
+         * Round 2.7. Resolve the defaults of parameters, which may read a
+         * constant of any class or of the C sources (#1824).
+         */
+        $defaultsContext           = new CompilationContext();
+        $defaultsContext->compiler = $this;
+        $defaultsContext->config   = $this->config;
+        $defaultsContext->logger   = $this->logger;
+        $defaultsContext->backend  = $this->backend;
+        foreach ($this->files as $compileFile) {
+            if (!$compileFile->isExternal()) {
+                $compileFile->resolveParameterDefaults($defaultsContext);
+            }
+        }
+
+        /**
          * Round 3. Compile all files to C sources.
          */
         $files = [];

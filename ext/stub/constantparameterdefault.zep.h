@@ -8,8 +8,8 @@ PHP_METHOD(Stub_ConstantParameterDefault, getCipher);
 PHP_METHOD(Stub_ConstantParameterDefault, getRounds);
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_stub_constantparameterdefault___construct, 0, 0, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, cipher, IS_STRING, 0, "'aes-256-cfb'")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, rounds, IS_LONG, 0, "12")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, cipher, IS_STRING, 0, "self::DEFAULT_CIPHER")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, rounds, IS_LONG, 0, "self::DEFAULT_ROUNDS")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stub_constantparameterdefault_getcipher, 0, 0, IS_STRING, 0)

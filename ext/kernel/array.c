@@ -1344,6 +1344,20 @@ static int zephir_array_fetch_type(int flags)
 }
 
 /**
+ * Whether a fetch calls the container's offsetGet() itself. The silent read of
+ * `??` and of the containers in `isset`, `empty` and `fetch` goes through the
+ * object's read_dimension() handler instead, which asks offsetExists() first.
+ *
+ * @see https://github.com/zephir-lang/zephir/issues/1824
+ */
+static int zephir_array_fetch_calls_offsetget(zval *arr, int flags)
+{
+	return Z_TYPE_P(arr) == IS_OBJECT
+		&& zephir_array_fetch_type(flags) != BP_VAR_IS
+		&& zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess);
+}
+
+/**
  * A string key of a table that may hold IS_INDIRECT slots, the way
  * `zend_fetch_dimension_address_inner()` looks one up.
  */
@@ -1361,8 +1375,9 @@ static zval *zephir_array_find_key(HashTable *ht, zend_string *key)
 }
 
 /**
- * Reads an offset of anything that is neither an array, a string nor an
- * ArrayAccess object, as `zend_fetch_dimension_address_read()` does.
+ * Reads an offset of anything that is neither an array nor a string, and that
+ * zephir_array_fetch_calls_offsetget() does not take, as
+ * `zend_fetch_dimension_address_read()` does.
  *
  * An object is read through its own read_dimension() handler, which is what
  * makes a SimpleXMLElement attribute readable and an object with no dimension
@@ -1390,6 +1405,10 @@ static int zephir_array_fetch_other(zval *return_value, zval *arr, zval *dim, in
 			ZVAL_NULL(return_value);
 		} else if (res == &rv) {
 			ZVAL_COPY_VALUE(return_value, &rv);
+			/* offsetGet() may return by reference */
+			if (type != BP_VAR_W && Z_ISREF_P(return_value)) {
+				zend_unwrap_reference(return_value);
+			}
 		} else if (type == BP_VAR_W) {
 			ZVAL_COPY(return_value, res);
 		} else {
@@ -1429,8 +1448,9 @@ static int zephir_array_fetch_other(zval *return_value, zval *arr, zval *dim, in
  * The diagnostics are PHP 8's. A missing key is the warning
  * `Undefined array key`, a null or scalar container the warning
  * `Trying to access array offset on ...`, and the offset is converted by
- * zephir_array_offset_key() with PHP's own deprecations and TypeError. Only a
- * PH_NOISY read reports; a write context creates the element instead.
+ * zephir_array_offset_key() with PHP's own deprecations and TypeError, which a
+ * silent read words as any other read. Only a PH_NOISY read reports what is
+ * missing; a write context creates the element instead.
  */
 int zephir_array_fetch(zval *return_value, zval *arr, zval *index, int flags ZEPHIR_DEBUG_PARAMS)
 {
@@ -1451,12 +1471,12 @@ int zephir_array_fetch(zval *return_value, zval *arr, zval *index, int flags ZEP
 	}
 
 #ifdef ZEPHIR_BUFFER_ENABLED
-	if (UNEXPECTED(zephir_is_buffer(arr)) && (flags & PH_WRITE) != PH_WRITE) {
+	if (UNEXPECTED(zephir_is_buffer(arr)) && (flags & PH_NOISY) == PH_NOISY && (flags & PH_WRITE) != PH_WRITE) {
 		return zephir_buffer_dim_read(return_value, arr, index);
 	}
 #endif
 
-	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
+	if (UNEXPECTED(zephir_array_fetch_calls_offsetget(arr, flags))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
 		ZEND_TLS zephir_method_cache offset_get_site;
 		ZEPHIR_CALL_METHOD_CACHED_WITHOUT_OBSERVE(return_value, arr, "offsetget", &offset_get_site, index);
@@ -1476,7 +1496,7 @@ int zephir_array_fetch(zval *return_value, zval *arr, zval *index, int flags ZEP
 	if (EXPECTED(Z_TYPE_P(arr) == IS_ARRAY)) {
 		ht = Z_ARRVAL_P(arr);
 
-		switch (zephir_array_offset_key(ht, index, zephir_array_fetch_type(flags), &hval, &key)) {
+		switch (zephir_array_offset_key(ht, index, (flags & PH_WRITE) == PH_WRITE ? BP_VAR_W : BP_VAR_R, &hval, &key)) {
 			case IS_LONG:
 				zv = zend_hash_index_find(ht, hval);
 				if (zv == NULL && (flags & PH_WRITE) == PH_WRITE) {
@@ -1533,7 +1553,7 @@ int zephir_array_fetch_string(zval *return_value, zval *arr, const char *index, 
 		ZVAL_DEREF(arr);
 	}
 
-	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
+	if (UNEXPECTED(zephir_array_fetch_calls_offsetget(arr, flags))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
 		ZEND_TLS zephir_method_cache offset_get_site;
 		zval offset;
@@ -1623,12 +1643,12 @@ int zephir_array_fetch_long(zval *return_value, zval *arr, zend_long index, int 
 	 * and a direct load, instead of an offsetGet() call. A write-context fetch
 	 * deliberately falls through to the ArrayAccess path below, so the engine
 	 * still reports the element as unmodifiable. */
-	if (UNEXPECTED(zephir_is_buffer(arr)) && (flags & PH_WRITE) != PH_WRITE) {
+	if (UNEXPECTED(zephir_is_buffer(arr)) && (flags & PH_NOISY) == PH_NOISY && (flags & PH_WRITE) != PH_WRITE) {
 		return zephir_buffer_dim_read_long(return_value, arr, index);
 	}
 #endif
 
-	if (UNEXPECTED(Z_TYPE_P(arr) == IS_OBJECT && zephir_instance_of_ev(arr, (const zend_class_entry *)zend_ce_arrayaccess))) {
+	if (UNEXPECTED(zephir_array_fetch_calls_offsetget(arr, flags))) {
 		zend_long ZEPHIR_LAST_CALL_STATUS;
 		ZEND_TLS zephir_method_cache offset_get_site;
 		zval offset;

@@ -170,6 +170,17 @@ class SymbolTable
     }
 
     /**
+     * Whether only `??`, `isset` and `empty` read this local where nothing may
+     * have assigned it.
+     *
+     * @see DefiniteAssignmentPass::isOnlyReadSilently()
+     */
+    public function isOnlyReadSilently(string $variable): bool
+    {
+        return $this->definiteAssignment?->isOnlyReadSilently($variable) ?? false;
+    }
+
+    /**
      * Whether every value this local can hold is a native array, so a
      * subscript read of it may borrow instead of taking a reference. Gathered
      * by the NativeArrayPass, which reaches the emitters through the symbol

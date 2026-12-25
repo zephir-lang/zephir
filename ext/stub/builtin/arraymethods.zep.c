@@ -232,10 +232,11 @@ PHP_METHOD(Stub_BuiltIn_ArrayMethods, issue733JoinOnVar)
 	zephir_fetch_params(1, 1, 0, &input);
 	ZEPHIR_INIT_VAR(&_0);
 	if (Z_TYPE_P(input) == IS_ARRAY) {
-		ZEPHIR_INIT_NVAR(&_0);
-		zephir_fast_join_str(&_0, SL(","), input);
-	} else {
 		ZEPHIR_INIT_VAR(&_1);
+		zephir_fast_join_str(&_1, SL(","), input);
+		ZEPHIR_CPY_WRT(&_0, &_1);
+	} else {
+		ZEPHIR_INIT_NVAR(&_1);
 		ZVAL_STRING(&_1, ",");
 		ZEPHIR_CALL_METHOD_CACHED(&_0, input, "join", &_zephir_call_cache[0], &_1);
 		zephir_check_call_status();

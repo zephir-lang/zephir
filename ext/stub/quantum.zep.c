@@ -662,13 +662,13 @@ PHP_METHOD(Stub_Quantum, harmos)
 					ZVAL_STRING(&_53$$9, "%16.8lf %16.8lf %16.8lf \n");
 					ZVAL_DOUBLE(&_54$$9, ((double) (i) * dx));
 					ZVAL_DOUBLE(&_55$$9, ((double) (n) * dt));
-					ZEPHIR_CALL_FUNCTION(NULL, "fprintf", &_56, 84, &fp, &_53$$9, &_54$$9, &_55$$9, &_52$$9);
+					ZEPHIR_CALL_FUNCTION(NULL, "fprintf", &_56, 85, &fp, &_53$$9, &_54$$9, &_55$$9, &_52$$9);
 					zephir_check_call_status();
 					i = (i + 10);
 				}
 				ZEPHIR_INIT_NVAR(&_57$$8);
 				ZVAL_STRING(&_57$$8, "\n");
-				ZEPHIR_CALL_FUNCTION(NULL, "fprintf", &_56, 84, &fp, &_57$$8);
+				ZEPHIR_CALL_FUNCTION(NULL, "fprintf", &_56, 85, &fp, &_57$$8);
 				zephir_check_call_status();
 			}
 			j = 1;
