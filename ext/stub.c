@@ -382,6 +382,8 @@ zend_class_entry *stub_issue2869connection_ce;
 zend_class_entry *stub_issue2869directory_ce;
 zend_class_entry *stub_issue2890_ce;
 zend_class_entry *stub_issue2892_ce;
+zend_class_entry *stub_issue2921_ce;
+zend_class_entry *stub_issue2921locals_ce;
 zend_class_entry *stub_issue663_ce;
 zend_class_entry *stub_issue760_ce;
 zend_class_entry *stub_issue808_ce;
@@ -797,6 +799,8 @@ static PHP_MINIT_FUNCTION(stub)
 	ZEPHIR_INIT(Stub_Issue2869Directory);
 	ZEPHIR_INIT(Stub_Issue2890);
 	ZEPHIR_INIT(Stub_Issue2892);
+	ZEPHIR_INIT(Stub_Issue2921);
+	ZEPHIR_INIT(Stub_Issue2921Locals);
 	ZEPHIR_INIT(Stub_Issue663);
 	ZEPHIR_INIT(Stub_Issue760);
 	ZEPHIR_INIT(Stub_Issue808);
@@ -1148,6 +1152,7 @@ void zephir_init_static_properties_Stub_Issue2795();
 void zephir_init_static_properties_Stub_Issue2797();
 void zephir_init_static_properties_Stub_Issue2805();
 void zephir_init_static_properties_Stub_Issue2890();
+void zephir_init_static_properties_Stub_Issue2921();
 void zephir_init_static_properties_Stub_Properties_StaticPropertyArray();
 void zephir_init_static_properties_Stub_SPropertyAccess();
 static PHP_RINIT_FUNCTION(stub)
@@ -1174,6 +1179,7 @@ static PHP_RINIT_FUNCTION(stub)
 		zephir_init_static_properties_Stub_Issue2797();
 		zephir_init_static_properties_Stub_Issue2805();
 		zephir_init_static_properties_Stub_Issue2890();
+		zephir_init_static_properties_Stub_Issue2921();
 		zephir_init_static_properties_Stub_Properties_StaticPropertyArray();
 		zephir_init_static_properties_Stub_SPropertyAccess();
 	

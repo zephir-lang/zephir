@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * The read-only flag on a subscript read means "borrowed, the container owns
  * the value". An ArrayAccess object owns nothing after offsetGet() returns, so
  * the flag may only be emitted for a container that provably holds a native
- * array.
+ * array, and only for an operand: a local owns what it is assigned (#2921).
  *
  * These assertions run on the generated C, so they hold without building the
  * extension, and the last one is what keeps the fix from being "turn the
@@ -112,16 +112,15 @@ ZEP);
         $body = $this->compileMethod('Native', 'native', <<<'ZEP'
     public function read(int mode)
     {
-        var table, value;
+        var table;
 
         if mode < 0 {
             throw new \RuntimeException("Not reachable, it only moves the last call line");
         }
 
         let table = ["namespace": "kept"];
-        let value = table["namespace"];
 
-        return value;
+        return table["namespace"] . "x";
     }
 ZEP);
 
@@ -140,15 +139,11 @@ ZEP);
         $body = $this->compileMethod('Param', 'param', <<<'ZEP'
     public function read(array table, int mode)
     {
-        var value;
-
         if mode < 0 {
             throw new \RuntimeException("Not reachable, it only moves the last call line");
         }
 
-        let value = table["namespace"];
-
-        return value;
+        return table["namespace"] . "x";
     }
 ZEP);
 

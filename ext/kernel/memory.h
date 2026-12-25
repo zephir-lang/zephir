@@ -135,8 +135,8 @@ int zephir_set_symbol_key_op(zend_string *name, zval *value, binary_op_type op);
 			Z_DELREF_P(z); \
 		} else {\
 			zval_ptr_dtor(z); \
-			ZVAL_NULL(z); \
 		} \
+		ZVAL_NULL(z); \
 	} else { \
 		zephir_memory_observe(z); \
 	}

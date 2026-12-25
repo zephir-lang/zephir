@@ -288,7 +288,8 @@ PHP_METHOD(Stub_Bench_Foo, readProp)
 			}
 			ZEPHIR_INIT_NVAR(&i);
 			ZVAL_LONG(&i, _1);
-			zephir_read_property_cached(&x, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, PH_NOISY_CC | PH_READONLY);
+			ZEPHIR_OBS_NVAR(&x);
+			zephir_read_property_cached(&x, this_ptr, ZEPHIR_INTERNED(_zephir_interned[0], "b"), 34, PH_NOISY_CC);
 			if (UNEXPECTED(EG(exception))) {
 				ZEPHIR_MM_RESTORE();
 				return;

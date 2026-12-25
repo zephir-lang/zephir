@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Variable\Variable;
 
@@ -175,6 +176,8 @@ class FetchOperator extends AbstractOperator
         string $flags,
         CompilationContext $compilationContext
     ): string {
+        $expression['right'] = EvaluationOrder::runElementRead($expression['right'], $compilationContext);
+
         $exprVariable = new Expression($expression['right']['left']);
         $exprVariable->setReadOnly(true);
         $exprVariable->setNoisy(false);

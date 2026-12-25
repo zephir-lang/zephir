@@ -252,9 +252,7 @@ class MutateGathererPass
 
             /**
              * Destructuring (`let [a, b] = expr;`) mutates every slot of its
-             * `variables` list instead of a single `variable`. The counts matter:
-             * an array fetch is promoted to a non-tracked read-only value only
-             * when the target is mutated exactly once.
+             * `variables` list instead of a single `variable`.
              *
              * @see https://github.com/zephir-lang/zephir/issues/2496
              */

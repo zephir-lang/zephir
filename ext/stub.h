@@ -251,6 +251,8 @@
 #include "stub/issue2869directory.zep.h"
 #include "stub/issue2890.zep.h"
 #include "stub/issue2892.zep.h"
+#include "stub/issue2921.zep.h"
+#include "stub/issue2921locals.zep.h"
 #include "stub/issue663.zep.h"
 #include "stub/issue760.zep.h"
 #include "stub/issue808.zep.h"

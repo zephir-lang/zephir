@@ -19,6 +19,7 @@ use Zephir\CompiledExpression;
 use Zephir\Exception;
 use Zephir\Exception\CompilerException;
 use Zephir\Expression;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Expression\StaticPropertyAccess;
 use Zephir\Operators\AbstractOperator;
 use Zephir\Variable\Variable;
@@ -41,6 +42,7 @@ class IssetOperator extends AbstractOperator
         switch ($left['type']) {
             case 'array-access':
                 $compilationContext->headersManager->add('kernel/array');
+                $left = EvaluationOrder::runElementRead($left, $compilationContext);
 
                 $exprVariable = new Expression($left['left']);
                 $exprVariable->setReadOnly(true);

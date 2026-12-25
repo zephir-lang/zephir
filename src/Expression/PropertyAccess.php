@@ -167,51 +167,18 @@ class PropertyAccess
         /**
          * Resolves the symbol that expects the value.
          */
-        $readOnly           = false;
-        $makeSymbolVariable = false;
-        if ($this->expecting) {
-            if ($this->expectingVariable) {
-                $symbolVariable = $this->expectingVariable;
-
-                /**
-                 * If a variable is assigned once in the method, we try to promote it
-                 * to a read only variable
-                 */
-                if ($canBorrow && 'return_value' != $symbolVariable->getName()) {
-                    $line = $compilationContext->symbolTable->getLastCallLine();
-                    if (false === $line || ($line > 0 && $line < $expression['line'])) {
-                        $numberMutations = $compilationContext->symbolTable->getExpectedMutations(
-                            $symbolVariable->getName()
-                        );
-                        if (1 == $numberMutations) {
-                            if ($symbolVariable->getNumberMutations() == $numberMutations) {
-                                $symbolVariable->setMemoryTracked(false);
-                                $readOnly = true;
-                            }
-                        }
-                    }
-                }
-
-                /**
-                 * Variable is not read only, or it wasn't promoted
-                 */
-                if (!$readOnly) {
-                    if ('return_value' != $symbolVariable->getName()) {
-                        $symbolVariable->observeVariant($compilationContext);
-                    } else {
-                        $makeSymbolVariable = true;
-                    }
-                }
-
-                $this->readOnly = false;
-            } else {
-                $makeSymbolVariable = true;
+        $makeSymbolVariable = true;
+        if ($this->expecting && $this->expectingVariable) {
+            if ('return_value' !== $this->expectingVariable->getName()) {
+                $symbolVariable     = $this->expectingVariable;
+                $makeSymbolVariable = false;
+                $symbolVariable->observeVariant($compilationContext);
             }
-        } else {
-            $makeSymbolVariable = true;
+
+            $this->readOnly = false;
         }
 
-        $readOnly = $canBorrow && ($this->readOnly || $readOnly);
+        $readOnly = $canBorrow && $this->readOnly;
 
         if ($makeSymbolVariable) {
             if ($readOnly) {

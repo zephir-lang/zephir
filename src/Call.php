@@ -17,9 +17,9 @@ use ReflectionException;
 use Zephir\Class\Definition\Definition;
 use Zephir\Class\Method\Method;
 use Zephir\Class\Method\Parameters;
-use Zephir\Class\Visibility;
 use Zephir\Detectors\ReadDetector;
 use Zephir\Exception\CompilerException;
+use Zephir\Expression\EvaluationOrder;
 use Zephir\Types\Types;
 use Zephir\Variable\Variable;
 
@@ -325,32 +325,13 @@ class Call
             if (
                 is_array($argument)
                 && [] !== self::argumentsWithEffects([$parameter])
-                && !$this->readsDeclaredPropertyOfThis($argument, $context)
+                && !EvaluationOrder::readsDeclaredProperty($argument, $context)
             ) {
                 $last = $written;
             }
         }
 
         return $last;
-    }
-
-    private function readsDeclaredPropertyOfThis(array $argument, CompilationContext $context): bool
-    {
-        if (
-            'property-access' !== $argument['type']
-            || !self::isVariableNamed($argument['left'] ?? null, 'this')
-            || 'variable' !== ($argument['right']['type'] ?? null)
-            || null === $context->classDefinition
-        ) {
-            return false;
-        }
-
-        $classDefinition = $context->classDefinition->getEnclosingClassDefinition() ?? $context->classDefinition;
-        $property        = $classDefinition->getProperty($argument['right']['value']);
-
-        return null !== $property
-            && !$property->isStatic()
-            && Visibility::canAccessProperty($property, $context);
     }
 
     /**
@@ -971,11 +952,18 @@ class Call
                 $compiled = $paramExpr->compile($compilationContext);
                 if ($followedByEffects && !isset($this->byReferenceParameters[$position])) {
                     $compiled = $this->holdArgument(
-                        $compiled,
+                        EvaluationOrder::own($compiled, $compilationContext),
                         array_slice($parameters, $written + 1),
                         $compilationContext
                     );
                 }
+
+                $compiled = EvaluationOrder::settle(
+                    $compiled,
+                    $parameter['parameter'],
+                    self::argumentsWithEffects(array_slice($parameters, $written + 1)),
+                    $compilationContext
+                );
 
                 $params[] = $compiled;
 

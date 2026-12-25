@@ -29,8 +29,8 @@ use function in_array;
  *
  * Every non-skipped slot is compiled as the equivalent indexed read
  * (`let a = source[0];`), which emits one `zephir_array_fetch_long()` per slot
- * and inherits type coercion, memory tracking and read-only promotion from the
- * regular array-access path.
+ * and inherits type coercion and memory tracking from the regular array-access
+ * path.
  *
  * The right-hand side is compiled once by LetStatement and only referenced from
  * here, so it is evaluated exactly once no matter how many slots there are.
